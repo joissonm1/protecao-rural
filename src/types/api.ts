@@ -1,0 +1,306 @@
+/**
+ * Tipos MANUAIS temporários do contrato da API (/api/v1).
+ * Fonte: doc 10 (TAREFAS-e-rotas) e telas G1–G9, O1–O2.
+ *
+ * Quando o OpenAPI v0.1 existir (16/11): gerar src/lib/api/schema.d.ts e
+ * trocar cada tipo abaixo por um alias para components["schemas"][...].
+ * As telas importam só de "@/types"; não mudam.
+ */
+
+/** Kwanzas inteiros (RN-57). Nunca fracções. */
+export type Kz = number;
+/** Milímetros de chuva, 1 casa decimal. */
+export type Mm = number;
+/** Data/hora ISO 8601 em UTC (mostrar em hora de Angola). */
+export type IsoDate = string;
+/** Código de regra de negócio, ex.: "RN-53". */
+export type RuleCode = `RN-${string}`;
+
+export type Role = "C" | "G" | "O";
+
+export interface ApiError {
+  code: string;
+  message: string;
+  rule?: RuleCode;
+}
+
+export interface Page<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+/* ---------- Autenticação ---------- */
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface Me {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  /** ex.: "Gestora NOSSA", "Operador" */
+  title: string;
+}
+
+export interface LoginResponse {
+  token: string;
+  /** Sessão expira após 30 min sem actividade. */
+  expiresAt: IsoDate;
+  user: Me;
+}
+
+/* ---------- Produto ---------- */
+
+export type ProductVersionStatus = "RASCUNHO" | "PUBLICADA" | "SUBSTITUIDA" | "ARQUIVADA";
+
+export interface ProductParams {
+  windowStart: string; // "12-01"
+  windowEnd: string; // "03-31"
+  primarySource: string;
+  confirmationSource: string;
+  /** Limiar de activação T (mm) */
+  triggerMm: Mm;
+  /** Limiar de saída E (mm) */
+  exitMm: Mm;
+  curve: "LINEAR" | "ESCALOES";
+  capitalMin: Kz;
+  capitalMax: Kz;
+  /** Taxa comercial (%) */
+  ratePct: number;
+  /** Subsídio do patrocinador (%) */
+  subsidyPct: number;
+  subscriptionOpen: string;
+  subscriptionClose: string;
+}
+
+export interface ProductVersion {
+  version: string; // "v0.2"
+  status: ProductVersionStatus;
+  label: string;
+  publishedAt?: IsoDate;
+  policyCount: number;
+  params: ProductParams;
+}
+
+export interface Product {
+  id: string; // "PRD-SECA-MASS"
+  name: string;
+  versions: ProductVersion[];
+}
+
+/* ---------- Carteira (apólices) ---------- */
+
+export type PolicyStatus = "ACTIVA" | "PENDENTE_PAGAMENTO" | "EM_ANALISE" | "TERMINADA";
+export type Municipio = "Ombadja" | "Cuanhama";
+
+export interface PolicySummary {
+  id: string; // "NS-PAR-2018-000123"
+  clientName: string;
+  municipio: Municipio;
+  capital: Kz;
+  status: PolicyStatus;
+  issuedAt: IsoDate;
+  productVersion: string;
+}
+
+export interface StatusHistoryEntry {
+  status: PolicyStatus;
+  at: IsoDate;
+  note: string;
+  rule?: RuleCode;
+}
+
+export interface Policy extends PolicySummary {
+  clientPhone: string;
+  farm: { areaHa: number; lat: number; lon: number };
+  pixel: string; // "AGO-CUN-1187"
+  premium: { total: Kz; farmer: Kz; farmerPaid: boolean; sponsor: Kz; sponsorPaid: boolean };
+  history: StatusHistoryEntry[];
+}
+
+/* ---------- Fontes e observações ---------- */
+
+export type SourceStatus = "EM_DIA" | "ATRASADO" | "INDISPONIVEL" | "A_PEDIR_ACESSO";
+
+export interface DataSource {
+  id: string; // "chirps-v3"
+  name: string;
+  role: "PRINCIPAL" | "CONFIRMACAO" | "REFERENCIA";
+  description: string;
+  status: SourceStatus;
+  lastIngestAt?: IsoDate;
+  delayDays?: number;
+  validDays?: { valid: number; total: number };
+  note: string;
+}
+
+export interface Observation {
+  date: IsoDate;
+  sourceId: string;
+  sourceName: string;
+  pixel: string;
+  mm: Mm;
+  version: string;
+  batchHash: string;
+  valid: boolean;
+  rule?: RuleCode;
+}
+
+/* ---------- Sinistros ---------- */
+
+export type ClaimStatus = "APROVADO" | "EM_ANALISE" | "DADOS_INSUFICIENTES" | "DUPLICADO_REJEITADO" | "SEM_PAGAMENTO";
+
+export interface SourceEvidence {
+  sourceId: string;
+  sourceName: string;
+  role: "PRINCIPAL" | "CONFIRMACAO";
+  rainMm: Mm;
+  period: string; // "1/12–31/3"
+  validDays: { valid: number; total: number };
+  version: string;
+  hash: string;
+  activates: boolean;
+  payoutPct: number;
+  payout: Kz;
+}
+
+export interface TimelineEvent {
+  at: IsoDate;
+  text: string;
+  rules?: RuleCode[];
+}
+
+export interface ClaimSummary {
+  id: string; // "SN-2019-000123"
+  policyId: string;
+  rainLabel: string; // "195,3 mm" ou "298,0 / 322,4"
+  rule: RuleCode;
+  amount: Kz | null;
+  status: ClaimStatus;
+}
+
+export interface Claim extends ClaimSummary {
+  productVersion: string;
+  replay: boolean;
+  pixel: string;
+  triggerMm: Mm;
+  exitMm: Mm;
+  capital: Kz;
+  evidence: SourceEvidence[];
+  checks: { label: string; rule: RuleCode; ok: boolean }[];
+  timeline: TimelineEvent[];
+}
+
+/* ---------- Pagamentos ---------- */
+
+export type PaymentStatus = "CONFIRMADO" | "ENVIADO" | "PENDENTE" | "FALHADO";
+
+export interface Payment {
+  id: string; // "PG-2019-000123"
+  claimId: string;
+  clientName: string;
+  amount: Kz;
+  status: PaymentStatus;
+  attempts: number;
+  maxAttempts: number; // 3 (RN-71)
+  reference: string | null;
+  failureReason?: string;
+}
+
+/* ---------- Painel ---------- */
+
+export interface StatusTotal<S extends string> {
+  status: S;
+  count: number;
+  amount: Kz;
+}
+
+export interface Dashboard {
+  season: string;
+  productVersion: string;
+  activePolicies: { total: number; byMunicipio: Record<Municipio, number> };
+  exposedCapital: Kz;
+  maxPerEvent: Kz;
+  premiums: { total: Kz; farmers: Kz; sponsorReceivable: Kz };
+  payouts: { total: Kz; approved: number; lossRatioPct: number };
+  rainSeries: { date: string; measured: Mm | null; normal: Mm }[];
+  attention: { title: string; detail: string; rule?: RuleCode; href: string; kind: "EXCEPCOES" | "FONTE" | "PAGAMENTOS" | "LIMITE_CARTEIRA" }[];
+  paymentsByStatus: StatusTotal<PaymentStatus>[];
+  recentClaims: ClaimSummary[];
+}
+
+/* ---------- Auditoria ---------- */
+
+export type AuditEntity = "APOLICE" | "SINISTRO" | "PAGAMENTO" | "PRODUTO" | "DECISAO_OPERADOR";
+
+export interface AuditEntry {
+  at: IsoDate;
+  actor: string; // "sistema" ou login
+  operation: string;
+  entity: AuditEntity;
+  entityId: string;
+  rule?: RuleCode;
+  hash: string;
+  prevHash: string;
+}
+
+export interface AuditVerifyResult {
+  ok: boolean;
+  checked: number;
+  since: IsoDate;
+}
+
+/* ---------- Modo demonstração ---------- */
+
+export interface DemoClock {
+  simulated: IsoDate;
+  real: IsoDate;
+}
+
+export type ReplaySeason = "2010/11" | "2018/19" | "2023/24";
+
+export interface ReplayStatus {
+  season: ReplaySeason | null;
+  decade: number;
+  totalDecades: number;
+  rainMm: Mm;
+}
+
+export type FailureKind = "FONTE_INDISPONIVEL" | "DIAS_EM_FALTA" | "VALOR_INVALIDO" | "CONFLITO";
+
+/* ---------- Operador ---------- */
+
+export type ExceptionReason =
+  | "CONFLITO_FONTES"
+  | "DADOS_INSUFICIENTES"
+  | "FONTE_INDISPONIVEL"
+  | "RECLAMACAO"
+  | "LIMITE_CARTEIRA";
+
+export interface ExceptionCase {
+  id: string;
+  reason: ExceptionReason;
+  policyLabel: string;
+  evidence: string;
+  openedAt: IsoDate;
+  dueAt: IsoDate;
+  /** Limite de carteira é decidido pelo Gestor (RN-54): só leitura no Operador. */
+  readOnly: boolean;
+}
+
+export type DecisionKind = "APROVAR" | "RECUSAR" | "AGUARDAR";
+
+export interface DecisionRequest {
+  decision: DecisionKind;
+  /** Obrigatório se APROVAR. */
+  sourceId?: string;
+  /** Obrigatório se AGUARDAR. */
+  waitUntil?: IsoDate;
+  /** ≥ 20 caracteres (RN-81). */
+  justification: string;
+}

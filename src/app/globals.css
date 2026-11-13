@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+/*
+ * Tokens do design system Protecção Rural (design/screens/DS-Fundamentos.dc.html).
+ * Cores base "extraídas" dos slides do hackathon; confirmar com o manual da NOSSA.
+ * Trocar cores só aqui.
+ */
+@theme {
+  /* Marca */
+  --color-primary: #003573;
+  --color-primary-hover: #002a5c;
+  --color-primary-tint: #dbe7f6;
+  --color-accent: #00c800; /* só sobre azul; nunca texto sobre branco */
+  --color-secondary: #2f6b3a;
+
+  /* Superfícies e bordas */
+  --color-bg: #f3f8fb;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+  --color-border: #d5dee8;
+  --color-border-subtle: #edf1f5;
+
+  /* Texto */
+  --color-text: #1f3047;
+  --color-text-2: #5b6676;
+  --color-text-3: #7a8594;
+  --color-text-nav: #3a4a5e;
+
+  /* Semânticas: base · fundo · texto sobre fundo */
+  --color-success: #12803c;
+  --color-success-bg: #e3fae5;
+  --color-success-fg: #0b5a2a;
+  --color-warning: #b54708;
+  --color-warning-bg: #fef3e2;
+  --color-warning-fg: #7a2e05;
+  --color-warning-stripe: #fde7c7;
+  --color-error: #b42318;
+  --color-error-bg: #fdecea;
+  --color-error-fg: #7a1a12;
+  --color-info: #1d63c7;
+  --color-info-bg: #e8f1fc;
+  --color-info-fg: #173e7a;
+  --color-neutral-bg: #eef2f6;
+
+  /* Desactivado */
+  --color-disabled-bg: #e6ebf1;
+  --color-disabled-fg: #7a8594;
+
+  /* Gráficos */
+  --color-chart-rain: #2b7bd8;
+  --color-chart-normal: #8a97a8; /* só tracejado */
+
+  /* Tipografia (@fontsource-variable, importadas em layout.tsx) */
+  --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Inter Variable", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-display: 44px;
+  --text-page-title: 28px; /* h1 do portal */
+  --text-h2: 24px;
+  --text-section: 18px; /* h2 de cartão/secção */
+  --text-body: 15px;
+  --text-small: 13px;
+  --text-caption: 12px;
+  --text-number: 28px;
+
+  /* Raios */
+  --radius-card: 12px;
+  --radius-control: 10px; /* botões e inputs */
+  --radius-nav: 8px; /* itens do menu lateral (só nas telas, não no DS) */
+  --radius-chip: 999px;
+
+  /* Sombras: design plano, só popover/modal */
+  --shadow-overlay: 0 12px 24px rgba(0, 30, 70, 0.2);
+  --shadow-focus-soft: 0 0 0 3px #dbe7f6;
+
+  /* Espaçamento: escala 4·8·12·16·24·32·48·64 (base 4px do Tailwind) */
+  --spacing: 4px;
+
+  /* Layout */
+  --container-portal: 1280px;
+}
+
+/* Variáveis semânticas usadas pelos componentes shadcn/ui */
+:root {
+  --background: var(--color-bg);
+  --foreground: var(--color-text);
+  --ring: var(--color-info);
+}
+
+/* Em @layer base para as classes utilitárias poderem sobrepor-se (ex.: h1 branco no G1, links do menu). */
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  a {
+    color: var(--color-info);
+  }
+  a:hover {
+    color: var(--color-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-info);
+    outline-offset: 2px;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility label-caps {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-2);
+}
+
+@utility demo-stripes {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-warning-bg) 0 12px,
+    var(--color-warning-stripe) 12px 24px
+  );
+}

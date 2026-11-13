@@ -1,0 +1,54 @@
+# Arquitectura
+
+Portal web do Gestor e do Operador do seguro de seca (Protecção Rural). Fonte: doc 10 (TAREFAS-e-rotas) §3.3–3.4 e telas em `design/screens/`.
+
+## Âmbito
+- Implementar só Gestor (G1–G9) e Operador (O1–O2).
+- Não mexer em `src/app/(cliente)/` nem em `src/app/ussd/`: reservados para o Victor.
+
+## Rotas
+| Rota | Tela | Perfil |
+|---|---|---|
+| `/entrar` | G1 Login comum, redirecciona por perfil | público |
+| `/gestor/entrar` | redirecciona para `/entrar` | — |
+| `/gestor` | G2 Painel | G |
+| `/gestor/produto` | G3 Produto e versões | G |
+| `/gestor/carteira` · `/[id]` | G4 lista + painel lateral · página | G |
+| `/gestor/sinistros` · `/[id]` | G5 lista + painel lateral · página | G |
+| `/gestor/pagamentos` | G6 | G |
+| `/gestor/fontes` | G7 | G |
+| `/gestor/auditoria` | G8 | G |
+| `/gestor/demo` | G9 (esconder com `NEXT_PUBLIC_DEMO_MODE=false`) | G |
+| `/operador` | O1 Fila de excepções | O |
+| `/operador/casos/[id]` | O2 Caso e decisão | O |
+| `/operador/sinistros` · `/[id]` | G5 em modo leitura | O |
+
+## Pastas
+```
+src/app/(auth)/            layout do login (sem sidebar) + /entrar
+src/app/gestor/(portal)/   layout com AppShell role="G" + páginas G2–G9
+src/app/operador/(portal)/ layout com AppShell role="O" + O1, O2, sinistros
+src/components/ui/         primitivos (estilo shadcn): Button, Badge, Card, Input, Select, Textarea, Field, Alert, Table, Dialog
+src/components/shared/     AppShell, Sidebar, DemoBand, PageHeader, StatCard, StatusBadge, RuleTag, HashText, Pagination
+src/features/<módulo>/     componentes de cada tela (criar ao implementar a tela)
+src/lib/api/               cliente openapi-fetch, query keys, hooks TanStack Query
+src/lib/format.ts          Kz, mm, datas em hora de Angola
+src/stores/                Zustand: session, demo-clock
+src/types/                 tipos do contrato (manuais até 16/11)
+src/mocks/                 MSW: constants, data, handlers, browser
+design/screens/            telas de referência (.dc.html)
+design/screenshots/        capturas PNG das telas
+```
+
+## Fluxo de um pedido
+Tela → hook em `@/lib/api` → `api` (openapi-fetch) → `/api/v1/...` → MSW (dev) ou API NestJS.
+
+## Protecção de rotas
+- `src/middleware.ts` lê o cookie `pr_role` e bloqueia o perfil errado.
+- `AppShell` renova a sessão em cada navegação e manda para `/entrar` após 30 min sem actividade.
+- A API valida sempre também; o frontend só esconde.
+
+## Partilha de componentes entre telas
+- Carteira e sinistros: um único componente de detalhe, usado no painel lateral da lista e na página `/[id]`.
+- Operador reutiliza `features/claims` com `readOnly`.
+- RN-54 (limite de carteira): modal a partir do alerta do G2. Não há tela nova.

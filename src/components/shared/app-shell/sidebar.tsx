@@ -1,0 +1,90 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { Info, LogOut } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import type { Me } from "@/types";
+import { useSession } from "@/stores/session";
+import { cn } from "@/lib/utils";
+import { BrandMark } from "../brand";
+import { NAV_BY_ROLE, isActive } from "./nav";
+
+const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join("");
+}
+
+/** Menu lateral 220–248 px: marca, navegação por perfil, cartão do utilizador com Sair. */
+export function Sidebar({ user }: { user: Me & { role: "G" | "O" } }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const qc = useQueryClient();
+  const clear = useSession((s) => s.clear);
+  const items = NAV_BY_ROLE[user.role].filter((i) => DEMO_MODE || !i.demoOnly);
+  const root = user.role === "G" ? "/gestor" : "/operador";
+
+  const logout = () => {
+    clear();
+    qc.clear();
+    router.replace("/entrar");
+  };
+
+  return (
+    <aside className="flex min-w-[220px] max-w-[248px] flex-[1_1_232px] flex-col gap-1.5 border-r border-border bg-surface px-3.5 py-5">
+      <div className="px-1.5 pb-[18px]">
+        <BrandMark />
+      </div>
+
+      <nav aria-label={user.role === "G" ? "Menu do Gestor" : "Menu do Operador"} className="flex flex-col gap-0.5">
+        {items.map(({ href, label, icon: Icon }) => {
+          const active = isActive(pathname, href, root);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex h-10 items-center gap-2.5 rounded-nav px-3 text-sm no-underline",
+                active
+                  ? "bg-primary-tint font-bold text-primary hover:text-primary"
+                  : "font-medium text-text-nav hover:bg-surface-muted hover:text-text-nav",
+              )}
+            >
+              <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+              <span>{label}</span>
+            </Link>
+          );
+        })}
+        {user.role === "O" ? (
+          <div className="mt-2 flex gap-1.5 rounded-nav bg-bg px-3 py-2.5 text-caption leading-[1.4] text-text-2">
+            <Info className="mt-px size-3.5 shrink-0" aria-hidden />
+            <span>O Operador não vê nem altera as regras do produto.</span>
+          </div>
+        ) : null}
+      </nav>
+
+      <div className="mt-auto flex items-center gap-2.5 border-t border-border-subtle px-1.5 pt-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-small font-bold text-white">
+          {initials(user.name)}
+        </span>
+        <div className="min-w-0 flex-1 leading-tight">
+          <div className="truncate text-sm font-semibold">{user.name}</div>
+          <div className="text-caption text-text-2">{user.title}</div>
+        </div>
+        <button
+          type="button"
+          onClick={logout}
+          aria-label="Sair"
+          className="flex size-10 items-center justify-center rounded-nav text-text-2 hover:bg-primary-tint"
+        >
+          <LogOut className="size-[18px]" aria-hidden />
+        </button>
+      </div>
+    </aside>
+  );
+}

@@ -1,0 +1,106 @@
+"use client";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { AuditEntity, ClaimStatus, Municipio, PaymentStatus, PolicyStatus } from "@/types";
+import { api, unwrap } from "../client";
+import { qk } from "../query-keys";
+
+/* G2 Painel */
+export const useDashboard = () =>
+  useQuery({ queryKey: qk.dashboard, queryFn: () => unwrap(api.GET("/admin/dashboard")) });
+
+/* G3 Produto */
+export const useProducts = () =>
+  useQuery({ queryKey: qk.products.all, queryFn: () => unwrap(api.GET("/admin/products")) });
+
+export const useProduct = (id: string) =>
+  useQuery({
+    queryKey: qk.products.one(id),
+    queryFn: () => unwrap(api.GET("/admin/products/{id}", { params: { path: { id } } })),
+  });
+
+export function usePublishVersion(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: string) =>
+      unwrap(api.POST("/admin/products/{id}/versions/{v}/publish", { params: { path: { id, v } } })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.products.all }),
+  });
+}
+
+/* G4 Carteira */
+export type PolicyFilters = { status?: PolicyStatus; municipio?: Municipio; q?: string; page?: number };
+
+export const usePolicies = (f: PolicyFilters) =>
+  useQuery({
+    queryKey: qk.policies.list(f),
+    queryFn: () => unwrap(api.GET("/admin/policies", { params: { query: f } })),
+  });
+
+export const usePolicy = (id: string | undefined) =>
+  useQuery({
+    queryKey: qk.policies.one(id ?? ""),
+    enabled: Boolean(id),
+    queryFn: () => unwrap(api.GET("/admin/policies/{id}", { params: { path: { id: id! } } })),
+  });
+
+/* G5 Sinistros (também usado pelo Operador em modo leitura) */
+export type ClaimFilters = { status?: ClaimStatus; q?: string; page?: number };
+
+export const useClaims = (f: ClaimFilters) =>
+  useQuery({
+    queryKey: qk.claims.list(f),
+    queryFn: () => unwrap(api.GET("/admin/claims", { params: { query: f } })),
+  });
+
+export const useClaim = (id: string | undefined) =>
+  useQuery({
+    queryKey: qk.claims.one(id ?? ""),
+    enabled: Boolean(id),
+    queryFn: () => unwrap(api.GET("/admin/claims/{id}", { params: { path: { id: id! } } })),
+  });
+
+/* G6 Pagamentos */
+export const usePayments = (f: { status?: PaymentStatus } = {}) =>
+  useQuery({
+    queryKey: qk.payments.list(f),
+    queryFn: () => unwrap(api.GET("/admin/payments", { params: { query: f } })),
+  });
+
+export function useRetryPayment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      unwrap(api.POST("/admin/payments/{id}/retry", { params: { path: { id } } })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.payments.all }),
+  });
+}
+
+/* G7 Fontes */
+export const useSources = () =>
+  useQuery({ queryKey: qk.sources, queryFn: () => unwrap(api.GET("/admin/sources")) });
+
+export const useObservations = (f: { source?: string; from?: string; to?: string; pixel?: string } = {}) =>
+  useQuery({
+    queryKey: qk.observations(f),
+    queryFn: () => unwrap(api.GET("/admin/observations", { params: { query: f } })),
+  });
+
+export function useIngest() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { sourceId: string; from: string; to: string }) =>
+      unwrap(api.POST("/admin/observations/ingest", { body })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["observations"] }),
+  });
+}
+
+/* G8 Auditoria */
+export const useAudit = (f: { entity?: AuditEntity; from?: string; to?: string } = {}) =>
+  useQuery({
+    queryKey: qk.audit.list(f),
+    queryFn: () => unwrap(api.GET("/admin/audit", { params: { query: f } })),
+  });
+
+export function useVerifyAudit() {
+  return useMutation({ mutationFn: () => unwrap(api.GET("/admin/audit/verify")) });
+}
