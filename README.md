@@ -6,7 +6,7 @@ Este projecto é o `web/` do repositório `protecao-rural`. Cobre as telas do Ge
 **Dados fictícios de demonstração.** A época simulada é 2018/19.
 
 ## Stack
-Next.js 15 (App Router) · TypeScript · Tailwind v4 · componentes estilo shadcn/ui (Radix + cva) · TanStack Query + openapi-fetch · MSW (mocks, só em `npm run dev`) · Zustand (sessão e relógio demo) · Recharts · lucide-react.
+Next.js 15 (App Router) · TypeScript · Tailwind v4 · componentes estilo shadcn/ui (Radix + cva) · TanStack Query + openapi-fetch · MSW (mocks, ligados por defeito) · Zustand (sessão e relógio demo) · Recharts · lucide-react.
 
 ## Comandos
 ```
@@ -40,3 +40,6 @@ docs/               documentação
 ## Documentação
 - `CLAUDE.md`: regras e estado do projecto.
 - `docs/architecture.md` · `docs/design-system.md` · `docs/conventions.md` · `docs/data-layer.md` · `docs/decisoes.md`.
+
+## Deploy de demonstração (Vercel)
+Não há API real ainda: os mocks (MSW) estão ligados por defeito, também em produção. Basta fazer deploy, sem variáveis de ambiente. Os dados vivem no browser e voltam ao seed ao recarregar. Com a API real: `NEXT_PUBLIC_API_MOCKING=disabled` e `NEXT_PUBLIC_API_URL`.

@@ -7,7 +7,7 @@ Este projecto é o `web/` do repositório `protecao-rural` (doc 10). Âmbito act
 - Next.js 15 (App Router) + TypeScript + Tailwind v4 (tokens em `src/app/globals.css`).
 - Componentes estilo shadcn/ui (Radix + cva) em `src/components/ui`.
 - Dados: TanStack Query + openapi-fetch. Tipos manuais até ao OpenAPI v0.1 (16/11).
-- Mocks: MSW, só em `npm run dev`.
+- Mocks: MSW, ligados por defeito (também no deploy) até haver API real; `NEXT_PUBLIC_API_MOCKING=disabled` desliga.
 - Estado de UI: search params para filtros; Zustand só para sessão e relógio demo.
 - Ícones: lucide-react. Fontes locais: `@fontsource-variable` (Inter, Plus Jakarta Sans).
 
