@@ -1,11 +1,11 @@
 "use client";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { LoginResponse, Me, Role } from "@/types";
+import type { Farmer, FarmerSession, LoginResponse, Me, Role } from "@/types";
 
 /** Sessão expira após 30 min sem actividade (G1). */
 export const SESSION_IDLE_MS = 30 * 60_000;
-/** Cookie lido pelo middleware para proteger /gestor e /operador. */
+/** Cookie lido pelo middleware para proteger /gestor, /operador e as rotas do cliente. */
 export const ROLE_COOKIE = "pr_role";
 
 function writeRoleCookie(role: Role | null) {
@@ -18,8 +18,12 @@ function writeRoleCookie(role: Role | null) {
 type SessionState = {
   token: string | null;
   user: Me | null;
+  /** Só no perfil C: dados do agricultor (documento já mascarado pela API). */
+  farmer: Farmer | null;
   lastActivity: number;
   set: (r: LoginResponse) => void;
+  /** Cliente (perfil C): sessão emitida por POST /auth/otp/verify. */
+  setFarmer: (s: FarmerSession) => void;
   /** Chamar em cada navegação: renova a sessão ou termina-a se passou o limite. */
   touch: () => boolean;
   clear: () => void;
@@ -30,10 +34,15 @@ export const useSession = create<SessionState>()(
     (set, get) => ({
       token: null,
       user: null,
+      farmer: null,
       lastActivity: 0,
       set: ({ token, user }) => {
         writeRoleCookie(user.role);
-        set({ token, user, lastActivity: Date.now() });
+        set({ token, user, farmer: null, lastActivity: Date.now() });
+      },
+      setFarmer: ({ token, farmer }) => {
+        writeRoleCookie("C");
+        set({ token, user: farmerAsUser(farmer), farmer, lastActivity: Date.now() });
       },
       touch: () => {
         const { token, lastActivity, user } = get();
@@ -47,12 +56,15 @@ export const useSession = create<SessionState>()(
       },
       clear: () => {
         writeRoleCookie(null);
-        set({ token: null, user: null, lastActivity: 0 });
+        set({ token: null, user: null, farmer: null, lastActivity: 0 });
       },
     }),
     { name: "pr-session", storage: createJSONStorage(() => sessionStorage) },
   ),
 );
 
+/** O agricultor no formato `Me` partilhado (perfil C, sem email). */
+export const farmerAsUser = (f: Farmer): Me => ({ id: f.id, name: f.name, email: "", role: "C", title: "Agricultor" });
+
 /** Página inicial de cada perfil depois do login. */
-export const homeFor = (role: Role) => (role === "O" ? "/operador" : "/gestor");
+export const homeFor = (role: Role) => (role === "C" ? "/cliente" : role === "O" ? "/operador" : "/gestor");

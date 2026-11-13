@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Simulador USSD</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F8FB;font-family:Inter,system-ui,sans-serif;color:#1F3047;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+h1,h2,h3,h4,.disp{font-family:'Plus Jakarta Sans',Inter,sans-serif;margin:0;color:#1F3047}
+p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+.card{background:#FFFFFF;border:1px solid #D5DEE8;border-radius:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;font-family:Inter,sans-serif;font-weight:600;font-size:16px;border:1px solid transparent;text-decoration:none;cursor:pointer;line-height:1}
+.btn-sm{min-height:40px;font-size:14px;padding:0 14px}
+.btn-p{background:#003573;color:#FFFFFF}
+.btn-p:hover{background:#002A5C}
+.btn-s{background:#FFFFFF;color:#003573;border-color:#003573}
+.btn-s:hover{background:#DBE7F6}
+.btn-t{background:transparent;color:#003573}
+.btn-t:hover{background:#DBE7F6}
+.btn-d{background:#B42318;color:#FFFFFF}
+.btn-x{background:#E6EBF1;color:#7A8594;cursor:not-allowed}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid #1D63C7;outline-offset:2px}
+.badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-ok{background:#E3FAE5;color:#12803C}
+.b-warn{background:#FEF3E2;color:#B54708}
+.b-err{background:#FDECEA;color:#B42318}
+.b-info{background:#E8F1FC;color:#1D63C7}
+.b-neu{background:#DBE7F6;color:#003573}
+.b-gray{background:#EEF2F6;color:#5B6676}
+.label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#5B6676}
+.muted{color:#5B6676}
+.fl{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:#1F3047}
+.help{font-size:13px;color:#5B6676;margin-top:6px}
+.input{width:100%;height:48px;border:1px solid #7A8594;border-radius:10px;padding:0 14px;font-family:Inter,sans-serif;font-size:16px;color:#1F3047;background:#FFFFFF}
+.input-err{border:2px solid #B42318}
+.err{font-size:13px;color:#B42318;margin-top:6px;display:flex;gap:6px;align-items:flex-start}
+.alert{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;font-size:14px;line-height:1.45}
+.a-info{background:#E8F1FC;color:#173E7A}
+.a-warn{background:#FEF3E2;color:#7A2E05}
+.a-err{background:#FDECEA;color:#7A1A12}
+.a-ok{background:#E3FAE5;color:#0B5A2A}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#5B6676;padding:10px 16px;border-bottom:1px solid #D5DEE8;background:#F8FAFC}
+.tbl td{padding:12px 16px;border-bottom:1px solid #EDF1F5;vertical-align:middle}
+.tbl tr:hover td{background:#F8FAFC}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.demo-band{background:repeating-linear-gradient(135deg,#FEF3E2 0 12px,#FDE7C7 12px 24px);color:#7A2E05;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;height:28px}
+a{color:#1D63C7}
+a:hover{color:#003573}
+</style>
+</helmet>
+<div style="min-height:100%;background:#F3F8FB;padding:32px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;justify-content:center">
+<section style="flex:0 1 360px;display:flex;flex-direction:column;gap:14px" aria-label="Telefone simulado">
+  <div style="background:#1F3047;border-radius:36px;padding:22px 18px 26px;display:flex;flex-direction:column;gap:16px;box-shadow:0 24px 48px rgba(0,30,70,.18)">
+    <div style="background:#CFE3C8;border-radius:10px;height:250px;padding:14px;display:flex;flex-direction:column;font-family:ui-monospace,Menlo,monospace;font-size:15px;line-height:1.35;color:#10220F" aria-live="polite">
+      <div style="display:flex;justify-content:space-between;font-size:11px;opacity:.8"><span>Unitel</span><span class="num">Sessao {{timer}}s</span></div>
+      <div style="flex:1;white-space:pre-line;margin-top:8px">{{screen}}</div>
+      <div style="border-top:1px solid #9BB894;padding-top:6px;display:flex;justify-content:space-between"><span>&gt; {{typed}}</span><span style="font-size:11px">{{mode}}</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+      <sc-for list="{{keys}}" as="k" hint-placeholder-count="12"><button type="button" onClick="{{k.press}}" aria-label="Tecla {{k.k}}" style="height:52px;border-radius:14px;border:0;background:#33465F;color:#FFFFFF;font-size:22px;font-weight:600;font-family:Inter,sans-serif;cursor:pointer">{{k.k}}</button></sc-for>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <button type="button" onClick="{{cancel}}" style="height:52px;border-radius:14px;border:0;background:#B42318;color:#FFFFFF;font-weight:700;font-family:Inter,sans-serif;font-size:15px;cursor:pointer">Cancelar</button>
+      <button type="button" onClick="{{send}}" style="height:52px;border-radius:14px;border:0;background:#00C800;color:#002A5C;font-weight:800;font-family:Inter,sans-serif;font-size:15px;cursor:pointer">{{sendLabel}}</button>
+    </div>
+  </div>
+  <p class="muted" style="font-size:13px;text-align:center">Marque <strong class="num">*123#</strong> e prima Ligar. Código e nome do serviço ilustrativos.</p>
+</section>
+<section style="flex:1 1 420px;max-width:560px;display:flex;flex-direction:column;gap:16px">
+  <div><span class="label">Canal USSD / SMS · simulador</span><h1 style="font-size:28px;font-weight:800;margin-top:6px">Para quem não tem smartphone</h1><p class="muted" style="font-size:15px;line-height:1.55;margin-top:8px">O mesmo seguro, pela mesma API, num telefone simples. Cada ecrã cabe em 160 caracteres, sem acentos; a sessão expira em 180 segundos.</p></div>
+  <section class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px" aria-label="Caixa de SMS simulada">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:16px;font-weight:700;display:flex;gap:8px;align-items:center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#003573" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg> SMS recebidos · +244 923 456 123</h2><span class="badge b-warn">Simulado</span></div>
+    <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px">
+      <sc-for list="{{sms}}" as="s" hint-placeholder-count="3"><li style="padding:12px 14px;border-radius:12px;background:#F3F8FB;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.45"><div class="muted" style="font-family:Inter,sans-serif;font-size:11px;margin-bottom:4px">{{s.t}}</div>{{s.m}}</li></sc-for>
+    </ul>
+  </section>
+  <section class="card" style="padding:18px;display:flex;flex-direction:column;gap:8px"><h2 style="font-size:16px;font-weight:700">Árvore do menu</h2>
+    <pre class="mono" style="margin:0;white-space:pre-wrap;line-height:1.6;color:#1F3047">*123#  Menu principal
+ 1  Simular   → capital → prémio e parte a pagar
+ 2  Aderir    → confirmar → pagar → SMS com apólice
+ 3  Minha apólice → estado, limite, chuva até hoje
+ 4  Pagamentos → estado da indemnização
+ 0  Sair</pre></section>
+</section></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1280, "height": 860}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { path: null, typed: '*123#', sms: [{ t: '20/10/2026 14:31', m: 'NOSSA RURAL: Apolice NS-PAR-2026-000123 emitida. Capital 100 000 Kz. Recebe se chover menos de 310 mm (Dez-Mar).' }] }; }
+  screens() {
+    return {
+      '': 'CON NOSSA RURAL - Seguro de Seca\n1. Simular\n2. Aderir\n3. Minha apolice\n4. Pagamentos\n0. Sair',
+      '1': 'CON Capital a segurar:\n1. 50 000 Kz\n2. 100 000 Kz',
+      '1*1': 'END Premio 6 450 Kz. Paga 2 580 Kz (patrocinador paga o resto). Recebe se chover menos de 310 mm (Dez-Mar).',
+      '1*2': 'END Premio 12 900 Kz. Paga 5 160 Kz (patrocinador paga o resto). Recebe se chover menos de 310 mm (Dez-Mar).',
+      '2': 'CON Lavra: Ombadja. Capital 100 000 Kz. Pagar 5 160 Kz?\n1. Sim\n2. Nao',
+      '2*1': 'END Pagamento enviado. Vai receber SMS com o n.o da apolice.',
+      '2*2': 'END Adesao cancelada. Nada foi pago.',
+      '3': 'END Apolice NS-PAR-2026-000123 ACTIVA. Chuva desde 1/12: 142 mm (normal 168). Limite 310 mm.',
+      '4': 'END Indemnizacao 38 880 Kz CONFIRMADA. Ref. P-77812.',
+      '0': 'END Obrigado. NOSSA Seguros.'
+    };
+  }
+  renderVals() {
+    const s = this.state, sc = this.screens();
+    const active = s.path !== null;
+    let screen = active ? (sc[s.path] || 'END Opcao invalida. Marque *123# de novo.') : 'Marque *123#\ne prima Ligar.';
+    const ended = screen.startsWith('END');
+    const keys = ['1','2','3','4','5','6','7','8','9','*','0','#'].map((k) => ({ k, press: () => this.setState({ typed: (ended ? '' : s.typed) + k }) }));
+    const send = () => {
+      if (!active || ended) { if (s.typed.replace(/\s/g,'') === '*123#') this.setState({ path: '', typed: '' }); else this.setState({ path: null, typed: '' }); return; }
+      const np = s.path === '' ? s.typed : s.path + '*' + s.typed;
+      const sms = s.sms.slice();
+      if (np === '2*1') sms.unshift({ t: 'agora', m: 'NOSSA RURAL: Pagamento de 5 160 Kz recebido. Apolice NS-PAR-2026-000124 ACTIVA. Cobertura 1/12 a 31/3.' });
+      this.setState({ path: np, typed: '', sms });
+    };
+    return { screen, typed: s.typed, mode: active ? (ended ? 'END' : 'CON') : 'pronto', timer: active && !ended ? 180 : 0, keys, sms: s.sms,
+      sendLabel: active && !ended ? 'Enviar' : 'Ligar',
+      send, cancel: () => this.setState({ path: null, typed: '' }) };
+  }
+}
+</script>
+</body>
+</html>

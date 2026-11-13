@@ -2,6 +2,7 @@ import { http, HttpResponse, delay } from "msw";
 import type { ApiError, DecisionRequest, FailureKind, LoginRequest, Page, ProductParams } from "@/types";
 import { API_BASE } from "@/lib/api/config";
 import * as db from "./data";
+import { clienteHandlers } from "./handlers-cliente";
 
 const url = (path: string) => `${API_BASE}${path}`;
 const err = (status: number, body: ApiError) => HttpResponse.json(body, { status });
@@ -185,4 +186,7 @@ export const handlers = [
     await delay(300);
     return HttpResponse.json({ ok: true, clock: db.resetDemo() });
   }),
+
+  /* Cliente (agricultor), USSD e SMS: src/mocks/handlers-cliente.ts */
+  ...clienteHandlers,
 ];

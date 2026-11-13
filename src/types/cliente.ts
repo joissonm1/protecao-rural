@@ -1,0 +1,302 @@
+/**
+ * Contrato do CLIENTE (agricultor), canal USSD e SMS simulados. Tipos MANUAIS até ao OpenAPI v0.1.
+ * Fonte: skill protecao-rural-design §6 (C1–C8, USSD) e regras RN do doc 02.
+ * Usado pela web (`src/app/(cliente)`, `src/app/ussd`) e pela app Expo (`mobile/`).
+ * Regras: dinheiro em Kz inteiros (RN-57); datas ISO em UTC; erros no formato ApiError { code, message, rule }.
+ * Este ficheiro não pode importar nada de Next, React, MSW ou DOM (a app Expo também o lê).
+ */
+import type { ApiError, IsoDate, Kz, Mm, Municipio, PolicyStatus, ClaimStatus, PaymentStatus, RuleCode } from "./api";
+
+/**
+ * Erro da API do cliente: ApiError com campos extra opcionais.
+ * `policyId` em APOLICE_DUPLICADA (RN-05); `attemptsLeft` em CODIGO_ERRADO (RN-01);
+ * `retryInSec` em REENVIO_CEDO e OTP_BLOQUEADO.
+ */
+export interface ClientApiError extends ApiError {
+  policyId?: string;
+  attemptsLeft?: number;
+  retryInSec?: number;
+}
+
+/* ---------- C1 · Registo e OTP (RN-01) ---------- */
+
+export interface RegisterRequest {
+  name: string;
+  /** Só os 9 algarismos depois de +244 (ex.: "923456123"). */
+  phone: string;
+  /** N.º de documento fictício na demonstração. */
+  documentId: string;
+}
+
+export interface OtpRequest {
+  phone: string;
+}
+
+export interface OtpRequestResponse {
+  /** Pedido guardado para a verificação. Nunca devolve o código. */
+  requestId: string;
+  expiresAt: IsoDate;
+  /** Segundos até poder pedir outro código. */
+  resendInSec: number;
+  /** Tentativas restantes antes de bloquear (RN-01). */
+  attemptsLeft: number;
+}
+
+export interface OtpVerifyRequest {
+  requestId: string;
+  code: string;
+}
+
+export interface Farmer {
+  id: string;
+  name: string;
+  phone: string;
+  /** Mostrar sempre mascarado (ex.: "•••••••••CU000"). */
+  documentMasked: string;
+  createdAt: IsoDate;
+}
+
+export interface FarmerSession {
+  token: string;
+  expiresAt: IsoDate;
+  farmer: Farmer;
+}
+
+/* ---------- C2 · Lavra (RN-02, RN-06) ---------- */
+
+export interface FarmInput {
+  lat: number;
+  lon: number;
+  areaHa: number;
+  /** v0.2: só massango (RN-03). */
+  crop: "MASSANGO";
+}
+
+export interface Farm extends FarmInput {
+  id: string;
+  municipio: Municipio;
+  /** Píxel CHIRPS da lavra (ex.: "AGO-CUN-1187"). */
+  pixel: string;
+  createdAt: IsoDate;
+}
+
+/** Polígonos da região coberta, para desenhar no mapa (ILUSTRATIVOS no mock). */
+export interface CoverageRegion {
+  municipio: Municipio;
+  /** [lat, lon][] */
+  polygon: [number, number][];
+}
+
+/* ---------- C3 · Simulação (RN-10 a RN-13) ---------- */
+
+export interface ActiveProduct {
+  id: string;
+  version: string;
+  crop: "MASSANGO";
+  /** Opções de capital (cartões de rádio no C3). */
+  capitalOptions: Kz[];
+  triggerMm: Mm;
+  exitMm: Mm;
+  curve: "LINEAR" | "ESCALOES";
+  curveSteps: number;
+  ratePct: number;
+  subsidyPct: number;
+  windowStart: IsoDate;
+  windowEnd: IsoDate;
+  subscriptionOpen: IsoDate;
+  subscriptionClose: IsoDate;
+  primarySource: string;
+  confirmationSource: string;
+  /** "Em 8 dos últimos 44 anos este seguro teria pago". */
+  history: { paidYears: number; totalYears: number; seasons: { season: string; rainMm: Mm; wouldPay: boolean }[] };
+  /** Indica valores de demonstração (mostrar "Valores de demonstração"). */
+  demo: boolean;
+}
+
+export interface QuoteRequest {
+  farmId: string;
+  capital: Kz;
+}
+
+export interface PayoutRow {
+  rainMm: Mm;
+  /** "310 mm ou mais", "185 mm ou menos" ou só "250 mm". */
+  label: string;
+  payout: Kz;
+}
+
+export interface Quote {
+  id: string;
+  farmId: string;
+  productVersion: string;
+  capital: Kz;
+  premium: { total: Kz; farmer: Kz; sponsor: Kz; sponsorName: string };
+  triggerMm: Mm;
+  exitMm: Mm;
+  table: PayoutRow[];
+  history: ActiveProduct["history"];
+  /** Válida 7 dias e nunca depois do fim da janela de subscrição (RN-13). */
+  validUntil: IsoDate;
+  createdAt: IsoDate;
+}
+
+/* ---------- C4 · Adesão e pagamento do prémio (RN-20 a RN-25) ---------- */
+
+export interface Terms {
+  version: string;
+  /** Secções em linguagem simples: o que paga, quando, como se mede, quando não paga, risco de base. */
+  sections: { id: string; title: string; body: string }[];
+}
+
+export interface AcceptQuoteRequest {
+  termsVersion: string;
+}
+
+export interface PremiumPaymentRequest {
+  method: "UNITEL_MONEY";
+  /** Carteira móvel a debitar (9 algarismos). */
+  walletPhone: string;
+}
+
+export interface PremiumPayment {
+  policyId: string;
+  status: "CONFIRMADO" | "FALHADO" | "PENDENTE";
+  amount: Kz;
+  reference: string | null;
+  failureReason?: string;
+}
+
+/* ---------- C5 · Apólice ---------- */
+
+export interface ClientPolicy {
+  id: string; // "NS-PAR-2018-000123"
+  status: PolicyStatus;
+  productVersion: string;
+  capital: Kz;
+  premium: { total: Kz; farmer: Kz; farmerPaid: boolean; sponsor: Kz; sponsorPaid: boolean };
+  farm: Farm;
+  windowStart: IsoDate;
+  windowEnd: IsoDate;
+  triggerMm: Mm;
+  exitMm: Mm;
+  primarySource: string;
+  confirmationSource: string;
+  issuedAt: IsoDate | null;
+  /** Aceitação registada: quem, quando, que versão do texto (RN-20). */
+  acceptance: { at: IsoDate; termsVersion: string } | null;
+  /** Linha temporal: apólice → monitorização → avaliação → pagamento. */
+  timeline: { step: "APOLICE" | "MONITORIZACAO" | "AVALIACAO" | "PAGAMENTO"; state: "FEITO" | "ACTUAL" | "POR_FAZER"; at?: IsoDate; label: string }[];
+}
+
+/* ---------- C6 · Chuva (indicador, RN-30 a RN-37) ---------- */
+
+export interface RainDekad {
+  /** Início da década (dias 1–10, 11–20, 21–fim). */
+  start: IsoDate;
+  label: string; // "1.ª Dez"
+  rainMm: Mm | null;
+  normalMm: Mm;
+}
+
+export interface RainIndex {
+  policyId: string;
+  accumulatedMm: Mm;
+  normalToDateMm: Mm;
+  triggerMm: Mm;
+  exitMm: Mm;
+  dekads: RainDekad[];
+  source: string;
+  confirmationSource: string;
+  updatedAt: IsoDate;
+  /** ANTES_DA_EPOCA | DURANTE | AVALIADA. Durante a época nunca dizer "vai receber". */
+  phase: "ANTES_DA_EPOCA" | "DURANTE" | "AVALIADA";
+  /** Dados em confirmação (conflito de fontes ou atraso). */
+  pendingConfirmation: { reason: "CONFLITO_FONTES" | "DADOS_ATRASADOS"; answerBy: IsoDate } | null;
+  simulated: boolean;
+}
+
+/* ---------- C7 · Avisos e indemnização ---------- */
+
+export type NotificationKind = "APOLICE_EMITIDA" | "MONITORIZACAO" | "ALERTA_CHUVA" | "RESULTADO" | "PAGAMENTO" | "DADOS_EM_CONFIRMACAO" | "RECLAMACAO";
+
+export interface ClientNotification {
+  id: string;
+  kind: NotificationKind;
+  /** Título do cartão no C7 (ex.: "Resultado da época"). */
+  title: string;
+  text: string;
+  at: IsoDate;
+  read: boolean;
+  policyId?: string;
+}
+
+export interface ClientClaim {
+  id: string;
+  policyId: string;
+  status: ClaimStatus;
+  rainMm: Mm | null;
+  amount: Kz | null;
+  rule: RuleCode;
+  payment: { id: string; status: PaymentStatus; reference: string | null; at: IsoDate | null } | null;
+}
+
+/* ---------- C8 · Reclamação (RN-84) ---------- */
+
+export type ComplaintReason = "PERDI_COLHEITA" | "RECEBI_MENOS" | "OUTRO";
+
+export interface ComplaintRequest {
+  policyId: string;
+  /** Opção "O que aconteceu?" do C8. */
+  reason?: ComplaintReason;
+  text: string;
+}
+
+export interface Complaint {
+  id: string;
+  policyId: string;
+  status: "EM_ANALISE" | "RESPONDIDA";
+  createdAt: IsoDate;
+  answerBy: IsoDate;
+}
+
+/* ---------- Canal USSD e SMS simulados ---------- */
+
+/** Convenção dos agregadores USSD: `text` acumula as escolhas separadas por "*". */
+export interface UssdRequest {
+  sessionId: string;
+  phoneNumber: string;
+  serviceCode: string; // "*123#" (ilustrativo)
+  text: string;
+}
+
+/** Resposta em texto: começa por "CON " (continua) ou "END " (termina). ≤ 160 caracteres, sem acentos. */
+export type UssdResponse = string;
+
+export interface SmsMessage {
+  id: string;
+  to: string;
+  text: string;
+  at: IsoDate;
+  /** Sempre true: SMS simulado (RN-37). */
+  simulated: true;
+}
+
+/* ---------- Relógio da demonstração do cliente (só mock) ---------- */
+
+export type ClientDemoPhase = "ADESAO" | "EPOCA" | "RESULTADO";
+
+export interface ClientDemoClock {
+  phase: ClientDemoPhase;
+  now: IsoDate;
+}
+
+/** POST /demo/client-clock: muda de fase (data fixa da fase) ou fixa uma data (a fase deriva dela). */
+export interface ClientDemoClockRequest {
+  phase?: ClientDemoPhase;
+  date?: IsoDate;
+}
+
+/** POST /notifications/read: sem `ids` marca todas como lidas. */
+export interface NotificationsReadRequest {
+  ids?: string[];
+}

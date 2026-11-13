@@ -1,9 +1,10 @@
 /**
  * MANUAL e temporário: imita o formato que `openapi-typescript` gera.
  * Substituir por `npm run api:types` quando a API publicar /openapi.json.
- * Só as rotas usadas pelo Gestor e pelo Operador (doc 10 §2.1, §2.3–2.5).
+ * Rotas do Gestor e do Operador (doc 10 §2.1, §2.3–2.5) e do cliente, USSD e SMS (docs/victor/plano.md).
  */
 import type * as T from "@/types/api";
+import type * as C from "@/types/cliente";
 
 type Json<B> = { content: { "application/json": B } };
 type Ok<B> = { 200: Json<B>; default: Json<T.ApiError> };
@@ -17,6 +18,14 @@ type Op<R, Q = never, P = never, B = never> = {
 type Get<R, Q = never, P = never> = { get: Op<R, Q, P> };
 type Post<R, B = never, P = never> = { post: Op<R, never, P, B> };
 type Put<R, B = never, P = never> = { put: Op<R, never, P, B> };
+/** Rota com resposta em texto (USSD: "CON …" / "END …"). Chamar com `parseAs: "text"`. */
+type PostText<B> = {
+  post: {
+    parameters: Params<never, never>;
+    requestBody: Json<B>;
+    responses: { 200: { content: { "text/plain": string } }; default: Json<T.ApiError> };
+  };
+};
 
 export interface paths {
   "/auth/login": Post<T.LoginResponse, T.LoginRequest>;
@@ -54,4 +63,31 @@ export interface paths {
   "/demo/replay/status": Get<T.ReplayStatus>;
   "/demo/failures": Post<{ caseId: string }, { kind: T.FailureKind }>;
   "/demo/reset": Post<{ ok: true; clock: T.DemoClock }>;
+
+  /* Cliente (agricultor) · C1–C8. Erros: C.ClientApiError. */
+  "/auth/register": Post<C.Farmer, C.RegisterRequest>;
+  "/auth/otp/request": Post<C.OtpRequestResponse, C.OtpRequest>;
+  "/auth/otp/verify": Post<C.FarmerSession, C.OtpVerifyRequest>;
+  "/farms/regions": Get<C.CoverageRegion[]>;
+  "/farms": Get<C.Farm[]> & Post<C.Farm, C.FarmInput>;
+  "/products/active": Get<C.ActiveProduct>;
+  "/quotes": Post<C.Quote, C.QuoteRequest>;
+  "/quotes/{id}": Get<C.Quote, never, { id: string }>;
+  "/terms/current": Get<C.Terms>;
+  "/quotes/{id}/accept": Post<C.ClientPolicy, C.AcceptQuoteRequest, { id: string }>;
+  "/policies/{id}/premium-payment": Post<C.PremiumPayment, C.PremiumPaymentRequest, { id: string }>;
+  "/policies": Get<C.ClientPolicy[]>;
+  "/policies/{id}": Get<C.ClientPolicy, never, { id: string }>;
+  "/policies/{id}/index": Get<C.RainIndex, never, { id: string }>;
+  "/policies/{id}/claims": Get<C.ClientClaim[], never, { id: string }>;
+  "/notifications": Get<C.ClientNotification[]>;
+  "/notifications/read": Post<{ updated: number; unread: number }, C.NotificationsReadRequest>;
+  "/complaints": Post<C.Complaint, C.ComplaintRequest>;
+
+  /* Canal USSD e SMS simulados */
+  "/ussd/session": PostText<C.UssdRequest>;
+  /** Só mock: caixa de SMS simulada do telefone (o OTP só aparece aqui). */
+  "/sms/inbox": Get<C.SmsMessage[], { phone: string }>;
+  /** Só mock: relógio da demonstração do cliente (3 fases). */
+  "/demo/client-clock": Get<C.ClientDemoClock> & Post<C.ClientDemoClock, C.ClientDemoClockRequest>;
 }

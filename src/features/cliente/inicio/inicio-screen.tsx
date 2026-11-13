@@ -1,0 +1,131 @@
+"use client";
+import { useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useActiveProduct, useFarms, usePolicyClaims, useRainIndex } from "@/lib/api";
+import { formatKz } from "@/lib/format";
+import { useSession } from "@/stores/session";
+import type { ClientPolicy } from "@/types";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { ErrorAlert, PayoutTable, PolicyAside, RainSummary, dayMonthLong, firstName, greeting, monthName, payoutRows, rowFor, useMainPolicy } from "../shared";
+
+/** Decisão ou "ainda não há decisão" (nunca "vai receber" antes da avaliação). */
+function Outcome({ policy }: { policy: ClientPolicy }) {
+  const idx = useRainIndex(policy.id);
+  const claims = usePolicyClaims(policy.id);
+  const c = claims.data?.[0];
+  if (!idx.data) return null;
+  if (idx.data.phase === "AVALIADA" && c && c.rainMm !== null) {
+    return c.amount ? (
+      <Alert tone="ok">
+        Choveu {Math.round(c.rainMm)} mm, abaixo do limite. Vai receber {formatKz(c.amount)}.{" "}
+        <Link href="/notificacoes" className="font-semibold">
+          Ver os avisos
+        </Link>
+      </Alert>
+    ) : (
+      <Alert tone="info">Choveu {Math.round(c.rainMm)} mm, acima do limite. Não há pagamento.</Alert>
+    );
+  }
+  return (
+    <Alert tone="info">
+      Ainda não há decisão: o resultado sai depois de {dayMonthLong(policy.windowEnd)}. Se no fim chover menos de {policy.triggerMm} mm,
+      recebe dinheiro.
+    </Alert>
+  );
+}
+
+/** Início do cliente (C-Web-Desktop): saudação, chuva, "Quanto pode receber", apólice ao lado e "Quando não recebe". */
+export function InicioScreen() {
+  const router = useRouter();
+  const farmer = useSession((s) => s.farmer);
+  const farms = useFarms();
+  const product = useActiveProduct();
+  const { policy, isLoading, error } = useMainPolicy();
+
+  useEffect(() => {
+    if (farms.data && farms.data.length === 0) router.replace("/lavra");
+  }, [farms.data, router]);
+
+  const hello = `${greeting()}, ${farmer ? firstName(farmer.name) : ""}`;
+
+  if (!isLoading && !policy) {
+    return (
+      <div className="mx-auto flex w-full max-w-[560px] flex-col gap-5 px-4 pt-8 pb-28 md:px-6">
+        <p className="text-text-2">{hello}</p>
+        <h1 className="text-[28px] leading-tight font-extrabold md:text-[32px]">Proteja o seu massango contra a seca</h1>
+        {product.data ? (
+          <p className="text-base leading-normal">
+            Este seguro protege o seu massango contra a falta de chuva. Medimos a chuva na sua zona com satélite e confirmamos com outra
+            fonte. Se de {monthName(product.data.windowStart)} a {monthName(product.data.windowEnd)} chover
+            menos de {product.data.triggerMm} mm, recebe dinheiro. Quanto menos chover, mais recebe. Não precisa de chamar ninguém: o pagamento
+            chega ao seu telemóvel.
+          </p>
+        ) : null}
+        <ErrorAlert error={error} />
+        <Button asChild className="w-full">
+          <Link href="/simular">Simular o seguro</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  const rows = policy && product.data ? payoutRows(policy.capital, product.data) : [];
+  return (
+    <div className="mx-auto flex w-full max-w-[1200px] flex-wrap gap-6 px-4 pt-6 pb-28 md:px-6 md:pt-8 md:pb-12">
+      <div className="flex min-w-0 flex-[2_1_560px] flex-col gap-5">
+        <div>
+          <p className="text-text-2">{hello}</p>
+          <h1 className="mt-1 text-[28px] leading-tight font-extrabold md:text-[32px]">
+            {policy?.status === "PENDENTE_PAGAMENTO" ? "Falta pagar o prémio" : "O seu massango está protegido"}
+          </h1>
+        </div>
+        <ErrorAlert error={error} />
+        {policy && policy.status === "ACTIVA" ? (
+          <section aria-label="Chuva na sua zona" className="flex flex-col gap-4 rounded-card border border-border bg-surface p-5 md:p-6">
+            <RainSummary policy={policy} large />
+            <Outcome policy={policy} />
+          </section>
+        ) : policy ? (
+          <Alert tone="warn">
+            <p>A apólice só é emitida depois do pagamento.</p>
+            <Link href="/simular" className="mt-2 inline-flex min-h-12 items-center font-semibold">
+              Pagar o prémio
+            </Link>
+          </Alert>
+        ) : (
+          <div className="h-48 animate-pulse rounded-card bg-primary-tint" />
+        )}
+        {rows.length ? (
+          <section aria-label="Se a época acabasse assim" className="flex flex-col gap-3 rounded-card border border-border bg-surface p-5 md:p-6">
+            <h2 className="text-[20px] font-bold">Quanto pode receber</h2>
+            <PayoutTableWithRain policy={policy!} rows={rows} />
+          </section>
+        ) : null}
+      </div>
+      <aside className="flex flex-[1_1_320px] flex-col gap-4">
+        {policy ? <PolicyAside policy={policy} /> : null}
+        {policy ? (
+          <section className="flex flex-col gap-2.5 rounded-card border border-border bg-surface p-5">
+            <h2 className="text-base font-bold">Quando não recebe</h2>
+            <p className="text-sm leading-normal text-text-2">
+              Se chover {policy.triggerMm} mm ou mais. Pragas, doenças, cheias, roubo e gado não estão cobertos. O seguro mede a chuva da zona,
+              não a da lavra.
+            </p>
+            <Link href={`/reclamacao?apolice=${encodeURIComponent(policy.id)}`} className="inline-flex min-h-12 items-center text-sm font-semibold">
+              Perdi a colheita e não recebi
+            </Link>
+          </section>
+        ) : null}
+      </aside>
+    </div>
+  );
+}
+
+/** Destaca a linha da chuva acumulada até hoje (só depois do início da época). */
+function PayoutTableWithRain({ policy, rows }: { policy: ClientPolicy; rows: ReturnType<typeof payoutRows> }) {
+  const idx = useRainIndex(policy.id);
+  const at = idx.data && idx.data.phase !== "ANTES_DA_EPOCA" ? rowFor(rows, idx.data.accumulatedMm) : undefined;
+  return <PayoutTable rows={rows} highlight={at} rainHeader="Se no fim chover" />;
+}

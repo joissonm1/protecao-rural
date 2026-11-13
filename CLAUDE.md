@@ -46,7 +46,18 @@ Login de demonstração (palavra-passe `demo`): `marta.ngola@nossa.demo` (Gestor
 ## Estado
 - Feito: scaffold, tokens, AppShell, componentes base, tipos, mocks, camada de API, G1, G2 (com modal RN-54 e RainChart), G3, G4, G5 (lista com painel + página), G6, G7, G8, G9.
 - Por fazer: O1, O2.
+- Victor (`feat/victor`): feito o cliente web C1–C8 (+ estados e início desktop), o simulador USSD (`/ussd`) e o backend fictício do cliente. Em curso: app Expo (`mobile/`).
 - As rotas ainda sem tela mostram `PendingScreen` (temporário).
+
+## Parte do Victor (ramo `feat/victor`)
+- Cliente web C1–C8 em `src/app/(cliente)` (entrada em `/cliente/entrar`, decisão 36), simulador USSD em `/ussd`, app Expo em `mobile/`.
+- Plano e regras: `docs/victor/plano.md`. Contexto da conversa de design: `docs/victor/contexto.md`. Skill do design: `docs/skills/protecao-rural-design.md`.
+- Backend fictício único (TS puro) em `src/mocks/cliente/`: MSW na web, transporte de mock na app.
+- `mobile/` está fora do tsconfig/eslint/vitest da web; comandos próprios em `mobile/README.md`.
+
+## Grafo do projecto (graphify)
+- Antes de ler muitos ficheiros, perguntar ao grafo: `graphify query "<pergunta>"` (ou `graphify explain "<nó>"`). Relatório: `graphify-out/GRAPH_REPORT.md`.
+- Depois de mudanças grandes: `/graphify . --update`. `graphify-out/` não vai para o git.
 
 ## Docs
 - `docs/architecture.md`: ler antes de criar uma rota, um layout ou uma pasta nova.

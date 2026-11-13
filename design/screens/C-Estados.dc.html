@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Cliente · estados alternativos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F8FB;font-family:Inter,system-ui,sans-serif;color:#1F3047;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+h1,h2,h3,h4,.disp{font-family:'Plus Jakarta Sans',Inter,sans-serif;margin:0;color:#1F3047}
+p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+.card{background:#FFFFFF;border:1px solid #D5DEE8;border-radius:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;font-family:Inter,sans-serif;font-weight:600;font-size:16px;border:1px solid transparent;text-decoration:none;cursor:pointer;line-height:1}
+.btn-sm{min-height:40px;font-size:14px;padding:0 14px}
+.btn-p{background:#003573;color:#FFFFFF}
+.btn-p:hover{background:#002A5C}
+.btn-s{background:#FFFFFF;color:#003573;border-color:#003573}
+.btn-s:hover{background:#DBE7F6}
+.btn-t{background:transparent;color:#003573}
+.btn-t:hover{background:#DBE7F6}
+.btn-d{background:#B42318;color:#FFFFFF}
+.btn-x{background:#E6EBF1;color:#7A8594;cursor:not-allowed}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid #1D63C7;outline-offset:2px}
+.badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-ok{background:#E3FAE5;color:#12803C}
+.b-warn{background:#FEF3E2;color:#B54708}
+.b-err{background:#FDECEA;color:#B42318}
+.b-info{background:#E8F1FC;color:#1D63C7}
+.b-neu{background:#DBE7F6;color:#003573}
+.b-gray{background:#EEF2F6;color:#5B6676}
+.label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#5B6676}
+.muted{color:#5B6676}
+.fl{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:#1F3047}
+.help{font-size:13px;color:#5B6676;margin-top:6px}
+.input{width:100%;height:48px;border:1px solid #7A8594;border-radius:10px;padding:0 14px;font-family:Inter,sans-serif;font-size:16px;color:#1F3047;background:#FFFFFF}
+.input-err{border:2px solid #B42318}
+.err{font-size:13px;color:#B42318;margin-top:6px;display:flex;gap:6px;align-items:flex-start}
+.alert{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;font-size:14px;line-height:1.45}
+.a-info{background:#E8F1FC;color:#173E7A}
+.a-warn{background:#FEF3E2;color:#7A2E05}
+.a-err{background:#FDECEA;color:#7A1A12}
+.a-ok{background:#E3FAE5;color:#0B5A2A}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#5B6676;padding:10px 16px;border-bottom:1px solid #D5DEE8;background:#F8FAFC}
+.tbl td{padding:12px 16px;border-bottom:1px solid #EDF1F5;vertical-align:middle}
+.tbl tr:hover td{background:#F8FAFC}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.demo-band{background:repeating-linear-gradient(135deg,#FEF3E2 0 12px,#FDE7C7 12px 24px);color:#7A2E05;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;height:28px}
+a{color:#1D63C7}
+a:hover{color:#003573}
+</style>
+</helmet>
+<div style="width:1716px;padding:40px;display:grid;grid-template-columns:repeat(4,minmax(0,390px));gap:32px;background:#F3F8FB"><section style="width:390px;height:844px;background:#F3F8FB;display:flex;flex-direction:column;border:1px solid #D5DEE8;border-radius:16px;overflow:hidden" aria-label="Lavra fora da região">
+<div style="height:60px;display:flex;align-items:center;padding:0 20px;background:#FFFFFF;border-bottom:1px solid #D5DEE8"><span class="label">Lavra fora da região</span></div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;text-align:center">
+<div style="width:80px;height:80px;border-radius:50%;background:#FDECEA;color:#B42318;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg></div>
+<h2 style="font-size:22px;font-weight:800">Região ainda não coberta</h2><p class="muted" style="font-size:16px;line-height:1.5">Por agora o seguro só cobre Ombadja e Cuanhama, no Cunene. Pode guardar a lavra e avisamos quando chegar à sua zona.</p></div>
+<div style="padding:16px 24px 24px;display:flex;flex-direction:column;gap:10px"><a class="btn btn-p" href="#" style="width:100%">Mudar o ponto no mapa</a><a class="btn btn-t" href="#" style="width:100%">Avisar-me quando houver</a></div></section><section style="width:390px;height:844px;background:#F3F8FB;display:flex;flex-direction:column;border:1px solid #D5DEE8;border-radius:16px;overflow:hidden" aria-label="Código OTP errado">
+<div style="height:60px;display:flex;align-items:center;padding:0 20px;background:#FFFFFF;border-bottom:1px solid #D5DEE8"><span class="label">Código OTP errado</span></div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;text-align:center">
+<div style="width:80px;height:80px;border-radius:50%;background:#FDECEA;color:#B42318;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
+<h2 style="font-size:22px;font-weight:800">Confirme o código</h2><p class="muted" style="font-size:16px;line-height:1.5">Verifique a mensagem que recebeu por SMS.</p><div style="width:100%;text-align:left"><label class="fl" for="o2">Código</label><input id="o2" class="input input-err num" value="482 719" aria-invalid="true" aria-describedby="o2e"><p class="err" id="o2e"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span>Código errado. Tem mais 2 tentativas.</span></p></div></div>
+<div style="padding:16px 24px 24px;display:flex;flex-direction:column;gap:10px"><a class="btn btn-p" href="#" style="width:100%">Confirmar</a><a class="btn btn-t" href="#" style="width:100%">Pedir outro código</a></div></section><section style="width:390px;height:844px;background:#F3F8FB;display:flex;flex-direction:column;border:1px solid #D5DEE8;border-radius:16px;overflow:hidden" aria-label="Janela fechada">
+<div style="height:60px;display:flex;align-items:center;padding:0 20px;background:#FFFFFF;border-bottom:1px solid #D5DEE8"><span class="label">Janela fechada</span></div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;text-align:center">
+<div style="width:80px;height:80px;border-radius:50%;background:#FEF3E2;color:#B54708;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></div>
+<h2 style="font-size:22px;font-weight:800">As adesões fecharam a 31/10</h2><p class="muted" style="font-size:16px;line-height:1.5">Para ser justo com todos, só se pode aderir antes da época das chuvas. A próxima campanha abre a 15/09/2027.</p></div>
+<div style="padding:16px 24px 24px;display:flex;flex-direction:column;gap:10px"><a class="btn btn-p" href="#" style="width:100%">Avisar-me em Setembro</a></div></section><section style="width:390px;height:844px;background:#F3F8FB;display:flex;flex-direction:column;border:1px solid #D5DEE8;border-radius:16px;overflow:hidden" aria-label="Apólice duplicada">
+<div style="height:60px;display:flex;align-items:center;padding:0 20px;background:#FFFFFF;border-bottom:1px solid #D5DEE8"><span class="label">Apólice duplicada</span></div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;text-align:center">
+<div style="width:80px;height:80px;border-radius:50%;background:#E8F1FC;color:#1D63C7;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></div>
+<h2 style="font-size:22px;font-weight:800">Esta lavra já está protegida</h2><p class="muted" style="font-size:16px;line-height:1.5">Já existe a apólice NS-PAR-2026-000123 para esta lavra nesta campanha.</p></div>
+<div style="padding:16px 24px 24px;display:flex;flex-direction:column;gap:10px"><a class="btn btn-p" href="#" style="width:100%">Ver a apólice</a></div></section><section style="width:390px;height:844px;background:#F3F8FB;display:flex;flex-direction:column;border:1px solid #D5DEE8;border-radius:16px;overflow:hidden" aria-label="Simulação expirada">
+<div style="height:60px;display:flex;align-items:center;padding:0 20px;background:#FFFFFF;border-bottom:1px solid #D5DEE8"><span class="label">Simulação expirada</span></div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;text-align:center">
+<div style="width:80px;height:80px;border-radius:50%;background:#FEF3E2;color:#B54708;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></div>
+<h2 style="font-size:22px;font-weight:800">Esta simulação expirou</h2><p class="muted" style="font-size:16px;line-height:1.5">As simulações valem 7 dias. Faça uma nova: demora 1 minuto.</p></div>
+<div style="padding:16px 24px 24px;display:flex;flex-direction:column;gap:10px"><a class="btn btn-p" href="#" style="width:100%">Simular de novo</a></div></section><section style="width:390px;height:844px;background:#F3F8FB;display:flex;flex-direction:column;border:1px solid #D5DEE8;border-radius:16px;overflow:hidden" aria-label="Pagamento do prémio falhou">
+<div style="height:60px;display:flex;align-items:center;padding:0 20px;background:#FFFFFF;border-bottom:1px solid #D5DEE8"><span class="label">Pagamento do prémio falhou</span></div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;text-align:center">
+<div style="width:80px;height:80px;border-radius:50%;background:#FDECEA;color:#B42318;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></div>
+<h2 style="font-size:22px;font-weight:800">O pagamento não foi feito</h2><p class="muted" style="font-size:16px;line-height:1.5">Não foi descontado nenhum dinheiro. Verifique o saldo do Unitel Money e tente de novo. A apólice só é emitida depois do pagamento.</p></div>
+<div style="padding:16px 24px 24px;display:flex;flex-direction:column;gap:10px"><a class="btn btn-p" href="#" style="width:100%">Tentar de novo</a><a class="btn btn-t" href="#" style="width:100%">Pagar mais tarde</a></div></section><section style="width:390px;height:844px;background:#F3F8FB;display:flex;flex-direction:column;border:1px solid #D5DEE8;border-radius:16px;overflow:hidden" aria-label="Sem ligação">
+<div style="height:60px;display:flex;align-items:center;padding:0 20px;background:#FFFFFF;border-bottom:1px solid #D5DEE8"><span class="label">Sem ligação</span></div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;text-align:center">
+<div style="width:80px;height:80px;border-radius:50%;background:#EEF2F6;color:#5B6676;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"></path><path d="M8.5 16.43a5 5 0 0 1 7 0"></path><path d="M2 8.82a15 15 0 0 1 4.17-2.65"></path><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"></path><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"></path><path d="M5 13a10 10 0 0 1 5.24-2.76"></path><path d="m2 2 20 20"></path></svg></div>
+<h2 style="font-size:22px;font-weight:800">Está sem Internet</h2><p class="muted" style="font-size:16px;line-height:1.5">Mostramos os dados guardados de 10/02/2027 às 06:00. A sua apólice continua activa.</p></div>
+<div style="padding:16px 24px 24px;display:flex;flex-direction:column;gap:10px"><a class="btn btn-p" href="#" style="width:100%">Tentar ligar</a><a class="btn btn-t" href="#" style="width:100%">Ver dados guardados</a></div></section><section style="width:390px;height:844px;background:#F3F8FB;display:flex;flex-direction:column;border:1px solid #D5DEE8;border-radius:16px;overflow:hidden" aria-label="Dados em confirmação">
+<div style="height:60px;display:flex;align-items:center;padding:0 20px;background:#FFFFFF;border-bottom:1px solid #D5DEE8"><span class="label">Dados em confirmação</span></div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;text-align:center">
+<div style="width:80px;height:80px;border-radius:50%;background:#E8F1FC;color:#1D63C7;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg></div>
+<h2 style="font-size:22px;font-weight:800">Estamos a confirmar os dados</h2><p class="muted" style="font-size:16px;line-height:1.5">As fontes de chuva da sua zona não concordam. Um técnico está a analisar. Resposta até 12/04/2027.</p></div>
+<div style="padding:16px 24px 24px;display:flex;flex-direction:column;gap:10px"><a class="btn btn-p" href="#" style="width:100%">Ver a minha apólice</a></div></section></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1716, "height": 1800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
