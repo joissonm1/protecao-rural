@@ -87,7 +87,15 @@ export function LoginForm() {
           Entra no Painel (Gestor) ou na Fila de excepções (Operador), conforme o perfil.
         </p>
         {DEMO_MODE ? (
-          <p className="text-small text-primary-tint">Demonstração: palavra-passe «demo» (dados fictícios).</p>
+          <div className="flex flex-col gap-0.5 text-small text-primary-tint">
+            <p>Demonstração (dados fictícios), palavra-passe «demo»:</p>
+            <p>
+              Gestor: <span className="font-semibold text-white">marta.ngola@nossa.demo</span>
+            </p>
+            <p>
+              Operador: <span className="font-semibold text-white">paulo.kiala@nossa.demo</span>
+            </p>
+          </div>
         ) : null}
       </form>
     </div>
