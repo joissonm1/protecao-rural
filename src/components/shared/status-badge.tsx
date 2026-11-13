@@ -1,4 +1,5 @@
 import {
+  Archive,
   Ban,
   CircleCheck,
   CircleDashed,
@@ -9,11 +10,19 @@ import {
   Hourglass,
   Lock,
   MessageSquareWarning,
+  Pencil,
   Send,
   type LucideIcon,
 } from "lucide-react";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
-import type { ClaimStatus, ExceptionReason, PaymentStatus, PolicyStatus, SourceStatus } from "@/types";
+import type {
+  ClaimStatus,
+  ExceptionReason,
+  PaymentStatus,
+  PolicyStatus,
+  ProductVersionStatus,
+  SourceStatus,
+} from "@/types";
 
 type Tone = NonNullable<BadgeProps["tone"]>;
 type Entry = { label: string; tone: Tone; icon: LucideIcon };
@@ -45,6 +54,12 @@ const STATUS = {
     INDISPONIVEL: { label: "Indisponível", tone: "err", icon: CircleX },
     A_PEDIR_ACESSO: { label: "A pedir acesso", tone: "gray", icon: Hourglass },
   } satisfies Record<SourceStatus, Entry>,
+  version: {
+    RASCUNHO: { label: "Rascunho", tone: "warn", icon: Pencil },
+    PUBLICADA: { label: "Em vigor", tone: "ok", icon: CircleCheck },
+    SUBSTITUIDA: { label: "Arquivada", tone: "gray", icon: Archive },
+    ARQUIVADA: { label: "Arquivada", tone: "gray", icon: Archive },
+  } satisfies Record<ProductVersionStatus, Entry>,
   exception: {
     CONFLITO_FONTES: { label: "Conflito de fontes", tone: "info", icon: GitCompareArrows },
     DADOS_INSUFICIENTES: { label: "Dados insuficientes", tone: "warn", icon: FileQuestion },

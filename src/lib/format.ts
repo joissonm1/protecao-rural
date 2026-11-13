@@ -37,3 +37,10 @@ export const formatDateTime = (iso: string) =>
   })
     .format(new Date(iso))
     .replace(",", "");
+
+/** 1.5 → "1,5"; −17.21 → "-17,21" */
+export const formatNumber = (v: number, digits = 1) =>
+  new Intl.NumberFormat("pt-PT", { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v);
+
+/** "12-01" (MM-DD, como a API guarda) → "01/12" */
+export const formatDayMonth = (md: string) => md.split("-").reverse().join("/");

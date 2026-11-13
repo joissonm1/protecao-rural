@@ -56,6 +56,12 @@ Proporção: 70% neutros · 20% azul · 10% verdes e semânticas.
 | `StatusBadge` | `shared/status-badge` | G2, G4–G7, O1 |
 | `RuleTag` · `HashText` | `shared/rule-tag` | G2, G5, G7, G8, O2 |
 | `Pagination` | `shared/pagination` | G4, lista de sinistros |
+| `SearchField` (pesquisa com debounce, para o URL) | `shared/search-field` | G4, lista de sinistros |
+| `ClaimsTable` | `shared/claims-table` | G2, lista de sinistros (G5) |
 | `RainChart` (Recharts) · `DecisionOptions` | `domain/rain-chart`, `domain/decision-options` | G2, G7 · O2, modal RN-54 |
+| `PayoutCurve` (SVG) + cálculo em `domain/payout.ts` (`payoutKz`, `payoutPct`, `payoutFormula`) | `domain/payout-curve` | G3 (G5 pode marcar a chuva do sinistro) |
+| `StatusBadge kind="version"` (Rascunho, Em vigor, Arquivada) | `shared/status-badge` | G3 |
+
+Fora do DS: `lib/use-list-params.ts` (filtros, página e selecção nos search params) e `lib/csv.ts`.
 
 Criar componentes novos em `components/shared` só quando se repetem em 2 ou mais telas. Os outros vão para `src/features/<módulo>/`.

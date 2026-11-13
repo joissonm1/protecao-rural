@@ -16,6 +16,7 @@ type Op<R, Q = never, P = never, B = never> = {
 } & ([B] extends [never] ? { requestBody?: never } : { requestBody: Json<B> });
 type Get<R, Q = never, P = never> = { get: Op<R, Q, P> };
 type Post<R, B = never, P = never> = { post: Op<R, never, P, B> };
+type Put<R, B = never, P = never> = { put: Op<R, never, P, B> };
 
 export interface paths {
   "/auth/login": Post<T.LoginResponse, T.LoginRequest>;
@@ -25,6 +26,7 @@ export interface paths {
   "/admin/products": Get<T.Product[]>;
   "/admin/products/{id}": Get<T.Product, never, { id: string }>;
   "/admin/products/{id}/versions": Post<T.ProductVersion, T.ProductParams, { id: string }>;
+  "/admin/products/{id}/versions/{v}": Put<T.ProductVersion, T.ProductParams, { id: string; v: string }>;
   "/admin/products/{id}/versions/{v}/publish": Post<T.ProductVersion, never, { id: string; v: string }>;
   "/admin/policies": Get<
     T.Page<T.PolicySummary>,

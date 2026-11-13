@@ -15,6 +15,8 @@ import type {
   Policy,
   PolicySummary,
   Product,
+  ProductParams,
+  ProductVersion,
 } from "@/types";
 import {
   DEMO_DATE,
@@ -49,23 +51,62 @@ const baseParams = {
   capitalMax: 100_000,
   ratePct: 12.9,
   subsidyPct: 60,
-  subscriptionOpen: "09-01",
+  subscriptionOpen: "09-15",
   subscriptionClose: "10-31",
+  maxRatePct: 20,
 };
+
+/**
+ * Histórico fictício de 44 épocas (1981–2024) no píxel de Ondjiva: 8 abaixo de 310 mm (18%), como no G3.
+ * O G3 recalcula a frequência a partir de T, por isso a lista tem valores dos dois lados do limiar.
+ */
+const backtestRain = [
+  195.3, 240.8, 268.1, 281.4, 290.2, 297.6, 301.9, 305.4,
+  ...Array.from({ length: 36 }, (_, i) => 312 + i * 6 + (i % 5) * 7),
+];
 
 export const product: Product = {
   id: "PRD-SECA-MASS",
   name: "Seguro de seca massango",
   versions: [
-    { version: "v0.3", status: "RASCUNHO", label: "Rascunho", policyCount: 0, params: baseParams },
-    { version: "v0.2", status: "PUBLICADA", label: "Janela única Dez–Mar", publishedAt: "2026-11-12T10:02:55Z", policyCount: 1248, params: baseParams },
-    { version: "v0.1", status: "SUBSTITUIDA", label: "3 fases", policyCount: 0, params: baseParams },
+    { version: "v0.3", status: "RASCUNHO", label: "Rascunho", policyCount: 0, params: { ...baseParams } },
+    { version: "v0.2", status: "PUBLICADA", label: "Janela única Dez–Mar", publishedAt: "2026-11-12T10:02:55Z", policyCount: 1248, params: { ...baseParams } },
+    { version: "v0.1", status: "SUBSTITUIDA", label: "3 fases", policyCount: 0, params: { ...baseParams } },
   ],
+  backtest: { pixelName: "Ondjiva", seasonRainMm: backtestRain },
 };
+
+const versionNo = (v: string) => Number(v.slice(3));
+
+/** G3: guarda os parâmetros do rascunho. */
+export function saveDraft(v: string, params: ProductParams): ProductVersion | undefined {
+  const ver = product.versions.find((x) => x.version === v && x.status === "RASCUNHO");
+  if (ver) ver.params = params;
+  return ver;
+}
+
+/** G3: publica o rascunho; a versão em vigor passa a substituída (RN-23: as apólices mantêm a sua versão). */
+export function publishDraft(v: string): ProductVersion | undefined {
+  const ver = product.versions.find((x) => x.version === v && x.status === "RASCUNHO");
+  if (!ver) return undefined;
+  product.versions.forEach((x) => {
+    if (x.status === "PUBLICADA") x.status = "SUBSTITUIDA";
+  });
+  Object.assign(ver, { status: "PUBLICADA", label: "Parâmetros actualizados", publishedAt: new Date().toISOString() });
+  return ver;
+}
+
+/** G3: cria o rascunho seguinte (v0.N+1) a partir dos parâmetros recebidos. */
+export function createDraft(params: ProductParams): ProductVersion {
+  const next = Math.max(...product.versions.map((x) => versionNo(x.version))) + 1;
+  const ver: ProductVersion = { version: `v0.${next}`, status: "RASCUNHO", label: "Rascunho", policyCount: 0, params };
+  product.versions.unshift(ver);
+  return ver;
+}
 
 /* ---------- Carteira (G4) ---------- */
 
-export const policies: PolicySummary[] = [
+const featured: PolicySummary[] = [
   { id: policyId(123), clientName: "Ndapandula Shikongo", municipio: "Ombadja", capital: 100_000, status: "ACTIVA", issuedAt: "2018-10-20T13:31:00Z", productVersion: PRODUCT_VERSION },
   { id: policyId(124), clientName: "Tchiwana Haimbodi", municipio: "Ombadja", capital: 50_000, status: "ACTIVA", issuedAt: "2018-10-20T15:02:00Z", productVersion: PRODUCT_VERSION },
   { id: policyId(187), clientName: "Kaunapawa Nangolo", municipio: "Cuanhama", capital: 100_000, status: "EM_ANALISE", issuedAt: "2018-10-21T09:12:00Z", productVersion: PRODUCT_VERSION },
@@ -76,20 +117,44 @@ export const policies: PolicySummary[] = [
 
 export const POLICIES_TOTAL = 1248;
 
+/** Restantes apólices (nomes fictícios combinados), para a paginação e os filtros do G4 terem onde trabalhar. */
+const firstNames = ["Ndeshi", "Tuyeni", "Kauna", "Helvi", "Nangula", "Sakeus", "Petrus", "Johanna", "Ndilimeke", "Lukas", "Mwatile", "Tangeni"];
+const lastNames = ["Amutenya", "Nghipandulwa", "Shilongo", "Haufiku", "Iyambo", "Nakale", "Shapumba", "Kandjimi", "Mbumba", "Tobias"];
+const generated: PolicySummary[] = Array.from({ length: POLICIES_TOTAL - featured.length }, (_, i) => {
+  const n = 251 + i;
+  const day = 15 + (i % 47); // 15/09 → 31/10
+  const issued = new Date(Date.UTC(2018, 8, day, 8 + (i % 9), (i * 7) % 60));
+  return {
+    id: policyId(n),
+    clientName: `${firstNames[n % firstNames.length]} ${lastNames[(n * 7) % lastNames.length]}`,
+    municipio: n % 3 === 0 ? "Cuanhama" : "Ombadja",
+    capital: n % 4 === 0 ? 50_000 : 100_000,
+    status: n % 29 === 0 ? "PENDENTE_PAGAMENTO" : n % 41 === 0 ? "EM_ANALISE" : n % 97 === 0 ? "TERMINADA" : "ACTIVA",
+    issuedAt: issued.toISOString(),
+    productVersion: PRODUCT_VERSION,
+  } satisfies PolicySummary;
+});
+
+export const policies: PolicySummary[] = [...featured, ...generated];
+
+/** "+244 923 456 123" para a apólice n.º 123 (como no G4); varia só nos últimos três dígitos. */
+export const policyPhone = (id: string) => `+244 923 456 ${String(Number(id.slice(-6)) % 1000).padStart(3, "0")}`;
+
 export function policyDetail(id: string): Policy | undefined {
   const s = policies.find((p) => p.id === id);
   if (!s) return undefined;
   const premium = Math.round((s.capital * 12.9) / 100);
   const farmer = Math.round(premium * 0.4);
+  const pending = new Date(new Date(s.issuedAt).getTime() - 2 * 60_000).toISOString();
   return {
     ...s,
-    clientPhone: "+244 923 456 123",
+    clientPhone: policyPhone(id),
     farm: { areaHa: 1.5, lat: -17.21, lon: 15.09 },
     pixel: "AGO-CUN-1187",
     premium: { total: premium, farmer, farmerPaid: s.status !== "PENDENTE_PAGAMENTO", sponsor: premium - farmer, sponsorPaid: false },
     history: [
-      { status: "ACTIVA", at: "2018-10-20T13:31:00Z", note: "pagamento confirmado", rule: "RN-21" },
-      { status: "PENDENTE_PAGAMENTO", at: "2018-10-20T13:29:00Z", note: `condições ${PRODUCT_VERSION} aceites`, rule: "RN-20" },
+      ...(s.status === "PENDENTE_PAGAMENTO" ? [] : [{ status: "ACTIVA" as const, at: s.issuedAt, note: "pagamento confirmado", rule: "RN-21" as const }]),
+      { status: "PENDENTE_PAGAMENTO", at: pending, note: `condições ${PRODUCT_VERSION} aceites`, rule: "RN-20" },
     ],
   };
 }

@@ -1,5 +1,5 @@
 import { http, HttpResponse, delay } from "msw";
-import type { ApiError, DecisionRequest, LoginRequest, Page } from "@/types";
+import type { ApiError, DecisionRequest, LoginRequest, Page, ProductParams } from "@/types";
 import { API_BASE } from "@/lib/api/config";
 import * as db from "./data";
 
@@ -10,9 +10,9 @@ const MAX_LOGIN_ATTEMPTS = 5;
 const LOCK_MS = 15 * 60_000;
 const loginAttempts = new Map<string, { failures: number; lockedUntil: number }>();
 
-function paginate<T>(items: T[], page: number, total = items.length): Page<T> {
+function paginate<T>(items: T[], page: number): Page<T> {
   const start = (page - 1) * PAGE_SIZE;
-  return { items: items.slice(start, start + PAGE_SIZE), total, page, pageSize: PAGE_SIZE };
+  return { items: items.slice(start, start + PAGE_SIZE), total: items.length, page, pageSize: PAGE_SIZE };
 }
 
 export const handlers = [
@@ -52,20 +52,37 @@ export const handlers = [
   http.get(url("/admin/dashboard"), () => HttpResponse.json(db.dashboard)),
   http.get(url("/admin/products"), () => HttpResponse.json([db.product])),
   http.get(url("/admin/products/:id"), () => HttpResponse.json(db.product)),
+  http.post(url("/admin/products/:id/versions"), async ({ request }) => {
+    await delay(300);
+    return HttpResponse.json(db.createDraft((await request.json()) as ProductParams));
+  }),
+  http.put(url("/admin/products/:id/versions/:v"), async ({ request, params }) => {
+    await delay(300);
+    const v = db.saveDraft(String(params.v), (await request.json()) as ProductParams);
+    return v ? HttpResponse.json(v) : err(409, { code: "VERSAO_NAO_EDITAVEL", message: "Só o rascunho pode ser editado.", rule: "RN-23" });
+  }),
+  http.post(url("/admin/products/:id/versions/:v/publish"), async ({ params }) => {
+    await delay(300);
+    const v = db.publishDraft(String(params.v));
+    return v ? HttpResponse.json(v) : err(409, { code: "VERSAO_NAO_EDITAVEL", message: "Só o rascunho pode ser publicado.", rule: "RN-23" });
+  }),
 
   http.get(url("/admin/policies"), ({ request }) => {
     const sp = new URL(request.url).searchParams;
     const status = sp.get("status");
     const municipio = sp.get("municipio");
-    const q = sp.get("q")?.toLowerCase();
+    const q = sp.get("q")?.trim().toLowerCase();
+    const qDigits = q?.replace(/\D/g, "");
     const items = db.policies.filter(
       (p) =>
         (!status || p.status === status) &&
         (!municipio || p.municipio === municipio) &&
-        (!q || p.id.toLowerCase().includes(q) || p.clientName.toLowerCase().includes(q)),
+        (!q ||
+          p.id.toLowerCase().includes(q) ||
+          p.clientName.toLowerCase().includes(q) ||
+          (qDigits && db.policyPhone(p.id).replace(/\D/g, "").includes(qDigits))),
     );
-    const filtered = Boolean(status || municipio || q);
-    return HttpResponse.json(paginate(items, Number(sp.get("page") ?? 1), filtered ? items.length : db.POLICIES_TOTAL));
+    return HttpResponse.json(paginate(items, Number(sp.get("page") ?? 1)));
   }),
   http.get(url("/admin/policies/:id"), ({ params }) => {
     const p = db.policyDetail(String(params.id));
@@ -75,7 +92,10 @@ export const handlers = [
   http.get(url("/admin/claims"), ({ request }) => {
     const sp = new URL(request.url).searchParams;
     const status = sp.get("status");
-    const items = db.claims.filter((c) => !status || c.status === status);
+    const q = sp.get("q")?.trim().toLowerCase();
+    const items = db.claims.filter(
+      (c) => (!status || c.status === status) && (!q || c.id.toLowerCase().includes(q) || c.policyId.toLowerCase().includes(q)),
+    );
     return HttpResponse.json(paginate(items, Number(sp.get("page") ?? 1)));
   }),
   http.get(url("/admin/claims/:id"), ({ params }) => {

@@ -21,3 +21,7 @@ export const paymentId = (n: number) => `${PAYMENT_PREFIX}${String(n).padStart(6
 export const PRODUCT_VERSION = "v0.2";
 export const TRIGGER_MM = 310;
 export const EXIT_MM = 185;
+
+export const PRODUCT_ID = "PRD-SECA-MASS";
+/** Taxa máxima que o Gestor pode fixar (%). Acima, o caso vai para o Gestor (G3, RN-60). */
+export const RATE_CAP_PCT = 20;

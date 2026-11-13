@@ -1,6 +1,6 @@
-import { PendingScreen } from "@/components/shared/pending-screen";
+import { PolicyDetailScreen } from "@/features/portfolio/policy-detail-screen";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <PendingScreen title={`Apólice ${id}`} screen="G4" crumbs={[{ label: "Carteira", href: "/gestor/carteira" }, { label: id }]} />;
+  return <PolicyDetailScreen id={id} />;
 }

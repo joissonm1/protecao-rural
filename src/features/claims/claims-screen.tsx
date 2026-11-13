@@ -1,0 +1,71 @@
+"use client";
+import { ClaimsTable, PageHeader, Pagination, SearchField, statusLabel } from "@/components/shared";
+import { Alert } from "@/components/ui/alert";
+import { Card } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
+import { Select } from "@/components/ui/input";
+import { useClaims } from "@/lib/api";
+import { oneOf, useListParams } from "@/lib/use-list-params";
+import { SEASON } from "@/mocks/constants";
+import type { ClaimStatus } from "@/types";
+
+const STATUSES = ["APROVADO", "EM_ANALISE", "DADOS_INSUFICIENTES", "DUPLICADO_REJEITADO", "SEM_PAGAMENTO"] as const satisfies readonly ClaimStatus[];
+
+/**
+ * Lista de sinistros, no padrão da lista do G4 (filtros e página no URL, tabela, paginação).
+ * `readOnly` (Operador, decisão 3): abre o detalhe em `/operador/sinistros/[id]`.
+ * O detalhe (G5) e o painel lateral chegam com o G5.
+ */
+export function ClaimsScreen({ readOnly = false }: { readOnly?: boolean }) {
+  const params = useListParams();
+  const status = oneOf(params.get("status"), STATUSES);
+  const q = params.get("q") ?? "";
+  const list = useClaims({ status, q: q || undefined, page: params.page });
+  const base = readOnly ? "/operador/sinistros" : "/gestor/sinistros";
+  const title = readOnly ? "Sinistros (leitura)" : "Sinistros";
+
+  return (
+    <>
+      <PageHeader title={title} crumbs={[{ label: title }, { label: `Campanha ${SEASON}` }]} />
+
+      <Card className="flex flex-wrap items-end gap-3 p-3.5">
+        <Field id="q" label="Procurar" className="flex-[2_1_260px]">
+          <SearchField value={q} placeholder="N.º do sinistro ou da apólice" onSearch={(v) => params.set({ q: v })} />
+        </Field>
+        <Field id="status" label="Estado" className="flex-[1_1_160px]">
+          <Select value={status ?? ""} onChange={(e) => params.set({ status: e.target.value })}>
+            <option value="">Todos</option>
+            {STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {statusLabel("claim", s)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      </Card>
+
+      <Card className="overflow-hidden" aria-label="Sinistros">
+        {list.isError ? (
+          <Alert tone="err" className="m-4">
+            Não foi possível carregar os sinistros.{" "}
+            <button type="button" className="cursor-pointer font-semibold underline" onClick={() => list.refetch()}>
+              Tentar de novo
+            </button>
+          </Alert>
+        ) : (
+          <>
+            <ClaimsTable
+              claims={list.data?.items ?? []}
+              hrefBase={base}
+              empty={list.isPending ? "A carregar…" : "Nenhum sinistro corresponde aos filtros."}
+            />
+            {list.data ? (
+              <Pagination page={list.data.page} pageSize={list.data.pageSize} total={list.data.total} onPage={(n) => params.set({ page: n })} />
+            ) : null}
+          </>
+        )}
+      </Card>
+      <p className="text-caption text-text-2">Nomes e números fictícios de demonstração.</p>
+    </>
+  );
+}

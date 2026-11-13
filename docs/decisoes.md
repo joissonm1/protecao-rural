@@ -19,3 +19,10 @@ Registo das ambiguidades das telas e do que foi decidido. Data: 13/11/2026.
 | 13 | Email de demonstração | Usar o do G1: `marta.ngola@nossa.demo`; para o Operador, `paulo.kiala@nossa.demo`. |
 | 14 | O alerta "casos em análise" do G2 abre o O1, mas `/operador` era só do perfil O | O Gestor pode abrir `/operador/*` com o seu próprio menu. O Operador continua sem acesso a `/gestor`. |
 | 15 | Rota para a confirmação RN-54 | Usar `POST /ops/exceptions/{id}/decision` (o caso já está na fila). Pedir ao Paulo que essa rota aceite o perfil G para o motivo LIMITE_CARTEIRA. |
+| 16 | Curva "Escalões" do G3 sem definição | 4 escalões iguais entre E e T: paga 25% no primeiro quarto a partir de T, depois 50%, 75% e 100% (`ceil` da fracção × 4). Só no código, em `components/domain/payout.ts`; confirmar com a NOSSA. |
+| 17 | G3 mostra "Taxa máxima = 25" com erro | O seed usa 20 (válido). O erro calcula-se: máximo > `RATE_CAP_PCT` (20, em `mocks/constants.ts`) mostra o texto do design. Também há erro se a taxa comercial passar a máxima. |
+| 18 | "Frequência histórica 8 / 44" e "Prémio" do G3 fixos no design | Frequência = épocas do `backtest` com chuva < T, recalculada ao editar T. Prémio = capital máximo × taxa comercial (Kz inteiros, por defeito). |
+| 19 | "Descartar rascunho" do G3 | Passa a "Descartar alterações" (repõe o último valor guardado). Não há rota para apagar rascunhos. Sem rascunho, o G3 mostra a versão em vigor só de leitura e "Criar rascunho". Publicar grava antes, se houver alterações. |
+| 20 | "Exportar CSV" e "PDF da apólice" do G4 sem rota na API | CSV exporta as linhas da página visível. PDF fica desactivado até a API o gerar. |
+| 21 | Mock com 6 apólices e total 1 248 | Seed com 1 248 apólices (6 do design + geradas) para a paginação e os filtros funcionarem. Telefone derivado do número da apólice. |
+| 22 | `readOnly` na lista de sinistros | Só muda título ("Sinistros (leitura)") e a base dos links (`/operador/sinistros/[id]`). O painel lateral e o detalhe chegam com o G5. |

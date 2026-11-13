@@ -1,6 +1,6 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { AuditEntity, ClaimStatus, Municipio, PaymentStatus, PolicyStatus } from "@/types";
+import type { AuditEntity, ClaimStatus, Municipio, PaymentStatus, PolicyStatus, ProductParams } from "@/types";
 import { api, unwrap } from "../client";
 import { qk } from "../query-keys";
 
@@ -17,6 +17,24 @@ export const useProduct = (id: string) =>
     queryKey: qk.products.one(id),
     queryFn: () => unwrap(api.GET("/admin/products/{id}", { params: { path: { id } } })),
   });
+
+export function useSaveDraft(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ v, params }: { v: string; params: ProductParams }) =>
+      unwrap(api.PUT("/admin/products/{id}/versions/{v}", { params: { path: { id, v } }, body: params })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.products.all }),
+  });
+}
+
+export function useCreateDraft(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (params: ProductParams) =>
+      unwrap(api.POST("/admin/products/{id}/versions", { params: { path: { id } }, body: params })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.products.all }),
+  });
+}
 
 export function usePublishVersion(id: string) {
   const qc = useQueryClient();

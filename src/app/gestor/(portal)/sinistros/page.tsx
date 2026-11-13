@@ -1,7 +1,12 @@
-import { PendingScreen } from "@/components/shared/pending-screen";
+import { Suspense } from "react";
+import { ClaimsScreen } from "@/features/claims/claims-screen";
 
 export const metadata = { title: "Sinistros" };
 
 export default function Page() {
-  return <PendingScreen title="Sinistros" screen="G5" />;
+  return (
+    <Suspense>
+      <ClaimsScreen />
+    </Suspense>
+  );
 }

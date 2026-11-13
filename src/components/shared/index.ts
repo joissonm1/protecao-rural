@@ -6,3 +6,5 @@ export { StatCard } from "./stat-card";
 export { StatusBadge, statusLabel } from "./status-badge";
 export { RuleTag, HashText } from "./rule-tag";
 export { Pagination } from "./pagination";
+export { SearchField } from "./search-field";
+export { ClaimsTable } from "./claims-table";

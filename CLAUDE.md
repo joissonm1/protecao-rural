@@ -16,6 +16,7 @@ Este projecto é o `web/` do repositório `protecao-rural` (doc 10). Âmbito act
 npm run dev         # http://localhost:3000, MSW ligado por .env.development
 npm run typecheck   # tsc --noEmit
 npm run lint
+npm test            # vitest: cálculo da PayoutCurve
 npm run build
 npm run api:types   # gera src/lib/api/schema.d.ts a partir de $OPENAPI_URL
 ```
@@ -42,8 +43,8 @@ Login de demonstração (palavra-passe `demo`): `marta.ngola@nossa.demo` (Gestor
 - Registar em `docs/decisoes.md` qualquer decisão sobre ambiguidades das telas.
 
 ## Estado
-- Feito: scaffold, tokens, AppShell, componentes base, tipos, mocks, camada de API, G1, G2 (com modal RN-54 e RainChart).
-- Por fazer: G3–G9, O1, O2, lista de sinistros.
+- Feito: scaffold, tokens, AppShell, componentes base, tipos, mocks, camada de API, G1, G2 (com modal RN-54 e RainChart), G3, G4, lista de sinistros.
+- Por fazer: G5–G9, O1, O2. A lista de sinistros ainda não tem painel lateral (vem com o G5).
 - As rotas ainda sem tela mostram `PendingScreen` (temporário).
 
 ## Docs

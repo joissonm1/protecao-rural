@@ -76,6 +76,8 @@ export interface ProductParams {
   subsidyPct: number;
   subscriptionOpen: string;
   subscriptionClose: string;
+  /** Taxa máxima (%). Acima de RATE_CAP_PCT o caso vai para o Gestor (RN-60). */
+  maxRatePct: number;
 }
 
 export interface ProductVersion {
@@ -87,10 +89,17 @@ export interface ProductVersion {
   params: ProductParams;
 }
 
+/** Histórico de chuva da janela, por época, no píxel de referência (RN-60). */
+export interface Backtest {
+  pixelName: string; // "Ondjiva"
+  seasonRainMm: Mm[];
+}
+
 export interface Product {
   id: string; // "PRD-SECA-MASS"
   name: string;
   versions: ProductVersion[];
+  backtest: Backtest;
 }
 
 /* ---------- Carteira (apólices) ---------- */
