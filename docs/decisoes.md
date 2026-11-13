@@ -17,3 +17,5 @@ Registo das ambiguidades das telas e do que foi decidido. Data: 13/11/2026.
 | 11 | Next 15 vs Next 16 | Next 15, alinhado com o Victor. |
 | 12 | Tabs só aparecem no O1 | Não há `Tabs` partilhado. Criar no `features/exceptions` quando se implementar o O1. |
 | 13 | Email de demonstração | Usar o do G1: `marta.ngola@nossa.demo`; para o Operador, `paulo.kiala@nossa.demo`. |
+| 14 | O alerta "casos em análise" do G2 abre o O1, mas `/operador` era só do perfil O | O Gestor pode abrir `/operador/*` com o seu próprio menu. O Operador continua sem acesso a `/gestor`. |
+| 15 | Rota para a confirmação RN-54 | Usar `POST /ops/exceptions/{id}/decision` (o caso já está na fila). Pedir ao Paulo que essa rota aceite o perfil G para o motivo LIMITE_CARTEIRA. |

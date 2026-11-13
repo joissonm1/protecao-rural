@@ -19,7 +19,11 @@ export function Field({ id, label, help, error, className, children }: FieldProp
       <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-text">
         {label}
       </label>
-      {React.cloneElement(children, { id, "aria-invalid": Boolean(error), "aria-describedby": describedBy })}
+      {React.cloneElement(children, {
+        id,
+        "aria-invalid": Boolean(error) || Boolean(children.props["aria-invalid"]),
+        "aria-describedby": describedBy,
+      })}
       {error ? (
         <p id={`${id}-err`} className="mt-1.5 flex items-start gap-1.5 text-small text-error">
           <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />

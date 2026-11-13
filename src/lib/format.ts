@@ -7,8 +7,11 @@ const nf1 = new Intl.NumberFormat("pt-PT", { minimumFractionDigits: 1, maximumFr
 /** 91760 → "91 760 Kz" */
 export const formatKz = (v: Kz) => `${nf0.format(v)} Kz`;
 
+/** 118400000 → "118,4" (número do StatCard, com unidade "M Kz" à parte) */
+export const formatMillions = (v: Kz) => nf1.format(v / 1_000_000);
+
 /** 118400000 → "118,4 M Kz" (cartões do painel) */
-export const formatKzMillions = (v: Kz) => `${nf1.format(v / 1_000_000)} M Kz`;
+export const formatKzMillions = (v: Kz) => `${formatMillions(v)} M Kz`;
 
 /** 195.3 → "195,3 mm" */
 export const formatMm = (v: Mm) => `${nf1.format(v)} mm`;

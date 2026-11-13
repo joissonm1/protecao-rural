@@ -6,6 +6,9 @@ import * as db from "./data";
 const url = (path: string) => `${API_BASE}${path}`;
 const err = (status: number, body: ApiError) => HttpResponse.json(body, { status });
 const PAGE_SIZE = 6;
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOCK_MS = 15 * 60_000;
+const loginAttempts = new Map<string, { failures: number; lockedUntil: number }>();
 
 function paginate<T>(items: T[], page: number, total = items.length): Page<T> {
   const start = (page - 1) * PAGE_SIZE;
@@ -14,11 +17,32 @@ function paginate<T>(items: T[], page: number, total = items.length): Page<T> {
 
 export const handlers = [
   /* Autenticação */
+  /* G1: 5 tentativas falhadas → bloqueio de 15 minutos (BE-03, rate limit no login). */
   http.post(url("/auth/login"), async ({ request }) => {
     await delay(300);
     const { email, password } = (await request.json()) as LoginRequest;
-    const u = db.users.find((x) => x.email === email && x.password === password);
-    if (!u) return err(401, { code: "LOGIN_INVALIDO", message: "Email ou palavra-passe errados." });
+    const key = email.trim().toLowerCase();
+    const state = loginAttempts.get(key) ?? { failures: 0, lockedUntil: 0 };
+    if (state.lockedUntil > Date.now()) {
+      return err(429, {
+        code: "LOGIN_BLOQUEADO",
+        message: `Acesso bloqueado após ${MAX_LOGIN_ATTEMPTS} tentativas. Tente de novo às ${new Date(state.lockedUntil).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" })}.`,
+      });
+    }
+    const u = db.users.find((x) => x.email === key && x.password === password);
+    if (!u) {
+      state.failures += 1;
+      if (state.failures >= MAX_LOGIN_ATTEMPTS) {
+        state.failures = 0;
+        state.lockedUntil = Date.now() + LOCK_MS;
+      }
+      loginAttempts.set(key, state);
+      return err(401, {
+        code: "LOGIN_INVALIDO",
+        message: `Email ou palavra-passe errados. Depois de ${MAX_LOGIN_ATTEMPTS} tentativas o acesso fica bloqueado 15 minutos.`,
+      });
+    }
+    loginAttempts.delete(key);
     const { password: _omit, ...user } = u;
     void _omit;
     return HttpResponse.json({ token: `mock-${u.id}`, expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(), user });
@@ -88,10 +112,14 @@ export const handlers = [
     const claim = db.claimDetails[String(params.id)];
     return e && claim ? HttpResponse.json({ ...e, claim }) : err(404, { code: "NAO_ENCONTRADO", message: "Caso não encontrado." });
   }),
-  http.post(url("/ops/exceptions/:id/decision"), async ({ request }) => {
+  http.post(url("/ops/exceptions/:id/decision"), async ({ request, params }) => {
+    await delay(300);
     const body = (await request.json()) as DecisionRequest;
     if (body.justification.trim().length < 20)
       return err(422, { code: "JUSTIFICACAO_CURTA", message: "Escreva pelo menos 20 caracteres.", rule: "RN-81" });
+    // Caso decidido sai da fila e do alerta do painel (G2).
+    db.exceptions.splice(0, db.exceptions.length, ...db.exceptions.filter((e) => e.id !== params.id));
+    db.dashboard.attention = db.dashboard.attention.filter((a) => a.caseId !== params.id);
     return HttpResponse.json({ ok: true });
   }),
 

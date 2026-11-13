@@ -56,5 +56,6 @@ Proporção: 70% neutros · 20% azul · 10% verdes e semânticas.
 | `StatusBadge` | `shared/status-badge` | G2, G4–G7, O1 |
 | `RuleTag` · `HashText` | `shared/rule-tag` | G2, G5, G7, G8, O2 |
 | `Pagination` | `shared/pagination` | G4, lista de sinistros |
+| `RainChart` (Recharts) · `DecisionOptions` | `domain/rain-chart`, `domain/decision-options` | G2, G7 · O2, modal RN-54 |
 
 Criar componentes novos em `components/shared` só quando se repetem em 2 ou mais telas. Os outros vão para `src/features/<módulo>/`.

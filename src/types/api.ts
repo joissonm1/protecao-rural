@@ -220,6 +220,18 @@ export interface StatusTotal<S extends string> {
   amount: Kz;
 }
 
+export type DashboardAlertKind = "EXCEPCOES" | "FONTE" | "PAGAMENTOS" | "LIMITE_CARTEIRA";
+
+export interface DashboardAlert {
+  kind: DashboardAlertKind;
+  title: string;
+  detail: string;
+  rule?: RuleCode;
+  href: string;
+  /** Só em LIMITE_CARTEIRA: caso que o Gestor confirma no modal (RN-54, decisão 4). */
+  caseId?: string;
+}
+
 export interface Dashboard {
   season: string;
   productVersion: string;
@@ -228,8 +240,11 @@ export interface Dashboard {
   maxPerEvent: Kz;
   premiums: { total: Kz; farmers: Kz; sponsorReceivable: Kz };
   payouts: { total: Kz; approved: number; lossRatioPct: number };
+  /** Limiares da versão publicada do produto, para o gráfico. */
+  triggerMm: Mm;
+  exitMm: Mm;
   rainSeries: { date: string; measured: Mm | null; normal: Mm }[];
-  attention: { title: string; detail: string; rule?: RuleCode; href: string; kind: "EXCEPCOES" | "FONTE" | "PAGAMENTOS" | "LIMITE_CARTEIRA" }[];
+  attention: DashboardAlert[];
   paymentsByStatus: StatusTotal<PaymentStatus>[];
   recentClaims: ClaimSummary[];
 }

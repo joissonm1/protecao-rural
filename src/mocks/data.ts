@@ -170,12 +170,14 @@ export const dashboard: Dashboard = {
   maxPerEvent: 118_400_000,
   premiums: { total: 15_300_000, farmers: 6_100_000, sponsorReceivable: 9_200_000 },
   payouts: { total: 72_900_000, approved: 1096, lossRatioPct: 477 },
+  triggerMm: TRIGGER_MM,
+  exitMm: EXIT_MM,
   rainSeries: decades.map((d, i) => ({ date: d, measured: measured[i], normal: normal[i] })),
   attention: [
     { kind: "EXCEPCOES", title: "14 casos em análise", detail: "9 conflito de fontes · 4 dados insuficientes · 1 reclamação", href: "/operador" },
     { kind: "FONTE", title: "ERA5-Land atrasado 6 dias", detail: "Contingência pronta", rule: "RN-34", href: "/gestor/fontes" },
     { kind: "PAGAMENTOS", title: "3 pagamentos falhados", detail: "Após 3 tentativas", rule: "RN-71", href: "/gestor/pagamentos" },
-    { kind: "LIMITE_CARTEIRA", title: "Limite de carteira · lote de 412 apólices", detail: "100% em > 30% da carteira · confirmação do Gestor", rule: "RN-54", href: "/gestor" },
+    { kind: "LIMITE_CARTEIRA", title: "Limite de carteira · lote de 412 apólices", detail: "100% em > 30% da carteira · confirmação do Gestor", rule: "RN-54", href: "/gestor", caseId: claimId(260) },
   ],
   paymentsByStatus: [
     { status: "CONFIRMADO", count: 855, amount: 56_900_000 },

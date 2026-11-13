@@ -27,6 +27,7 @@ export function useDecide(id: string) {
       qc.invalidateQueries({ queryKey: qk.exceptions.all });
       qc.invalidateQueries({ queryKey: qk.claims.all });
       qc.invalidateQueries({ queryKey: qk.audit.all });
+      qc.invalidateQueries({ queryKey: qk.dashboard });
     },
   });
 }

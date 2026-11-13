@@ -19,16 +19,17 @@ Portal web do Gestor e do Operador do seguro de seca (Protecção Rural). Fonte:
 | `/gestor/fontes` | G7 | G |
 | `/gestor/auditoria` | G8 | G |
 | `/gestor/demo` | G9 (esconder com `NEXT_PUBLIC_DEMO_MODE=false`) | G |
-| `/operador` | O1 Fila de excepções | O |
+| `/operador` | O1 Fila de excepções | O (G também, decisão 14) |
 | `/operador/casos/[id]` | O2 Caso e decisão | O |
 | `/operador/sinistros` · `/[id]` | G5 em modo leitura | O |
 
 ## Pastas
 ```
 src/app/(auth)/            layout do login (sem sidebar) + /entrar
-src/app/gestor/(portal)/   layout com AppShell role="G" + páginas G2–G9
-src/app/operador/(portal)/ layout com AppShell role="O" + O1, O2, sinistros
+src/app/gestor/(portal)/   layout com AppShell roles={["G"]} + páginas G2–G9
+src/app/operador/(portal)/ layout com AppShell roles={["O","G"]} + O1, O2, sinistros
 src/components/ui/         primitivos (estilo shadcn): Button, Badge, Card, Input, Select, Textarea, Field, Alert, Table, Dialog
+src/components/domain/     RainChart, DecisionOptions (domínio, 2+ telas)
 src/components/shared/     AppShell, Sidebar, DemoBand, PageHeader, StatCard, StatusBadge, RuleTag, HashText, Pagination
 src/features/<módulo>/     componentes de cada tela (criar ao implementar a tela)
 src/lib/api/               cliente openapi-fetch, query keys, hooks TanStack Query
