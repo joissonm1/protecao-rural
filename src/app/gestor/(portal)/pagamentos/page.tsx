@@ -1,7 +1,12 @@
-import { PendingScreen } from "@/components/shared/pending-screen";
+import { Suspense } from "react";
+import { PaymentsScreen } from "@/features/payments/payments-screen";
 
 export const metadata = { title: "Pagamentos" };
 
 export default function Page() {
-  return <PendingScreen title="Pagamentos" screen="G6" />;
+  return (
+    <Suspense>
+      <PaymentsScreen />
+    </Suspense>
+  );
 }

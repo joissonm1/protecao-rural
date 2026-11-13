@@ -1,5 +1,6 @@
 import type * as React from "react";
 import { RuleTag } from "@/components/shared/rule-tag";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { TimelineEvent } from "@/types";
@@ -23,7 +24,7 @@ export function Timeline({ events, label, className }: { events: TimelineItem[];
           </time>
           {ev.badge ? <span className="shrink-0">{ev.badge}</span> : null}
           <span className="min-w-0 flex-1 basis-[180px]">
-            {ev.text}
+            <EventText ev={ev} />
             {ev.rules?.map((r) => (
               <span key={r}>
                 {" · "}
@@ -34,5 +35,18 @@ export function Timeline({ events, label, className }: { events: TimelineItem[];
         </li>
       ))}
     </ol>
+  );
+}
+
+/** Texto do evento; `{status}` é substituído pelo selo do estado (ícone + palavra), ex.: "Duplicado rejeitado". */
+function EventText({ ev }: { ev: TimelineEvent }) {
+  const [before, after] = ev.status ? ev.text.split("{status}") : [ev.text, undefined];
+  if (!ev.status || after === undefined) return <>{ev.text}</>;
+  return (
+    <>
+      {before}
+      <StatusBadge kind="claim" status={ev.status} className="align-middle" />
+      {after}
+    </>
   );
 }

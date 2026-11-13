@@ -44,8 +44,8 @@ Login de demonstração (palavra-passe `demo`): `marta.ngola@nossa.demo` (Gestor
 - Registar em `docs/decisoes.md` qualquer decisão sobre ambiguidades das telas.
 
 ## Estado
-- Feito: scaffold, tokens, AppShell, componentes base, tipos, mocks, camada de API, G1, G2 (com modal RN-54 e RainChart), G3, G4, G5 (lista com painel + página), G9.
-- Por fazer: G6–G8, O1, O2.
+- Feito: scaffold, tokens, AppShell, componentes base, tipos, mocks, camada de API, G1, G2 (com modal RN-54 e RainChart), G3, G4, G5 (lista com painel + página), G6, G7, G8, G9.
+- Por fazer: O1, O2.
 - As rotas ainda sem tela mostram `PendingScreen` (temporário).
 
 ## Docs

@@ -58,12 +58,12 @@ Proporção: 70% neutros · 20% azul · 10% verdes e semânticas.
 | `Pagination` | `shared/pagination` | G4, lista de sinistros |
 | `SearchField` (pesquisa com debounce, para o URL) | `shared/search-field` | G4, lista de sinistros |
 | `ClaimsTable` (com `selectHref` para o painel) | `shared/claims-table` | G2, lista de sinistros (G5) |
-| `RainChart` (Recharts) · `DecisionOptions` | `domain/rain-chart`, `domain/decision-options` | G2, G7 · O2, modal RN-54 |
-| `SourceEvidenceCard` (fonte, mm, dias válidos, hash, resultado) · `Timeline` (data, estado, texto, RN-xx) | `domain/source-evidence-card`, `domain/timeline` | G4 (Timeline), G5 · O2 (ambos) |
+| `RainChart` (Recharts; limiares, rótulos das séries e `markers` opcionais) · `DecisionOptions` | `domain/rain-chart`, `domain/decision-options` | G2, G7 · O2, modal RN-54 |
+| `SourceEvidenceCard` (fonte, mm, dias válidos, hash, resultado) · `Timeline` (data, estado, texto, RN-xx; `{status}` no texto vira selo de estado) | `domain/source-evidence-card`, `domain/timeline` | G4 (Timeline), G5 · O2 (ambos) |
 | `PayoutCurve` (SVG) + cálculo em `domain/payout.ts` (`payoutKz`, `payoutPct`, `payoutFormula`) | `domain/payout-curve` | G3 (selo "Ilustrativa" nos escalões; `steps` da versão) |
 | `StatusBadge kind="version"` (Rascunho, Em vigor, Arquivada) | `shared/status-badge` | G3 |
 
-Específicos de tela: `features/claims/claim-detail` (painel e página do G5), `features/demo/*` (G9).
+Específicos de tela: `features/claims/claim-detail` (painel e página do G5), `features/demo/*` (G9), `features/payments/payments-screen` (G6), `features/sources/*` (G7, `SourceCard`), `features/audit/audit-screen` (G8). Sem componentes partilhados novos nas telas G6–G8.
 
 Fora do DS: `lib/use-list-params.ts` (filtros, página e selecção nos search params) e `lib/csv.ts`.
 

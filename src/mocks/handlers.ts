@@ -103,21 +103,45 @@ export const handlers = [
     return c ? HttpResponse.json(c) : err(404, { code: "NAO_ENCONTRADO", message: "Sinistro não encontrado." });
   }),
 
-  http.get(url("/admin/payments"), () => HttpResponse.json(db.payments)),
-  http.post(url("/admin/payments/:id/retry"), ({ params }) => {
-    const p = db.payments.find((x) => x.id === params.id);
+  http.get(url("/admin/payments"), ({ request }) => {
+    const sp = new URL(request.url).searchParams;
+    const status = sp.get("status");
+    const q = sp.get("q")?.trim().toLowerCase();
+    return HttpResponse.json(
+      db.payments.filter(
+        (p) =>
+          (!status || p.status === status) &&
+          (!q || [p.id, p.claimId, p.clientName, p.reference ?? ""].some((v) => v.toLowerCase().includes(q))),
+      ),
+    );
+  }),
+  http.post(url("/admin/payments/:id/retry"), async ({ params }) => {
+    await delay(300);
+    const p = db.retryPayment(String(params.id));
     if (!p) return err(404, { code: "NAO_ENCONTRADO", message: "Pagamento não encontrado." });
-    if (p.attempts >= p.maxAttempts)
-      return err(409, { code: "TENTATIVAS_ESGOTADAS", message: "Máximo de 3 tentativas.", rule: "RN-71" });
-    return HttpResponse.json({ ...p, attempts: p.attempts + 1, status: "ENVIADO" });
+    return HttpResponse.json(p);
   }),
 
   http.get(url("/admin/sources"), () => HttpResponse.json(db.sources)),
+  http.get(url("/admin/sources/comparison"), () => HttpResponse.json(db.sourceComparison)),
   http.get(url("/admin/observations"), () => HttpResponse.json(db.observations)),
   http.post(url("/admin/observations/ingest"), () => HttpResponse.json({ accepted: true })),
   http.post(url("/admin/evaluations/run"), () => HttpResponse.json({ claimId: "SN-2019-000123", duplicate: true })),
 
-  http.get(url("/admin/audit"), () => HttpResponse.json(db.audit)),
+  http.get(url("/admin/audit"), ({ request }) => {
+    const sp = new URL(request.url).searchParams;
+    const entity = sp.get("entity");
+    const id = sp.get("id")?.trim().toLowerCase();
+    // "from" e "to" chegam como AAAA-MM-DD (dia inteiro, hora de Angola ≈ UTC+1).
+    const from = sp.get("from") ? new Date(`${sp.get("from")}T00:00:00+01:00`).getTime() : -Infinity;
+    const to = sp.get("to") ? new Date(`${sp.get("to")}T23:59:59.999+01:00`).getTime() : Infinity;
+    return HttpResponse.json(
+      db.audit.filter((a) => {
+        const t = new Date(a.at).getTime();
+        return (!entity || a.entity === entity) && (!id || a.entityId.toLowerCase().includes(id)) && t >= from && t <= to;
+      }),
+    );
+  }),
   http.get(url("/admin/audit/verify"), () =>
     HttpResponse.json({ ok: true, checked: 18_412, since: "2026-11-12T00:00:00Z" }),
   ),

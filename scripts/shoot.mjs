@@ -15,6 +15,10 @@ const SCREENS = [
   ["G4-Carteira", "/gestor/carteira", "NS-PAR-2018-000250"],
   ["G5-Sinistros", "/gestor/sinistros", "SN-2019-000187"],
   ["G5-Sinistro", "/gestor/sinistros/SN-2019-000123", "Cálculo passo a passo"],
+  ["G6-Pagamentos", "/gestor/pagamentos", "PG-2019-000152"],
+  ["G7-Fontes", "/gestor/fontes", "Últimas observações gravadas"],
+  ["G8-Auditoria", "/gestor/auditoria", "Cadeia íntegra"],
+  ["G8-Auditoria-sinistro", "/gestor/auditoria?entidade=SINISTRO&id=SN-2019-000123", "SINISTRO_APROVADO"],
   ["G9-Demo", "/gestor/demo", "Repor a demonstração"],
 ];
 

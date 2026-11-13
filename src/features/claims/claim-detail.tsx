@@ -1,7 +1,7 @@
 "use client";
 import type * as React from "react";
 import Link from "next/link";
-import { CircleCheck, CircleX, Link2, TriangleAlert } from "lucide-react";
+import { CircleCheck, CircleX, Link2, TriangleAlert, Wallet } from "lucide-react";
 import { payoutKz } from "@/components/domain/payout";
 import { SourceEvidenceCard } from "@/components/domain/source-evidence-card";
 import { Timeline } from "@/components/domain/timeline";
@@ -77,6 +77,12 @@ function ClaimBody({ c, variant, readOnly }: { c: Claim; variant: "panel" | "pag
         ) : null}
       </div>
 
+      {page && !readOnly && c.paymentId ? (
+        <div className="flex">
+          <PaymentLink c={c} />
+        </div>
+      ) : null}
+
       <section className={cn("flex gap-4", page ? "flex-wrap" : "flex-col")} aria-label="Evidências por fonte">
         {c.evidence.map((e) => (
           <SourceEvidenceCard key={e.sourceId} evidence={e} className={page ? "flex-[1_1_280px]" : undefined} />
@@ -98,9 +104,22 @@ function ClaimBody({ c, variant, readOnly }: { c: Claim; variant: "panel" | "pag
               <Link2 aria-hidden /> Ver evidência na auditoria
             </Link>
           </Button>
+          <PaymentLink c={c} />
         </div>
       ) : null}
     </div>
+  );
+}
+
+/** G5 → G6: abre a ordem de pagamento do sinistro (só o Gestor; o Operador não vê `/gestor`). */
+export function PaymentLink({ c }: { c: Pick<Claim, "paymentId"> }) {
+  if (!c.paymentId) return null;
+  return (
+    <Button asChild variant="secondary" size="sm">
+      <Link href={`/gestor/pagamentos?q=${c.paymentId}`}>
+        <Wallet aria-hidden /> Ver pagamento {c.paymentId}
+      </Link>
+    </Button>
   );
 }
 
@@ -192,6 +211,8 @@ function Calculation({ c, rainMm }: { c: Claim; rainMm: number }) {
   const principal = c.evidence.find((e) => e.role === "PRINCIPAL")!;
   const { triggerMm: t, exitMm: e, capital } = c;
   const paid = payoutKz(capital, rainMm, t, e);
+  // Decisão 24 (revista): o passo a passo só se calcula aqui para a curva linear. Outra curva usa o detalhe da API.
+  const linear = c.curve === "LINEAR";
   const span = Math.round((t - e) * 10) / 10;
   const done = Math.round((t - rainMm) * 10) / 10;
   const ratio = Math.min(Math.max(span > 0 ? done / span : 0, 0), 1);
@@ -201,40 +222,52 @@ function Calculation({ c, rainMm }: { c: Claim; rainMm: number }) {
   return (
     <Card className="flex flex-col gap-3.5 p-[22px]" aria-label="Cálculo passo a passo">
       <h2 className="text-section font-bold">Cálculo passo a passo · fonte principal</h2>
-      <ol className="tabular m-0 flex list-decimal flex-col gap-2.5 pl-5 text-body leading-normal">
-        <li>
-          Chuva de {withYears(principal.period)} no píxel {c.pixel}: <strong>{formatMm(rainMm)}</strong> (soma diária, 1 casa decimal)
-        </li>
-        <li>
+      {!linear && c.calculationDetail?.length ? (
+        <ol className="tabular m-0 flex list-decimal flex-col gap-2.5 pl-5 text-body leading-normal">
+          {c.calculationDetail.map((step, i) => (
+            <li key={i}>{step}</li>
+          ))}
+        </ol>
+      ) : null}
+      {!linear && !c.calculationDetail?.length ? (
+        <Alert tone="info">Cálculo detalhado disponível com a API.</Alert>
+      ) : null}
+      {linear ? (
+        <ol className="tabular m-0 flex list-decimal flex-col gap-2.5 pl-5 text-body leading-normal">
+          <li>
+            Chuva de {withYears(principal.period)} no píxel {c.pixel}: <strong>{formatMm(rainMm)}</strong> (soma diária, 1 casa decimal)
+          </li>
+          <li>
+            {active ? (
+              <>
+                Está abaixo do limiar de activação T = {formatNumber(t, 0)} mm e{" "}
+                {total ? "no limiar de saída E" : "acima do limiar de saída E"} = {formatNumber(e, 0)} mm →{" "}
+                <strong>{total ? "pagamento total" : "pagamento parcial"}</strong> (RN-50)
+              </>
+            ) : (
+              <>
+                Não está abaixo do limiar de activação T = {formatNumber(t, 0)} mm → <strong>sem pagamento</strong> (RN-50)
+              </>
+            )}
+          </li>
           {active ? (
             <>
-              Está abaixo do limiar de activação T = {formatNumber(t, 0)} mm e{" "}
-              {total ? "no limiar de saída E" : "acima do limiar de saída E"} = {formatNumber(e, 0)} mm →{" "}
-              <strong>{total ? "pagamento total" : "pagamento parcial"}</strong> (RN-50)
+              <li>
+                ({formatNumber(t, 0)} − {formatNumber(rainMm)}) / ({formatNumber(t, 0)} − {formatNumber(e, 0)}) = {formatNumber(done)} /{" "}
+                {formatNumber(span, 0)} = <strong>{formatNumber(ratio, 4)}</strong>
+              </li>
+              <li>
+                {formatKz(capital)} × {formatNumber(ratio, 4)} = <strong>{formatKz(paid)}</strong> · arredondado ao kwanza por defeito (RN-57)
+              </li>
             </>
-          ) : (
-            <>
-              Não está abaixo do limiar de activação T = {formatNumber(t, 0)} mm → <strong>sem pagamento</strong> (RN-50)
-            </>
-          )}
-        </li>
-        {active ? (
-          <>
-            <li>
-              ({formatNumber(t, 0)} − {formatNumber(rainMm)}) / ({formatNumber(t, 0)} − {formatNumber(e, 0)}) = {formatNumber(done)} /{" "}
-              {formatNumber(span, 0)} = <strong>{formatNumber(ratio, 4)}</strong>
-            </li>
-            <li>
-              {formatKz(capital)} × {formatNumber(ratio, 4)} = <strong>{formatKz(paid)}</strong> · arredondado ao kwanza por defeito (RN-57)
-            </li>
-          </>
-        ) : null}
-      </ol>
+          ) : null}
+        </ol>
+      ) : null}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-control bg-primary px-4 py-3.5 text-white">
         <span className="font-semibold">
           {c.status === "APROVADO" ? "Indemnização aprovada" : "Indemnização calculada (fonte principal)"}
         </span>
-        <span className="tabular font-display text-[26px] font-extrabold">{formatKz(c.amount ?? paid)}</span>
+        <span className="tabular font-display text-[26px] font-extrabold">{formatKz(c.amount ?? (linear ? paid : principal.payout))}</span>
       </div>
     </Card>
   );

@@ -1,7 +1,7 @@
 "use client";
 import { useId, useState } from "react";
 import Link from "next/link";
-import { TriangleAlert } from "lucide-react";
+import { CircleX, TriangleAlert } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -46,7 +46,10 @@ export function FailureCard() {
               className="mt-0.5 size-[18px] accent-primary"
             />
             <span>
-              <strong>{k.title}</strong>
+              <strong className="inline-flex items-center gap-1.5">
+                {k.value === "FONTE_INDISPONIVEL" ? <CircleX className="size-4 text-warning" aria-hidden /> : null}
+                {k.title}
+              </strong>
               <br />
               <span className="text-small text-text-2">{k.description}</span>
             </span>

@@ -21,6 +21,7 @@ import type {
   ProductParams,
   ProductVersion,
   RuleCode,
+  SourceComparisonPoint,
 } from "@/types";
 import {
   DEMO_DATE,
@@ -183,6 +184,8 @@ export const claimDetails: Record<string, Claim> = {
     triggerMm: TRIGGER_MM,
     exitMm: EXIT_MM,
     capital: 100_000,
+    curve: "LINEAR",
+    paymentId: paymentId(123),
     evidence: [
       { sourceId: "chirps-v3", sourceName: "CHIRPS v3", role: "PRINCIPAL", rainMm: 195.3, period: "1/12–31/3", validDays: { valid: 121, total: 121 }, version: "chirps-v3.0-daily", hash: "9f3c…a71e", activates: true, payoutPct: 91.76, payout: 91_760 },
       { sourceId: "era5-land", sourceName: "ERA5-Land", role: "CONFIRMACAO", rainMm: 204.8, period: "1/12–31/3", validDays: { valid: 121, total: 121 }, version: "era5land-2019-05", hash: "c4b1…0d29", activates: true, payoutPct: 84.16, payout: 84_160 },
@@ -197,7 +200,7 @@ export const claimDetails: Record<string, Claim> = {
       { at: "2019-04-01T05:00:00Z", text: "Sinistro criado e aprovado", rules: ["RN-51", "RN-53"] },
       { at: "2019-04-01T05:01:00Z", text: `Ordem de pagamento ${paymentId(123)} criada`, rules: ["RN-70"] },
       { at: "2019-04-01T05:01:00Z", text: "SMS enviado ao cliente: «Choveu 195 mm, abaixo do limite de 310 mm. Vai receber 91 760 Kz.»", rules: ["RN-55"] },
-      { at: "2019-04-02T08:14:00Z", text: "Nova avaliação pedida → Duplicado rejeitado devolveu este sinistro", rules: ["RN-51"], muted: true },
+      { at: "2019-04-02T08:14:00Z", text: "Nova avaliação pedida → {status} devolveu este sinistro", status: "DUPLICADO_REJEITADO", rules: ["RN-51"], muted: true },
     ],
   },
   [claimId(187)]: {
@@ -208,6 +211,7 @@ export const claimDetails: Record<string, Claim> = {
     triggerMm: TRIGGER_MM,
     exitMm: EXIT_MM,
     capital: 100_000,
+    curve: "LINEAR",
     evidence: [
       { sourceId: "chirps-v3", sourceName: "CHIRPS v3", role: "PRINCIPAL", rainMm: 298.0, period: "1/12–31/3", validDays: { valid: 121, total: 121 }, version: "chirps-v3.0-daily", hash: "41aa…90cf", activates: true, payoutPct: 9.6, payout: 9_600 },
       { sourceId: "era5-land", sourceName: "ERA5-Land", role: "CONFIRMACAO", rainMm: 322.4, period: "1/12–31/3", validDays: { valid: 121, total: 121 }, version: "era5land-2019-05", hash: "d02e…5b14", activates: false, payoutPct: 0, payout: 0 },
@@ -223,6 +227,7 @@ export const claimDetails: Record<string, Claim> = {
     triggerMm: TRIGGER_MM,
     exitMm: EXIT_MM,
     capital: 100_000,
+    curve: "LINEAR",
     evidence: [
       { sourceId: "chirps-v3", sourceName: "CHIRPS v3", role: "PRINCIPAL", rainMm: null, period: "1/12–31/3", validDays: { valid: 99, total: 121 }, version: "chirps-v3.0-daily", hash: "7e20…c3a8", activates: false, payoutPct: 0, payout: 0 },
     ],
@@ -230,6 +235,30 @@ export const claimDetails: Record<string, Claim> = {
     timeline: [{ at: "2019-04-02T03:30:00Z", text: "Cobertura de 82% abaixo de 90% → fila do Operador", rules: ["RN-33"] }],
   },
 };
+
+/**
+ * Sinistros aprovados das outras ordens do G6 (124, 140, 152). Só têm detalhe: a lista do G5 mantém as
+ * linhas do design. Mesma chuva e evidência do 123, com o capital da apólice.
+ */
+function approvedClaim(n: number, policyN: number, capital: number): Claim {
+  const base = claimDetails[claimId(123)];
+  const pay = Math.floor((capital * 9176) / 10_000);
+  const summary: ClaimSummary = { id: claimId(n), policyId: policyId(policyN), rainLabel: "195,3 mm", rule: "RN-53", amount: pay, status: "APROVADO" };
+  return {
+    ...base,
+    ...summary,
+    capital,
+    paymentId: paymentId(n),
+    evidence: base.evidence.map((e) => ({ ...e, payout: Math.floor((capital * e.payoutPct) / 100) })),
+    timeline: [
+      { at: "2019-04-01T05:00:00Z", text: "Sinistro criado e aprovado", rules: ["RN-51", "RN-53"] },
+      { at: "2019-04-01T05:01:00Z", text: `Ordem de pagamento ${paymentId(n)} criada`, rules: ["RN-70"] },
+    ],
+  };
+}
+claimDetails[claimId(124)] = approvedClaim(124, 124, 50_000);
+claimDetails[claimId(140)] = approvedClaim(140, 201, 100_000);
+claimDetails[claimId(152)] = approvedClaim(152, 250, 100_000);
 
 /* ---------- Pagamentos (G6) ---------- */
 
@@ -239,6 +268,23 @@ export const payments: Payment[] = [
   { id: paymentId(140), claimId: claimId(140), clientName: "Ndahafa Iipumbu", amount: 91_760, status: "PENDENTE", attempts: 0, maxAttempts: 3, reference: null },
   { id: paymentId(152), claimId: claimId(152), clientName: "Hilma Shaanika", amount: 91_760, status: "FALHADO", attempts: 3, maxAttempts: 3, reference: null, failureReason: "carteira Unitel Money inactiva" },
 ];
+
+/** G6 "Tentar de novo": envia de novo e acerta os totais por estado do painel. */
+export function retryPayment(id: string): Payment | undefined {
+  const p = payments.find((x) => x.id === id);
+  if (!p) return undefined;
+  if (p.status === "FALHADO") {
+    const move = (status: Payment["status"], by: 1 | -1) => {
+      const row = dashboard.paymentsByStatus.find((r) => r.status === status);
+      if (row) Object.assign(row, { count: row.count + by, amount: row.amount + by * p.amount });
+    };
+    move("FALHADO", -1);
+    move("ENVIADO", 1);
+  }
+  // Tentativa manual do Gestor: as 3 automáticas (RN-71) já se esgotaram, por isso o contador não passa de 3/3.
+  Object.assign(p, { status: "ENVIADO", attempts: Math.min(p.attempts + 1, p.maxAttempts), reference: p.reference ?? "P-77814", failureReason: undefined });
+  return p;
+}
 
 /* ---------- Painel (G2) ---------- */
 
@@ -280,6 +326,24 @@ export const sources: DataSource[] = [
   { id: "era5-land", name: "ERA5-Land", role: "CONFIRMACAO", description: "Confirmação · reanálise · ~9 km", status: "ATRASADO", lastIngestAt: "2019-03-27T05:00:00Z", delayDays: 6, validDays: { valid: 116, total: 121 }, note: "Atraso dentro do previsto. Se passar 10 dias após o fim da janela aplica-se a contingência (RN-34)." },
   { id: "inamet-ondjiva", name: "INAMET · Ondjiva", role: "REFERENCIA", description: "Referência nacional · estação", status: "A_PEDIR_ACESSO", note: "Acesso solicitado no workshop de 14/11. Hipótese a validar." },
 ];
+
+/**
+ * G7 "Principal vs confirmação": 12 épocas, VALORES ILUSTRATIVOS lidos do gráfico do design (decisão 7).
+ * Marcadas as duas épocas em que as fontes dariam decisões diferentes.
+ */
+const SEASON_MM: [number, number][] = [
+  [448, 435], [512, 499], [298, 322], [496, 480], [256, 271], [472, 456],
+  [200, 220], [504, 488], [304, 331], [460, 450], [288, 296], [484, 472],
+];
+export const sourceComparison: SourceComparisonPoint[] = SEASON_MM.map(([principalMm, confirmationMm], i) => {
+  const from = 2007 + i;
+  return {
+    season: `${from}/${String(from + 1).slice(2)}`,
+    principalMm,
+    confirmationMm,
+    conflict: i === 2 || i === 8,
+  };
+});
 
 export const observations: Observation[] = [
   { date: "2019-03-31", sourceId: "chirps-v3", sourceName: "CHIRPS v3", pixel: "AGO-CUN-1187", mm: 0, version: "v3.0", batchHash: "9f3c…a71e", valid: true },
@@ -383,6 +447,7 @@ export function injectFailure(kind: FailureKind) {
     triggerMm: TRIGGER_MM,
     exitMm: EXIT_MM,
     capital: 100_000,
+    curve: "LINEAR",
     evidence: [],
     checks: [{ label: "Falha injectada (demo 10)", rule: f.rule, ok: false }],
     timeline: [{ at, text: f.text, rules: [f.rule] }],

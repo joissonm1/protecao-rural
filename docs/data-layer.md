@@ -20,6 +20,9 @@
 - Para uma rota nova: tipo em `src/types/api.ts` → entrada em `schema.d.ts` → handler MSW → hook → chave em `query-keys.ts`.
 - Nas mutações, invalidar pela raiz do recurso (`qk.claims.all`).
 
+## Rotas só do mock
+- `GET /admin/sources/comparison` (G7, valores ilustrativos): pedir à API ou tirar o gráfico.
+
 ## MSW
 - O MSW só arranca com `npm run dev` e `NEXT_PUBLIC_API_MOCKING=enabled` (`.env.development`).
 - O worker está em `public/mockServiceWorker.js`. Para o recriar: `npx msw init public --save`.

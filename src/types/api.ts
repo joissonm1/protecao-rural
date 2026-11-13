@@ -162,6 +162,15 @@ export interface Observation {
   rule?: RuleCode;
 }
 
+/** Uma época na comparação "Principal vs confirmação" do G7. VALORES ILUSTRATIVOS (decisão 7). */
+export interface SourceComparisonPoint {
+  season: string; // "2018/19"
+  principalMm: Mm;
+  confirmationMm: Mm;
+  /** As duas fontes dariam decisões diferentes (RN-36). */
+  conflict: boolean;
+}
+
 /* ---------- Sinistros ---------- */
 
 export type ClaimStatus = "APROVADO" | "EM_ANALISE" | "DADOS_INSUFICIENTES" | "DUPLICADO_REJEITADO" | "SEM_PAGAMENTO";
@@ -187,6 +196,8 @@ export interface TimelineEvent {
   rules?: RuleCode[];
   /** Evento posterior que não altera o resultado (ex.: duplicado rejeitado). */
   muted?: boolean;
+  /** Estado de sinistro mostrado como selo (ícone + palavra) no sítio de `{status}` dentro de `text`. */
+  status?: ClaimStatus;
 }
 
 export interface ClaimSummary {
@@ -205,6 +216,17 @@ export interface Claim extends ClaimSummary {
   triggerMm: Mm;
   exitMm: Mm;
   capital: Kz;
+  /** Tipo de curva da versão do produto do sinistro (decisão 24, revista). */
+  curve: ProductParams["curve"];
+  /** Escalões, só com a curva "ESCALOES". */
+  curveSteps?: number;
+  /**
+   * Passos do cálculo já escritos pela API para curvas que não são lineares.
+   * Sem eles, o G5 mostra só o valor final e o aviso "cálculo detalhado disponível com a API".
+   */
+  calculationDetail?: string[];
+  /** Ordem de pagamento do sinistro, quando existe (G5 → G6). */
+  paymentId?: string;
   evidence: SourceEvidence[];
   checks: { label: string; rule: RuleCode; ok: boolean }[];
   timeline: TimelineEvent[];

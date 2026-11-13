@@ -78,7 +78,7 @@ export const useClaim = (id: string | undefined) =>
   });
 
 /* G6 Pagamentos */
-export const usePayments = (f: { status?: PaymentStatus } = {}) =>
+export const usePayments = (f: { status?: PaymentStatus; q?: string } = {}) =>
   useQuery({
     queryKey: qk.payments.list(f),
     queryFn: () => unwrap(api.GET("/admin/payments", { params: { query: f } })),
@@ -89,13 +89,20 @@ export function useRetryPayment() {
   return useMutation({
     mutationFn: (id: string) =>
       unwrap(api.POST("/admin/payments/{id}/retry", { params: { path: { id } } })),
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.payments.all }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.payments.all });
+      qc.invalidateQueries({ queryKey: qk.dashboard });
+    },
   });
 }
 
 /* G7 Fontes */
 export const useSources = () =>
   useQuery({ queryKey: qk.sources, queryFn: () => unwrap(api.GET("/admin/sources")) });
+
+/** Comparação por época entre a fonte principal e a de confirmação. Valores ilustrativos até a API a fornecer. */
+export const useSourceComparison = () =>
+  useQuery({ queryKey: qk.sourceComparison, queryFn: () => unwrap(api.GET("/admin/sources/comparison")) });
 
 export const useObservations = (f: { source?: string; from?: string; to?: string; pixel?: string } = {}) =>
   useQuery({
@@ -113,7 +120,7 @@ export function useIngest() {
 }
 
 /* G8 Auditoria */
-export const useAudit = (f: { entity?: AuditEntity; from?: string; to?: string } = {}) =>
+export const useAudit = (f: { entity?: AuditEntity; id?: string; from?: string; to?: string } = {}) =>
   useQuery({
     queryKey: qk.audit.list(f),
     queryFn: () => unwrap(api.GET("/admin/audit", { params: { query: f } })),

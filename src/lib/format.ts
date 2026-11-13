@@ -38,6 +38,20 @@ export const formatDateTime = (iso: string) =>
     .format(new Date(iso))
     .replace(",", "");
 
+/** ISO UTC → "02/04/2019 09:14:07" em hora de Angola (auditoria, G8) */
+export const formatDateTimeSeconds = (iso: string) =>
+  new Intl.DateTimeFormat("pt-PT", {
+    timeZone: TZ,
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  })
+    .format(new Date(iso))
+    .replace(",", "");
+
 /** 1.5 → "1,5"; −17.21 → "-17,21" */
 export const formatNumber = (v: number, digits = 1) =>
   new Intl.NumberFormat("pt-PT", { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v);

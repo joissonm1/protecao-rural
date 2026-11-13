@@ -15,6 +15,7 @@ export const qk = {
   },
   payments: { all: ["payments"] as const, list: (f: object) => ["payments", "list", f] as const },
   sources: ["sources"] as const,
+  sourceComparison: ["sources", "comparison"] as const,
   observations: (f: object) => ["observations", f] as const,
   audit: { all: ["audit"] as const, list: (f: object) => ["audit", "list", f] as const, verify: ["audit", "verify"] as const },
   exceptions: {

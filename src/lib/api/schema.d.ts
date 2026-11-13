@@ -35,13 +35,14 @@ export interface paths {
   "/admin/policies/{id}": Get<T.Policy, never, { id: string }>;
   "/admin/claims": Get<T.Page<T.ClaimSummary>, { status?: T.ClaimStatus; q?: string; page?: number }>;
   "/admin/claims/{id}": Get<T.Claim, never, { id: string }>;
-  "/admin/payments": Get<T.Payment[], { status?: T.PaymentStatus }>;
+  "/admin/payments": Get<T.Payment[], { status?: T.PaymentStatus; q?: string }>;
   "/admin/payments/{id}/retry": Post<T.Payment, never, { id: string }>;
   "/admin/sources": Get<T.DataSource[]>;
+  "/admin/sources/comparison": Get<T.SourceComparisonPoint[]>;
   "/admin/observations": Get<T.Observation[], { source?: string; from?: string; to?: string; pixel?: string }>;
   "/admin/observations/ingest": Post<{ accepted: boolean }, { sourceId: string; from: string; to: string }>;
   "/admin/evaluations/run": Post<{ claimId: string; duplicate: boolean }, { season: string }>;
-  "/admin/audit": Get<T.AuditEntry[], { entity?: T.AuditEntity; from?: string; to?: string }>;
+  "/admin/audit": Get<T.AuditEntry[], { entity?: T.AuditEntity; id?: string; from?: string; to?: string }>;
   "/admin/audit/verify": Get<T.AuditVerifyResult>;
 
   "/ops/exceptions": Get<T.ExceptionCase[], { reason?: T.ExceptionReason }>;

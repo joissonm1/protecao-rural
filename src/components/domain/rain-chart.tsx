@@ -3,6 +3,7 @@ import {
   CartesianGrid,
   Line,
   LineChart,
+  ReferenceDot,
   ReferenceLine,
   ResponsiveContainer,
   XAxis,
@@ -28,8 +29,9 @@ function thresholdLabel(text: string, color: string): ReferenceLineProps["label"
 }
 
 /**
- * Chuva acumulada vs normal, com os limiares T e E (G2, G7).
+ * Duas séries por ponto, com os limiares T e E quando se passam (G2, G7).
  * Medida: linha contínua azul 3 px. Normal: tracejado cinza 2 px. T: tracejado âmbar. E: pontilhado vermelho.
+ * No G2 são chuva acumulada vs normal; no G7 (sem limiares) "Principal vs confirmação" por época, com `markers`.
  */
 export function RainChart({
   data,
@@ -37,32 +39,51 @@ export function RainChart({
   exitMm,
   height = 230,
   ariaLabel,
+  measuredLabel = "Chuva medida",
+  normalLabel = "Normal 1981–2024",
+  tickFormatter = tickLabel,
+  allTicks = false,
+  markers,
+  markerLabel,
 }: {
   data: RainPoint[];
-  triggerMm: Mm;
-  exitMm: Mm;
+  /** Sem os dois limiares, o gráfico não os desenha. */
+  triggerMm?: Mm;
+  exitMm?: Mm;
   height?: number;
   ariaLabel?: string;
+  measuredLabel?: string;
+  normalLabel?: string;
+  /** Texto do eixo X a partir de `date`. Por defeito "12-01" → "1/12". */
+  tickFormatter?: (date: string) => string;
+  /** Mostrar um rótulo em cada ponto (por defeito só no dia 1 de cada mês e no fim). */
+  allTicks?: boolean;
+  /** Pontos (`date`) a assinalar com um anel vermelho, ex.: épocas em conflito (RN-36). */
+  markers?: string[];
+  markerLabel?: string;
 }) {
+  const hasLimits = triggerMm != null && exitMm != null;
   const last = [...data].reverse().find((p) => p.measured != null);
   const label =
     ariaLabel ??
-    `Chuva acumulada ${last?.measured != null ? `termina em ${formatMm(last.measured)}` : "sem dados"}; activação ${formatMm(triggerMm)}, saída ${formatMm(exitMm)}.`;
+    `Chuva acumulada ${last?.measured != null ? `termina em ${formatMm(last.measured)}` : "sem dados"}${hasLimits ? `; activação ${formatMm(triggerMm)}, saída ${formatMm(exitMm)}` : ""}.`;
   // Como no design: grelha de 100 em 100 até abaixo do maior valor; o limiar T fica logo acima da última linha.
-  const top = Math.max(triggerMm, ...data.map((p) => Math.max(p.normal, p.measured ?? 0)));
+  const top = Math.max(triggerMm ?? 0, ...data.map((p) => Math.max(p.normal, p.measured ?? 0)));
   const yMax = Math.floor(top / 100) * 100;
-  const ticks = data.filter((p) => p.date.endsWith("-01") || p === data[data.length - 1]).map((p) => p.date);
+  const ticks = data
+    .filter((p) => allTicks || p.date.endsWith("-01") || p === data[data.length - 1])
+    .map((p) => p.date);
 
   return (
     <figure className="m-0 flex flex-col gap-3.5">
       <div role="img" aria-label={label} style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 20, right: 16, bottom: 0, left: -12 }}>
+          <LineChart data={data} margin={{ top: 20, right: allTicks ? 28 : 16, bottom: 0, left: -12 }}>
             <CartesianGrid vertical={false} stroke={c.grid} />
             <XAxis
               dataKey="date"
               ticks={ticks}
-              tickFormatter={tickLabel}
+              tickFormatter={tickFormatter}
               tick={tickStyle}
               tickLine={false}
               axisLine={{ stroke: c.axis }}
@@ -76,20 +97,24 @@ export function RainChart({
               axisLine={false}
               width={40}
             />
-            <ReferenceLine
-              y={triggerMm}
-              stroke={c.trigger}
-              strokeWidth={2}
-              strokeDasharray="6 4"
-              label={thresholdLabel(`Activação ${triggerMm} mm`, c.trigger)}
-            />
-            <ReferenceLine
-              y={exitMm}
-              stroke={c.exit}
-              strokeWidth={2}
-              strokeDasharray="2 4"
-              label={thresholdLabel(`Saída ${exitMm} mm`, c.exit)}
-            />
+            {hasLimits ? (
+              <>
+                <ReferenceLine
+                  y={triggerMm}
+                  stroke={c.trigger}
+                  strokeWidth={2}
+                  strokeDasharray="6 4"
+                  label={thresholdLabel(`Activação ${triggerMm} mm`, c.trigger)}
+                />
+                <ReferenceLine
+                  y={exitMm}
+                  stroke={c.exit}
+                  strokeWidth={2}
+                  strokeDasharray="2 4"
+                  label={thresholdLabel(`Saída ${exitMm} mm`, c.exit)}
+                />
+              </>
+            ) : null}
             <Line
               type="linear"
               dataKey="normal"
@@ -108,18 +133,30 @@ export function RainChart({
               connectNulls={false}
               isAnimationActive={false}
             />
+            {markers?.map((date) => {
+              const p = data.find((x) => x.date === date);
+              return p ? (
+                <ReferenceDot key={date} x={date} y={((p.measured ?? p.normal) + p.normal) / 2} r={9} fill="none" stroke={c.exit} strokeWidth={2} />
+              ) : null;
+            })}
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <figcaption className="flex gap-[18px] text-caption">
+      <figcaption className="flex flex-wrap gap-[18px] text-caption">
         <span className="flex items-center gap-1.5">
           <span className="w-4 border-t-[3px] border-chart-rain" aria-hidden />
-          Chuva medida
+          {measuredLabel}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="w-4 border-t-2 border-dashed border-chart-normal" aria-hidden />
-          Normal 1981–2024
+          {normalLabel}
         </span>
+        {markerLabel ? (
+          <span className="flex items-center gap-1.5">
+            <span className="size-3 rounded-full border-2 border-error" aria-hidden />
+            {markerLabel}
+          </span>
+        ) : null}
       </figcaption>
     </figure>
   );

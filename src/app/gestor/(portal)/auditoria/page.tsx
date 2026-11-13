@@ -1,7 +1,12 @@
-import { PendingScreen } from "@/components/shared/pending-screen";
+import { Suspense } from "react";
+import { AuditScreen } from "@/features/audit/audit-screen";
 
 export const metadata = { title: "Auditoria" };
 
 export default function Page() {
-  return <PendingScreen title="Auditoria" screen="G8" />;
+  return (
+    <Suspense>
+      <AuditScreen />
+    </Suspense>
+  );
 }

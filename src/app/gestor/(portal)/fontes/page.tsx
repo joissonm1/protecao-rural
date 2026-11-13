@@ -1,7 +1,7 @@
-import { PendingScreen } from "@/components/shared/pending-screen";
+import { SourcesScreen } from "@/features/sources/sources-screen";
 
 export const metadata = { title: "Fontes de dados" };
 
 export default function Page() {
-  return <PendingScreen title="Fontes de dados" screen="G7" />;
+  return <SourcesScreen />;
 }
