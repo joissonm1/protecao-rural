@@ -1,5 +1,6 @@
 import { http, HttpResponse, delay } from "msw";
-import type { ApiError, DecisionRequest, FailureKind, LoginRequest, Page, ProductParams } from "@/types";
+import type { ApiError, DecisionRequest, FailureKind, LoginRequest, Page, ProductParams, Role } from "@/types";
+import { DEMO_MODE } from "@/lib/demo-mode";
 import { API_BASE } from "@/lib/api/config";
 import * as db from "./data";
 
@@ -13,6 +14,12 @@ const loginAttempts = new Map<string, { failures: number; lockedUntil: number }>
 function paginate<T>(items: T[], page: number): Page<T> {
   const start = (page - 1) * PAGE_SIZE;
   return { items: items.slice(start, start + PAGE_SIZE), total: items.length, page, pageSize: PAGE_SIZE };
+}
+
+/** As rotas `/demo/*` só existem com DEMO_MODE ligado (aqui, `NEXT_PUBLIC_DEMO_MODE`); fora dele a API recusa. */
+function demoOnly<A extends Parameters<Parameters<typeof http.get>[1]>[0]>(resolver: (a: A) => Response | Promise<Response>) {
+  return (a: A) =>
+    DEMO_MODE ? resolver(a) : err(404, { code: "DEMO_DESLIGADO", message: "Modo de demonstração desligado neste ambiente." });
 }
 
 export const handlers = [
@@ -142,9 +149,8 @@ export const handlers = [
       }),
     );
   }),
-  http.get(url("/admin/audit/verify"), () =>
-    HttpResponse.json({ ok: true, checked: 18_412, since: "2026-11-12T00:00:00Z" }),
-  ),
+  // A cadeia verifica-se na API; o frontend só mostra o resultado.
+  http.get(url("/admin/audit/verify"), () => HttpResponse.json(db.verifyAuditChain())),
 
   /* Operador */
   http.get(url("/ops/exceptions"), ({ request }) => {
@@ -159,30 +165,43 @@ export const handlers = [
   http.post(url("/ops/exceptions/:id/decision"), async ({ request, params }) => {
     await delay(300);
     const body = (await request.json()) as DecisionRequest;
+    const id = String(params.id);
+    const actor = db.actorOf(request.headers.get("Authorization"));
+    const e = db.exceptions.find((x) => x.id === id);
+    if (!actor) return err(401, { code: "NAO_AUTENTICADO", message: "Sessão inválida." });
+    if (!e) return err(404, { code: "NAO_ENCONTRADO", message: "Caso não encontrado ou já decidido." });
+    // O perfil valida-se aqui, não só na UI: o limite de carteira é do Gestor (RN-54); os restantes casos, do Operador.
+    const allowed: Role = e.reason === "LIMITE_CARTEIRA" ? "G" : "O";
+    if (actor.role !== allowed)
+      return err(403, {
+        code: "PERFIL_SEM_PERMISSAO",
+        message: allowed === "G" ? "O limite de carteira é decidido pelo Gestor." : "Só o Operador decide este caso.",
+        rule: e.reason === "LIMITE_CARTEIRA" ? "RN-54" : "RN-81",
+      });
     if (body.justification.trim().length < 20)
       return err(422, { code: "JUSTIFICACAO_CURTA", message: "Escreva pelo menos 20 caracteres.", rule: "RN-81" });
-    // Caso decidido sai da fila e do alerta do painel (G2).
-    db.exceptions.splice(0, db.exceptions.length, ...db.exceptions.filter((e) => e.id !== params.id));
-    db.dashboard.attention = db.dashboard.attention.filter((a) => a.caseId !== params.id);
+    if (body.decision === "AGUARDAR" && !body.waitUntil)
+      return err(422, { code: "PRAZO_EM_FALTA", message: "Indique até quando aguardar.", rule: "RN-81" });
+    db.decideException(id, { ...body, justification: body.justification.trim() }, actor.login);
     return HttpResponse.json({ ok: true });
   }),
 
   /* Modo demonstração */
-  http.get(url("/demo/clock"), () => HttpResponse.json(db.demoClock)),
-  http.post(url("/demo/clock"), async ({ request }) =>
+  http.get(url("/demo/clock"), demoOnly(() => HttpResponse.json(db.demoClock))),
+  http.post(url("/demo/clock"), demoOnly(async ({ request }) =>
     HttpResponse.json(db.setDemoClock((await request.json()) as { date?: string; advance?: "DECADA" | "MES" })),
-  ),
-  http.get(url("/demo/replay/status"), () => HttpResponse.json(db.replayStatus(true))),
-  http.post(url("/demo/replay"), async ({ request }) => {
+  )),
+  http.get(url("/demo/replay/status"), demoOnly(() => HttpResponse.json(db.replayStatus(true)))),
+  http.post(url("/demo/replay"), demoOnly(async ({ request }) => {
     const { season } = (await request.json()) as { season: keyof typeof db.REPLAY_SEASONS };
     return HttpResponse.json(db.startReplay(season));
-  }),
-  http.post(url("/demo/failures"), async ({ request }) => {
+  })),
+  http.post(url("/demo/failures"), demoOnly(async ({ request }) => {
     await delay(300);
     return HttpResponse.json(db.injectFailure(((await request.json()) as { kind: FailureKind }).kind));
-  }),
-  http.post(url("/demo/reset"), async () => {
+  })),
+  http.post(url("/demo/reset"), demoOnly(async () => {
     await delay(300);
     return HttpResponse.json({ ok: true, clock: db.resetDemo() });
-  }),
+  })),
 ];

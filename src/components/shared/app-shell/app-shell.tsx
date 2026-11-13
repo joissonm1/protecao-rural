@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type * as React from "react";
 import { useDemoClock } from "@/lib/api";
@@ -24,6 +24,7 @@ export function AppShell({ roles, children }: { roles: PortalRole[]; children: R
   const user = useSession((s) => s.user);
   const clock = useDemoClock();
   const setClock = useDemoClockStore((s) => s.setClock);
+  const mainRef = useRef<HTMLElement>(null);
   const allowed = (r?: Role): r is PortalRole => r != null && (roles as Role[]).includes(r);
 
   // Só em cada navegação (não quando a sessão muda): o "Sair" da Sidebar trata do seu redireccionamento.
@@ -34,6 +35,11 @@ export function AppShell({ roles, children }: { roles: PortalRole[]; children: R
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `roles` é constante por layout
   }, [pathname, router]);
 
+  // O scroll é do <main> (a sidebar fica fixa): voltar ao topo em cada rota nova.
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [pathname]);
+
   useEffect(() => {
     if (clock.data) setClock(clock.data);
   }, [clock.data, setClock]);
@@ -42,11 +48,11 @@ export function AppShell({ roles, children }: { roles: PortalRole[]; children: R
   const role = user.role;
 
   return (
-    <div className="flex min-h-full flex-col bg-bg">
+    <div className="flex min-h-full flex-col bg-bg lg:h-dvh lg:overflow-hidden">
       <DemoBand />
-      <div className="flex flex-1 flex-wrap items-stretch">
+      <div className="flex flex-1 flex-wrap items-stretch lg:min-h-0 lg:flex-nowrap">
         <Sidebar user={{ ...user, role }} />
-        <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-[22px] px-8 pt-7 pb-12">
+        <main ref={mainRef} className="flex min-w-0 lg:overflow-y-auto flex-[999_1_560px] flex-col gap-[22px] px-8 pt-7 pb-12">
           <div className="mx-auto flex w-full max-w-portal flex-col gap-[22px]">{children}</div>
         </main>
       </div>

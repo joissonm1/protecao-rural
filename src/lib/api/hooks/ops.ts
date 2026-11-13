@@ -24,7 +24,9 @@ export function useDecide(id: string) {
     mutationFn: (body: DecisionRequest) =>
       unwrap(api.POST("/ops/exceptions/{id}/decision", { params: { path: { id } }, body })),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: qk.exceptions.all });
+      // O caso decidido sai da fila: não o voltar a pedir (a página do O2 ainda o mostra até navegar).
+      qc.removeQueries({ queryKey: qk.exceptions.one(id), exact: true });
+      qc.invalidateQueries({ queryKey: ["exceptions", "list"] });
       qc.invalidateQueries({ queryKey: qk.claims.all });
       qc.invalidateQueries({ queryKey: qk.audit.all });
       qc.invalidateQueries({ queryKey: qk.dashboard });

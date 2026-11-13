@@ -1,7 +1,12 @@
-import { PendingScreen } from "@/components/shared/pending-screen";
+import { Suspense } from "react";
+import { ExceptionsScreen } from "@/features/exceptions/exceptions-screen";
 
 export const metadata = { title: "Fila de excepções" };
 
 export default function Page() {
-  return <PendingScreen title="Fila de excepções" screen="O1" />;
+  return (
+    <Suspense>
+      <ExceptionsScreen />
+    </Suspense>
+  );
 }

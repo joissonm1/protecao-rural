@@ -44,9 +44,8 @@ Login de demonstração (palavra-passe `demo`): `marta.ngola@nossa.demo` (Gestor
 - Registar em `docs/decisoes.md` qualquer decisão sobre ambiguidades das telas.
 
 ## Estado
-- Feito: scaffold, tokens, AppShell, componentes base, tipos, mocks, camada de API, G1, G2 (com modal RN-54 e RainChart), G3, G4, G5 (lista com painel + página), G6, G7, G8, G9.
-- Por fazer: O1, O2.
-- As rotas ainda sem tela mostram `PendingScreen` (temporário).
+- Feito: scaffold, tokens, AppShell, componentes base, tipos, mocks, camada de API, G1–G9 (G2 com modal RN-54 e RainChart; G4 e G5 com lista, painel e página) e O1, O2 (mais `/operador/sinistros` em leitura).
+- Por fazer: ligar ao OpenAPI real (v0.1, 16/11) e desligar o MSW; confirmar cores com o manual da NOSSA; confirmar a curva "Escalões" (hoje "Ilustrativa"); pedir à API as rotas só do mock (`/admin/sources/comparison`, PDF da apólice, exportação completa).
 
 ## Docs
 - `docs/architecture.md`: ler antes de criar uma rota, um layout ou uma pasta nova.

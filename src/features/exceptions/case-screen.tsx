@@ -1,0 +1,178 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Leaf, Lock } from "lucide-react";
+import { SourceEvidenceCard } from "@/components/domain/source-evidence-card";
+import { Timeline } from "@/components/domain/timeline";
+import { PageHeader, RuleTag, StatusBadge } from "@/components/shared";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { useExceptionCase, usePolicy } from "@/lib/api";
+import { formatKz } from "@/lib/format";
+import { useSession } from "@/stores/session";
+import type { ExceptionDetail } from "@/types";
+import { DecisionForm } from "./decision-form";
+
+const crumbs = (id: string) => [{ label: "Fila de excepções", href: "/operador" }, { label: id }];
+
+/** "CHIRPS v3" → "CHIRPS" (texto corrido do aviso). */
+const shortName = (name: string) => name.replace(/ v\d+$/, "");
+
+/** Aviso de cada motivo, com o tom do texto das telas ("Escolha entre as evidências; não pode alterar regras nem valores"). */
+function Notice({ d }: { d: ExceptionDetail }) {
+  switch (d.reason) {
+    case "CONFLITO_FONTES": {
+      const on = d.claim.evidence.find((e) => e.activates);
+      const off = d.claim.evidence.find((e) => !e.activates);
+      return (
+        <Alert tone="info">
+          As fontes levam a decisões diferentes
+          {on && off ? `: o ${shortName(on.sourceName)} activa e o ${shortName(off.sourceName)} não` : null}. O sistema não paga sozinho.{" "}
+          <strong>Escolha entre as evidências</strong>; não pode alterar regras nem valores.
+        </Alert>
+      );
+    }
+    case "DADOS_INSUFICIENTES":
+      return (
+        <Alert tone="warn">
+          Os dias válidos não chegam para avaliar a janela. O sistema não paga sozinho. <strong>Decida como avançar</strong>; não pode
+          alterar regras nem valores.
+        </Alert>
+      );
+    case "FONTE_INDISPONIVEL":
+      return (
+        <Alert tone="warn">
+          Há fontes que não publicaram dados ({d.evidence}). O sistema não paga sozinho. <strong>Decida como avançar</strong>; não pode
+          alterar regras nem valores.
+        </Alert>
+      );
+    case "RECLAMACAO":
+      return (
+        <Alert tone="info">
+          O cliente contesta o resultado: {d.evidence}. <strong>Analise a evidência</strong> e decida; não pode alterar regras nem valores.
+        </Alert>
+      );
+    case "LIMITE_CARTEIRA":
+      return (
+        <Alert tone="info">
+          Este caso é decidido pelo Gestor (RN-54). Aparece aqui só para leitura.
+        </Alert>
+      );
+  }
+}
+
+/**
+ * O2 Caso e decisão. Só o Operador decide; o Gestor entra em modo leitura, sem botões de decisão (decisão 14).
+ * A API valida o perfil de qualquer forma: aqui só se esconde.
+ */
+export function CaseScreen({ id }: { id: string }) {
+  const router = useRouter();
+  const role = useSession((s) => s.user?.role);
+  const q = useExceptionCase(id);
+  const c = q.data;
+  const policy = usePolicy(c?.claim.policyId);
+  const [done, setDone] = useState(false);
+
+  if (q.isPending)
+    return (
+      <>
+        <PageHeader title={`Caso ${id}`} crumbs={crumbs(id)} />
+        <Card className="p-5 text-sm text-text-2" aria-busy>
+          A carregar o caso…
+        </Card>
+      </>
+    );
+  if (q.isError || !c)
+    return (
+      <>
+        <PageHeader title={`Caso ${id}`} crumbs={crumbs(id)} />
+        <Alert tone="err">
+          {done ? "Decisão registada." : q.error?.message || "Não foi possível carregar o caso."}{" "}
+          <Link href="/operador" className="font-semibold underline">
+            Voltar à fila
+          </Link>
+        </Alert>
+      </>
+    );
+
+  const canDecide = role === "O" && !c.readOnly;
+  const p = policy.data;
+  const label = p ? `${p.id} · ${p.clientName} · ${p.municipio}` : c.policyLabel;
+
+  return (
+    <>
+      <PageHeader title={`Caso ${id}`} crumbs={crumbs(id)} />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="flex items-center gap-2">
+          <StatusBadge kind="exception" status={c.reason} size="lg" />
+          <RuleTag rule={c.claim.rule} />
+        </span>
+        <Badge tone="neu" size="lg">
+          {label}
+        </Badge>
+        <Badge tone="gray" size="lg">
+          Capital {formatKz(c.claim.capital)}
+        </Badge>
+      </div>
+
+      <Notice d={c} />
+
+      <section className="flex flex-wrap gap-4" aria-label="Evidências lado a lado">
+        {c.claim.evidence.map((e) => (
+          <SourceEvidenceCard key={e.sourceId} evidence={e} className="flex-[1_1_280px]" />
+        ))}
+        {c.claim.evidence.length === 0 ? (
+          <Card className="flex-[1_1_280px] p-[18px] text-sm text-text-2">Sem evidências de fonte para este caso.</Card>
+        ) : null}
+        {c.extraCheck ? (
+          <Card className="flex flex-[1_1_260px] flex-col gap-2.5 p-[18px]">
+            <span className="flex items-center gap-2 font-bold">
+              <Leaf className="size-[18px] text-secondary" aria-hidden /> Verificação extra
+            </span>
+            <p className="text-sm leading-normal">
+              {c.extraCheck.text.split("**").map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}
+            </p>
+            <p className="text-small text-text-2">{c.extraCheck.hint}</p>
+          </Card>
+        ) : null}
+      </section>
+
+      {canDecide ? (
+        <DecisionForm
+          detail={c}
+          onDone={() => {
+            setDone(true);
+            router.push(`/operador?decidido=${encodeURIComponent(id)}`);
+          }}
+        />
+      ) : (
+        <Alert tone="info">
+          <span className="flex items-center gap-2">
+            <Lock className="size-4 shrink-0" aria-hidden />
+            {c.reason === "LIMITE_CARTEIRA" && role === "G" ? (
+              <span>
+                Modo leitura. A confirmação do limite de carteira faz-se no alerta do{" "}
+                <Link href="/gestor" className="font-semibold underline">
+                  Painel
+                </Link>{" "}
+                (RN-54).
+              </span>
+            ) : c.reason === "LIMITE_CARTEIRA" ? (
+              <span>Modo leitura. O limite de carteira é decidido pelo Gestor (RN-54).</span>
+            ) : (
+              <span>Modo leitura. Só o Operador decide os casos da fila (RN-81).</span>
+            )}
+          </span>
+        </Alert>
+      )}
+
+      <Card className="flex flex-col gap-3 p-[22px]" aria-label="Linha temporal">
+        <h2 className="text-section font-bold">Linha temporal</h2>
+        <Timeline events={c.claim.timeline} label="Linha temporal" />
+      </Card>
+    </>
+  );
+}

@@ -35,14 +35,14 @@ export function Sidebar({ user }: { user: Me & { role: "G" | "O" } }) {
   };
 
   return (
-    <aside className="flex min-w-[220px] max-w-[248px] flex-[1_1_232px] flex-col gap-1.5 border-r border-border bg-surface px-3.5 py-5">
+    <aside className="flex min-w-[220px] max-w-[248px] flex-[1_1_232px] flex-col gap-1.5 border-r border-border bg-surface px-3.5 py-5 lg:overflow-y-auto">
       <div className="px-1.5 pb-[18px]">
         <BrandMark />
       </div>
 
       <nav aria-label={user.role === "G" ? "Menu do Gestor" : "Menu do Operador"} className="flex flex-col gap-0.5">
-        {items.map(({ href, label, icon: Icon }) => {
-          const active = isActive(pathname, href, root);
+        {items.map(({ href, label, icon: Icon, also }) => {
+          const active = isActive(pathname, href, root, also);
           return (
             <Link
               key={href}

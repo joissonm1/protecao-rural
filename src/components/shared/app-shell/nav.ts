@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import type { Role } from "@/types";
 
-export type NavItem = { href: string; label: string; icon: LucideIcon; demoOnly?: boolean };
+export type NavItem = { href: string; label: string; icon: LucideIcon; demoOnly?: boolean; also?: string[] };
 
 /** Menu do Gestor (G2–G9), pela ordem e com os ícones das telas. */
 export const GESTOR_NAV: NavItem[] = [
@@ -28,13 +28,14 @@ export const GESTOR_NAV: NavItem[] = [
 
 /** Menu do Operador (O1, O2). Sinistros em modo leitura (decisão 3). */
 export const OPERADOR_NAV: NavItem[] = [
-  { href: "/operador", label: "Fila de excepções", icon: Inbox },
+  { href: "/operador", label: "Fila de excepções", icon: Inbox, also: ["/operador/casos"] },
   { href: "/operador/sinistros", label: "Sinistros (leitura)", icon: Droplet },
 ];
 
 export const NAV_BY_ROLE: Record<Exclude<Role, "C">, NavItem[]> = { G: GESTOR_NAV, O: OPERADOR_NAV };
 
 /** Item activo: correspondência exacta para a raiz do portal, prefixo para o resto. */
-export function isActive(pathname: string, href: string, root: string) {
-  return href === root ? pathname === root : pathname === href || pathname.startsWith(`${href}/`);
+export function isActive(pathname: string, href: string, root: string, also: string[] = []) {
+  const own = href === root ? pathname === root : pathname === href || pathname.startsWith(`${href}/`);
+  return own || also.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
