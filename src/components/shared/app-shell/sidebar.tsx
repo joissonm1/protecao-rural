@@ -4,12 +4,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { Info, LogOut } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Me } from "@/types";
+import { DEMO_MODE } from "@/lib/demo-mode";
 import { useSession } from "@/stores/session";
 import { cn } from "@/lib/utils";
 import { BrandMark } from "../brand";
 import { NAV_BY_ROLE, isActive } from "./nav";
 
-const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
 
 function initials(name: string) {
   return name

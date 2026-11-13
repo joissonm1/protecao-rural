@@ -23,7 +23,7 @@ export function AppShell({ roles, children }: { roles: PortalRole[]; children: R
   const pathname = usePathname();
   const user = useSession((s) => s.user);
   const clock = useDemoClock();
-  const setSimulated = useDemoClockStore((s) => s.setSimulated);
+  const setClock = useDemoClockStore((s) => s.setClock);
   const allowed = (r?: Role): r is PortalRole => r != null && (roles as Role[]).includes(r);
 
   // Só em cada navegação (não quando a sessão muda): o "Sair" da Sidebar trata do seu redireccionamento.
@@ -35,8 +35,8 @@ export function AppShell({ roles, children }: { roles: PortalRole[]; children: R
   }, [pathname, router]);
 
   useEffect(() => {
-    if (clock.data) setSimulated(clock.data.simulated);
-  }, [clock.data, setSimulated]);
+    if (clock.data) setClock(clock.data);
+  }, [clock.data, setClock]);
 
   if (!user || !allowed(user.role)) return null;
   const role = user.role;

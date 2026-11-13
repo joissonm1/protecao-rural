@@ -1,17 +1,22 @@
 "use client";
 import { create } from "zustand";
-import { DEMO_DATE } from "@/mocks/constants";
+import { DEMO_DATE, REAL_DATE } from "@/mocks/constants";
 
 /**
- * Relógio simulado mostrado na DemoBand. Sincronizado a partir de GET /demo/clock
- * (useDemoClock) no AppShell. O valor inicial vem da constante única do seed.
+ * Relógio simulado: fonte única para a DemoBand, o G9 e as telas que mostram "hoje".
+ * Sincroniza-se a partir de GET /demo/clock (AppShell) e das respostas de POST /demo/clock e /demo/reset
+ * (hooks de `@/lib/api`). O valor inicial vem das constantes do seed.
  */
 type DemoClockState = {
   simulated: string;
+  real: string;
+  setClock: (clock: { simulated: string; real: string }) => void;
   setSimulated: (iso: string) => void;
 };
 
 export const useDemoClockStore = create<DemoClockState>()((set) => ({
   simulated: DEMO_DATE,
+  real: REAL_DATE,
+  setClock: ({ simulated, real }) => set({ simulated, real }),
   setSimulated: (simulated) => set({ simulated }),
 }));

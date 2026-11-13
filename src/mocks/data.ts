@@ -8,7 +8,10 @@ import type {
   ClaimSummary,
   Dashboard,
   DataSource,
+  ClaimStatus,
   ExceptionCase,
+  ExceptionReason,
+  FailureKind,
   Me,
   Observation,
   Payment,
@@ -17,12 +20,14 @@ import type {
   Product,
   ProductParams,
   ProductVersion,
+  RuleCode,
 } from "@/types";
 import {
   DEMO_DATE,
   EXIT_MM,
   PRODUCT_VERSION,
   REAL_DATE,
+  REPLAY_SEASON_RAIN,
   SEASON,
   TRIGGER_MM,
   claimId,
@@ -47,6 +52,7 @@ const baseParams = {
   triggerMm: TRIGGER_MM,
   exitMm: EXIT_MM,
   curve: "LINEAR" as const,
+  curveSteps: 4,
   capitalMin: 50_000,
   capitalMax: 100_000,
   ratePct: 12.9,
@@ -191,7 +197,7 @@ export const claimDetails: Record<string, Claim> = {
       { at: "2019-04-01T05:00:00Z", text: "Sinistro criado e aprovado", rules: ["RN-51", "RN-53"] },
       { at: "2019-04-01T05:01:00Z", text: `Ordem de pagamento ${paymentId(123)} criada`, rules: ["RN-70"] },
       { at: "2019-04-01T05:01:00Z", text: "SMS enviado ao cliente: «Choveu 195 mm, abaixo do limite de 310 mm. Vai receber 91 760 Kz.»", rules: ["RN-55"] },
-      { at: "2019-04-02T08:14:00Z", text: "Nova avaliação pedida → Duplicado rejeitado devolveu este sinistro", rules: ["RN-51"] },
+      { at: "2019-04-02T08:14:00Z", text: "Nova avaliação pedida → Duplicado rejeitado devolveu este sinistro", rules: ["RN-51"], muted: true },
     ],
   },
   [claimId(187)]: {
@@ -208,6 +214,20 @@ export const claimDetails: Record<string, Claim> = {
     ],
     checks: [{ label: "Concordância das fontes", rule: "RN-36", ok: false }],
     timeline: [{ at: "2019-04-01T05:00:00Z", text: "Conflito de fontes → fila do Operador", rules: ["RN-36"] }],
+  },
+  [claimId(201)]: {
+    ...claims[2],
+    productVersion: PRODUCT_VERSION,
+    replay: true,
+    pixel: "AGO-CUN-1230",
+    triggerMm: TRIGGER_MM,
+    exitMm: EXIT_MM,
+    capital: 100_000,
+    evidence: [
+      { sourceId: "chirps-v3", sourceName: "CHIRPS v3", role: "PRINCIPAL", rainMm: null, period: "1/12–31/3", validDays: { valid: 99, total: 121 }, version: "chirps-v3.0-daily", hash: "7e20…c3a8", activates: false, payoutPct: 0, payout: 0 },
+    ],
+    checks: [{ label: "Cobertura ≥ 90%", rule: "RN-33", ok: false }],
+    timeline: [{ at: "2019-04-02T03:30:00Z", text: "Cobertura de 82% abaixo de 90% → fila do Operador", rules: ["RN-33"] }],
   },
 };
 
@@ -292,3 +312,97 @@ export const exceptions: ExceptionCase[] = [
 /* ---------- Relógio demo (G9) ---------- */
 
 export const demoClock = { simulated: DEMO_DATE, real: REAL_DATE };
+
+const DAY_MS = 86_400_000;
+
+/** G9 "Fixar data" e "+1 década / +1 mês". Mantém a hora do relógio. */
+export function setDemoClock(body: { date?: string; advance?: "DECADA" | "MES" }) {
+  const cur = new Date(demoClock.simulated);
+  if (body.date) {
+    const [y, m, day] = body.date.split("-").map(Number);
+    cur.setUTCFullYear(y, m - 1, day);
+  } else if (body.advance === "DECADA") cur.setTime(cur.getTime() + 10 * DAY_MS);
+  else if (body.advance === "MES") cur.setUTCMonth(cur.getUTCMonth() + 1);
+  demoClock.simulated = cur.toISOString().replace(".000Z", "Z");
+  return demoClock;
+}
+
+/* ---------- Repetição de época (G9) ---------- */
+
+export const REPLAY_SEASONS = REPLAY_SEASON_RAIN;
+const TOTAL_DECADES = 12;
+export const replay = { season: "2018/19" as keyof typeof REPLAY_SEASONS | null, decade: TOTAL_DECADES };
+
+const rainAt = (season: keyof typeof REPLAY_SEASONS, decade: number) =>
+  decade >= TOTAL_DECADES ? REPLAY_SEASONS[season] : Math.round(((REPLAY_SEASONS[season] * decade) / TOTAL_DECADES) * 10) / 10;
+
+/** Cada consulta avança uma década até ao fim (o G9 pergunta de tempos a tempos). */
+export function replayStatus(advance = false) {
+  if (advance && replay.season && replay.decade < TOTAL_DECADES) replay.decade += 1;
+  return {
+    season: replay.season,
+    decade: replay.decade,
+    totalDecades: TOTAL_DECADES,
+    rainMm: replay.season ? rainAt(replay.season, replay.decade) : 0,
+  };
+}
+
+export function startReplay(season: keyof typeof REPLAY_SEASONS) {
+  replay.season = season;
+  replay.decade = 1;
+  return replayStatus();
+}
+
+/* ---------- Falhas injectadas (G9 → O1) ---------- */
+
+const FAILURES: Record<FailureKind, { reason: ExceptionReason; rule: RuleCode; status: ClaimStatus; rain: string; evidence: string; text: string }> = {
+  FONTE_INDISPONIVEL: { reason: "FONTE_INDISPONIVEL", rule: "RN-34", status: "EM_ANALISE", rain: "—", evidence: "CHIRPS em falta", text: "CHIRPS não publicou → contingência" },
+  DIAS_EM_FALTA: { reason: "DADOS_INSUFICIENTES", rule: "RN-33", status: "DADOS_INSUFICIENTES", rain: "—", evidence: "82% dias válidos", text: "Cobertura de 82% abaixo de 90% → fila do Operador" },
+  VALOR_INVALIDO: { reason: "DADOS_INSUFICIENTES", rule: "RN-32", status: "DADOS_INSUFICIENTES", rain: "—", evidence: "−3 mm e 350 mm/dia excluídos", text: "Valores inválidos excluídos (−3 mm, 350 mm/dia) → fila do Operador" },
+  CONFLITO: { reason: "CONFLITO_FONTES", rule: "RN-36", status: "EM_ANALISE", rain: "298,0 / 322,4", evidence: "298,0 / 322,4 mm", text: "Conflito de fontes → fila do Operador" },
+};
+
+let injected = 0;
+const injectedIds: string[] = [];
+
+/** Cria o caso na fila do Operador (O1), no sinistro e na lista. O número sai da série 300+ do seed. */
+export function injectFailure(kind: FailureKind) {
+  const f = FAILURES[kind];
+  injected += 1;
+  const n = 300 + injected;
+  const id = claimId(n);
+  const at = demoClock.simulated;
+  const due = new Date(new Date(at).getTime() + 10 * DAY_MS).toISOString().slice(0, 10);
+  const summary: ClaimSummary = { id, policyId: policyId(n), rainLabel: f.rain, rule: f.rule, amount: null, status: f.status };
+  claims.unshift(summary);
+  claimDetails[id] = {
+    ...summary,
+    productVersion: PRODUCT_VERSION,
+    replay: true,
+    pixel: "AGO-CUN-1187",
+    triggerMm: TRIGGER_MM,
+    exitMm: EXIT_MM,
+    capital: 100_000,
+    evidence: [],
+    checks: [{ label: "Falha injectada (demo 10)", rule: f.rule, ok: false }],
+    timeline: [{ at, text: f.text, rules: [f.rule] }],
+  };
+  exceptions.unshift({ id, reason: f.reason, policyLabel: `${policyId(n)} · Cuanhama`, evidence: f.evidence, openedAt: at, dueAt: due, readOnly: false });
+  injectedIds.push(id);
+  return { caseId: id };
+}
+
+/** Volta ao seed: relógio, repetição e casos injectados. */
+export function resetDemo() {
+  demoClock.simulated = DEMO_DATE;
+  replay.season = "2018/19";
+  replay.decade = TOTAL_DECADES;
+  for (const id of injectedIds.splice(0)) {
+    const i = claims.findIndex((c) => c.id === id);
+    if (i >= 0) claims.splice(i, 1);
+    const j = exceptions.findIndex((e) => e.id === id);
+    if (j >= 0) exceptions.splice(j, 1);
+    delete claimDetails[id];
+  }
+  return demoClock;
+}

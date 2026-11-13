@@ -2,12 +2,13 @@
 import type * as React from "react";
 import Link from "next/link";
 import { FileText } from "lucide-react";
-import { RuleTag, StatusBadge } from "@/components/shared";
+import { Timeline } from "@/components/domain/timeline";
+import { StatusBadge } from "@/components/shared";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { usePolicy } from "@/lib/api";
-import { formatDateTime, formatInt, formatKz, formatNumber } from "@/lib/format";
+import { formatInt, formatKz, formatNumber } from "@/lib/format";
 import type { Policy } from "@/types";
 
 /**
@@ -81,22 +82,15 @@ function PolicyDetailCard({ p, variant }: { p: Policy; variant: "panel" | "page"
         ))}
       </dl>
       <h3 className="mt-1 text-sm font-bold">Histórico de estados</h3>
-      <ol className="tabular m-0 flex list-none flex-col gap-2 p-0 text-small">
-        {p.history.map((h) => (
-          <li key={`${h.status}-${h.at}`} className="flex items-start gap-2.5">
-            <StatusBadge kind="policy" status={h.status} size="sm" className="shrink-0" />
-            <span className="text-text-2">
-              {formatDateTime(h.at)} · {h.note}
-              {h.rule ? (
-                <>
-                  {" · "}
-                  <RuleTag rule={h.rule} />
-                </>
-              ) : null}
-            </span>
-          </li>
-        ))}
-      </ol>
+      <Timeline
+        label="Histórico de estados"
+        events={p.history.map((h) => ({
+          at: h.at,
+          text: h.note,
+          rules: h.rule ? [h.rule] : undefined,
+          badge: <StatusBadge kind="policy" status={h.status} size="sm" />,
+        }))}
+      />
       <div className="flex flex-wrap gap-2">
         {/* O PDF depende de uma rota que ainda não existe na API (doc 10). */}
         <Button variant="secondary" size="sm" disabled title="Disponível quando a API gerar o PDF">

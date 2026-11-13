@@ -54,7 +54,8 @@ export function ProductEditor({
 
   const t = parseNumber(values.triggerMm);
   const e = parseNumber(values.exitMm);
-  const curveOk = t > 0 && e >= 0 && e < t;
+  const steps = parseNumber(values.curveSteps);
+  const curveOk = t > 0 && e >= 0 && e < t && (values.curve === "LINEAR" || !errors.curveSteps);
 
   const onSave = async () => {
     if (!params) return;
@@ -150,13 +151,18 @@ export function ProductEditor({
                     <option value="ESCALOES">Escalões</option>
                   </Select>
                 </Field>
+                {values.curve === "ESCALOES" ? (
+                  <Field id="curveSteps" label="Número de escalões" help="Parâmetro da versão · curva ilustrativa" error={err("curveSteps")}>
+                    <Input inputMode="numeric" {...field("curveSteps")} />
+                  </Field>
+                ) : null}
               </div>
               {curveOk ? (
                 <>
-                  <p className="tabular rounded-control bg-bg px-4 py-3.5 text-sm">{payoutFormula(t, e, values.curve)}</p>
+                  <p className="tabular rounded-control bg-bg px-4 py-3.5 text-sm">{payoutFormula(t, e, values.curve, steps)}</p>
                   <div>
                     <p className="mb-1.5 text-sm font-semibold">Pré-visualização da curva</p>
-                    <PayoutCurve triggerMm={t} exitMm={e} curve={values.curve} />
+                    <PayoutCurve triggerMm={t} exitMm={e} curve={values.curve} steps={steps} />
                   </div>
                 </>
               ) : (

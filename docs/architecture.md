@@ -29,7 +29,7 @@ src/app/(auth)/            layout do login (sem sidebar) + /entrar
 src/app/gestor/(portal)/   layout com AppShell roles={["G"]} + páginas G2–G9
 src/app/operador/(portal)/ layout com AppShell roles={["O","G"]} + O1, O2, sinistros
 src/components/ui/         primitivos (estilo shadcn): Button, Badge, Card, Input, Select, Textarea, Field, Alert, Table, Dialog
-src/components/domain/     RainChart, DecisionOptions (domínio, 2+ telas)
+src/components/domain/     RainChart, DecisionOptions, PayoutCurve, SourceEvidenceCard, Timeline (domínio, 2+ telas)
 src/components/shared/     AppShell, Sidebar, DemoBand, PageHeader, StatCard, StatusBadge, RuleTag, HashText, Pagination
 src/features/<módulo>/     componentes de cada tela (criar ao implementar a tela)
 src/lib/api/               cliente openapi-fetch, query keys, hooks TanStack Query

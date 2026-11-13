@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useDashboard } from "@/lib/api";
+import { DEMO_MODE } from "@/lib/demo-mode";
 import { SEASON_LABEL } from "@/mocks/constants";
 import { AttentionCard } from "./attention-card";
 import { KpiRow } from "./kpi-row";
@@ -14,7 +15,6 @@ import { PaymentsCard } from "./payments-card";
 import { RainCard } from "./rain-card";
 import { RecentClaimsCard } from "./recent-claims-card";
 
-const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
 
 /** G2 Painel da carteira. */
 export function DashboardScreen() {

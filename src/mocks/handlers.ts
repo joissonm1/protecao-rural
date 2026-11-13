@@ -1,5 +1,5 @@
 import { http, HttpResponse, delay } from "msw";
-import type { ApiError, DecisionRequest, LoginRequest, Page, ProductParams } from "@/types";
+import type { ApiError, DecisionRequest, FailureKind, LoginRequest, Page, ProductParams } from "@/types";
 import { API_BASE } from "@/lib/api/config";
 import * as db from "./data";
 
@@ -145,11 +145,20 @@ export const handlers = [
 
   /* Modo demonstração */
   http.get(url("/demo/clock"), () => HttpResponse.json(db.demoClock)),
-  http.post(url("/demo/clock"), () => HttpResponse.json(db.demoClock)),
-  http.get(url("/demo/replay/status"), () =>
-    HttpResponse.json({ season: "2018/19", decade: 12, totalDecades: 12, rainMm: 195.3 }),
+  http.post(url("/demo/clock"), async ({ request }) =>
+    HttpResponse.json(db.setDemoClock((await request.json()) as { date?: string; advance?: "DECADA" | "MES" })),
   ),
-  http.post(url("/demo/replay"), () => HttpResponse.json({ season: "2018/19", decade: 1, totalDecades: 12, rainMm: 0 })),
-  http.post(url("/demo/failures"), () => HttpResponse.json({ caseId: "SN-2019-000187" })),
-  http.post(url("/demo/reset"), () => HttpResponse.json({ ok: true })),
+  http.get(url("/demo/replay/status"), () => HttpResponse.json(db.replayStatus(true))),
+  http.post(url("/demo/replay"), async ({ request }) => {
+    const { season } = (await request.json()) as { season: keyof typeof db.REPLAY_SEASONS };
+    return HttpResponse.json(db.startReplay(season));
+  }),
+  http.post(url("/demo/failures"), async ({ request }) => {
+    await delay(300);
+    return HttpResponse.json(db.injectFailure(((await request.json()) as { kind: FailureKind }).kind));
+  }),
+  http.post(url("/demo/reset"), async () => {
+    await delay(300);
+    return HttpResponse.json({ ok: true, clock: db.resetDemo() });
+  }),
 ];

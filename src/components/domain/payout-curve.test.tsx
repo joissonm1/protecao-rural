@@ -38,6 +38,15 @@ describe("cálculo da indemnização a partir de T e E", () => {
     expect(payoutKz(100_000, 270, 300, 200, "ESCALOES")).toBe(50_000);
   });
 
+  it("escalões: o número vem do produto", () => {
+    expect(payoutPct(299, 300, 200, "ESCALOES", 5)).toBe(0.2);
+    expect(payoutPct(250, 300, 200, "ESCALOES", 5)).toBe(0.6);
+    expect(payoutKz(100_000, 250, 300, 200, "ESCALOES", 2)).toBe(50_000);
+    expect(payoutFormula(300, 200, "ESCALOES", 5)).toContain("5 escalões de 20%");
+    // 5 escalões: 2 degraus interiores a mais que 3 escalões
+    expect(curvePoints(300, 200, "ESCALOES", 400, 5).length).toBeGreaterThan(curvePoints(300, 200, "ESCALOES", 400, 3).length);
+  });
+
   it("devolve 0 se E não for menor que T", () => {
     expect(payoutKz(100_000, 100, 200, 200)).toBe(0);
     expect(payoutPct(100, 200, 250)).toBe(0);
@@ -64,9 +73,7 @@ describe("cálculo da indemnização a partir de T e E", () => {
 describe("PayoutCurve", () => {
   it("descreve a curva com T e E recebidos e mostra-os no eixo", () => {
     render(<PayoutCurve triggerMm={310} exitMm={185} />);
-    expect(screen.getByRole("img").getAttribute("aria-label")).toBe(
-      "Curva: 0% acima de 310 mm, sobe linearmente até 100% em 185 mm",
-    );
+    expect(screen.getByRole("img").getAttribute("aria-label")).toBe("Curva: 0% acima de 310 mm, sobe linearmente até 100% em 185 mm");
     expect(screen.getByText("185 mm")).toBeTruthy();
     expect(screen.getByText("310 mm")).toBeTruthy();
   });
@@ -86,5 +93,13 @@ describe("PayoutCurve", () => {
     const linear = container.querySelector("polyline")!.getAttribute("points")!.split(" ").length;
     rerender(<PayoutCurve triggerMm={310} exitMm={185} curve="ESCALOES" />);
     expect(container.querySelector("polyline")!.getAttribute("points")!.split(" ").length).toBeGreaterThan(linear);
+  });
+
+  it("a curva em escalões fica marcada como ilustrativa; a linear não", () => {
+    const { rerender } = render(<PayoutCurve triggerMm={310} exitMm={185} />);
+    expect(screen.queryByText("Ilustrativa")).toBeNull();
+    rerender(<PayoutCurve triggerMm={310} exitMm={185} curve="ESCALOES" steps={6} />);
+    expect(screen.getByText("Ilustrativa")).toBeTruthy();
+    expect(screen.getByRole("img").getAttribute("aria-label")).toContain("6 escalões");
   });
 });

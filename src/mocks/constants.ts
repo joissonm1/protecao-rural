@@ -25,3 +25,18 @@ export const EXIT_MM = 185;
 export const PRODUCT_ID = "PRD-SECA-MASS";
 /** Taxa máxima que o Gestor pode fixar (%). Acima, o caso vai para o Gestor (G3, RN-60). */
 export const RATE_CAP_PCT = 20;
+
+/** Ano em que a época arranca (2018 em "2018/19"). Serve para escrever as datas da janela. */
+export const SEASON_START_YEAR = Number(SEASON.slice(0, 4));
+/** Data do relógio para "Ir para 01/04" no G9 (dia seguinte ao fim da janela). */
+export const DEMO_EVAL_DATE = `${SEASON_START_YEAR + 1}-04-01T09:30:00Z`;
+/** Início do relógio quando se repõe a demonstração (G9 "Fixar data": 01/10/2018). */
+export const DEMO_START_DATE = `${SEASON_START_YEAR}-10-01T09:30:00Z`;
+
+/** Diferença máxima entre fontes que activam, em pontos percentuais (RN-36). */
+export const AGREEMENT_LIMIT_PTS = 25;
+/** Cobertura mínima de dias válidos na janela, em % (RN-33). */
+export const MIN_COVERAGE_PCT = 90;
+
+/** Chuva acumulada no fim de cada época que o G9 pode repetir (mm). 2023/24 fica perto do limiar T. */
+export const REPLAY_SEASON_RAIN = { "2010/11": 724, "2018/19": 195.3, "2023/24": 312.4 } as const;

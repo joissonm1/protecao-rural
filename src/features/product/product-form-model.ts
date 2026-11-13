@@ -1,3 +1,4 @@
+import { DEFAULT_STEPS, MAX_STEPS, MIN_STEPS } from "@/components/domain/payout";
 import { RATE_CAP_PCT } from "@/mocks/constants";
 import type { ProductParams } from "@/types";
 
@@ -10,6 +11,7 @@ export type FormValues = {
   triggerMm: string;
   exitMm: string;
   curve: ProductParams["curve"];
+  curveSteps: string;
   capitalMin: string;
   capitalMax: string;
   ratePct: string;
@@ -37,6 +39,7 @@ export function toForm(p: ProductParams): FormValues {
     triggerMm: decimals.format(p.triggerMm),
     exitMm: decimals.format(p.exitMm),
     curve: p.curve,
+    curveSteps: String(p.curveSteps),
     capitalMin: grouped.format(p.capitalMin),
     capitalMax: grouped.format(p.capitalMax),
     ratePct: decimals.format(p.ratePct),
@@ -67,6 +70,7 @@ export function parseForm(v: FormValues): { params?: ProductParams; errors: Form
   const n = {
     t: parseNumber(v.triggerMm),
     e: parseNumber(v.exitMm),
+    steps: parseNumber(v.curveSteps),
     cMin: parseNumber(v.capitalMin),
     cMax: parseNumber(v.capitalMax),
     rate: parseNumber(v.ratePct),
@@ -82,6 +86,9 @@ export function parseForm(v: FormValues): { params?: ProductParams; errors: Form
   if (!(n.t > 0)) errors.triggerMm = "Indique um valor em mm maior que 0.";
   if (!(n.e >= 0)) errors.exitMm = "Indique um valor em mm (0 ou mais).";
   else if (n.t > 0 && n.e >= n.t) errors.exitMm = "O limiar de saída (E) tem de ser menor que o de activação (T).";
+
+  if (v.curve === "ESCALOES" && !(Number.isInteger(n.steps) && n.steps >= MIN_STEPS && n.steps <= MAX_STEPS))
+    errors.curveSteps = `Indique um número inteiro de escalões entre ${MIN_STEPS} e ${MAX_STEPS}.`;
 
   const wholeKz = (x: number) => Number.isInteger(x) && x > 0;
   if (!wholeKz(n.cMin)) errors.capitalMin = "Indique o capital em kwanzas inteiros (RN-57).";
@@ -110,6 +117,7 @@ export function parseForm(v: FormValues): { params?: ProductParams; errors: Form
       triggerMm: n.t,
       exitMm: n.e,
       curve: v.curve,
+      curveSteps: v.curve === "ESCALOES" ? n.steps : toDefaultSteps(n.steps),
       capitalMin: n.cMin,
       capitalMax: n.cMax,
       ratePct: n.rate,
@@ -120,3 +128,6 @@ export function parseForm(v: FormValues): { params?: ProductParams; errors: Form
     },
   };
 }
+
+/** Com a curva linear os escalões não contam: guarda o último valor válido, ou o padrão. */
+const toDefaultSteps = (n: number) => (Number.isInteger(n) && n >= MIN_STEPS && n <= MAX_STEPS ? n : DEFAULT_STEPS);

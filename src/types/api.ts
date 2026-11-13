@@ -68,6 +68,8 @@ export interface ProductParams {
   /** Limiar de saída E (mm) */
   exitMm: Mm;
   curve: "LINEAR" | "ESCALOES";
+  /** Número de escalões da curva "ESCALOES" (parâmetro da versão; só conta com essa curva). */
+  curveSteps: number;
   capitalMin: Kz;
   capitalMax: Kz;
   /** Taxa comercial (%) */
@@ -168,7 +170,8 @@ export interface SourceEvidence {
   sourceId: string;
   sourceName: string;
   role: "PRINCIPAL" | "CONFIRMACAO";
-  rainMm: Mm;
+  /** `null` quando a cobertura não chega para calcular (RN-33). */
+  rainMm: Mm | null;
   period: string; // "1/12–31/3"
   validDays: { valid: number; total: number };
   version: string;
@@ -182,6 +185,8 @@ export interface TimelineEvent {
   at: IsoDate;
   text: string;
   rules?: RuleCode[];
+  /** Evento posterior que não altera o resultado (ex.: duplicado rejeitado). */
+  muted?: boolean;
 }
 
 export interface ClaimSummary {

@@ -1,6 +1,6 @@
-import { PendingScreen } from "@/components/shared/pending-screen";
+import { ClaimDetailScreen } from "@/features/claims/claim-detail-screen";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <PendingScreen title={`Sinistro ${id}`} screen="G5" crumbs={[{ label: "Sinistros (leitura)", href: "/operador/sinistros" }, { label: id }]} />;
+  return <ClaimDetailScreen id={id} readOnly />;
 }

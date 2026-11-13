@@ -4,17 +4,25 @@ import { RuleTag } from "@/components/shared/rule-tag";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { TBody, TD, TH, THead, TR, Table } from "@/components/ui/table";
 import { formatKz } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { ClaimSummary } from "@/types";
 
-/** Tabela de sinistros do G2 ("Eventos recentes") e da lista de sinistros. Cada id abre `${hrefBase}/${id}`. */
+/**
+ * Tabela de sinistros do G2 ("Eventos recentes") e da lista de sinistros. Cada id abre `${hrefBase}/${id}`.
+ * Com `selectHref`, o id selecciona a linha (painel lateral do G5) em vez de abrir a página.
+ */
 export function ClaimsTable({
   claims,
   hrefBase = "/gestor/sinistros",
   empty,
+  selectedId,
+  selectHref,
 }: {
   claims: ClaimSummary[];
   hrefBase?: string;
   empty?: React.ReactNode;
+  selectedId?: string;
+  selectHref?: (id: string) => string;
 }) {
   return (
     <Table>
@@ -37,9 +45,15 @@ export function ClaimsTable({
           </TR>
         ) : null}
         {claims.map((c, i) => (
-          <TR key={`${c.id}-${c.status}-${i}`}>
+          <TR key={`${c.id}-${c.status}-${i}`} className={cn(selectHref && c.id === selectedId && "[&>td]:bg-primary-tint/40")}>
             <TD>
-              <Link href={`${hrefBase}/${c.id}`}>{c.id}</Link>
+              {selectHref ? (
+                <Link href={selectHref(c.id)} replace scroll={false} aria-current={c.id === selectedId ? "true" : undefined}>
+                  {c.id}
+                </Link>
+              ) : (
+                <Link href={`${hrefBase}/${c.id}`}>{c.id}</Link>
+              )}
             </TD>
             <TD>{c.policyId}</TD>
             <TD>{c.rainLabel}</TD>

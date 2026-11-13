@@ -52,5 +52,5 @@ export interface paths {
   "/demo/replay": Post<T.ReplayStatus, { season: T.ReplaySeason; speed: "decada" }>;
   "/demo/replay/status": Get<T.ReplayStatus>;
   "/demo/failures": Post<{ caseId: string }, { kind: T.FailureKind }>;
-  "/demo/reset": Post<{ ok: true }>;
+  "/demo/reset": Post<{ ok: true; clock: T.DemoClock }>;
 }

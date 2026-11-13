@@ -8,13 +8,19 @@ import { useClaims } from "@/lib/api";
 import { oneOf, useListParams } from "@/lib/use-list-params";
 import { SEASON } from "@/mocks/constants";
 import type { ClaimStatus } from "@/types";
+import { ClaimDetail } from "./claim-detail";
 
-const STATUSES = ["APROVADO", "EM_ANALISE", "DADOS_INSUFICIENTES", "DUPLICADO_REJEITADO", "SEM_PAGAMENTO"] as const satisfies readonly ClaimStatus[];
+const STATUSES = [
+  "APROVADO",
+  "EM_ANALISE",
+  "DADOS_INSUFICIENTES",
+  "DUPLICADO_REJEITADO",
+  "SEM_PAGAMENTO",
+] as const satisfies readonly ClaimStatus[];
 
 /**
- * Lista de sinistros, no padrão da lista do G4 (filtros e página no URL, tabela, paginação).
- * `readOnly` (Operador, decisão 3): abre o detalhe em `/operador/sinistros/[id]`.
- * O detalhe (G5) e o painel lateral chegam com o G5.
+ * G5 · lista de sinistros com painel lateral, no padrão da lista do G4 (filtros, página e selecção no URL).
+ * `readOnly` (Operador, decisão 3): o painel abre o detalhe em `/operador/sinistros/[id]`.
  */
 export function ClaimsScreen({ readOnly = false }: { readOnly?: boolean }) {
   const params = useListParams();
@@ -22,6 +28,9 @@ export function ClaimsScreen({ readOnly = false }: { readOnly?: boolean }) {
   const q = params.get("q") ?? "";
   const list = useClaims({ status, q: q || undefined, page: params.page });
   const base = readOnly ? "/operador/sinistros" : "/gestor/sinistros";
+  const items = list.data?.items ?? [];
+  const wanted = params.get("sel");
+  const selected = items.find((c) => c.id === wanted)?.id ?? items[0]?.id;
   const title = readOnly ? "Sinistros (leitura)" : "Sinistros";
 
   return (
@@ -44,27 +53,39 @@ export function ClaimsScreen({ readOnly = false }: { readOnly?: boolean }) {
         </Field>
       </Card>
 
-      <Card className="overflow-hidden" aria-label="Sinistros">
-        {list.isError ? (
-          <Alert tone="err" className="m-4">
-            Não foi possível carregar os sinistros.{" "}
-            <button type="button" className="cursor-pointer font-semibold underline" onClick={() => list.refetch()}>
-              Tentar de novo
-            </button>
-          </Alert>
-        ) : (
-          <>
-            <ClaimsTable
-              claims={list.data?.items ?? []}
-              hrefBase={base}
-              empty={list.isPending ? "A carregar…" : "Nenhum sinistro corresponde aos filtros."}
-            />
-            {list.data ? (
-              <Pagination page={list.data.page} pageSize={list.data.pageSize} total={list.data.total} onPage={(n) => params.set({ page: n })} />
-            ) : null}
-          </>
-        )}
-      </Card>
+      <div className="flex flex-wrap items-start gap-4">
+        <Card className="min-w-0 flex-[3_1_600px] overflow-hidden" aria-label="Sinistros">
+          {list.isError ? (
+            <Alert tone="err" className="m-4">
+              Não foi possível carregar os sinistros.{" "}
+              <button type="button" className="cursor-pointer font-semibold underline" onClick={() => list.refetch()}>
+                Tentar de novo
+              </button>
+            </Alert>
+          ) : (
+            <>
+              <ClaimsTable
+                claims={items}
+                hrefBase={base}
+                selectedId={selected}
+                selectHref={(id) => params.href({ sel: id })}
+                empty={list.isPending ? "A carregar…" : "Nenhum sinistro corresponde aos filtros."}
+              />
+              {list.data ? (
+                <Pagination
+                  page={list.data.page}
+                  pageSize={list.data.pageSize}
+                  total={list.data.total}
+                  onPage={(n) => params.set({ page: n })}
+                />
+              ) : null}
+            </>
+          )}
+        </Card>
+        <div className="min-w-0 flex-[1_1_340px]">
+          <ClaimDetail id={selected} variant="panel" readOnly={readOnly} />
+        </div>
+      </div>
       <p className="text-caption text-text-2">Nomes e números fictícios de demonstração.</p>
     </>
   );

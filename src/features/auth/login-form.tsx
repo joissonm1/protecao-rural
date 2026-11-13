@@ -8,10 +8,9 @@ import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ApiRequestError, useLogin } from "@/lib/api";
+import { DEMO_MODE } from "@/lib/demo-mode";
 import { homeFor } from "@/stores/session";
 import type { Role } from "@/types";
-
-const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
 
 /** Só aceita `next` dentro da área que o perfil pode abrir (o Gestor também abre /operador). */
 function safeNext(next: string | null, role: Role) {

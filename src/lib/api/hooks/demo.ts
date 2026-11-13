@@ -1,6 +1,7 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { FailureKind, ReplaySeason } from "@/types";
+import { useDemoClockStore } from "@/stores/demo-clock";
+import type { DemoClock, FailureKind, ReplaySeason, ReplayStatus } from "@/types";
 import { api, unwrap } from "../client";
 import { qk } from "../query-keys";
 
@@ -8,24 +9,41 @@ import { qk } from "../query-keys";
 export const useDemoClock = () =>
   useQuery({ queryKey: qk.demo.clock, queryFn: () => unwrap(api.GET("/demo/clock")) });
 
+/** Muda o relógio e actualiza o store Zustand (DemoBand e telas) com a resposta. */
 export function useSetDemoClock() {
   const qc = useQueryClient();
+  const setClock = useDemoClockStore((s) => s.setClock);
   return useMutation({
     mutationFn: (body: { date?: string; advance?: "DECADA" | "MES" }) =>
       unwrap(api.POST("/demo/clock", { body })),
-    onSuccess: () => qc.invalidateQueries(),
+    onSuccess: (clock: DemoClock) => {
+      setClock(clock);
+      qc.setQueryData(qk.demo.clock, clock);
+      qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "demo" });
+    },
   });
 }
 
+/** Progresso da repetição; volta a perguntar enquanto a época não chegar à última década. */
 export const useReplayStatus = () =>
-  useQuery({ queryKey: qk.demo.replay, queryFn: () => unwrap(api.GET("/demo/replay/status")) });
+  useQuery({
+    queryKey: qk.demo.replay,
+    queryFn: () => unwrap(api.GET("/demo/replay/status")),
+    refetchInterval: (q) => {
+      const d = q.state.data as ReplayStatus | undefined;
+      return d?.season && d.decade < d.totalDecades ? 1200 : false;
+    },
+  });
 
 export function useStartReplay() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (season: ReplaySeason) =>
       unwrap(api.POST("/demo/replay", { body: { season, speed: "decada" } })),
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.demo.replay }),
+    onSuccess: (status: ReplayStatus) => {
+      qc.setQueryData(qk.demo.replay, status);
+      qc.invalidateQueries({ queryKey: qk.demo.replay });
+    },
   });
 }
 
@@ -42,14 +60,23 @@ export function useInjectFailure() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (kind: FailureKind) => unwrap(api.POST("/demo/failures", { body: { kind } })),
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.exceptions.all }),
+    onSuccess: () => {
+      // O caso novo aparece na fila do Operador (O1), na lista de sinistros e nos alertas do painel.
+      qc.invalidateQueries({ queryKey: qk.exceptions.all });
+      qc.invalidateQueries({ queryKey: qk.claims.all });
+      qc.invalidateQueries({ queryKey: qk.dashboard });
+    },
   });
 }
 
 export function useResetDemo() {
   const qc = useQueryClient();
+  const setClock = useDemoClockStore((s) => s.setClock);
   return useMutation({
     mutationFn: () => unwrap(api.POST("/demo/reset")),
-    onSuccess: () => qc.invalidateQueries(),
+    onSuccess: (r) => {
+      setClock(r.clock);
+      qc.invalidateQueries();
+    },
   });
 }

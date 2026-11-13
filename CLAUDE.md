@@ -18,6 +18,7 @@ npm run typecheck   # tsc --noEmit
 npm run lint
 npm test            # vitest: cálculo da PayoutCurve
 npm run build
+npm run shoot       # capturas a 1440 px; PLAYWRIGHT_EXECUTABLE_PATH opcional
 npm run api:types   # gera src/lib/api/schema.d.ts a partir de $OPENAPI_URL
 ```
 Login de demonstração (palavra-passe `demo`): `marta.ngola@nossa.demo` (Gestor), `paulo.kiala@nossa.demo` (Operador).
@@ -43,8 +44,8 @@ Login de demonstração (palavra-passe `demo`): `marta.ngola@nossa.demo` (Gestor
 - Registar em `docs/decisoes.md` qualquer decisão sobre ambiguidades das telas.
 
 ## Estado
-- Feito: scaffold, tokens, AppShell, componentes base, tipos, mocks, camada de API, G1, G2 (com modal RN-54 e RainChart), G3, G4, lista de sinistros.
-- Por fazer: G5–G9, O1, O2. A lista de sinistros ainda não tem painel lateral (vem com o G5).
+- Feito: scaffold, tokens, AppShell, componentes base, tipos, mocks, camada de API, G1, G2 (com modal RN-54 e RainChart), G3, G4, G5 (lista com painel + página), G9.
+- Por fazer: G6–G8, O1, O2.
 - As rotas ainda sem tela mostram `PendingScreen` (temporário).
 
 ## Docs

@@ -69,7 +69,7 @@ export function PortfolioScreen() {
         </Field>
         {/* Exporta as linhas desta página; a exportação completa precisa de rota na API. */}
         <Button variant="secondary" onClick={exportPage} disabled={items.length === 0}>
-          <Download aria-hidden /> Exportar CSV
+          <Download aria-hidden /> Exportar página (CSV)
         </Button>
       </Card>
 

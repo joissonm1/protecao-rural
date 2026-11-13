@@ -26,3 +26,11 @@ Registo das ambiguidades das telas e do que foi decidido. Data: 13/11/2026.
 | 20 | "Exportar CSV" e "PDF da apólice" do G4 sem rota na API | CSV exporta as linhas da página visível. PDF fica desactivado até a API o gerar. |
 | 21 | Mock com 6 apólices e total 1 248 | Seed com 1 248 apólices (6 do design + geradas) para a paginação e os filtros funcionarem. Telefone derivado do número da apólice. |
 | 22 | `readOnly` na lista de sinistros | Só muda título ("Sinistros (leitura)") e a base dos links (`/operador/sinistros/[id]`). O painel lateral e o detalhe chegam com o G5. |
+| 20 (revisto) | Rótulo do CSV do G4 | "Exportar CSV" passa a "Exportar página (CSV)": exporta só as linhas visíveis. A exportação completa precisa de rota na API. |
+| 23 | Número de escalões da curva do G3 | Passa a `curveSteps` em `ProductParams` (2–10, 4 por defeito, campo no G3 só com a curva "Escalões"). Substitui o 4 fixo da decisão 16. A curva em escalões mostra o selo "Ilustrativa" até a NOSSA confirmar. |
+| 24 | G5: curva do sinistro e botão da auditoria | O cálculo passo a passo usa a curva linear (o `Claim` não traz a curva; v0.2 é linear). "Ver evidência na auditoria" fica no topo da página e no fim do painel; o Operador (só leitura) não o vê. |
+| 25 | G5 sem valor (cobertura < 90%) | `SourceEvidence.rainMm` pode ser `null`: o cartão mostra "—" e "Sem avaliação: cobertura insuficiente" (RN-33). |
+| 26 | G9: apólice do texto "Repor" e botão "Injectar" | O texto usa o prefixo de `constants.ts` (2018) e não "NS-PAR-2026". "Injectar e ver na fila do Operador" cria o caso e mostra um aviso com ligação à fila (não navega sozinho). No mock, "Repor seed" só repõe relógio, repetição e casos injectados. |
+| 27 | G9: acesso e relógio | `/gestor/demo` dá 404 com `NEXT_PUBLIC_DEMO_MODE=false` (`lib/demo-mode.ts`). O relógio vive no store `stores/demo-clock.ts`; as respostas de `/demo/clock` e `/demo/reset` actualizam-no. |
+| 28 | Capturas | `npm run shoot` lê o Chrome de `PLAYWRIGHT_EXECUTABLE_PATH` (vazio = Chromium do Playwright). |
+
