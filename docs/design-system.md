@@ -64,7 +64,7 @@ Proporção: 70% neutros · 20% azul · 10% verdes e semânticas.
 | `PayoutCurve` (SVG) + cálculo em `domain/payout.ts` (`payoutKz`, `payoutPct`, `payoutFormula`) | `domain/payout-curve` | G3 (selo "Ilustrativa" nos escalões; `steps` da versão) |
 | `StatusBadge kind="version"` (Rascunho, Em vigor, Arquivada) | `shared/status-badge` | G3 |
 
-Específicos de tela: `features/exceptions/*` (O1 e O2: `exceptions-screen`, `case-screen`, `decision-form`, `reason-chips`, `Tabs` em chips do filtro "Motivo" — decisões 12 e 36), `features/claims/claim-detail` (painel e página do G5), `features/demo/*` (G9), `features/payments/payments-screen` (G6), `features/sources/*` (G7, `SourceCard`), `features/audit/audit-screen` (G8). Sem componentes partilhados novos nas telas G6–G8.
+Específicos de tela: `features/auth/login-carousel` (carrossel do G1, decisão 40), `features/exceptions/*` (O1 e O2: `exceptions-screen`, `case-screen`, `decision-form`, `reason-chips`, `Tabs` em chips do filtro "Motivo" — decisões 12 e 36), `features/claims/claim-detail` (painel e página do G5), `features/demo/*` (G9), `features/payments/payments-screen` (G6), `features/sources/*` (G7, `SourceCard`), `features/audit/audit-screen` (G8). Sem componentes partilhados novos nas telas G6–G8.
 
 Fora do DS: `lib/use-list-params.ts` (filtros, página e selecção nos search params), `lib/csv.ts` e `domain/payout.ts` (cálculo, sem UI).
 
