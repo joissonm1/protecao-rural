@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 /**
@@ -14,6 +15,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Raiz fixa no próprio projecto (QA A10): sem isto, um package-lock.json numa pasta acima do repo
+  // (ex.: na pasta pessoal) faz o Next escolher essa pasta como raiz para o file tracing.
+  outputFileTracingRoot: path.join(__dirname),
   // O indicador de dev no canto esquerdo tapava o cartão do utilizador na sidebar.
   devIndicators: { position: "bottom-right" },
   poweredByHeader: false,

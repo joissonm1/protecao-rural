@@ -1,6 +1,6 @@
 import { API_MOCKING, API_URL } from "./config";
 import { NETWORK_ERROR, ApiClientError, toApiError } from "./errors";
-import { mockTransport, type TransportRequest, type TransportResponse } from "./mock-transport";
+import type { TransportRequest, TransportResponse } from "./mock-transport";
 import { clearSession, getToken, touch } from "./session";
 
 /**
@@ -11,6 +11,19 @@ import { clearSession, getToken, touch } from "./session";
  * - USSD responde texto ("CON …"/"END …").
  */
 type Method = TransportRequest["method"];
+type Transport = (req: TransportRequest) => Promise<TransportResponse>;
+
+/**
+ * Backend fictício só no modo demonstração (QA A4). `process.env.EXPO_PUBLIC_API_MOCKING` tem de ficar
+ * escrito aqui por extenso (não via `API_MOCKING`): o Expo substitui-o no build e apaga o ramo morto,
+ * e com ele o `require`. Assim, com EXPO_PUBLIC_API_MOCKING=disabled, o seed e o backend não entram no bundle.
+ * O `import type` acima é apagado pelo Babel.
+ */
+const mockTransport: Transport | null =
+  (process.env.EXPO_PUBLIC_API_MOCKING ?? "enabled") === "enabled"
+    ? // eslint-disable-next-line @typescript-eslint/no-require-imports
+      (require("./mock-transport") as typeof import("./mock-transport")).mockTransport
+    : null;
 
 async function httpTransport(req: TransportRequest): Promise<TransportResponse> {
   let res: Response;
@@ -44,7 +57,7 @@ async function httpTransport(req: TransportRequest): Promise<TransportResponse> 
 
 export async function api<T>(method: Method, path: string, body?: unknown, opts: { auth?: boolean } = {}): Promise<T> {
   const token = opts.auth === false ? null : await getToken();
-  const transport = API_MOCKING ? mockTransport : httpTransport;
+  const transport = API_MOCKING && mockTransport ? mockTransport : httpTransport;
   const res = await transport({ method, path, body, token });
 
   if (res.status === 401 && opts.auth !== false) {
