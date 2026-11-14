@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Link2, X } from "lucide-react";
 import { HashText, PageHeader, RuleTag } from "@/components/shared";
@@ -13,6 +13,7 @@ import { TBody, TD, TH, THead, TR, Table } from "@/components/ui/table";
 import { useAudit, useVerifyAudit } from "@/lib/api";
 import { formatDate, formatDateTimeSeconds, formatInt } from "@/lib/format";
 import { oneOf, useListParams } from "@/lib/use-list-params";
+import { AUDIT_DEFAULT_FROM, AUDIT_DEFAULT_TO } from "@/mocks/constants";
 import type { AuditEntity } from "@/types";
 
 const ENTITIES: Record<AuditEntity, string> = {
@@ -27,7 +28,8 @@ const isDay = (v: string | undefined) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v
 
 /**
  * G8 Auditoria. Filtros nos search params: `entidade`, `id` (vem do G4 e do G5), `de`, `ate`.
- * A cadeia de hash verifica-se ao abrir e de cada vez que se carrega no botão.
+ * Ao abrir sem filtros, o intervalo é o do design (01/03/2019–02/04/2019); depois pode limpar-se.
+ * A cadeia de hash verifica-se ao abrir (na API) e de cada vez que se carrega no botão; aqui só se mostra o resultado.
  */
 export function AuditScreen() {
   const params = useListParams();
@@ -37,6 +39,16 @@ export function AuditScreen() {
   const to = isDay(params.get("ate"));
   const list = useAudit({ entity, id, from, to });
   const verify = useVerifyAudit();
+
+  // Intervalo do design, uma só vez e só se a tela abriu sem filtros (uma ligação do G4/G5 traz `id`; limpar um campo é sempre respeitado).
+  const defaulted = useRef(false);
+  const hasFilter = Boolean(entity || id || from || to);
+  useEffect(() => {
+    if (defaulted.current) return;
+    defaulted.current = true;
+    if (!hasFilter) params.set({ de: AUDIT_DEFAULT_FROM, ate: AUDIT_DEFAULT_TO });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só no arranque
+  }, []);
 
   // Verificação inicial, uma vez (o design abre com o resultado à vista).
   const { mutate } = verify;

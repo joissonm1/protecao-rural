@@ -38,22 +38,27 @@ export function PaymentsScreen() {
     <>
       <PageHeader title="Pagamentos" />
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
-        {STATUSES.map((s) => {
-          const row = dash.data?.paymentsByStatus.find((r) => r.status === s);
-          const c = CARDS[s];
-          return (
-            <StatCard
-              key={s}
-              label={c.label}
-              icon={c.icon}
-              iconClassName={c.color}
-              value={row ? formatInt(row.count) : "—"}
-              detail={s === "CONFIRMADO" ? (row ? formatKzMillions(row.amount) : "") : c.detail}
-            />
-          );
-        })}
-      </div>
+      <section aria-labelledby="totals-title" className="flex flex-col gap-2">
+        <p id="totals-title" className="label-caps text-text-2">
+          Totais de toda a campanha
+        </p>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
+          {STATUSES.map((s) => {
+            const row = dash.data?.paymentsByStatus.find((r) => r.status === s);
+            const c = CARDS[s];
+            return (
+              <StatCard
+                key={s}
+                label={c.label}
+                icon={c.icon}
+                iconClassName={c.color}
+                value={row ? formatInt(row.count) : "—"}
+                detail={s === "CONFIRMADO" ? (row ? formatKzMillions(row.amount) : "") : c.detail}
+              />
+            );
+          })}
+        </div>
+      </section>
 
       {failed.map((p) => (
         <Alert key={p.id} tone="err">

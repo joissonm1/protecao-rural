@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { guardRoute } from "@/lib/route-guard";
 
 /**
  * Protecção de rotas por perfil (doc 10 §3): /gestor/* só G; /operador/* O e também G (decisão 14);

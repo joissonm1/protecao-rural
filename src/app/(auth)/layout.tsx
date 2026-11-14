@@ -1,25 +1,20 @@
 import type * as React from "react";
 import { BrandMark } from "@/components/shared";
+import { LoginCarousel } from "@/features/auth/login-carousel";
 
-/** Layout simples sem sidebar (G1): painel azul à esquerda, formulário à direita. */
+/** Layout simples sem sidebar (G1): onboarding automático à esquerda (branco), formulário à direita (azul). */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-full flex-wrap bg-bg">
-      <section className="flex flex-[1_1_520px] flex-col justify-between gap-10 bg-primary p-14 text-white">
-        <BrandMark inverse />
-        <div className="flex max-w-[520px] flex-col gap-4">
-          <span className="text-caption font-bold tracking-[.08em] text-accent uppercase">Portal interno</span>
-          <h1 className="text-[40px] leading-[1.15] font-extrabold text-white">
-            Seguro paramétrico de seca para o massango do Cunene
-          </h1>
-          <p className="text-[17px] leading-[1.55] text-[#C9D8EE]">
-            Configure o produto, acompanhe a carteira e as fontes de dados, e decida os casos que o sistema não resolve
-            sozinho.
-          </p>
-        </div>
-        <p className="text-small text-[#C9D8EE]">Hackathon NOSSA Seguros · ITEL 2026 · Protótipo</p>
+    <div className="flex min-h-full flex-col bg-surface lg:flex-row">
+      <section className="hidden flex-1 flex-col justify-between gap-8 px-14 py-12 lg:flex">
+        <BrandMark />
+        <LoginCarousel />
+        <p className="text-small text-text-2">Hackathon NOSSA Seguros · ITEL 2026 · Protótipo</p>
       </section>
-      <section className="flex flex-[1_1_480px] items-center justify-center px-6 py-12">{children}</section>
+      <section className="flex flex-1 flex-col gap-10 bg-primary px-6 py-10 text-white [&_:focus-visible]:outline-white lg:items-center lg:justify-center lg:px-14">
+        <BrandMark inverse className="lg:hidden" />
+        <div className="flex w-full max-w-[420px] flex-1 flex-col justify-center lg:flex-none">{children}</div>
+      </section>
     </div>
   );
 }

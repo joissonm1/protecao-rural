@@ -44,7 +44,7 @@
 - **Hooks:** `src/lib/api/hooks/cliente.ts` e `ussd.ts`; chaves em `qk.cliente.*` e `qk.ussd.*`.
 
 ## MSW
-- O MSW só arranca com `npm run dev` e `NEXT_PUBLIC_API_MOCKING=enabled` (`.env.development`).
+- O MSW arranca por defeito, em dev e em deploys (ex.: Vercel), enquanto não houver API real. `NEXT_PUBLIC_API_MOCKING=disabled` desliga-o (decisão 39).
 - O worker está em `public/mockServiceWorker.js`. Para o recriar: `npx msw init public --save`.
 - Para usar a API real em dev: `NEXT_PUBLIC_API_MOCKING=disabled` e `NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1`.
 - Login de demonstração (palavra-passe `demo`):
