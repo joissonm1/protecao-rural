@@ -1,6 +1,10 @@
 import { useState, type ReactNode } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
+import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
 import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
+import { motion, useReducedMotion } from "@/theme/motion";
+
+/** Pressable animável: a escala ao tocar corre no driver nativo. O estilo é um array (não função) por isso. */
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export type ButtonVariant = "primary" | "secondary" | "tertiary" | "danger";
 
@@ -35,15 +39,24 @@ export function Button({
   block = true,
   size = "md",
   style,
+  onPressIn,
+  onPressOut,
   ...rest
 }: Props) {
   const [focused, setFocused] = useState(false);
+  const [pressed, setPressed] = useState(false);
+  const [scale] = useState(() => new Animated.Value(1));
+  const reduced = useReducedMotion();
+  const animateTo = (toValue: number) => {
+    if (reduced) return;
+    Animated.spring(scale, { toValue, speed: 40, bounciness: toValue === 1 ? 6 : 0, useNativeDriver: true }).start();
+  };
   const inactive = Boolean(disabled) || loading;
   const p = palette[variant];
   const isDisabledLook = Boolean(disabled) && !loading;
 
   return (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel={loading ? (loadingLabel ?? label) : label}
       accessibilityState={{ disabled: inactive, busy: loading }}
@@ -51,7 +64,17 @@ export function Button({
       hitSlop={size === "sm" ? 4 : 0}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
-      style={({ pressed }) => [
+      onPressIn={(e) => {
+        setPressed(true);
+        animateTo(motion.pressScale);
+        onPressIn?.(e);
+      }}
+      onPressOut={(e) => {
+        setPressed(false);
+        animateTo(1);
+        onPressOut?.(e);
+      }}
+      style={[
         styles.base,
         size === "sm" && styles.sm,
         block && styles.block,
@@ -60,6 +83,7 @@ export function Button({
         isDisabledLook && styles.disabled,
         focused && styles.focus,
         style,
+        { transform: [{ scale }] },
       ]}
       {...rest}
     >
@@ -72,7 +96,7 @@ export function Button({
           {loading ? (loadingLabel ?? label) : label}
         </Text>
       </View>
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 

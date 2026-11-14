@@ -1,8 +1,9 @@
 import type { ComponentType } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { LucideProps } from "lucide-react-native";
-import { colors, fonts } from "@/theme";
+import { colors, fonts, motion } from "@/theme";
 import { Button } from "./Button";
+import { FadeIn } from "./FadeIn";
 
 export type StateTone = "error" | "warn" | "info" | "neutral" | "success";
 
@@ -35,20 +36,24 @@ export function StateView({ icon: Icon, tone = "neutral", title, text, primary, 
   return (
     <View style={styles.root}>
       <View style={styles.body}>
-        <View style={[styles.circle, { backgroundColor: t.bg }]} accessible={false}>
-          <Icon size={36} color={t.fg} strokeWidth={1.75} />
-        </View>
-        <Text style={styles.title} accessibilityRole="header">
-          {title}
-        </Text>
-        {text ? <Text style={styles.text}>{text}</Text> : null}
-        {children}
+        <FadeIn variant="pop">
+          <View style={[styles.circle, { backgroundColor: t.bg }]} accessible={false}>
+            <Icon size={36} color={t.fg} strokeWidth={1.75} />
+          </View>
+        </FadeIn>
+        <FadeIn delay={motion.stagger} style={styles.copy}>
+          <Text style={styles.title} accessibilityRole="header">
+            {title}
+          </Text>
+          {text ? <Text style={styles.text}>{text}</Text> : null}
+        </FadeIn>
+        {children ? <FadeIn delay={motion.stagger * 2}>{children}</FadeIn> : null}
       </View>
       {primary || secondary ? (
-        <View style={styles.actions}>
+        <FadeIn delay={motion.stagger * 3} style={styles.actions}>
           {primary ? <Button {...primary} /> : null}
           {secondary ? <Button variant="tertiary" {...secondary} /> : null}
-        </View>
+        </FadeIn>
       ) : null}
     </View>
   );
@@ -68,6 +73,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   body: { flex: 1, alignItems: "center", justifyContent: "center", gap: 16, padding: 28 },
   circle: { width: 80, height: 80, borderRadius: 40, alignItems: "center", justifyContent: "center" },
+  copy: { alignSelf: "stretch", gap: 16 },
   title: { fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 28, color: colors.text, textAlign: "center" },
   text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.text2, textAlign: "center" },
   actions: { paddingHorizontal: 24, paddingTop: 16, paddingBottom: 24, gap: 10 },

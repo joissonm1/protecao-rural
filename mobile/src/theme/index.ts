@@ -2,6 +2,7 @@ import { Platform, type TextStyle } from "react-native";
 import { colors } from "./colors";
 
 export { colors };
+export { motion, stackMotion, useReducedMotion } from "./motion";
 export type { ColorToken } from "./colors";
 
 /** Nomes registados com useFonts em app/_layout.tsx. */

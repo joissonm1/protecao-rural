@@ -1,7 +1,7 @@
 import { Stack } from "expo-router";
-import { colors } from "@/theme";
+import { colors, stackMotion } from "@/theme";
 
-/** Pilha de entrada (skill §6): Entrar → Código → Lavra. */
+/** Pilha de entrada (skill §6): Entrar → Código → Lavra, a deslizar da direita. */
 export default function EntradaLayout() {
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />;
+  return <Stack screenOptions={{ ...stackMotion, contentStyle: { backgroundColor: colors.bg } }} />;
 }

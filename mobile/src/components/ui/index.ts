@@ -13,3 +13,5 @@ export { TextField } from "./TextField";
 export { ApiErrorAlert } from "./ApiErrorAlert";
 export { Checkbox, RadioCard } from "./Choice";
 export { Sheet } from "./Sheet";
+export { FadeIn } from "./FadeIn";
+export { OfflineState } from "./OfflineState";

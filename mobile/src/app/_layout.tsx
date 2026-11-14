@@ -16,7 +16,7 @@ import { loadSession, queryClient } from "@/api";
 import { AppChrome } from "@/components/shell/AppChrome";
 import { SessionGate } from "@/components/shell/SessionGate";
 import { ensureCrypto } from "@/lib/crypto";
-import { colors } from "@/theme";
+import { colors, stackMotion } from "@/theme";
 
 ensureCrypto();
 void SplashScreen.preventAutoHideAsync();
@@ -52,11 +52,12 @@ export default function RootLayout() {
         <StatusBar style="dark" />
         <AppChrome>
           <SessionGate>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-            <Stack.Screen name="index" />
-            <Stack.Screen name="(entrada)" />
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="demo" options={{ presentation: "modal" }} />
+          {/* Transições (theme/motion.ts): entrar na app e sair dela por fade; demo sobe de baixo; USSD desliza. */}
+          <Stack screenOptions={{ ...stackMotion, contentStyle: { backgroundColor: colors.bg } }}>
+            <Stack.Screen name="index" options={{ animation: "none" }} />
+            <Stack.Screen name="(entrada)" options={{ animation: "fade" }} />
+            <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
+            <Stack.Screen name="demo" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
             <Stack.Screen name="ussd" />
           </Stack>
           </SessionGate>

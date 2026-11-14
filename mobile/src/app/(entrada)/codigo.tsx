@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputInstance } from "react-native";
+import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputInstance } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Clock, MessageSquareText } from "lucide-react-native";
 import { API_MOCKING, hasCode, isApiClientError, useRequestOtp, useVerifyOtp } from "@/api";
@@ -8,7 +8,7 @@ import { Alert, ApiErrorAlert, Button, ScreenHeader, Sheet } from "@/components/
 import { formatCountdown } from "@/lib/dates";
 import { homeAfterLogin } from "@/lib/navigation";
 import { formatAoPhone } from "@/lib/phone";
-import { colors, fonts, radius } from "@/theme";
+import { colors, fonts, motion, radius, useReducedMotion } from "@/theme";
 
 const LENGTH = 6;
 
@@ -43,6 +43,16 @@ export default function Codigo() {
   const [smsOpen, setSmsOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const input = useRef<TextInputInstance>(null);
+  const [shakeX] = useState(() => new Animated.Value(0));
+  const reduced = useReducedMotion();
+
+  /** Abanão curto das caixas quando o código está errado (o texto do erro continua a ser o principal). */
+  function shake() {
+    if (reduced) return;
+    shakeX.setValue(0);
+    const step = (toValue: number) => Animated.timing(shakeX, { toValue, duration: motion.fast / 2, useNativeDriver: true });
+    Animated.sequence([step(10), step(-10), step(6), step(-6), step(0)]).start();
+  }
 
   const resendLeft = useSecondsLeft(resendAt);
   const blocked = attemptsLeft <= 0;
@@ -56,14 +66,16 @@ export default function Codigo() {
     return () => clearTimeout(t);
   }, []);
 
-  function submit() {
-    if (code.length < LENGTH) {
+  /** `value` permite confirmar logo ao escrever o 6.º número (o teclado numérico do iOS não tem "Enter"). */
+  function submit(value: string = code) {
+    if (verify.isPending || leaving) return;
+    if (value.length < LENGTH) {
       setLocalError("Escreva os 6 números do código.");
       return;
     }
     setLocalError(null);
     verify.mutate(
-      { requestId, code },
+      { requestId, code: value },
       {
         onSuccess: async () => {
           setLeaving(true);
@@ -72,6 +84,7 @@ export default function Codigo() {
         },
         onError: (e) => {
           setCode("");
+          shake();
           if (!isApiClientError(e)) return;
           if (e.attemptsLeft !== undefined) setAttemptsLeft(e.attemptsLeft);
           if (e.code === "CODIGO_EXPIRADO") setExpired(true);
@@ -112,6 +125,8 @@ export default function Codigo() {
   const hasError = Boolean(localError || verify.error || expired);
   const activeIndex = Math.min(code.length, LENGTH - 1);
   const canResend = resendLeft === 0 && !hasCode(resend.error, "OTP_BLOQUEADO");
+  // C-Estados "Código OTP errado": o título muda para "Confirme o código".
+  const wrongCode = hasCode(verify.error, "CODIGO_ERRADO");
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === "ios" ? "padding" : undefined}>
@@ -119,15 +134,20 @@ export default function Codigo() {
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <View style={styles.intro}>
           <Text style={styles.h2} accessibilityRole="header">
-            Escreva o código
+            {wrongCode ? "Confirme o código" : "Escreva o código"}
           </Text>
-          <Text style={styles.lead}>
-            Enviámos um código de 6 números para <Text style={styles.strong}>{phoneLabel}</Text>.
-          </Text>
+          {wrongCode ? (
+            <Text style={styles.lead}>Verifique a mensagem que recebeu por SMS.</Text>
+          ) : (
+            <Text style={styles.lead}>
+              Enviámos um código de 6 números para <Text style={styles.strong}>{phoneLabel}</Text>.
+            </Text>
+          )}
         </View>
 
         <View style={styles.field}>
           <Text style={styles.label}>Código de 6 números</Text>
+          <Animated.View style={{ transform: [{ translateX: shakeX }] }}>
           <Pressable onPress={() => input.current?.focus()} accessible={false} style={styles.boxes}>
             {Array.from({ length: LENGTH }, (_, i) => (
               <View
@@ -143,12 +163,14 @@ export default function Codigo() {
               ref={input}
               value={code}
               onChangeText={(t) => {
-                setCode(t.replace(/\D/g, "").slice(0, LENGTH));
+                const next = t.replace(/\D/g, "").slice(0, LENGTH);
+                setCode(next);
                 setLocalError(null);
+                if (next.length === LENGTH && code.length < LENGTH) submit(next);
               }}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
-              onSubmitEditing={submit}
+              onSubmitEditing={() => submit()}
               keyboardType="number-pad"
               textContentType="oneTimeCode"
               autoComplete="sms-otp"
@@ -160,6 +182,7 @@ export default function Codigo() {
               style={styles.hiddenInput}
             />
           </Pressable>
+          </Animated.View>
           {errorNode ? <View accessibilityLiveRegion="polite">{errorNode}</View> : null}
         </View>
 
@@ -191,7 +214,7 @@ export default function Codigo() {
             loadingLabel="A confirmar…"
             loading={verify.isPending || leaving}
             disabled={expired || blocked}
-            onPress={submit}
+            onPress={() => submit()}
           />
         </View>
       </ScrollView>

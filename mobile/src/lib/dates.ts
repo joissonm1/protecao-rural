@@ -63,6 +63,13 @@ export function formatSavedAt(iso: string): { day: string; time: string } {
   return { day: `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}`, time: `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}` };
 }
 
+/** Hora da cópia guardada com ano, para o estado "Está sem Internet": { date: "10/02/2027", time: "06:00" }. */
+export function formatSavedAtFull(iso: string): { date: string; time: string } {
+  const d = toWat(iso);
+  const { day, time } = formatSavedAt(iso);
+  return { date: `${day}/${d.getUTCFullYear()}`, time };
+}
+
 /** Segundos → "0:42" (contagem do reenvio do código). */
 export function formatCountdown(sec: number): string {
   const s = Math.max(0, Math.ceil(sec));

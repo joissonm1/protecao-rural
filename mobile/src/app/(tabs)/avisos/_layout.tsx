@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
-import { colors } from "@/theme";
+import { colors, stackMotion } from "@/theme";
 
 export default function SectionLayout() {
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />;
+  return <Stack screenOptions={{ ...stackMotion, contentStyle: { backgroundColor: colors.bg } }} />;
 }
