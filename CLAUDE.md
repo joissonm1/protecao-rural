@@ -44,8 +44,6 @@ Login de demonstração (palavra-passe `demo`): `marta.ngola@nossa.demo` (Gestor
 - Registar em `docs/decisoes.md` qualquer decisão sobre ambiguidades das telas.
 
 ## Estado
-- Feito: scaffold, tokens, AppShell, componentes base, tipos, mocks, camada de API, G1, G2 (com modal RN-54 e RainChart), G3, G4, G5 (lista com painel + página), G6, G7, G8, G9.
-- Por fazer: O1, O2.
 - Victor (`feat/victor`): feito o cliente web C1–C8 (+ estados e início desktop), o simulador USSD (`/ussd`) e o backend fictício do cliente. App Expo (`mobile/`) feita: C1–C8, demo e USSD com o mesmo backend fictício. QA e segurança: `docs/victor/qa-seguranca.md`.
 - As rotas ainda sem tela mostram `PendingScreen` (temporário).
 - Feito: scaffold, tokens, AppShell, componentes base, tipos, mocks, camada de API, G1–G9 (G2 com modal RN-54 e RainChart; G4 e G5 com lista, painel e página) e O1, O2 (mais `/operador/sinistros` em leitura).
