@@ -8,15 +8,16 @@ type FieldProps = {
   help?: string;
   error?: string;
   className?: string;
+  labelClassName?: string;
   children: React.ReactElement<{ id?: string; "aria-invalid"?: boolean; "aria-describedby"?: string }>;
 };
 
 /** Rótulo + controlo + ajuda + erro (DS "Campos"). Liga aria-invalid/aria-describedby ao filho. */
-export function Field({ id, label, help, error, className, children }: FieldProps) {
+export function Field({ id, label, help, error, className, labelClassName, children }: FieldProps) {
   const describedBy = error ? `${id}-err` : help ? `${id}-help` : undefined;
   return (
     <div className={cn("flex flex-col", className)}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-text">
+      <label htmlFor={id} className={cn("mb-1.5 block text-sm font-semibold text-text", labelClassName)}>
         {label}
       </label>
       {React.cloneElement(children, {

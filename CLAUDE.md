@@ -7,7 +7,7 @@ Este projecto é o `web/` do repositório `protecao-rural` (doc 10). Âmbito act
 - Next.js 15 (App Router) + TypeScript + Tailwind v4 (tokens em `src/app/globals.css`).
 - Componentes estilo shadcn/ui (Radix + cva) em `src/components/ui`.
 - Dados: TanStack Query + openapi-fetch. Tipos manuais até ao OpenAPI v0.1 (16/11).
-- Mocks: MSW, só em `npm run dev`.
+- Mocks: MSW, ligados por defeito (também no deploy) até haver API real; `NEXT_PUBLIC_API_MOCKING=disabled` desliga.
 - Estado de UI: search params para filtros; Zustand só para sessão e relógio demo.
 - Ícones: lucide-react. Fontes locais: `@fontsource-variable` (Inter, Plus Jakarta Sans).
 
@@ -48,6 +48,8 @@ Login de demonstração (palavra-passe `demo`): `marta.ngola@nossa.demo` (Gestor
 - Por fazer: O1, O2.
 - Victor (`feat/victor`): feito o cliente web C1–C8 (+ estados e início desktop), o simulador USSD (`/ussd`) e o backend fictício do cliente. Em curso: app Expo (`mobile/`).
 - As rotas ainda sem tela mostram `PendingScreen` (temporário).
+- Feito: scaffold, tokens, AppShell, componentes base, tipos, mocks, camada de API, G1–G9 (G2 com modal RN-54 e RainChart; G4 e G5 com lista, painel e página) e O1, O2 (mais `/operador/sinistros` em leitura).
+- Por fazer: ligar ao OpenAPI real (v0.1, 16/11) e desligar o MSW; confirmar cores com o manual da NOSSA; confirmar a curva "Escalões" (hoje "Ilustrativa"); pedir à API as rotas só do mock (`/admin/sources/comparison`, PDF da apólice, exportação completa).
 
 ## Parte do Victor (ramo `feat/victor`)
 - Cliente web C1–C8 em `src/app/(cliente)` (entrada em `/cliente/entrar`, decisão 36), simulador USSD em `/ussd`, app Expo em `mobile/`.

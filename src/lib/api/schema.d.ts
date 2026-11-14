@@ -55,7 +55,7 @@ export interface paths {
   "/admin/audit/verify": Get<T.AuditVerifyResult>;
 
   "/ops/exceptions": Get<T.ExceptionCase[], { reason?: T.ExceptionReason }>;
-  "/ops/exceptions/{id}": Get<T.ExceptionCase & { claim: T.Claim }, never, { id: string }>;
+  "/ops/exceptions/{id}": Get<T.ExceptionDetail, never, { id: string }>;
   "/ops/exceptions/{id}/decision": Post<{ ok: true }, T.DecisionRequest, { id: string }>;
 
   "/demo/clock": Get<T.DemoClock> & Post<T.DemoClock, { date?: string; advance?: "DECADA" | "MES" }>;

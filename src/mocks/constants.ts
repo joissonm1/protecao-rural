@@ -40,3 +40,9 @@ export const MIN_COVERAGE_PCT = 90;
 
 /** Chuva acumulada no fim de cada época que o G9 pode repetir (mm). 2023/24 fica perto do limiar T. */
 export const REPLAY_SEASON_RAIN = { "2010/11": 724, "2018/19": 195.3, "2023/24": 312.4 } as const;
+
+/** Publicação da versão em vigor do produto (G3 e registo "PRODUTO_PUBLICADO" do G8), dentro da época 2018/19. */
+export const PRODUCT_PUBLISHED_AT = `${SEASON_START_YEAR + 1}-03-12T10:02:55Z`;
+/** Intervalo por defeito do G8 (design: 01/03/2019–02/04/2019). `AAAA-MM-DD`. */
+export const AUDIT_DEFAULT_FROM = `${SEASON_START_YEAR + 1}-03-01`;
+export const AUDIT_DEFAULT_TO = `${SEASON_START_YEAR + 1}-04-02`;

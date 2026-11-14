@@ -2,11 +2,13 @@
  * Dados fictícios de demonstração, copiados das telas (design/screens/).
  * Não representam estatísticas da NOSSA Seguros.
  */
+import { payoutKz, payoutPct } from "@/components/domain/payout";
 import type {
   AuditEntry,
   Claim,
   ClaimSummary,
   Dashboard,
+  DecisionRequest,
   DataSource,
   ClaimStatus,
   ExceptionCase,
@@ -26,6 +28,7 @@ import type {
 import {
   DEMO_DATE,
   EXIT_MM,
+  PRODUCT_PUBLISHED_AT,
   PRODUCT_VERSION,
   REAL_DATE,
   REPLAY_SEASON_RAIN,
@@ -77,7 +80,7 @@ export const product: Product = {
   name: "Seguro de seca massango",
   versions: [
     { version: "v0.3", status: "RASCUNHO", label: "Rascunho", policyCount: 0, params: { ...baseParams } },
-    { version: "v0.2", status: "PUBLICADA", label: "Janela única Dez–Mar", publishedAt: "2026-11-12T10:02:55Z", policyCount: 1248, params: { ...baseParams } },
+    { version: "v0.2", status: "PUBLICADA", label: "Janela única Dez–Mar", publishedAt: PRODUCT_PUBLISHED_AT, policyCount: 1248, params: { ...baseParams } },
     { version: "v0.1", status: "SUBSTITUIDA", label: "3 fases", policyCount: 0, params: { ...baseParams } },
   ],
   backtest: { pixelName: "Ondjiva", seasonRainMm: backtestRain },
@@ -260,6 +263,37 @@ claimDetails[claimId(124)] = approvedClaim(124, 124, 50_000);
 claimDetails[claimId(140)] = approvedClaim(140, 201, 100_000);
 claimDetails[claimId(152)] = approvedClaim(152, 250, 100_000);
 
+/**
+ * Sinistro com curva em escalões e SEM `calculationDetail` (decisão 24): o G5 mostra só o valor final e o aviso
+ * "cálculo detalhado disponível com a API". Só tem detalhe, como os 124, 140 e 152.
+ */
+function tieredClaim(n: number, policyN: number, capital: number, rainMm: number, steps: number): Claim {
+  const base = claimDetails[claimId(123)];
+  const pay = payoutKz(capital, rainMm, TRIGGER_MM, EXIT_MM, "ESCALOES", steps);
+  const pct = payoutPct(rainMm, TRIGGER_MM, EXIT_MM, "ESCALOES", steps) * 100;
+  const label = `${rainMm.toFixed(1).replace(".", ",")} mm`;
+  return {
+    ...base,
+    id: claimId(n),
+    policyId: policyId(policyN),
+    rainLabel: label,
+    rule: "RN-53",
+    amount: pay,
+    status: "APROVADO",
+    capital,
+    curve: "ESCALOES",
+    curveSteps: steps,
+    calculationDetail: undefined,
+    paymentId: undefined,
+    evidence: [
+      { ...base.evidence[0], rainMm, activates: true, payoutPct: pct, payout: pay, hash: "3d5a…b8e4" },
+      { ...base.evidence[1], rainMm: rainMm + 4.2, activates: true, payoutPct: pct, payout: pay, hash: "e771…52c0" },
+    ],
+    timeline: [{ at: "2019-04-01T05:00:00Z", text: "Sinistro criado e aprovado", rules: ["RN-51", "RN-53"] }],
+  };
+}
+claimDetails[claimId(156)] = tieredClaim(156, 156, 100_000, 250, 4);
+
 /* ---------- Pagamentos (G6) ---------- */
 
 export const payments: Payment[] = [
@@ -360,18 +394,117 @@ export const audit: AuditEntry[] = [
   { at: "2019-04-01T05:01:02Z", actor: "sistema", operation: "PAGAMENTO_CRIADO", entity: "PAGAMENTO", entityId: paymentId(123), rule: "RN-70", hash: "e09a…22f1", prevHash: "a3c4…7d10" },
   { at: "2019-04-01T05:00:41Z", actor: "sistema", operation: "SINISTRO_APROVADO", entity: "SINISTRO", entityId: claimId(123), rule: "RN-53", hash: "a3c4…7d10", prevHash: "1f66…c8e5" },
   { at: "2019-03-31T17:20:03Z", actor: "paulo.kiala", operation: "DECISAO_OPERADOR · aguardar", entity: "DECISAO_OPERADOR", entityId: claimId(201), rule: "RN-81", hash: "1f66…c8e5", prevHash: "0b9d…3e7a" },
-  { at: "2026-11-12T10:02:55Z", actor: "marta.ngola", operation: "PRODUTO_PUBLICADO v0.2", entity: "PRODUTO", entityId: "PRD-SECA-MASS", rule: "RN-23", hash: "0b9d…3e7a", prevHash: "…" },
+  { at: PRODUCT_PUBLISHED_AT, actor: "marta.ngola", operation: "PRODUTO_PUBLICADO v0.2", entity: "PRODUTO", entityId: "PRD-SECA-MASS", rule: "RN-23", hash: "0b9d…3e7a", prevHash: "…" },
 ];
 
 /* ---------- Operador (O1) ---------- */
 
 export const exceptions: ExceptionCase[] = [
-  { id: claimId(187), reason: "CONFLITO_FONTES", policyLabel: `${policyId(187)} · Cuanhama`, evidence: "298,0 / 322,4 mm", openedAt: "2019-04-02T07:30:00Z", dueAt: "2019-04-12", readOnly: false },
+  { id: claimId(187), reason: "CONFLITO_FONTES", policyLabel: `${policyId(187)} · Cuanhama`, evidence: "298,0 / 322,4 mm", openedAt: "2019-04-02T07:30:00Z", dueAt: "2019-04-12", readOnly: false, extraCheck: { text: "NDVI do GGPEN em Fev–Mar: **8% abaixo** da média da zona.", hint: "Evidência de apoio; não activa pagamentos sozinha. Hipótese a validar com o GGPEN." } },
   { id: claimId(201), reason: "DADOS_INSUFICIENTES", policyLabel: `${policyId(201)} · Cuanhama`, evidence: "82% dias válidos", openedAt: "2019-04-02T04:30:00Z", dueAt: "2019-04-12", readOnly: false },
   { id: claimId(233), reason: "FONTE_INDISPONIVEL", policyLabel: `${policyId(233)} · Ombadja`, evidence: "ERA5 e INAMET em falta", openedAt: "2019-04-01T09:30:00Z", dueAt: "2019-04-11", readOnly: false },
   { id: "RC-2019-000004", reason: "RECLAMACAO", policyLabel: `${policyId(140)} · Ombadja`, evidence: "«Perdi a colheita e não recebi»", openedAt: "2019-03-31T09:30:00Z", dueAt: "2019-04-10", readOnly: false },
   { id: claimId(260), reason: "LIMITE_CARTEIRA", policyLabel: "Lote 412 apólices · Ombadja", evidence: "100% em > 30% da carteira", openedAt: "2019-04-02T06:30:00Z", dueAt: "2019-04-05", readOnly: true },
 ];
+
+/** Detalhe (sinistro e evidências) dos casos da fila que não são sinistros do G5. */
+function caseClaim(id: string, policyN: number, f: Partial<Claim> & Pick<Claim, "rule" | "rainLabel" | "timeline" | "checks">): Claim {
+  return {
+    id,
+    policyId: policyId(policyN),
+    amount: null,
+    status: "EM_ANALISE",
+    productVersion: PRODUCT_VERSION,
+    replay: true,
+    pixel: "AGO-CUN-1187",
+    triggerMm: TRIGGER_MM,
+    exitMm: EXIT_MM,
+    capital: 100_000,
+    curve: "LINEAR",
+    evidence: [],
+    ...f,
+  };
+}
+const chirpsPartial = (rainMm: number): Claim["evidence"][number] => ({
+  sourceId: "chirps-v3", sourceName: "CHIRPS v3", role: "PRINCIPAL", rainMm, period: "1/12–31/3", validDays: { valid: 121, total: 121 },
+  version: "chirps-v3.0-daily", hash: "5b02…e7d1", activates: rainMm < TRIGGER_MM,
+  payoutPct: payoutPct(rainMm, TRIGGER_MM, EXIT_MM) * 100, payout: payoutKz(100_000, rainMm, TRIGGER_MM, EXIT_MM),
+});
+claimDetails[claimId(233)] = caseClaim(claimId(233), 233, {
+  rule: "RN-34", rainLabel: "—", evidence: [chirpsPartial(301.2)],
+  checks: [{ label: "Fontes de confirmação disponíveis", rule: "RN-34", ok: false }],
+  timeline: [{ at: "2019-04-01T09:30:00Z", text: "ERA5-Land e INAMET não publicaram → contingência", rules: ["RN-34"] }],
+});
+claimDetails["RC-2019-000004"] = caseClaim("RC-2019-000004", 140, {
+  rule: "RN-81", rainLabel: "195,3 mm", evidence: structuredClone(claimDetails[claimId(140)].evidence),
+  checks: [{ label: "Reclamação do cliente", rule: "RN-81", ok: false }],
+  timeline: [{ at: "2019-03-31T09:30:00Z", text: "Reclamação recebida: «Perdi a colheita e não recebi»", rules: ["RN-81"] }],
+});
+claimDetails[claimId(260)] = caseClaim(claimId(260), 250, {
+  rule: "RN-54", rainLabel: "—", capital: 41_200_000,
+  checks: [{ label: "Limite de carteira", rule: "RN-54", ok: false }],
+  timeline: [{ at: "2019-04-02T06:30:00Z", text: "Lote de 412 apólices: 100% em > 30% da carteira → confirmação do Gestor", rules: ["RN-54"] }],
+});
+
+/* ---------- Decisão do operador (O2) e cadeia de auditoria ---------- */
+
+/** "ab12…ef90": hash fictício e determinístico (FNV-1a) para o encadeamento do mock. */
+function fakeHash(input: string) {
+  let h = 0x811c9dc5;
+  for (const ch of input) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0;
+  const hex = h.toString(16).padStart(8, "0");
+  return `${hex.slice(0, 4)}…${hex.slice(4)}`;
+}
+
+const DECISION_WORD = { APROVAR: "aprovar", RECUSAR: "recusar", AGUARDAR: "aguardar" } as const;
+let auditAdded = 0;
+
+/** Perfil e login de quem fez o pedido, a partir do Bearer do mock (`mock-<id do utilizador>`). */
+export function actorOf(authorization: string | null) {
+  const id = authorization?.replace(/^Bearer mock-/, "");
+  const u = users.find((x) => x.id === id);
+  return u ? { role: u.role, login: u.email.split("@")[0] } : null;
+}
+
+/**
+ * Regista a decisão: o caso sai da fila e do alerta do painel, o sinistro muda de estado e a auditoria ganha
+ * um registo `DECISAO_OPERADOR` encadeado ao anterior (G8).
+ */
+export function decideException(id: string, body: DecisionRequest, login: string) {
+  const at = demoClock.simulated;
+  const detail = claimDetails[id];
+  const summary = claims.find((c) => c.id === id);
+
+  let text: string;
+  if (body.decision === "APROVAR") {
+    const src = detail?.evidence.find((e) => e.sourceId === body.sourceId) ?? detail?.evidence[0];
+    const pay = src?.payout ?? 0;
+    text = `Operador aprovou com ${src?.sourceName ?? "a fonte escolhida"}: ${pay} Kz`;
+    if (detail) Object.assign(detail, { status: pay > 0 ? "APROVADO" : "SEM_PAGAMENTO", amount: pay });
+    if (summary) Object.assign(summary, { status: pay > 0 ? "APROVADO" : "SEM_PAGAMENTO", amount: pay });
+  } else if (body.decision === "RECUSAR") {
+    text = "Operador recusou: sem pagamento";
+    if (detail) Object.assign(detail, { status: "SEM_PAGAMENTO", amount: 0 });
+    if (summary) Object.assign(summary, { status: "SEM_PAGAMENTO", amount: 0 });
+  } else {
+    text = `Operador pediu para aguardar dados até ${body.waitUntil ?? "—"}`;
+  }
+  detail?.timeline.push({ at, text: `${text} · ${body.justification}`, rules: ["RN-81"] });
+
+  const prev = audit[0]?.hash ?? "…";
+  const operation = `DECISAO_OPERADOR · ${DECISION_WORD[body.decision]}`;
+  audit.unshift({ at, actor: login, operation, entity: "DECISAO_OPERADOR", entityId: id, rule: "RN-81", hash: fakeHash(`${prev}|${at}|${operation}|${id}`), prevHash: prev });
+  auditAdded += 1;
+
+  exceptions.splice(0, exceptions.length, ...exceptions.filter((e) => e.id !== id));
+  dashboard.attention = dashboard.attention.filter((a) => a.caseId !== id);
+}
+
+/** G8: verifica o encadeamento (cada `prevHash` é o `hash` do registo anterior). A verificação é da API. */
+export function verifyAuditChain() {
+  const chained = audit.every((a, i) => i === audit.length - 1 || a.prevHash === audit[i + 1].hash);
+  return { ok: chained, checked: 18_412 + auditAdded, since: PRODUCT_PUBLISHED_AT };
+}
 
 /* ---------- Relógio demo (G9) ---------- */
 
@@ -419,11 +552,14 @@ export function startReplay(season: keyof typeof REPLAY_SEASONS) {
 
 /* ---------- Falhas injectadas (G9 → O1) ---------- */
 
-const FAILURES: Record<FailureKind, { reason: ExceptionReason; rule: RuleCode; status: ClaimStatus; rain: string; evidence: string; text: string }> = {
+const FAILURES: Record<
+  FailureKind,
+  { reason: ExceptionReason; rule: RuleCode; status: ClaimStatus; rain: string; evidence: string; text: string; evidenceFrom?: number }
+> = {
   FONTE_INDISPONIVEL: { reason: "FONTE_INDISPONIVEL", rule: "RN-34", status: "EM_ANALISE", rain: "—", evidence: "CHIRPS em falta", text: "CHIRPS não publicou → contingência" },
-  DIAS_EM_FALTA: { reason: "DADOS_INSUFICIENTES", rule: "RN-33", status: "DADOS_INSUFICIENTES", rain: "—", evidence: "82% dias válidos", text: "Cobertura de 82% abaixo de 90% → fila do Operador" },
-  VALOR_INVALIDO: { reason: "DADOS_INSUFICIENTES", rule: "RN-32", status: "DADOS_INSUFICIENTES", rain: "—", evidence: "−3 mm e 350 mm/dia excluídos", text: "Valores inválidos excluídos (−3 mm, 350 mm/dia) → fila do Operador" },
-  CONFLITO: { reason: "CONFLITO_FONTES", rule: "RN-36", status: "EM_ANALISE", rain: "298,0 / 322,4", evidence: "298,0 / 322,4 mm", text: "Conflito de fontes → fila do Operador" },
+  DIAS_EM_FALTA: { reason: "DADOS_INSUFICIENTES", rule: "RN-33", status: "DADOS_INSUFICIENTES", rain: "—", evidence: "82% dias válidos", text: "Cobertura de 82% abaixo de 90% → fila do Operador", evidenceFrom: 201 },
+  VALOR_INVALIDO: { reason: "DADOS_INSUFICIENTES", rule: "RN-32", status: "DADOS_INSUFICIENTES", rain: "—", evidence: "−3 mm e 350 mm/dia excluídos", text: "Valores inválidos excluídos (−3 mm, 350 mm/dia) → fila do Operador", evidenceFrom: 201 },
+  CONFLITO: { reason: "CONFLITO_FONTES", rule: "RN-36", status: "EM_ANALISE", rain: "298,0 / 322,4", evidence: "298,0 / 322,4 mm", text: "Conflito de fontes → fila do Operador", evidenceFrom: 187 },
 };
 
 let injected = 0;
@@ -448,7 +584,7 @@ export function injectFailure(kind: FailureKind) {
     exitMm: EXIT_MM,
     capital: 100_000,
     curve: "LINEAR",
-    evidence: [],
+    evidence: f.evidenceFrom ? structuredClone(claimDetails[claimId(f.evidenceFrom)].evidence) : [],
     checks: [{ label: "Falha injectada (demo 10)", rule: f.rule, ok: false }],
     timeline: [{ at, text: f.text, rules: [f.rule] }],
   };

@@ -29,12 +29,14 @@ src/app/(auth)/            layout do login (sem sidebar) + /entrar
 src/app/gestor/(portal)/   layout com AppShell roles={["G"]} + páginas G2–G9
 src/app/operador/(portal)/ layout com AppShell roles={["O","G"]} + O1, O2, sinistros
 src/components/ui/         primitivos (estilo shadcn): Button, Badge, Card, Input, Select, Textarea, Field, Alert, Table, Dialog
-src/components/domain/     RainChart, DecisionOptions, PayoutCurve, SourceEvidenceCard, Timeline (domínio, 2+ telas)
-src/components/shared/     AppShell, Sidebar, DemoBand, PageHeader, StatCard, StatusBadge, RuleTag, HashText, Pagination
-src/features/<módulo>/     componentes de cada tela (criar ao implementar a tela)
+src/components/domain/     RainChart, DecisionOptions, PayoutCurve (+ payout.ts), SourceEvidenceCard, Timeline (domínio, 2+ telas)
+src/components/shared/     AppShell, Sidebar, DemoBand, BrandMark, PageHeader, StatCard, StatusBadge, RuleTag, HashText, Pagination, SearchField, ClaimsTable
+src/features/<módulo>/     componentes de cada tela: auth, dashboard, product, portfolio, claims, payments, sources, audit, demo, exceptions (O1/O2, inclui Tabs)
 src/lib/api/               cliente openapi-fetch, query keys, hooks TanStack Query
 src/lib/format.ts          Kz, mm, datas em hora de Angola
+src/lib/                   também: use-list-params (search params), csv, route-guard (+ middleware.ts), demo-mode, tokens, utils (cn)
 src/stores/                Zustand: session, demo-clock
+src/middleware.ts          guarda de rotas por perfil (cookie pr_role)
 src/types/                 tipos do contrato (manuais até 16/11)
 src/mocks/                 MSW: constants, data, handlers, browser
 design/screens/            telas de referência (.dc.html)

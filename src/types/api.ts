@@ -342,7 +342,12 @@ export interface ExceptionCase {
   dueAt: IsoDate;
   /** Limite de carteira é decidido pelo Gestor (RN-54): só leitura no Operador. */
   readOnly: boolean;
+  /** Evidência de apoio ("Verificação extra" do O2): não activa pagamentos sozinha. */
+  extraCheck?: { text: string; hint: string };
 }
+
+/** `GET /ops/exceptions/{id}`: o caso e o sinistro com as evidências por fonte. */
+export type ExceptionDetail = ExceptionCase & { claim: Claim };
 
 export type DecisionKind = "APROVAR" | "RECUSAR" | "AGUARDAR";
 

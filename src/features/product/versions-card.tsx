@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { formatDate, formatInt } from "@/lib/format";
 import type { ProductVersion } from "@/types";
 
-/** Linha de apoio de cada versão: "Publicada 12/11/2026 · 1 248 apólices", "Substituída · 0 apólices". */
+/** Linha de apoio de cada versão: "Publicada 12/03/2019 · 1 248 apólices", "Substituída · 0 apólices". */
 function detail(v: ProductVersion) {
   const policies = `${formatInt(v.policyCount)} ${v.policyCount === 1 ? "apólice" : "apólices"}`;
   if (v.status === "PUBLICADA") return `Publicada ${v.publishedAt ? formatDate(v.publishedAt) : ""} · ${policies}`;
