@@ -1,0 +1,43 @@
+import type { PayoutRow } from "@/types";
+import { formatKz } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+/** Tabela de indemnização "Se chover → Recebe", com a linha do cenário actual destacada. */
+export function PayoutTable({
+  rows,
+  highlight,
+  caption,
+  rainHeader = "Se chover",
+}: {
+  rows: PayoutRow[];
+  highlight?: number;
+  caption?: string;
+  rainHeader?: string;
+}) {
+  return (
+    <table className="w-full border-collapse text-sm tabular">
+      {caption ? <caption className="pb-1.5 text-left text-small text-text-2">{caption}</caption> : null}
+      <thead>
+        <tr className="bg-surface-muted">
+          <th scope="col" className="border-b border-border px-2.5 py-2 text-left text-caption font-semibold tracking-[.04em] text-text-2 uppercase">
+            {rainHeader}
+          </th>
+          <th scope="col" className="border-b border-border px-2.5 py-2 text-right text-caption font-semibold tracking-[.04em] text-text-2 uppercase">
+            Recebe
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => {
+          const on = i === highlight;
+          return (
+            <tr key={r.label} aria-current={on ? "true" : undefined} className={cn(on && "bg-primary-tint font-bold text-primary")}>
+              <td className="border-b border-border-subtle px-2.5 py-2.5">{r.label}</td>
+              <td className="border-b border-border-subtle px-2.5 py-2.5 text-right font-semibold">{formatKz(r.payout)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}

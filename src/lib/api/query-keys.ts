@@ -24,4 +24,23 @@ export const qk = {
     one: (id: string) => ["exceptions", id] as const,
   },
   demo: { clock: ["demo", "clock"] as const, replay: ["demo", "replay"] as const },
+  /** Cliente (agricultor). Tudo debaixo de "cliente" para não colidir com as chaves do Gestor. */
+  cliente: {
+    all: ["cliente"] as const,
+    regions: ["cliente", "regions"] as const,
+    farms: ["cliente", "farms"] as const,
+    product: ["cliente", "product"] as const,
+    terms: ["cliente", "terms"] as const,
+    quotes: { all: ["cliente", "quotes"] as const, one: (id: string) => ["cliente", "quotes", id] as const },
+    policies: {
+      all: ["cliente", "policies"] as const,
+      list: ["cliente", "policies", "list"] as const,
+      one: (id: string) => ["cliente", "policies", id] as const,
+      index: (id: string) => ["cliente", "policies", id, "index"] as const,
+      claims: (id: string) => ["cliente", "policies", id, "claims"] as const,
+    },
+    notifications: ["cliente", "notifications"] as const,
+    clock: ["cliente", "clock"] as const,
+  },
+  ussd: { all: ["ussd"] as const, sms: (phone: string) => ["ussd", "sms", phone] as const },
 };

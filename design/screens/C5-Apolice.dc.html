@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>C5 A minha apólice</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F8FB;font-family:Inter,system-ui,sans-serif;color:#1F3047;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+h1,h2,h3,h4,.disp{font-family:'Plus Jakarta Sans',Inter,sans-serif;margin:0;color:#1F3047}
+p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+.card{background:#FFFFFF;border:1px solid #D5DEE8;border-radius:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;font-family:Inter,sans-serif;font-weight:600;font-size:16px;border:1px solid transparent;text-decoration:none;cursor:pointer;line-height:1}
+.btn-sm{min-height:40px;font-size:14px;padding:0 14px}
+.btn-p{background:#003573;color:#FFFFFF}
+.btn-p:hover{background:#002A5C}
+.btn-s{background:#FFFFFF;color:#003573;border-color:#003573}
+.btn-s:hover{background:#DBE7F6}
+.btn-t{background:transparent;color:#003573}
+.btn-t:hover{background:#DBE7F6}
+.btn-d{background:#B42318;color:#FFFFFF}
+.btn-x{background:#E6EBF1;color:#7A8594;cursor:not-allowed}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid #1D63C7;outline-offset:2px}
+.badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-ok{background:#E3FAE5;color:#12803C}
+.b-warn{background:#FEF3E2;color:#B54708}
+.b-err{background:#FDECEA;color:#B42318}
+.b-info{background:#E8F1FC;color:#1D63C7}
+.b-neu{background:#DBE7F6;color:#003573}
+.b-gray{background:#EEF2F6;color:#5B6676}
+.label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#5B6676}
+.muted{color:#5B6676}
+.fl{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:#1F3047}
+.help{font-size:13px;color:#5B6676;margin-top:6px}
+.input{width:100%;height:48px;border:1px solid #7A8594;border-radius:10px;padding:0 14px;font-family:Inter,sans-serif;font-size:16px;color:#1F3047;background:#FFFFFF}
+.input-err{border:2px solid #B42318}
+.err{font-size:13px;color:#B42318;margin-top:6px;display:flex;gap:6px;align-items:flex-start}
+.alert{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;font-size:14px;line-height:1.45}
+.a-info{background:#E8F1FC;color:#173E7A}
+.a-warn{background:#FEF3E2;color:#7A2E05}
+.a-err{background:#FDECEA;color:#7A1A12}
+.a-ok{background:#E3FAE5;color:#0B5A2A}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#5B6676;padding:10px 16px;border-bottom:1px solid #D5DEE8;background:#F8FAFC}
+.tbl td{padding:12px 16px;border-bottom:1px solid #EDF1F5;vertical-align:middle}
+.tbl tr:hover td{background:#F8FAFC}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.demo-band{background:repeating-linear-gradient(135deg,#FEF3E2 0 12px,#FDE7C7 12px 24px);color:#7A2E05;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;height:28px}
+a{color:#1D63C7}
+a:hover{color:#003573}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#F3F8FB;display:flex;flex-direction:column;padding-bottom:72px;">
+<header style="height:60px;display:flex;align-items:center;gap:6px;padding:0 20px;background:#FFFFFF;border-bottom:1px solid #D5DEE8"><h1 style="font-size:18px;font-weight:700;flex:1">A minha apólice</h1><a href="C7-Avisos.dc.html" aria-label="Avisos" style="color:#003573;width:44px;height:44px;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></a></header>
+<div style="flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:16px">
+  <section style="background:#003573;color:#FFFFFF;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#C9D8EE">Seguro de seca · massango</span><span class="badge" style="background:#00C800;color:#002A5C"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg> Activa</span></div>
+    <div class="num disp" style="font-size:22px;font-weight:800">NS-PAR-2026-000123</div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-size:14px">
+      <div><div style="color:#C9D8EE">Capital</div><div class="num" style="font-weight:700;font-size:16px">100 000 Kz</div></div>
+      <div><div style="color:#C9D8EE">Cobertura</div><div class="num" style="font-weight:700;font-size:16px">1/12 – 31/3</div></div>
+      <div><div style="color:#C9D8EE">Lavra</div><div style="font-weight:700;font-size:16px">Ombadja · 1,5 ha</div></div>
+      <div><div style="color:#C9D8EE">Recebe abaixo de</div><div class="num" style="font-weight:700;font-size:16px">310 mm</div></div>
+    </div>
+  </section>
+  <a href="C6-Chuva.dc.html" class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;text-decoration:none;color:#1F3047">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="label">Chuva na sua zona</span><span style="color:#003573"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></span></div>
+    <p style="font-size:16px">Até hoje choveu <strong class="num">142 mm</strong>. O normal até hoje é <span class="num">168 mm</span>.</p>
+    <div style="position:relative;height:14px;border-radius:999px;background:#DBE7F6" aria-hidden="true"><span style="position:absolute;left:0;top:0;bottom:0;width:31.5%;border-radius:999px;background:#2B7BD8"></span><span style="position:absolute;left:41%;top:-4px;bottom:-4px;width:3px;background:#B42318"></span><span style="position:absolute;left:68.9%;top:-4px;bottom:-4px;width:3px;background:#B54708"></span></div>
+    <div class="num" style="display:flex;justify-content:space-between;font-size:12px;color:#5B6676"><span>0</span><span>185 mm · paga tudo</span><span>310 mm · limite</span><span>450</span></div>
+    <p class="muted" style="font-size:12px">Actualizado a 10/01/2027 · CHIRPS v3 · confirmado com ERA5-Land</p>
+  </a>
+  <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px" aria-label="Estado do processo">
+    <div class="label">Onde estamos</div>
+    <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0">
+      <li style="display:flex;gap:12px"><span style="display:flex;flex-direction:column;align-items:center"><span style="width:24px;height:24px;border-radius:50%;background:#12803C;color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span><span style="flex:1;width:2px;background:#12803C;min-height:18px"></span></span><div style="padding-bottom:12px"><div style="font-weight:600">Apólice emitida</div><div class="muted num" style="font-size:13px">20/10/2026</div></div></li>
+      <li style="display:flex;gap:12px"><span style="display:flex;flex-direction:column;align-items:center"><span style="width:24px;height:24px;border-radius:50%;background:#FFFFFF;border:3px solid #003573"></span><span style="flex:1;width:2px;background:#D5DEE8;min-height:18px"></span></span><div style="padding-bottom:12px"><div style="font-weight:600">A medir a chuva</div><div class="muted" style="font-size:13px">Até 31/03/2027</div></div></li>
+      <li style="display:flex;gap:12px"><span style="display:flex;flex-direction:column;align-items:center"><span style="width:24px;height:24px;border-radius:50%;background:#FFFFFF;border:2px solid #D5DEE8"></span><span style="flex:1;width:2px;background:#D5DEE8;min-height:18px"></span></span><div style="padding-bottom:12px"><div class="muted" style="font-weight:600">Resultado</div><div class="muted" style="font-size:13px">Início de Abril</div></div></li>
+      <li style="display:flex;gap:12px"><span style="width:24px;height:24px;border-radius:50%;background:#FFFFFF;border:2px solid #D5DEE8;flex:none"></span><div><div class="muted" style="font-weight:600">Pagamento, se houver</div><div class="muted" style="font-size:13px">Até 10 dias depois</div></div></li>
+    </ol>
+  </section>
+  <a class="btn btn-s" href="#" style="width:100%"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path></svg> Descarregar apólice (PDF)</a>
+</div><nav aria-label="Navegação principal" style="position:absolute;left:0;right:0;bottom:0;height:72px;background:#FFFFFF;border-top:1px solid #D5DEE8;display:flex"><a href="C3-Simular.dc.html" style="position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#5B6676;font-size:12px;font-weight:500"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M9 22V12h6v10"></path></svg><span>Início</span></a><a href="C5-Apolice.dc.html" aria-current="page" style="position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#003573;font-size:12px;font-weight:700"><span style="position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:#003573"></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg><span>Apólice</span></a><a href="C7-Avisos.dc.html" style="position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#5B6676;font-size:12px;font-weight:500"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span>Avisos</span></a></nav></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

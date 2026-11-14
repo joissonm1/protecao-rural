@@ -3,6 +3,7 @@ import type { ApiError, DecisionRequest, FailureKind, LoginRequest, Page, Produc
 import { DEMO_MODE } from "@/lib/demo-mode";
 import { API_BASE } from "@/lib/api/config";
 import * as db from "./data";
+import { clienteHandlers } from "./handlers-cliente";
 
 const url = (path: string) => `${API_BASE}${path}`;
 const err = (status: number, body: ApiError) => HttpResponse.json(body, { status });
@@ -203,5 +204,8 @@ export const handlers = [
   http.post(url("/demo/reset"), demoOnly(async () => {
     await delay(300);
     return HttpResponse.json({ ok: true, clock: db.resetDemo() });
-  })),
+  }),
+
+  /* Cliente (agricultor), USSD e SMS: src/mocks/handlers-cliente.ts */
+  ...clienteHandlers,
 ];

@@ -1,0 +1,224 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Sprout } from "lucide-react";
+import type { Kz } from "@/types";
+import { useActiveProduct, useCreateQuote, useFarms } from "@/lib/api";
+import { formatDate, formatInt, formatNumber } from "@/lib/format";
+import { payoutKz } from "@/components/domain/payout";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import {
+  CapitalSelector,
+  ClientPage,
+  ClosedState,
+  ErrorAlert,
+  HistoryGrid,
+  KzAmount,
+  PayoutTable,
+  dayMonthLong,
+  errorCode,
+  historyExamples,
+  mmValue,
+  monthName,
+  rainScale,
+  rowFor,
+  seasonOf,
+  useClientNow,
+} from "../shared";
+import { farmLabelOf } from "./farm-label";
+
+/** C3: escolher o capital e ver prémio, tabela "se chover → recebe", histórico e risco de base (RN-10 a RN-13). */
+export function SimularScreen() {
+  const router = useRouter();
+  const product = useActiveProduct();
+  const farms = useFarms();
+  const createQuote = useCreateQuote();
+  const now = useClientNow();
+  const farm = farms.data?.length ? [...farms.data].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]! : null;
+  const p = product.data;
+  const [capital, setCapital] = useState<Kz | null>(null);
+  const [rain, setRain] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (farms.data && !farms.data.length) router.replace("/lavra");
+  }, [farms.data, router]);
+
+  useEffect(() => {
+    if (!p) return;
+    setCapital((c) => c ?? p.capitalOptions[p.capitalOptions.length - 1] ?? null);
+    setRain((r) => r ?? Math.round((p.triggerMm + p.exitMm) / 2 / 10) * 10);
+  }, [p]);
+
+  const closedByClock = p ? now < Date.parse(p.subscriptionOpen) || now > Date.parse(p.subscriptionClose) : false;
+  const { mutate } = createQuote;
+  useEffect(() => {
+    if (farm && capital && !closedByClock) mutate({ farmId: farm.id, capital });
+  }, [farm?.id, capital, closedByClock, mutate]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (p && (closedByClock || errorCode(createQuote.error) === "JANELA_FECHADA")) {
+    return (
+      <ClientPage title="Simular o seguro" back="/cliente">
+        <ClosedState product={p} />
+      </ClientPage>
+    );
+  }
+
+  const quote = createQuote.data && createQuote.data.capital === capital ? createQuote.data : null;
+  const scale = p ? rainScale(p.triggerMm, p.exitMm) : null;
+  const payout = p && capital && rain !== null ? payoutKz(capital, rain, p.triggerMm, p.exitMm, p.curve, p.curveSteps) : 0;
+  const full = p && rain !== null && rain <= p.exitMm;
+  const farmerPct = p ? 100 - p.subsidyPct : 0;
+  const examples = p ? historyExamples(p.history, seasonOf(p.windowStart)) : [];
+
+  return (
+    <ClientPage
+      title="Simular o seguro"
+      back="/lavra"
+      extra={p?.demo ? <Badge tone="gray">Valores de demonstração</Badge> : null}
+      footer={
+        quote ? (
+          <Button asChild className="w-full">
+            <Link href={`/adesao/${quote.id}`}>Continuar para aderir</Link>
+          </Button>
+        ) : (
+          <Button className="w-full" disabled>
+            {createQuote.isPending ? "A calcular…" : "Continuar para aderir"}
+          </Button>
+        )
+      }
+    >
+      {farm ? (
+        <div className="flex items-center gap-3 rounded-card border border-border bg-surface px-3.5 py-3">
+          <Sprout className="size-5 text-secondary" aria-hidden />
+          <div className="flex-1 text-sm">
+            <strong>Lavra em {farm.municipio}</strong> · {farmLabelOf(farm.areaHa)} ha · massango
+          </div>
+          <Link href="/lavra" className="flex min-h-12 items-center px-1 text-sm font-semibold">
+            Mudar
+          </Link>
+        </div>
+      ) : null}
+
+      {p ? <CapitalSelector options={p.capitalOptions} value={capital} onChange={setCapital} /> : <div className="h-28 animate-pulse rounded-card bg-primary-tint" />}
+
+      <div aria-live="polite">
+        <ErrorAlert error={createQuote.error} />
+      </div>
+
+      <section aria-label="Prémio" aria-busy={!quote} className="flex flex-col gap-3 rounded-card border border-border bg-surface p-[18px]">
+        <div className="label-caps">O que paga</div>
+        {quote && p ? (
+          <>
+            <div className="flex items-baseline gap-2 text-primary">
+              <KzAmount value={quote.premium.farmer} />
+              <span className="text-sm text-text-2">uma vez</span>
+            </div>
+            <div aria-hidden className="flex h-2.5 overflow-hidden rounded-chip bg-primary-tint">
+              <span className="bg-primary" style={{ width: `${farmerPct}%` }} />
+            </div>
+            <div className="flex flex-wrap justify-between gap-2 text-sm">
+              <span>
+                <strong className="tabular">{formatInt(quote.premium.farmer)} Kz</strong> você ({formatNumber(farmerPct, 0)}%)
+              </span>
+              <span className="text-text-2">
+                <strong className="text-text tabular">{formatInt(quote.premium.sponsor)} Kz</strong> patrocinador ({formatNumber(p.subsidyPct, 0)}%)
+              </span>
+            </div>
+            <p className="text-small text-text-2 tabular">
+              Prémio total {formatInt(quote.premium.total)} Kz ({formatNumber(p.ratePct, 1)}% do capital).
+            </p>
+          </>
+        ) : (
+          <div className="h-24 animate-pulse rounded-control bg-surface-muted" />
+        )}
+      </section>
+
+      {p && scale && rain !== null && capital ? (
+        <section aria-label="Quanto pode receber" className="flex flex-col gap-3.5 rounded-card border border-border bg-surface p-[18px]">
+          <div className="label-caps">Quanto pode receber</div>
+          <p className="text-[15px] leading-normal">
+            Medimos a chuva na sua zona de{" "}
+            <strong>
+              {dayMonthLong(p.windowStart)} a {dayMonthLong(p.windowEnd)}
+            </strong>
+            .
+          </p>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="chuva" className="flex justify-between text-sm font-semibold">
+              <span>Experimente: se chover</span>
+              <span className="text-chart-rain tabular">{rain} mm</span>
+            </label>
+            <input
+              id="chuva"
+              type="range"
+              min={scale.min}
+              max={scale.max}
+              step={5}
+              value={rain}
+              onChange={(e) => setRain(Number(e.target.value))}
+              className="h-7 w-full accent-primary"
+            />
+            <div aria-hidden className="flex justify-between text-caption text-text-2 tabular">
+              <span>{scale.min} mm</span>
+              <span>Limite {p.triggerMm} mm</span>
+              <span>{scale.max} mm</span>
+            </div>
+          </div>
+          <div
+            aria-live="polite"
+            className={cn("flex flex-col gap-1 rounded-card px-4 py-3.5", payout > 0 ? "bg-warning-bg text-warning-fg" : "bg-success-bg text-success-fg")}
+          >
+            <KzAmount value={payout} size="md" />
+            <span className="text-sm">
+              {payout === 0
+                ? "Choveu acima do limite: não há pagamento."
+                : full
+                  ? "Chuva muito baixa: recebe o capital todo."
+                  : "Quanto menos chover, mais recebe."}
+            </span>
+          </div>
+          {quote ? <PayoutTable rows={quote.table} highlight={rowFor(quote.table, rain)} caption="Tabela de indemnização" /> : null}
+        </section>
+      ) : null}
+
+      {p ? (
+        <section aria-label="Histórico" className="flex flex-col gap-3 rounded-card border border-border bg-surface p-[18px]">
+          <div className="label-caps">Nos anos passados</div>
+          <p className="text-base leading-[1.45]">
+            Em{" "}
+            <strong>
+              {p.history.paidYears} dos últimos {p.history.totalYears} anos
+            </strong>{" "}
+            este seguro teria pago.
+          </p>
+          <HistoryGrid history={p.history} examples={examples} />
+          <p className="text-small text-text-2">
+            {examples.length ? `Exemplos: ${examples.map((e) => `${e.season} (${mmValue(Math.round(e.rainMm))} mm)`).join(" e ")}. ` : ""}
+            Dados de satélite {p.primarySource.split(" ")[0]} desde {p.history.seasons[0]?.season.slice(0, 4)}.
+          </p>
+        </section>
+      ) : null}
+
+      {p ? (
+        <section aria-label="Como funciona" className="flex flex-col gap-2 rounded-card border border-border bg-surface p-[18px]">
+          <div className="label-caps">Como funciona</div>
+          <p className="text-[15px] leading-normal">
+            Este seguro protege o seu massango contra a falta de chuva. Medimos a chuva na sua zona com satélite e confirmamos com outra
+            fonte. Se de {monthName(p.windowStart)} a {monthName(p.windowEnd)} chover menos de {p.triggerMm} mm, recebe dinheiro. Quanto
+            menos chover, mais recebe. Não precisa de chamar ninguém: o pagamento chega ao seu telemóvel.
+          </p>
+        </section>
+      ) : null}
+
+      <Alert tone="warn" className="text-sm">
+        <strong>Atenção:</strong> o seguro olha para a chuva da zona, não para a sua lavra. Pode chover pouco na sua lavra e mais na zona
+        medida. Se isso acontecer, pode reclamar e o caso é analisado.
+      </Alert>
+      {quote ? <p className="text-small text-text-2">Simulação válida 7 dias, até {formatDate(quote.validUntil)}.</p> : null}
+    </ClientPage>
+  );
+}

@@ -1,0 +1,61 @@
+"use client";
+import Link from "next/link";
+import { Bell, ChevronRight, Download, FileQuestion } from "lucide-react";
+import { useClientPolicy } from "@/lib/api";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { ClientPage, ErrorAlert, PolicyCard, RainSummary, StateScreen, apiError } from "../shared";
+import { ProcessTimeline } from "./process-timeline";
+
+/** C5: cartão da apólice, chuva da zona, linha temporal e PDF. */
+export function ApoliceScreen({ id }: { id: string }) {
+  const policy = useClientPolicy(id);
+  const p = policy.data;
+  const bell = (
+    <Link href="/notificacoes" aria-label="Avisos" className="flex size-12 items-center justify-center rounded-control text-primary hover:bg-primary-tint md:hidden">
+      <Bell className="size-6" aria-hidden />
+    </Link>
+  );
+  if (apiError(policy.error)?.status === 404) {
+    return (
+      <ClientPage title="A minha apólice" aside={false}>
+        <StateScreen icon={FileQuestion} tone="gray" title="Apólice não encontrada" actions={<Button asChild className="w-full"><Link href="/apolices">Ver as minhas apólices</Link></Button>} />
+      </ClientPage>
+    );
+  }
+  return (
+    <ClientPage title="A minha apólice" extra={bell} aside={false}>
+      <ErrorAlert error={policy.error} />
+      {p ? (
+        <>
+          <PolicyCard policy={p} />
+          {p.status === "PENDENTE_PAGAMENTO" ? (
+            <Alert tone="warn">
+              <p>A apólice só é emitida depois do pagamento.</p>
+              <Link href="/simular" className="mt-2 inline-flex min-h-12 items-center font-semibold">
+                Pagar o prémio
+              </Link>
+            </Alert>
+          ) : (
+            <Link href={`/chuva/${p.id}`} className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 text-text no-underline hover:border-primary hover:text-text">
+              <span className="flex items-center justify-between">
+                <span className="label-caps">Chuva na sua zona</span>
+                <ChevronRight className="size-5 text-primary" aria-hidden />
+              </span>
+              <RainSummary policy={p} />
+            </Link>
+          )}
+          <ProcessTimeline policy={p} />
+          <Button asChild variant="secondary" className="w-full">
+            <Link href={`/apolices/${p.id}/imprimir`}>
+              <Download aria-hidden />
+              Descarregar apólice (PDF)
+            </Link>
+          </Button>
+        </>
+      ) : (
+        <div className="h-72 animate-pulse rounded-2xl bg-primary-tint" />
+      )}
+    </ClientPage>
+  );
+}

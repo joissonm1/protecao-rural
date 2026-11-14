@@ -1,0 +1,186 @@
+"use client";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type {
+  AcceptQuoteRequest,
+  ClientDemoClockRequest,
+  ComplaintRequest,
+  FarmInput,
+  NotificationsReadRequest,
+  OtpRequest,
+  OtpVerifyRequest,
+  PremiumPaymentRequest,
+  QuoteRequest,
+  RegisterRequest,
+} from "@/types";
+import { useSession } from "@/stores/session";
+import { api, unwrap } from "../client";
+import { qk } from "../query-keys";
+
+/*
+ * Cliente (agricultor), C1–C8. Erros chegam como ApiRequestError com body ClientApiError
+ * ({ code, message, rule, policyId?, attemptsLeft?, retryInSec? }).
+ */
+
+/* C1 · Registo e OTP (RN-01). O código OTP nunca vem na resposta: só na caixa de SMS (useSmsInbox). */
+export const useRegister = () =>
+  useMutation({ mutationFn: (body: RegisterRequest) => unwrap(api.POST("/auth/register", { body })) });
+
+export const useRequestOtp = () =>
+  useMutation({ mutationFn: (body: OtpRequest) => unwrap(api.POST("/auth/otp/request", { body })) });
+
+/** Guarda a sessão do perfil C (cookie `pr_role=C`); a página redirecciona para `homeFor("C")` ou `next`. */
+export function useVerifyOtp() {
+  const qc = useQueryClient();
+  const setFarmer = useSession((s) => s.setFarmer);
+  return useMutation({
+    mutationFn: (body: OtpVerifyRequest) => unwrap(api.POST("/auth/otp/verify", { body })),
+    onSuccess: (session) => {
+      setFarmer(session);
+      qc.invalidateQueries({ queryKey: qk.cliente.all });
+    },
+  });
+}
+
+/* C2 · Lavra (RN-02, RN-03, RN-06) */
+export const useCoverageRegions = () =>
+  useQuery({
+    queryKey: qk.cliente.regions,
+    queryFn: () => unwrap(api.GET("/farms/regions")),
+    staleTime: Infinity,
+  });
+
+export const useFarms = () =>
+  useQuery({ queryKey: qk.cliente.farms, queryFn: () => unwrap(api.GET("/farms")) });
+
+export function useCreateFarm() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: FarmInput) => unwrap(api.POST("/farms", { body })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.cliente.farms }),
+  });
+}
+
+/* C3 · Simulação (RN-07, RN-10 a RN-13) */
+export const useActiveProduct = () =>
+  useQuery({ queryKey: qk.cliente.product, queryFn: () => unwrap(api.GET("/products/active")) });
+
+export function useCreateQuote() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: QuoteRequest) => unwrap(api.POST("/quotes", { body })),
+    onSuccess: (q) => {
+      qc.setQueryData(qk.cliente.quotes.one(q.id), q);
+      qc.invalidateQueries({ queryKey: qk.cliente.quotes.all });
+    },
+  });
+}
+
+export const useQuote = (id: string | undefined) =>
+  useQuery({
+    queryKey: qk.cliente.quotes.one(id ?? ""),
+    enabled: Boolean(id),
+    queryFn: () => unwrap(api.GET("/quotes/{id}", { params: { path: { id: id! } } })),
+  });
+
+/* C4 · Condições, aceitação (RN-20) e pagamento do prémio (RN-21, RN-22) */
+export const useTerms = () =>
+  useQuery({ queryKey: qk.cliente.terms, queryFn: () => unwrap(api.GET("/terms/current")) });
+
+/** Cria a apólice PENDENTE_PAGAMENTO. Erros: SIMULACAO_EXPIRADA (410), JANELA_FECHADA e APOLICE_DUPLICADA (409). */
+export function useAcceptQuote() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ quoteId, ...body }: AcceptQuoteRequest & { quoteId: string }) =>
+      unwrap(api.POST("/quotes/{id}/accept", { params: { path: { id: quoteId } }, body })),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.cliente.policies.all });
+      qc.invalidateQueries({ queryKey: qk.cliente.quotes.all });
+    },
+  });
+}
+
+/** Devolve PremiumPayment: ver `status` (CONFIRMADO → apólice ACTIVA; FALHADO → mostrar o estado de erro). */
+export function usePayPremium() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ policyId, ...body }: PremiumPaymentRequest & { policyId: string }) =>
+      unwrap(api.POST("/policies/{id}/premium-payment", { params: { path: { id: policyId } }, body })),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.cliente.policies.all });
+      qc.invalidateQueries({ queryKey: qk.cliente.notifications });
+      qc.invalidateQueries({ queryKey: qk.ussd.all });
+    },
+  });
+}
+
+/* C5 · Apólices */
+export const useClientPolicies = () =>
+  useQuery({ queryKey: qk.cliente.policies.list, queryFn: () => unwrap(api.GET("/policies")) });
+
+export const useClientPolicy = (id: string | undefined) =>
+  useQuery({
+    queryKey: qk.cliente.policies.one(id ?? ""),
+    enabled: Boolean(id),
+    queryFn: () => unwrap(api.GET("/policies/{id}", { params: { path: { id: id! } } })),
+  });
+
+/* C6 · Chuva */
+export const useRainIndex = (policyId: string | undefined) =>
+  useQuery({
+    queryKey: qk.cliente.policies.index(policyId ?? ""),
+    enabled: Boolean(policyId),
+    queryFn: () => unwrap(api.GET("/policies/{id}/index", { params: { path: { id: policyId! } } })),
+  });
+
+/* C7 · Avisos e indemnização */
+export const usePolicyClaims = (policyId: string | undefined) =>
+  useQuery({
+    queryKey: qk.cliente.policies.claims(policyId ?? ""),
+    enabled: Boolean(policyId),
+    queryFn: () => unwrap(api.GET("/policies/{id}/claims", { params: { path: { id: policyId! } } })),
+  });
+
+export const useNotifications = () =>
+  useQuery({ queryKey: qk.cliente.notifications, queryFn: () => unwrap(api.GET("/notifications")) });
+
+/** Sem `ids` marca todas como lidas. */
+export function useMarkNotificationsRead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: NotificationsReadRequest = {}) => unwrap(api.POST("/notifications/read", { body })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.cliente.notifications }),
+  });
+}
+
+/* C8 · Reclamação (RN-84) */
+export function useCreateComplaint() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ComplaintRequest) => unwrap(api.POST("/complaints", { body })),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.cliente.notifications });
+      qc.invalidateQueries({ queryKey: qk.ussd.all });
+    },
+  });
+}
+
+/* Relógio da demonstração do cliente (só mock): faixa SIMULADO com 3 fases */
+/** `enabled: false` fora do modo de demonstração (a rota só existe no mock). */
+export const useClientClock = (opts: { enabled?: boolean } = {}) =>
+  useQuery({
+    queryKey: qk.cliente.clock,
+    enabled: opts.enabled ?? true,
+    queryFn: () => unwrap(api.GET("/demo/client-clock")),
+  });
+
+/** Mudar de fase muda apólices, chuva, avisos, sinistros e SMS: invalida tudo do cliente e do USSD. */
+export function useSetClientClock() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ClientDemoClockRequest) => unwrap(api.POST("/demo/client-clock", { body })),
+    onSuccess: (clock) => {
+      qc.setQueryData(qk.cliente.clock, clock);
+      qc.invalidateQueries({ predicate: (q) => (q.queryKey[0] === "cliente" && q.queryKey[1] !== "clock") || q.queryKey[0] === "ussd" });
+    },
+  });
+}
