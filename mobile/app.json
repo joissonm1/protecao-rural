@@ -1,0 +1,50 @@
+{
+  "expo": {
+    "name": "Protecção Rural",
+    "slug": "protecao-rural",
+    "scheme": "protecaorural",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ao.nossa.protecaorural.demo",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Usamos a sua localização só para marcar a lavra no mapa."
+      }
+    },
+    "android": {
+      "package": "ao.nossa.protecaorural.demo",
+      "adaptiveIcon": {
+        "backgroundColor": "#003573",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      "expo-sharing",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Usamos a sua localização só para marcar a lavra no mapa."
+        }
+      ],
+      "expo-splash-screen"
+    ]
+  }
+}

@@ -1,0 +1,263 @@
+import { useMemo, useState } from "react";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import * as Location from "expo-location";
+import { Check, LocateFixed, MapPinOff, Wheat } from "lucide-react-native";
+import { hasCode, useCreateFarm, useFarms, useRegions } from "@/api";
+import { FarmMap } from "@/components/farm/FarmMap";
+import { Alert, ApiErrorAlert, Button, ErrorState, ScreenHeader, Skeleton, TextField } from "@/components/ui";
+import { centroid, formatCoord, regionAt } from "@/lib/geo";
+import { formatDecimal, parseDecimal } from "@/lib/money";
+import { colors, fonts, radius } from "@/theme";
+
+type Point = { lat: number; lon: number };
+
+/** C2 · A minha lavra (RN-02, RN-03, RN-06). Textos de design/screens/C2-Lavra.dc.html e C-Estados. */
+export default function Lavra() {
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  const regions = useRegions();
+  const farms = useFarms();
+  const create = useCreateFarm();
+
+  const last = farms.data?.at(-1);
+  const [point, setPoint] = useState<Point | null>(null);
+  const [area, setArea] = useState<string | null>(null);
+  const [manual, setManual] = useState(false);
+  const [latText, setLatText] = useState("");
+  const [lonText, setLonText] = useState("");
+  const [areaError, setAreaError] = useState<string | null>(null);
+  const [coordError, setCoordError] = useState<string | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locError, setLocError] = useState<string | null>(null);
+  const [outside, setOutside] = useState(false);
+  const [notifyAsked, setNotifyAsked] = useState(false);
+
+  // Valores iniciais: a última lavra registada, se houver.
+  const shownPoint = point ?? (last ? { lat: last.lat, lon: last.lon } : null);
+  const areaValue = area ?? (last ? formatDecimal(last.areaHa) : "");
+  const center = useMemo(() => (regions.data?.[0] ? centroid(regions.data[0].polygon) : { lat: -17.2, lon: 15.1 }), [regions.data]);
+  const municipio = shownPoint && regions.data ? regionAt(shownPoint.lat, shownPoint.lon, regions.data) : null;
+
+  function choose(p: Point) {
+    setPoint(p);
+    setLatText(formatCoord(p.lat));
+    setLonText(formatCoord(p.lon));
+    setCoordError(null);
+    create.reset();
+  }
+
+  function applyManual(lat: string, lon: string) {
+    setLatText(lat);
+    setLonText(lon);
+    const a = parseDecimal(lat);
+    const b = parseDecimal(lon);
+    if (Number.isFinite(a) && Number.isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180) {
+      setPoint({ lat: a, lon: b });
+      setCoordError(null);
+    } else {
+      setCoordError("Escreva a latitude e a longitude com vírgula, por exemplo -17,21 e 15,09.");
+    }
+  }
+
+  async function locateMe() {
+    setLocating(true);
+    setLocError(null);
+    try {
+      const perm = await Location.requestForegroundPermissionsAsync();
+      if (perm.status !== "granted") {
+        setLocError("Sem autorização para usar a localização. Toque no mapa ou escreva as coordenadas.");
+        return;
+      }
+      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      choose({ lat: pos.coords.latitude, lon: pos.coords.longitude });
+    } catch {
+      setLocError("Não conseguimos saber onde está. Toque no mapa ou escreva as coordenadas.");
+    } finally {
+      setLocating(false);
+    }
+  }
+
+  function save() {
+    const ha = parseDecimal(areaValue);
+    const e = !Number.isFinite(ha) || ha <= 0 ? "Escreva a área em hectares, por exemplo 1,5." : null;
+    setAreaError(e);
+    if (!shownPoint) {
+      setCoordError("Marque a lavra no mapa ou escreva as coordenadas.");
+      return;
+    }
+    if (e) return;
+    create.mutate(
+      { lat: shownPoint.lat, lon: shownPoint.lon, areaHa: ha, crop: "MASSANGO" },
+      {
+        onSuccess: (farm) => {
+          if (from === "simular" && router.canGoBack()) router.back();
+          else router.replace({ pathname: "/inicio/simular", params: { farmId: farm.id } });
+        },
+        onError: (err) => {
+          if (hasCode(err, "FORA_DA_REGIAO")) setOutside(true);
+          if (hasCode(err, "AREA_INVALIDA")) setAreaError(err instanceof Error ? err.message : null);
+        },
+      },
+    );
+  }
+
+  if (outside) {
+    return (
+      <View style={styles.root}>
+        <ScreenHeader title="A minha lavra" back onBack={() => setOutside(false)} />
+        <ErrorState
+          icon={MapPinOff}
+          title="Região ainda não coberta"
+          text={
+            notifyAsked
+              ? "Pedido registado. Avisamos por SMS quando o seguro chegar à sua zona."
+              : "Por agora o seguro só cobre Ombadja e Cuanhama, no Cunene. Pode guardar a lavra e avisamos quando chegar à sua zona."
+          }
+          primary={{ label: "Mudar o ponto no mapa", onPress: () => setOutside(false) }}
+          secondary={notifyAsked ? undefined : { label: "Avisar-me quando houver", onPress: () => setNotifyAsked(true) }}
+        />
+      </View>
+    );
+  }
+
+  return (
+    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <ScreenHeader title="A minha lavra" back={from === "simular"} />
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
+        <View>
+          {regions.isLoading ? (
+            <Skeleton height={300} rounded={0} />
+          ) : (
+            <FarmMap regions={regions.data ?? []} point={shownPoint} center={center} onChange={choose} height={300} />
+          )}
+          <View style={styles.locate}>
+            <Button
+              variant="secondary"
+              size="sm"
+              block={false}
+              label="Usar a minha localização"
+              loadingLabel="A procurar…"
+              loading={locating}
+              onPress={locateMe}
+              icon={<LocateFixed size={18} color={colors.primary} strokeWidth={1.75} />}
+            />
+          </View>
+        </View>
+
+        <View style={styles.sheet}>
+          {locError ? <Alert tone="warn">{locError}</Alert> : null}
+          {regions.error ? <ApiErrorAlert error={regions.error} /> : null}
+          {shownPoint ? (
+            municipio ? (
+              <Alert tone="success" title="Dentro da zona coberta.">
+                {`${municipio}, Cunene · ${formatCoord(shownPoint.lat)} · ${formatCoord(shownPoint.lon)}`}
+              </Alert>
+            ) : (
+              <Alert tone="error" title="Região ainda não coberta.">
+                {`Por agora o seguro só cobre Ombadja e Cuanhama, no Cunene. · ${formatCoord(shownPoint.lat)} · ${formatCoord(shownPoint.lon)}`}
+              </Alert>
+            )
+          ) : (
+            <Alert tone="info">Toque no mapa para marcar a sua lavra.</Alert>
+          )}
+
+          <View style={styles.grid}>
+            <View style={styles.flex}>
+              <TextField
+                label="Área (ha)"
+                value={areaValue}
+                onChangeText={(t) => {
+                  setArea(t.replace(/[^0-9.,]/g, ""));
+                  setAreaError(null);
+                }}
+                keyboardType="decimal-pad"
+                error={areaError}
+                style={{ fontVariant: ["tabular-nums"] }}
+              />
+            </View>
+            <View style={styles.flex}>
+              <Text style={styles.fl}>Município</Text>
+              <View style={styles.readonly} accessible accessibilityLabel={`Município: ${municipio ?? "fora da zona coberta"}`}>
+                <Text style={[styles.readonlyText, !municipio && { color: colors.text2 }]}>{municipio ?? "—"}</Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.cropWrap}>
+            <Text style={styles.fl}>Cultura</Text>
+            <View style={styles.crop} accessible accessibilityLabel="Cultura: Massango (milheto). Única cultura coberta nesta campanha.">
+              <Wheat size={22} color={colors.secondary} strokeWidth={1.75} />
+              <View style={styles.flex}>
+                <Text style={styles.cropTitle}>Massango (milheto)</Text>
+                <Text style={styles.cropSub}>Única cultura coberta nesta campanha</Text>
+              </View>
+              <Check size={20} color={colors.secondary} strokeWidth={2.25} />
+            </View>
+          </View>
+
+          {manual || Platform.OS === "web" ? (
+            <View style={styles.grid}>
+              <View style={styles.flex}>
+                <TextField label="Latitude" value={latText} onChangeText={(t) => applyManual(t, lonText)} keyboardType="numbers-and-punctuation" placeholder="-17,21" />
+              </View>
+              <View style={styles.flex}>
+                <TextField label="Longitude" value={lonText} onChangeText={(t) => applyManual(latText, t)} keyboardType="numbers-and-punctuation" placeholder="15,09" />
+              </View>
+            </View>
+          ) : (
+            <Button variant="tertiary" size="sm" block={false} style={styles.manual} label="Escrever as coordenadas à mão" onPress={() => setManual(true)} />
+          )}
+          {coordError ? <Alert tone="error">{coordError}</Alert> : null}
+
+          {create.error && !hasCode(create.error, "FORA_DA_REGIAO", "AREA_INVALIDA") ? <ApiErrorAlert error={create.error} /> : null}
+
+          <Button label="Guardar lavra" loadingLabel="A guardar a lavra…" loading={create.isPending} onPress={save} />
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
+  scroll: { flexGrow: 1 },
+  locate: { position: "absolute", right: 12, bottom: 24 },
+  sheet: {
+    flexGrow: 1,
+    marginTop: -12,
+    padding: 24,
+    paddingTop: 20,
+    gap: 16,
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
+  grid: { flexDirection: "row", gap: 12 },
+  flex: { flex: 1 },
+  fl: { fontFamily: fonts.bodySemibold, fontSize: 14, color: colors.text, marginBottom: 6 },
+  readonly: {
+    minHeight: 48,
+    justifyContent: "center",
+    paddingHorizontal: 14,
+    borderRadius: radius.control,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.bg,
+  },
+  readonlyText: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.text },
+  cropWrap: {},
+  crop: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.secondary,
+    backgroundColor: colors.successBg,
+  },
+  cropTitle: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.text },
+  cropSub: { fontFamily: fonts.body, fontSize: 14, color: colors.text2 },
+  manual: { alignSelf: "flex-start", paddingHorizontal: 0 },
+});

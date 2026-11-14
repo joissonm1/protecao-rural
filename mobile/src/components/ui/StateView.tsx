@@ -1,0 +1,74 @@
+import type { ComponentType } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import type { LucideProps } from "lucide-react-native";
+import { colors, fonts } from "@/theme";
+import { Button } from "./Button";
+
+export type StateTone = "error" | "warn" | "info" | "neutral" | "success";
+
+const tones: Record<StateTone, { bg: string; fg: string }> = {
+  error: { bg: colors.errorBg, fg: colors.error },
+  warn: { bg: colors.warningBg, fg: colors.warning },
+  info: { bg: colors.infoBg, fg: colors.info },
+  neutral: { bg: colors.neutralBg, fg: colors.text2 },
+  success: { bg: colors.successBg, fg: colors.success },
+};
+
+type Action = { label: string; onPress: () => void; loading?: boolean; loadingLabel?: string };
+
+type Props = {
+  icon: ComponentType<LucideProps>;
+  tone?: StateTone;
+  title: string;
+  text?: string;
+  primary?: Action;
+  secondary?: Action;
+  children?: React.ReactNode;
+};
+
+/**
+ * Padrão de C-Estados: ícone grande redondo (80 px), título, texto e 1–2 botões em baixo.
+ * Base de EmptyState e ErrorState.
+ */
+export function StateView({ icon: Icon, tone = "neutral", title, text, primary, secondary, children }: Props) {
+  const t = tones[tone];
+  return (
+    <View style={styles.root}>
+      <View style={styles.body}>
+        <View style={[styles.circle, { backgroundColor: t.bg }]} accessible={false}>
+          <Icon size={36} color={t.fg} strokeWidth={1.75} />
+        </View>
+        <Text style={styles.title} accessibilityRole="header">
+          {title}
+        </Text>
+        {text ? <Text style={styles.text}>{text}</Text> : null}
+        {children}
+      </View>
+      {primary || secondary ? (
+        <View style={styles.actions}>
+          {primary ? <Button {...primary} /> : null}
+          {secondary ? <Button variant="tertiary" {...secondary} /> : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** Lista vazia. Tom neutro por defeito. */
+export function EmptyState(props: Props) {
+  return <StateView tone="neutral" {...props} />;
+}
+
+/** Erro de um fluxo (fora da região, pagamento falhou…). Tom de erro por defeito. */
+export function ErrorState(props: Props) {
+  return <StateView tone="error" {...props} />;
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
+  body: { flex: 1, alignItems: "center", justifyContent: "center", gap: 16, padding: 28 },
+  circle: { width: 80, height: 80, borderRadius: 40, alignItems: "center", justifyContent: "center" },
+  title: { fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 28, color: colors.text, textAlign: "center" },
+  text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.text2, textAlign: "center" },
+  actions: { paddingHorizontal: 24, paddingTop: 16, paddingBottom: 24, gap: 10 },
+});

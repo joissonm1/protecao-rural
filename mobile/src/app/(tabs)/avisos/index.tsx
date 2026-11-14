@@ -1,0 +1,218 @@
+import { useCallback, useEffect, useRef, type ComponentType } from "react";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { router, useFocusEffect } from "expo-router";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  Bell,
+  ClipboardCheck,
+  CloudRain,
+  Hourglass,
+  LogOut,
+  type LucideProps,
+  MessageSquareWarning,
+  Satellite,
+  ShieldCheck,
+  Wallet,
+} from "lucide-react-native";
+import type { ClientClaim, ClientPolicy, NotificationKind, PaymentStatus } from "@shared/types";
+import { SEASON } from "@shared/mocks/constants";
+import { API_MOCKING, logout, useClaims, useMarkNotificationsRead, useNotifications, usePolicies } from "@/api";
+import { ApiErrorAlert, Badge, Button, Card, EmptyState, ScreenHeader, Skeleton, StatusBadge } from "@/components/ui";
+import { formatDateTimeWat, formatDateWat, seasonLabel } from "@/lib/dates";
+import { formatKzNumber } from "@/lib/money";
+import { colors, fonts, radius } from "@/theme";
+
+const ICONS: Record<NotificationKind, ComponentType<LucideProps>> = {
+  APOLICE_EMITIDA: ShieldCheck,
+  MONITORIZACAO: Satellite,
+  ALERTA_CHUVA: CloudRain,
+  RESULTADO: ClipboardCheck,
+  PAGAMENTO: Wallet,
+  DADOS_EM_CONFIRMACAO: Hourglass,
+  RECLAMACAO: MessageSquareWarning,
+};
+
+/** C7 · Avisos e indemnização. Textos de C7-Avisos.dc.html; mensagens vêm da API. */
+export default function Avisos() {
+  const qc = useQueryClient();
+  const notes = useNotifications();
+  const policies = usePolicies();
+  const policy = policies.data?.[0];
+  const claims = useClaims(policy?.status === "ACTIVA" || policy?.status === "TERMINADA" ? policy.id : undefined);
+  const markRead = useMarkNotificationsRead();
+  const hasUnread = useRef(false);
+  const anyUnread = Boolean(notes.data?.some((n) => !n.read));
+  useEffect(() => {
+    hasUnread.current = anyUnread;
+  }, [anyUnread]);
+
+  // Marca como lidas ao sair do ecrã (os pontos "não lida" ficam visíveis durante a visita).
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        if (hasUnread.current) markRead.mutate({});
+      },
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [],
+    ),
+  );
+
+  const list = [...(notes.data ?? [])].sort((a, b) => b.at.localeCompare(a.at));
+  const claim = claims.data?.[0];
+
+  return (
+    <View style={styles.root}>
+      <ScreenHeader title="Avisos" />
+      <ScrollView
+        contentContainerStyle={styles.body}
+        refreshControl={
+          <RefreshControl
+            refreshing={notes.isRefetching}
+            onRefresh={() => {
+              void notes.refetch();
+              void claims.refetch();
+            }}
+          />
+        }
+      >
+        {policy && claim ? <ClaimCard policy={policy} claim={claim} /> : null}
+
+        <Text style={styles.caps} accessibilityRole="header">
+          Mensagens
+        </Text>
+        {notes.isLoading ? (
+          <Skeleton height={200} rounded={radius.card} />
+        ) : notes.error && !notes.data ? (
+          <ApiErrorAlert error={notes.error} />
+        ) : list.length === 0 ? (
+          <View style={styles.empty}>
+            <EmptyState icon={Bell} title="Ainda não há avisos" text="As mensagens sobre a sua apólice, a chuva e os pagamentos aparecem aqui." />
+          </View>
+        ) : (
+          <View accessibilityRole="list" style={styles.list}>
+            {list.map((n) => {
+              const Icon = ICONS[n.kind] ?? Bell;
+              return (
+                <Card
+                  key={n.id}
+                  style={styles.note}
+                  accessible
+                  accessibilityLabel={`${n.read ? "" : "Não lida. "}${n.title}. ${n.text}. ${formatDateTimeWat(n.at)}`}
+                >
+                  <View style={styles.noteIcon}>
+                    <Icon size={20} color={colors.primary} strokeWidth={1.75} />
+                  </View>
+                  <View style={styles.flex}>
+                    <Text style={styles.noteTitle}>{n.title}</Text>
+                    <Text style={styles.noteText}>{n.text}</Text>
+                    <Text style={styles.noteAt}>{formatDateTimeWat(n.at)}</Text>
+                  </View>
+                  {!n.read ? <View style={styles.unread} /> : null}
+                </Card>
+              );
+            })}
+          </View>
+        )}
+
+        <View style={styles.links}>
+          <Button variant="secondary" label="Pagamentos" onPress={() => router.push("/avisos/pagamentos")} />
+          <Button variant="secondary" label="Fazer uma reclamação" onPress={() => router.push("/avisos/reclamacao")} />
+        </View>
+        {API_MOCKING ? <Text style={styles.footnote}>Exemplo de demonstração: época {SEASON} repetida.</Text> : null}
+        <Button
+          variant="tertiary"
+          label="Sair da conta"
+          icon={<LogOut size={18} color={colors.primary} strokeWidth={1.75} />}
+          onPress={async () => {
+            await logout(qc);
+            router.replace("/entrar");
+          }}
+        />
+      </ScrollView>
+    </View>
+  );
+}
+
+const STEPS: { status: PaymentStatus; label: string }[] = [
+  { status: "PENDENTE", label: "Pendente" },
+  { status: "ENVIADO", label: "Enviado" },
+  { status: "CONFIRMADO", label: "Confirmado" },
+];
+
+/** Cartão "Indemnização" (C7): valor, chuva, estado do pagamento com referência. Só depois da avaliação. */
+function ClaimCard({ policy, claim }: { policy: ClientPolicy; claim: ClientClaim }) {
+  const pays = claim.status === "APROVADO" && claim.amount;
+  const reached = claim.payment ? STEPS.findIndex((s) => s.status === claim.payment!.status) : -1;
+  return (
+    <View style={styles.claim} accessibilityLabel="Indemnização">
+      <View style={styles.claimHead}>
+        <Text style={styles.caps}>Indemnização {seasonLabel(policy.windowStart)}</Text>
+        {claim.payment ? <StatusBadge kind="payment" status={claim.payment.status} /> : <StatusBadge kind="claim" status={claim.status} />}
+      </View>
+      {pays ? (
+        <>
+          <View style={styles.amountRow}>
+            <Text style={styles.amount}>{formatKzNumber(claim.amount!)}</Text>
+            <Text style={styles.amountUnit}>Kz</Text>
+          </View>
+          <Text style={styles.text}>
+            Choveu <Text style={styles.strong}>{Math.round(claim.rainMm ?? 0)} mm</Text>, abaixo do limite de {policy.triggerMm} mm.
+          </Text>
+        </>
+      ) : claim.status === "SEM_PAGAMENTO" ? (
+        <Text style={styles.text}>{`Choveu ${Math.round(claim.rainMm ?? 0)} mm, acima do limite de ${policy.triggerMm} mm. Não há pagamento.`}</Text>
+      ) : (
+        <Text style={styles.text}>O resultado da sua zona está em análise. Avisamos por SMS.</Text>
+      )}
+      {claim.payment ? (
+        <>
+          <View style={styles.steps} accessibilityLabel="Estado do pagamento">
+            {claim.payment.status === "FALHADO" ? (
+              <StatusBadge kind="payment" status="FALHADO" />
+            ) : (
+              STEPS.map((s, i) => (
+                <View key={s.status} style={styles.stepItem}>
+                  {i > 0 ? <Text style={styles.arrow}>→</Text> : null}
+                  <Badge label={s.label} tone={i <= reached ? "ok" : "gray"} />
+                </View>
+              ))
+            )}
+          </View>
+          <Text style={styles.caption}>
+            {["Unitel Money", claim.payment.reference ? `Ref. ${claim.payment.reference}` : null, claim.payment.at ? formatDateWat(claim.payment.at) : null]
+              .filter(Boolean)
+              .join(" · ")}
+          </Text>
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
+  body: { padding: 20, gap: 14, paddingBottom: 32 },
+  caps: { fontFamily: fonts.bodySemibold, fontSize: 12, letterSpacing: 0.72, textTransform: "uppercase", color: colors.text2 },
+  empty: { minHeight: 320 },
+  list: { gap: 10 },
+  note: { flexDirection: "row", gap: 12, alignItems: "flex-start", padding: 14 },
+  noteIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.primaryTint, alignItems: "center", justifyContent: "center" },
+  flex: { flex: 1 },
+  noteTitle: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.text },
+  noteText: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.text, marginTop: 2 },
+  noteAt: { fontFamily: fonts.body, fontSize: 12, color: colors.text2, marginTop: 6, fontVariant: ["tabular-nums"] },
+  unread: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.info, marginTop: 6 },
+  links: { gap: 10, marginTop: 6 },
+  footnote: { fontFamily: fonts.body, fontSize: 12, color: colors.text2, textAlign: "center" },
+  claim: { gap: 10, padding: 18, borderRadius: radius.card, borderWidth: 1, borderColor: colors.success, backgroundColor: colors.surface },
+  claimHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
+  amountRow: { flexDirection: "row", alignItems: "baseline", gap: 6 },
+  amount: { fontFamily: fonts.displayBold, fontSize: 36, color: colors.success, fontVariant: ["tabular-nums"] },
+  amountUnit: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.success },
+  text: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.text },
+  strong: { fontFamily: fonts.bodyBold, fontVariant: ["tabular-nums"] },
+  steps: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
+  stepItem: { flexDirection: "row", alignItems: "center", gap: 6 },
+  arrow: { color: colors.text2, fontSize: 12 },
+  caption: { fontFamily: fonts.body, fontSize: 12, color: colors.text2, fontVariant: ["tabular-nums"] },
+});

@@ -1,0 +1,67 @@
+import { useEffect, useState } from "react";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { useFonts } from "expo-font";
+// Importar só os pesos usados (o índice do pacote traz as 18 variantes para o bundle).
+import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
+import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
+import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
+import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
+import { PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans/700Bold";
+import { PlusJakartaSans_800ExtraBold } from "@expo-google-fonts/plus-jakarta-sans/800ExtraBold";
+import { loadSession, queryClient } from "@/api";
+import { AppChrome } from "@/components/shell/AppChrome";
+import { SessionGate } from "@/components/shell/SessionGate";
+import { ensureCrypto } from "@/lib/crypto";
+import { colors } from "@/theme";
+
+ensureCrypto();
+void SplashScreen.preventAutoHideAsync();
+
+export default function RootLayout() {
+  const [loaded, error] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    PlusJakartaSans_700Bold,
+    PlusJakartaSans_800ExtraBold,
+  });
+
+  const [sessionReady, setSessionReady] = useState(false);
+
+  useEffect(() => {
+    loadSession()
+      .catch(() => null)
+      .finally(() => setSessionReady(true));
+  }, []);
+
+  const ready = (loaded || Boolean(error)) && sessionReady;
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
+
+  return (
+    <SafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <StatusBar style="dark" />
+        <AppChrome>
+          <SessionGate>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+            <Stack.Screen name="index" />
+            <Stack.Screen name="(entrada)" />
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="demo" options={{ presentation: "modal" }} />
+            <Stack.Screen name="ussd" />
+          </Stack>
+          </SessionGate>
+        </AppChrome>
+      </QueryClientProvider>
+    </SafeAreaProvider>
+  );
+}
