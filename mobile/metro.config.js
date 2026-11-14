@@ -35,6 +35,14 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     target = path.join(sharedRoot, moduleName.slice("@shared/".length));
   } else if (moduleName === "@/types" || moduleName.startsWith("@/types/")) {
     target = path.join(sharedRoot, moduleName.slice(2));
+  } else if (
+    moduleName.startsWith("@/") &&
+    context.originModulePath &&
+    context.originModulePath.startsWith(sharedRoot + path.sep)
+  ) {
+    // Ficheiros partilhados (../src) usam o alias "@/" da web: resolve-o para ../src,
+    // não para mobile/src (ex.: src/mocks/data.ts → "@/components/domain/payout").
+    target = path.join(sharedRoot, moduleName.slice(2));
   }
   const resolve = upstream ?? context.resolveRequest;
   return resolve(context, target, platform);

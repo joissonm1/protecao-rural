@@ -204,7 +204,7 @@ export const handlers = [
   http.post(url("/demo/reset"), demoOnly(async () => {
     await delay(300);
     return HttpResponse.json({ ok: true, clock: db.resetDemo() });
-  }),
+  })),
 
   /* Cliente (agricultor), USSD e SMS: src/mocks/handlers-cliente.ts */
   ...clienteHandlers,

@@ -6,6 +6,7 @@
     "paths": {
       "@/types": ["../src/types"],
       "@/types/*": ["../src/types/*"],
+      "@/components/domain/payout": ["../src/components/domain/payout.ts"],
       "@shared/*": ["../src/*"],
       "@/*": ["./src/*"]
     }
