@@ -1,5 +1,5 @@
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { Bell, ChevronRight, CircleCheck, ShieldOff } from "lucide-react-native";
 import type { ClientPolicy } from "@shared/types";
 import { usePolicies, useRainIndex } from "@/api";
@@ -15,7 +15,10 @@ import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
 /** C5 · A minha apólice + PDF. Textos de C5-Apolice.dc.html. */
 export default function Apolice() {
   const policies = usePolicies();
-  const p = policies.data?.[0];
+  // Com mais de uma apólice (decisão 97), o Início abre a escolhida e os botões em cima trocam entre elas.
+  const { policyId } = useLocalSearchParams<{ policyId?: string }>();
+  const list = policies.data ?? [];
+  const p = list.find((x) => x.id === policyId) ?? list[0];
 
   return (
     <View style={styles.root}>
@@ -50,6 +53,24 @@ export default function Apolice() {
           contentContainerStyle={styles.body}
           refreshControl={<RefreshControl refreshing={policies.isRefetching} onRefresh={() => void policies.refetch()} />}
         >
+          {list.length > 1 ? (
+            <View style={styles.switcher} accessibilityRole="tablist" accessibilityLabel="As minhas apólices">
+              {list.map((x) => {
+                const on = x.id === p.id;
+                return (
+                  <Pressable
+                    key={x.id}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: on }}
+                    onPress={() => router.setParams({ policyId: x.id })}
+                    style={[styles.chip, on && styles.chipOn]}
+                  >
+                    <Text style={[styles.chipText, on && styles.chipTextOn]}>{x.id.slice(-6)}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
           <PolicyHero policy={p} />
           {p.status === "PENDENTE_PAGAMENTO" ? <PendingPremiumCard policy={p} /> : <RainCard policy={p} />}
           <Card style={styles.section} accessibilityLabel="Estado do processo">
@@ -133,6 +154,19 @@ function RainCard({ policy }: { policy: ClientPolicy }) {
 }
 
 const styles = StyleSheet.create({
+  switcher: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chip: {
+    minHeight: TOUCH_MIN,
+    justifyContent: "center",
+    paddingHorizontal: 16,
+    borderRadius: radius.chip,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  chipOn: { borderColor: colors.primary, backgroundColor: colors.primaryTint },
+  chipText: { fontFamily: fonts.bodySemibold, fontSize: 14, color: colors.text2, fontVariant: ["tabular-nums"] },
+  chipTextOn: { color: colors.primary },
   root: { flex: 1, backgroundColor: colors.bg },
   body: { padding: 20, gap: 16, paddingBottom: 32 },
   iconBtn: { width: TOUCH_MIN, height: TOUCH_MIN, alignItems: "center", justifyContent: "center", marginRight: -12 },

@@ -122,7 +122,7 @@ export default function Lavra() {
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScreenHeader title="A minha lavra" back={from === "simular"} />
+      <ScreenHeader title="A minha lavra" back={from === "simular" || from === "inicio"} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
         <View>
           {regions.isLoading ? (

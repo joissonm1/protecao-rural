@@ -16,3 +16,15 @@ export const USSD_SERVICE_CODE = "*123#";
  * simuladores; os dados dela vivem apenas no backend fictício.
  */
 export const DEMO_CLIENT_PHONE = "923456123";
+
+/**
+ * Contas da demonstração (decisão 97): uma por parte do percurso, para não ter de registar um número novo.
+ * Só telefones e o que cada uma mostra; os dados vivem no backend fictício (`src/mocks/cliente/state.ts`).
+ */
+export const DEMO_ACCOUNTS: readonly { phone: string; name: string; shows: string }[] = [
+  { phone: DEMO_CLIENT_PHONE, name: "Ndapandula", shows: "apólice activa, chuva e resultado" },
+  { phone: "923456124", name: "Tchiwana", shows: "lavra sem apólice: simular e pagar" },
+  { phone: "923456125", name: "Kalunga", shows: "conta sem lavra: marcar no mapa" },
+  { phone: "923456126", name: "Ndeshi", shows: "pagamento por fazer" },
+  { phone: "923456127", name: "Shipanga", shows: "duas apólices e uma lavra livre" },
+];

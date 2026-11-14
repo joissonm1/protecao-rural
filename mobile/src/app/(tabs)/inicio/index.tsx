@@ -1,6 +1,6 @@
 import { Redirect, router } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { CloudRain, Shield } from "lucide-react-native";
+import { CloudRain, MapPinPlus, Shield } from "lucide-react-native";
 import { usePolicies, useSession } from "@/api";
 import { Button, Card, ScreenHeader, Skeleton, StatusBadge } from "@/components/ui";
 import { formatDayMonthShort } from "@/lib/dates";
@@ -8,13 +8,13 @@ import { formatKzApp } from "@/lib/money";
 import { colors, fonts, radius } from "@/theme";
 
 /**
- * Início: sem apólice abre Simular (C3); com apólice mostra um resumo curto com atalhos
- * (o detalhe está no separador Apólice).
+ * Início: sem apólice abre Simular (C3); com apólice mostra um cartão por apólice com atalhos
+ * (o detalhe está no separador Apólice) e "Proteger outra lavra" (C2 → C3 → C4, decisão 97).
  */
 export default function Inicio() {
   const session = useSession();
   const policies = usePolicies();
-  const p = policies.data?.find((x) => x.status !== "TERMINADA");
+  const open = policies.data?.filter((x) => x.status !== "TERMINADA") ?? [];
 
   if (policies.isLoading) {
     return (
@@ -26,7 +26,7 @@ export default function Inicio() {
       </View>
     );
   }
-  if (!p) return <Redirect href="/inicio/simular" />;
+  if (!open.length) return <Redirect href="/inicio/simular" />;
 
   const first = session?.farmer.name.split(" ")[0];
   return (
@@ -34,7 +34,8 @@ export default function Inicio() {
       <ScreenHeader title="Início" />
       <ScrollView contentContainerStyle={styles.body}>
         {first ? <Text style={styles.h1}>Olá, {first}</Text> : null}
-        <Card style={styles.card}>
+        {open.map((p) => (
+        <Card key={p.id} style={styles.card}>
           <View style={styles.row}>
             <Shield size={22} color={colors.primary} strokeWidth={1.75} />
             <Text style={styles.number}>{p.id}</Text>
@@ -43,7 +44,7 @@ export default function Inicio() {
           <Text style={styles.text}>
             Capital {formatKzApp(p.capital)} · cobertura {formatDayMonthShort(p.windowStart)} – {formatDayMonthShort(p.windowEnd)}
           </Text>
-          <Button label="Ver a minha apólice" onPress={() => router.navigate("/apolice")} />
+          <Button label="Ver a minha apólice" onPress={() => router.navigate({ pathname: "/apolice", params: { policyId: p.id } })} />
           {p.status !== "PENDENTE_PAGAMENTO" ? (
             <Button
               variant="secondary"
@@ -53,6 +54,13 @@ export default function Inicio() {
             />
           ) : null}
         </Card>
+        ))}
+        <Button
+          variant="tertiary"
+          label="Proteger outra lavra"
+          icon={<MapPinPlus size={20} color={colors.primary} strokeWidth={1.75} />}
+          onPress={() => router.push({ pathname: "/lavra", params: { from: "inicio" } })}
+        />
       </ScrollView>
     </View>
   );

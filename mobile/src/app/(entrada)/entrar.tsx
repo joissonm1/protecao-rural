@@ -1,14 +1,14 @@
 import { useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View, type TextInputInstance } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextInputInstance } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import Svg, { Path } from "react-native-svg";
-import { Lock } from "lucide-react-native";
+import { ChevronRight, Lock, MessageSquareText } from "lucide-react-native";
 import type { OtpRequestResponse } from "@shared/types";
-import { DEMO_CLIENT_PHONE as SEED_PHONE } from "@shared/lib/cliente-constants";
+import { DEMO_ACCOUNTS } from "@shared/lib/cliente-constants";
 import { API_MOCKING, hasCode, sessionEndReason, useRegister, useRequestOtp } from "@/api";
 import { Alert, ApiErrorAlert, Button, TextField } from "@/components/ui";
 import { formatAoPhone, isValidAoPhone, onlyDigits } from "@/lib/phone";
-import { colors, fonts } from "@/theme";
+import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
 
 type Errors = Partial<Record<"name" | "phone" | "documentId", string>>;
 
@@ -168,9 +168,32 @@ export default function Entrar() {
         ) : null}
 
         {API_MOCKING && mode === "entrar" ? (
-          <Alert tone="warn" title="Demonstração:">
-            {`o número ${formatAoPhone(SEED_PHONE)} já tem conta e apólice.`}
-          </Alert>
+          // Contas da demonstração (decisão 97): tocar num número preenche o telefone.
+          <View style={styles.demo}>
+            <View style={styles.demoRow}>
+              <MessageSquareText size={20} color={colors.warning} strokeWidth={1.75} />
+              <Text style={styles.demoText}>
+                <Text style={styles.demoStrong}>Demonstração:</Text> estas contas já existem. Toque numa para a usar.
+              </Text>
+            </View>
+            {DEMO_ACCOUNTS.map((a) => (
+              <Pressable
+                key={a.phone}
+                accessibilityRole="button"
+                accessibilityLabel={`Usar ${formatAoPhone(a.phone)}, ${a.name}: ${a.shows}`}
+                onPress={() => setPhone(a.phone)}
+                style={({ pressed }) => [styles.account, phone === a.phone && styles.accountOn, pressed && styles.accountPressed]}
+              >
+                <View style={styles.accountBody}>
+                  <Text style={styles.accountPhone}>{formatAoPhone(a.phone)}</Text>
+                  <Text style={styles.accountShows}>
+                    {a.name} · {a.shows}
+                  </Text>
+                </View>
+                <ChevronRight size={18} color={colors.warningFg} strokeWidth={1.75} />
+              </Pressable>
+            ))}
+          </View>
         ) : null}
 
         <Alert tone="info" icon={<Lock size={20} color={colors.infoFg} strokeWidth={1.75} />}>
@@ -192,6 +215,35 @@ export default function Entrar() {
 }
 
 const styles = StyleSheet.create({
+  demo: {
+    gap: 8,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.warningStripe,
+    backgroundColor: colors.warningBg,
+  },
+  demoRow: { flexDirection: "row", gap: 12, alignItems: "center", marginBottom: 4 },
+  demoText: { flex: 1, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.warningFg },
+  demoStrong: { fontFamily: fonts.bodyBold },
+  account: {
+    minHeight: TOUCH_MIN,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: radius.control,
+    borderWidth: 1,
+    borderColor: colors.warningStripe,
+    backgroundColor: colors.surface,
+  },
+  accountOn: { borderWidth: 2, borderColor: colors.primary },
+  accountPressed: { backgroundColor: colors.surfaceMuted },
+  accountBody: { flex: 1, gap: 2 },
+  accountPhone: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.text, fontVariant: ["tabular-nums"] },
+  accountShows: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.text2 },
   root: { flex: 1, backgroundColor: colors.bg },
   body: { flexGrow: 1, paddingTop: 28, paddingHorizontal: 24, paddingBottom: 24, gap: 24 },
   brand: { flexDirection: "row", alignItems: "center", gap: 10 },

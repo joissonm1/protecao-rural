@@ -3,6 +3,7 @@ import type { ClientApiError, ClientClaim, ClientNotification, ClientPolicy, Far
 import { formatKz } from "@/lib/format";
 import { policyId } from "../constants";
 import { createClientBackend, type ClientBackend } from "./backend";
+import { DEMO_ACCOUNTS } from "@/lib/cliente-constants";
 import { SEED_PHONE, SEED_POLICY_ID } from "./state";
 
 /** Relógio real falso: os testes avançam o tempo à mão. */
@@ -322,5 +323,62 @@ describe("fases do relógio do cliente: chuva, sinistro e avisos", () => {
     expect(be.listPolicies(t).status).toBe(200);
     tick(31 * 60_000);
     expect(be.listPolicies(t).status).toBe(401);
+  });
+});
+
+describe("contas extra da demonstração (decisão 97)", () => {
+  /** Entra com uma conta que já existe no seed (sem registar). */
+  function enter(phone: string): string {
+    const { requestId } = be.requestOtp({ phone }).body as OtpRequestResponse;
+    const v = be.verifyOtp({ requestId, code: lastOtp(phone) });
+    expect(v.status).toBe(200);
+    return (v.body as FarmerSession).token;
+  }
+
+  it("todas entram, com lavras dentro da região coberta", () => {
+    for (const a of DEMO_ACCOUNTS) {
+      const farms = be.listFarms(enter(a.phone)).body as Farm[];
+      for (const f of farms) expect(["Ombadja", "Cuanhama"]).toContain(f.municipio);
+    }
+  });
+
+  it("Tchiwana: lavra sem apólice, pode simular e aderir", () => {
+    const t = enter("923456124");
+    expect(be.listPolicies(t).body).toEqual([]);
+    const [farm] = be.listFarms(t).body as Farm[];
+    expect(be.createQuote(t, { farmId: farm.id, capital: 100_000 }).status).toBe(201);
+  });
+
+  it("Kalunga: conta sem lavra", () => {
+    expect(be.listFarms(enter("923456125")).body).toEqual([]);
+  });
+
+  it("Ndeshi: apólice por pagar que se paga com outra carteira", () => {
+    const t = enter("923456126");
+    const [p] = be.listPolicies(t).body as ClientPolicy[];
+    expect(p).toMatchObject({ status: "PENDENTE_PAGAMENTO", capital: 50_000 });
+    expect(p.premium).toMatchObject({ total: 6_450, sponsor: 3_870, farmer: 2_580 });
+    const pay = be.payPremium(t, p.id, { method: "UNITEL_MONEY", walletPhone: "923456126" });
+    expect((pay.body as PremiumPayment).status).toBe("CONFIRMADO");
+  });
+
+  it("Shipanga: duas apólices pagas com resultado e uma lavra livre", () => {
+    const t = enter("923456127");
+    const policies = be.listPolicies(t).body as ClientPolicy[];
+    expect(policies.map((p) => p.status)).toEqual(["ACTIVA", "ACTIVA"]);
+    expect(be.listFarms(t).body as Farm[]).toHaveLength(3);
+    const kinds = (be.listNotifications(t).body as ClientNotification[]).map((n) => n.kind);
+    expect(kinds.filter((k) => k === "APOLICE_EMITIDA")).toHaveLength(2);
+    be.setClientClock({ phase: "RESULTADO" });
+    for (const p of policies) {
+      const [claim] = be.policyClaims(t, p.id).body as ClientClaim[];
+      expect(claim).toMatchObject({ status: "APROVADO", rainMm: 195.3 });
+      expect(claim.amount).toBeGreaterThan(0);
+    }
+  });
+
+  it("a Ndapandula não muda: continua a apólice NS-PAR-2018-000123", () => {
+    const [p] = be.listPolicies(enter(SEED_PHONE)).body as ClientPolicy[];
+    expect(p.id).toBe(SEED_POLICY_ID);
   });
 });

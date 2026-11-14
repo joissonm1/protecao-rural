@@ -125,6 +125,12 @@ export function createClientBackend(opts: ClientBackendOptions = {}) {
     const f = s.farmers.find((x) => x.farmer.id === SEED_FARMER_ID);
     // Chega antes de tudo o que acontecer na demonstração (ver ClientState.arrival).
     if (p && f && p.issuedAt) recordIssued(p, f, p.issuedAt, clock.nowMs() - 1);
+    // Contas extra (decisão 97): aviso e SMS "Apólice emitida" de cada apólice já paga, na data em que foi paga.
+    for (const x of s.policies) {
+      if (x.id === SEED_POLICY_ID || !x.issuedAt) continue;
+      const owner = s.farmers.find((y) => y.farmer.id === x.farmerId);
+      if (owner) recordIssued(x, owner, x.issuedAt);
+    }
   }
 
   function recordIssued(p: PolicyRec, f: FarmerRec, at: IsoDate, arrivalMs = Date.parse(at)) {

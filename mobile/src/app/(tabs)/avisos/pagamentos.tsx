@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { Wallet } from "lucide-react-native";
+import type { ClientPolicy } from "@shared/types";
 import { useClaims, usePolicies } from "@/api";
 import { ApiErrorAlert, Badge, Card, EmptyState, ScreenHeader, Skeleton, StatusBadge } from "@/components/ui";
 import { formatDateWat, formatDayMonthLong, seasonLabel } from "@/lib/dates";
@@ -9,13 +10,12 @@ import { colors, fonts, radius } from "@/theme";
 
 /**
  * C7 · Pagamentos: o que pagou (prémio, parte do agricultor e do patrocinador) e o que recebe
- * (indemnização, com estado e referência). Tudo de GET /policies e GET /policies/{id}/claims.
+ * (indemnização, com estado e referência), por apólice (decisão 97). GET /policies e GET /policies/{id}/claims.
  */
 export default function Pagamentos() {
   const policies = usePolicies();
-  const p = policies.data?.[0];
-  const claims = useClaims(p?.status === "ACTIVA" || p?.status === "TERMINADA" ? p.id : undefined);
-  const claim = claims.data?.[0];
+  const list = policies.data ?? [];
+  const p = list[0];
 
   return (
     <View style={styles.root}>
@@ -39,43 +39,55 @@ export default function Pagamentos() {
         )
       ) : (
         <ScrollView contentContainerStyle={styles.body}>
-          <Card style={styles.card}>
-            <Text style={styles.caps}>Prémio · apólice {p.id}</Text>
-            <Line label="A sua parte" value={formatKzApp(p.premium.farmer)}>
-              <StatusBadge kind="payment" status={p.premium.farmerPaid ? "CONFIRMADO" : "PENDENTE"} />
-            </Line>
-            <Line label="Parte do patrocinador" value={formatKzApp(p.premium.sponsor)}>
-              {p.premium.sponsorPaid ? <StatusBadge kind="payment" status="CONFIRMADO" /> : <Badge label="A receber" tone="gray" />}
-            </Line>
-            <Line label="Prémio total" value={formatKzApp(p.premium.total)} />
-          </Card>
-
-          <Card style={styles.card}>
-            <Text style={styles.caps}>Indemnização {seasonLabel(p.windowStart)}</Text>
-            {claims.isLoading ? (
-              <Skeleton height={60} />
-            ) : !claim ? (
-              <Text style={styles.text}>Ainda não há resultado. O resultado sai depois de {formatDayMonthLong(p.windowEnd)}.</Text>
-            ) : (
-              <>
-                <Line label="Resultado" value={claim.amount ? formatKzApp(claim.amount) : "0 Kz"}>
-                  <StatusBadge kind="claim" status={claim.status} />
-                </Line>
-                {claim.payment ? (
-                  <>
-                    <Line label="Pagamento" value="Unitel Money">
-                      <StatusBadge kind="payment" status={claim.payment.status} />
-                    </Line>
-                    {claim.payment.reference ? <Line label="Referência" value={claim.payment.reference} /> : null}
-                    {claim.payment.at ? <Line label="Data" value={formatDateWat(claim.payment.at)} /> : null}
-                  </>
-                ) : null}
-              </>
-            )}
-          </Card>
+          {list.map((x) => (
+            <PolicyPayments key={x.id} policy={x} />
+          ))}
         </ScrollView>
       )}
     </View>
+  );
+}
+
+function PolicyPayments({ policy: p }: { policy: ClientPolicy }) {
+  const claims = useClaims(p.status === "ACTIVA" || p.status === "TERMINADA" ? p.id : undefined);
+  const claim = claims.data?.[0];
+  return (
+    <>
+      <Card style={styles.card}>
+        <Text style={styles.caps}>Prémio · apólice {p.id}</Text>
+        <Line label="A sua parte" value={formatKzApp(p.premium.farmer)}>
+          <StatusBadge kind="payment" status={p.premium.farmerPaid ? "CONFIRMADO" : "PENDENTE"} />
+        </Line>
+        <Line label="Parte do patrocinador" value={formatKzApp(p.premium.sponsor)}>
+          {p.premium.sponsorPaid ? <StatusBadge kind="payment" status="CONFIRMADO" /> : <Badge label="A receber" tone="gray" />}
+        </Line>
+        <Line label="Prémio total" value={formatKzApp(p.premium.total)} />
+      </Card>
+
+      <Card style={styles.card}>
+        <Text style={styles.caps}>Indemnização {seasonLabel(p.windowStart)}</Text>
+        {claims.isLoading ? (
+          <Skeleton height={60} />
+        ) : !claim ? (
+          <Text style={styles.text}>Ainda não há resultado. O resultado sai depois de {formatDayMonthLong(p.windowEnd)}.</Text>
+        ) : (
+          <>
+            <Line label="Resultado" value={claim.amount ? formatKzApp(claim.amount) : "0 Kz"}>
+              <StatusBadge kind="claim" status={claim.status} />
+            </Line>
+            {claim.payment ? (
+              <>
+                <Line label="Pagamento" value="Unitel Money">
+                  <StatusBadge kind="payment" status={claim.payment.status} />
+                </Line>
+                {claim.payment.reference ? <Line label="Referência" value={claim.payment.reference} /> : null}
+                {claim.payment.at ? <Line label="Data" value={formatDateWat(claim.payment.at)} /> : null}
+              </>
+            ) : null}
+          </>
+        )}
+      </Card>
+    </>
   );
 }
 
