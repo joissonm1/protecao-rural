@@ -15,8 +15,10 @@ export function ClientHeader({ name, unread, onLogout }: { name: string; unread:
   return (
     <header className="border-b border-border bg-surface print:hidden">
       <div className="mx-auto flex max-w-[1200px] items-center gap-4 px-4 py-3 md:gap-6 md:px-6">
-        <Link href="/cliente" aria-label="Início" className="rounded-control">
+        {/* Nome visível + "Início" (WCAG 2.5.3: o nome acessível contém o texto visível); alvo de 48 px. */}
+        <Link href="/cliente" className="flex min-h-12 items-center rounded-control">
           <BrandMark />
+          <span className="sr-only">Início</span>
         </Link>
         <nav aria-label="Navegação principal" className="hidden flex-1 flex-wrap gap-1 md:flex">
           {HEADER_NAV.map((n) => {

@@ -47,12 +47,22 @@ export const randomDigits = (n: number) => Array.from({ length: n }, () => rando
 /** Identificador opaco em hexadecimal (tokens e pedidos de OTP). */
 export const randomHex = (n: number) => Array.from({ length: n }, () => randomInt(16).toString(16)).join("");
 
-/** Tira acentos e cedilhas e troca tudo o que não é ASCII imprimível (USSD e SMS). */
+/**
+ * Letras com acento (Latim-1 e Latim Estendido A/B, U+00C0–U+024F) → letra base ASCII. Mapa explícito em vez de
+ * `normalize("NFD")`, que depende do ICU e pode faltar no Hermes (app Expo). Gerado a partir do NFD; o teste
+ * `security.test.ts` confirma que dá o mesmo resultado em todos os caracteres até U+024F.
+ */
+const ACCENTED = "ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿĀāĂăĄąĆćĈĉĊċČčĎďĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĨĩĪīĬĭĮįİĴĵĶķĹĺĻļĽľŃńŅņŇňŌōŎŏŐőŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžƠơƯưǍǎǏǐǑǒǓǔǕǖǗǘǙǚǛǜǞǟǠǡǦǧǨǩǪǫǬǭǰǴǵǸǹǺǻȀȁȂȃȄȅȆȇȈȉȊȋȌȍȎȏȐȑȒȓȔȕȖȗȘșȚțȞȟȦȧȨȩȪȫȬȭȮȯȰȱȲȳ";
+const ASCII_BASE = "AAAAAACEEEEIIIINOOOOOUUUUYaaaaaaceeeeiiiinooooouuuuyyAaAaAaCcCcCcCcDdEeEeEeEeEeGgGgGgGgHhIiIiIiIiIJjKkLlLlLlNnNnNnOoOoOoRrRrRrSsSsSsSsTtTtUuUuUuUuUuUuWwYyYZzZzZzOoUuAaIiOoUuUuUuUuUuAaAaGgKkOoOojGgNnAaAaAaEeEeIiIiOoOoRrRrUuUuSsTtHhAaEeOoOoOoOoYy";
+const ACCENT_MAP: Record<string, string> = {};
+for (let i = 0; i < ACCENTED.length; i++) ACCENT_MAP[ACCENTED[i]] = ASCII_BASE[i];
+
+/** Tira acentos e cedilhas e troca tudo o que não é ASCII imprimível (USSD e SMS). Sem ICU. */
 export function toAscii(s: string): string {
   return s
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[  ]/g, " ")
+    .replace(/[\u00c0-\u024f]/g, (c) => ACCENT_MAP[c] ?? c)
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u00a0\u202f]/g, " ")
     .replace(/[–—]/g, "-")
     .replace(/[«»“”]/g, '"')
     .replace(/[^\x20-\x7e\n]/g, "");

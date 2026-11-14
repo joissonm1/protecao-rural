@@ -78,7 +78,7 @@ Como funciona:
 Os valores em Kz usam o `formatKz` partilhado (`src/lib/format.ts`, milhares agrupados à mão, sem depender do `Intl` do Hermes). As datas usam `src/lib/dates.ts` (hora de Angola, UTC+1 fixo, sem `Intl`).
 
 ### Decisões
-Ambiguidades das telas resolvidas na app: `DECISOES.md` (a juntar a `../docs/decisoes.md`).
+Ambiguidades das telas resolvidas na app: `../docs/decisoes.md`, linhas 59–88 "(Victor, app)" (eram A-1…A-30 em `DECISOES.md`).
 
 ## Estrutura
 

@@ -15,6 +15,7 @@ import type {
   Quote,
   SmsMessage,
 } from "../../types";
+import { DEMO_CLIENT_PHONE } from "../../lib/cliente-constants";
 import { PRODUCT_VERSION, policyId } from "../constants";
 import { policies as portfolio } from "../data";
 
@@ -90,7 +91,7 @@ export interface ClientState {
 
 /* ---------- Seed: Dona Ndapandula Shikongo (coerente com data.ts) ---------- */
 
-export const SEED_PHONE = "923456123";
+export const SEED_PHONE = DEMO_CLIENT_PHONE;
 export const SEED_FARMER_ID = "AG-000001";
 export const SEED_FARM_ID = "LV-000001";
 export const SEED_POLICY_N = 123;

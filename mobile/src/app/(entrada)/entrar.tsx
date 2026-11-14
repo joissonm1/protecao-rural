@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import Svg, { Path } from "react-native-svg";
 import { Lock } from "lucide-react-native";
 import type { OtpRequestResponse } from "@shared/types";
-import { SEED_PHONE } from "@shared/mocks/cliente";
+import { DEMO_CLIENT_PHONE as SEED_PHONE } from "@shared/lib/cliente-constants";
 import { API_MOCKING, hasCode, sessionEndReason, useRegister, useRequestOtp } from "@/api";
 import { Alert, ApiErrorAlert, Button, TextField } from "@/components/ui";
 import { formatAoPhone, isValidAoPhone, onlyDigits } from "@/lib/phone";

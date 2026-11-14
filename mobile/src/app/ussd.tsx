@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Delete } from "lucide-react-native";
-import { SEED_PHONE } from "@shared/mocks/cliente";
+import { DEMO_CLIENT_PHONE as SEED_PHONE } from "@shared/lib/cliente-constants";
 import { useSession, useUssd } from "@/api";
 import { SmsInbox } from "@/components/domain/SmsInbox";
 import { Badge, Button, Card, ScreenHeader, TextField } from "@/components/ui";

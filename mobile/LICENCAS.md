@@ -1,7 +1,7 @@
 # Licenças das dependências da app (mobile/)
 
 Regra do plano (docs/victor/plano.md, regra 7): só MIT, BSD, Apache ou ISC. **Sem `react-leaflet`** (licença Hippocratic): o mapa da lavra usa `react-native-maps` (MIT).
-Verificado a 13/11/2026 com `npx license-checker-rseidelsohn --production --summary`. Repetir sempre que se acrescentar uma dependência.
+Verificado a 13/11/2026 e de novo a 14/11/2026 (revisão de QA, ver `../docs/licencas.md`) com `npx license-checker-rseidelsohn --production --summary`. Repetir sempre que se acrescentar uma dependência.
 
 ## Dependências directas
 

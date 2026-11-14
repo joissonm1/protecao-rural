@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { LogOut, MessageSquareText, Smartphone } from "lucide-react-native";
 import type { ClientDemoPhase } from "@shared/types";
-import { SEED_PHONE } from "@shared/mocks/cliente";
+import { DEMO_CLIENT_PHONE as SEED_PHONE } from "@shared/lib/cliente-constants";
 import { API_MOCKING, logout, useClientClock, useSession, useSetClientClock } from "@/api";
 import { SmsInbox } from "@/components/domain/SmsInbox";
 import { Alert, ApiErrorAlert, Button, Card, ScreenHeader, Sheet } from "@/components/ui";

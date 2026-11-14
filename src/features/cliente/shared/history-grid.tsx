@@ -17,23 +17,23 @@ export function HistoryGrid({ history, examples }: { history: History; examples:
   const ex = new Set(examples.map((e) => e.season));
   return (
     <div className="flex flex-col gap-1.5">
-      <ul
+      <div
         role="img"
         aria-label={`${history.totalYears} anos, ${history.paidYears} com pagamento`}
         className="grid grid-cols-[repeat(22,minmax(0,1fr))] gap-1"
       >
         {history.seasons.map((s) => (
-          <li
+          <span
             key={s.season}
             title={`${s.season}: ${mmValue(s.rainMm)} mm`}
             className={cn(
-              "h-[18px] rounded-[3px]",
+              "block h-[18px] rounded-[3px]",
               s.wouldPay ? "bg-warning" : "bg-primary-tint",
               ex.has(s.season) && "outline-2 outline-offset-1 outline-text",
             )}
           />
         ))}
-      </ul>
+      </div>
       <div aria-hidden className="flex justify-between text-caption text-text-2 tabular">
         <span>{history.seasons[0]?.season}</span>
         <span>{history.seasons[history.seasons.length - 1]?.season}</span>

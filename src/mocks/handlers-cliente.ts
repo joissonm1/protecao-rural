@@ -18,6 +18,7 @@ import type {
   UssdRequest,
 } from "@/types";
 import { API_BASE } from "@/lib/api/config";
+import { DEMO_MODE } from "@/lib/demo-mode";
 import { clientBackend as be, type BackendResult } from "./cliente";
 
 const url = (path: string) => `${API_BASE}${path}`;
@@ -108,7 +109,10 @@ export const clienteHandlers = [
 
   /* Relógio da demonstração do cliente (só mock) */
   http.get(url("/demo/client-clock"), () => send(be.getClientClock())),
+  // Mudar o relógio só com o modo demonstração ligado (como as rotas /demo/* do G9).
   http.post(url("/demo/client-clock"), async ({ request }) =>
-    send(be.setClientClock(await json<ClientDemoClockRequest>(request))),
+    DEMO_MODE
+      ? send(be.setClientClock(await json<ClientDemoClockRequest>(request)))
+      : HttpResponse.json({ code: "DEMO_DESLIGADO", message: "Modo de demonstração desligado neste ambiente." }, { status: 404 }),
   ),
 ];

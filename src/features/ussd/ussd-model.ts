@@ -2,7 +2,7 @@
  * Regras puras do telefone USSD simulado (sem React): texto acumulado, prefixos CON/END e limites do canal.
  * O menu e as respostas vêm sempre da API (`POST /ussd/session`); aqui só se trata o protocolo.
  */
-import { USSD_MAX_CHARS, USSD_SERVICE_CODE, USSD_SESSION_MS } from "@/mocks/cliente/ussd";
+import { USSD_MAX_CHARS, USSD_SERVICE_CODE, USSD_SESSION_MS } from "@/lib/cliente-constants";
 
 export { USSD_MAX_CHARS, USSD_SERVICE_CODE };
 export const USSD_SESSION_SEC = Math.round(USSD_SESSION_MS / 1000);

@@ -2,7 +2,7 @@
  * Regras puras do telefone USSD simulado (mesmas de src/features/ussd/ussd-model.ts na web).
  * O menu e as respostas vêm sempre da API (`POST /ussd/session`); aqui só se trata o protocolo.
  */
-import { USSD_MAX_CHARS, USSD_SERVICE_CODE, USSD_SESSION_MS } from "@shared/mocks/cliente";
+import { USSD_MAX_CHARS, USSD_SERVICE_CODE, USSD_SESSION_MS } from "@shared/lib/cliente-constants";
 
 export { USSD_MAX_CHARS, USSD_SERVICE_CODE };
 export const USSD_SESSION_SEC = Math.round(USSD_SESSION_MS / 1000);
