@@ -22,7 +22,7 @@ Verificado a 13/11/2026 e de novo a 14/11/2026 (revisão de QA, ver `../docs/lic
 | expo-print | 58.0.9 | MIT | PDF da apólice (C5) |
 | expo-sharing | 58.0.23 | MIT | Partilhar/guardar o PDF |
 | expo-location | 58.0.22 | MIT | "Usar a minha localização" (C2) |
-| react-native-maps | 1.29.11 | MIT | Mapa da lavra (C2), compatível com Expo Go |
+| react-native-maps | 1.29.11 | MIT | Mapa da lavra (C2), compatível com Expo Go. No Android, mosaicos do OpenStreetMap (dados ODbL, atribuição "© OpenStreetMap" visível no mapa; sem chave Google, decisão 96). |
 | @react-native-community/netinfo | 12.0.1 | MIT | Estado offline ("Sem ligação…") |
 | expo-crypto | 58.x | MIT | `crypto.getRandomValues` para o OTP e os tokens do backend fictício |
 | react · react-native | 19.3.0 · 0.88.1 | MIT | Base |

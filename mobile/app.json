@@ -44,7 +44,13 @@
           "locationWhenInUsePermission": "Usamos a sua localização só para marcar a lavra no mapa."
         }
       ],
-      "expo-splash-screen"
+      "expo-splash-screen",
+      [
+        "react-native-maps",
+        {
+          "androidGoogleMapsApiKey": "sem-chave-google-usa-osm"
+        }
+      ]
     ]
   }
 }
