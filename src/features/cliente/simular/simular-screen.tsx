@@ -150,7 +150,7 @@ export function SimularScreen() {
           <div className="flex flex-col gap-2">
             <label htmlFor="chuva" className="flex justify-between text-sm font-semibold">
               <span>Experimente: se chover</span>
-              <span className="text-chart-rain tabular">{rain} mm</span>
+              <span className="text-info-fg tabular">{rain} mm</span>
             </label>
             <input
               id="chuva"
@@ -160,7 +160,7 @@ export function SimularScreen() {
               step={5}
               value={rain}
               onChange={(e) => setRain(Number(e.target.value))}
-              className="h-7 w-full accent-primary"
+              className="h-12 w-full accent-primary"
             />
             <div aria-hidden className="flex justify-between text-caption text-text-2 tabular">
               <span>{scale.min} mm</span>

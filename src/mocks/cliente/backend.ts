@@ -6,6 +6,13 @@
  * Regras aplicadas: RN-01 (registo e OTP), RN-02 (região), RN-03 (cultura), RN-04 (janela de subscrição),
  * RN-05 (duplicado), RN-06 (área), RN-07 (capital), RN-10 a RN-13 (simulação), RN-20 a RN-22 (aceitação,
  * pagamento do prémio, emissão), RN-53 (indemnização), RN-57 (Kz inteiros), RN-84 (reclamação).
+ *
+ * Relógios (um por conceito, decisão 89):
+ * - Segurança no relógio REAL (`realNow`): OTP (expira, reenvio, bloqueio), sessão (30 min sem actividade),
+ *   sessão USSD (180 s). Cálculo, comparação e `expiresAt` devolvido usam todos o relógio real.
+ * - Negócio no relógio da DEMO (`clock`, 2018/19): janela de subscrição, validade da simulação (`validUntil`),
+ *   aceitação, emissão, fases da época, avisos, SMS e sinistros.
+ * Os clientes (web e app) nunca comparam `expiresAt` do OTP com o relógio do aparelho: a API decide (410/429).
  */
 import type {
   AcceptQuoteRequest,
@@ -118,6 +125,12 @@ export function createClientBackend(opts: ClientBackendOptions = {}) {
     const f = s.farmers.find((x) => x.farmer.id === SEED_FARMER_ID);
     // Chega antes de tudo o que acontecer na demonstração (ver ClientState.arrival).
     if (p && f && p.issuedAt) recordIssued(p, f, p.issuedAt, clock.nowMs() - 1);
+    // Contas extra (decisão 97): aviso e SMS "Apólice emitida" de cada apólice já paga, na data em que foi paga.
+    for (const x of s.policies) {
+      if (x.id === SEED_POLICY_ID || !x.issuedAt) continue;
+      const owner = s.farmers.find((y) => y.farmer.id === x.farmerId);
+      if (owner) recordIssued(x, owner, x.issuedAt);
+    }
   }
 
   function recordIssued(p: PolicyRec, f: FarmerRec, at: IsoDate, arrivalMs = Date.parse(at)) {
@@ -370,7 +383,8 @@ export function createClientBackend(opts: ClientBackendOptions = {}) {
     pushSms(s, phone, smsTexts.otp(code), now());
     return ok({
       requestId: id,
-      expiresAt: iso(Date.parse(now()) + OTP_TTL_MS),
+      // Relógio real (como a verificação), nunca o relógio simulado da demo: ver "Relógios" no topo.
+      expiresAt: iso(Math.floor((t + OTP_TTL_MS) / 1000) * 1000),
       resendInSec: OTP_RESEND_MS / 1000,
       attemptsLeft: OTP_MAX_ATTEMPTS,
     });

@@ -123,9 +123,12 @@ export function InicioScreen() {
   );
 }
 
-/** Destaca a linha da chuva acumulada até hoje (só depois do início da época). */
+/**
+ * Tabela "Se no fim chover → Recebe". Só destaca uma linha depois da avaliação (fase AVALIADA): durante a época
+ * destacar a linha da chuva acumulada leria como promessa de pagamento (skill §4, "nunca dizer vai receber").
+ */
 function PayoutTableWithRain({ policy, rows }: { policy: ClientPolicy; rows: ReturnType<typeof payoutRows> }) {
   const idx = useRainIndex(policy.id);
-  const at = idx.data && idx.data.phase !== "ANTES_DA_EPOCA" ? rowFor(rows, idx.data.accumulatedMm) : undefined;
+  const at = idx.data?.phase === "AVALIADA" ? rowFor(rows, idx.data.accumulatedMm) : undefined;
   return <PayoutTable rows={rows} highlight={at} rainHeader="Se no fim chover" />;
 }

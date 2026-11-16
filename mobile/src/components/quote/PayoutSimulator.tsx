@@ -1,0 +1,127 @@
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Minus, Plus } from "lucide-react-native";
+import type { ActiveProduct, Kz, PayoutRow } from "@shared/types";
+import { payoutKz, payoutPct } from "@shared/components/domain/payout";
+import { formatKzApp } from "@/lib/money";
+import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
+
+const MIN = 100;
+const MAX = 450;
+const STEP = 10;
+
+/** Linha da tabela que corresponde à chuva escolhida (destacada). */
+function rowFor(rows: PayoutRow[], rain: number, T: number, E: number): number {
+  if (rain >= T) return 0;
+  if (rain <= E) return rows.length - 1;
+  let best = 0;
+  rows.forEach((r, i) => {
+    if (Math.abs(r.rainMm - rain) < Math.abs(rows[best].rainMm - rain)) best = i;
+  });
+  return best;
+}
+
+/**
+ * C3 "Quanto pode receber": experimentar uma chuva (botões − / + em vez de régua deslizante, mais fáceis
+ * de acertar com o dedo) → valor calculado com a curva partilhada (payout.ts) + tabela da API.
+ */
+export function PayoutSimulator({ product, capital, table }: { product: ActiveProduct; capital: Kz; table: PayoutRow[] }) {
+  const T = product.triggerMm;
+  const E = product.exitMm;
+  const [rain, setRain] = useState(() => Math.round((T + E) / 2 / STEP) * STEP);
+  const pay = payoutKz(capital, rain, T, E, product.curve, product.curveSteps);
+  const pct = payoutPct(rain, T, E, product.curve, product.curveSteps);
+  const text = pay === 0 ? "Choveu acima do limite: não há pagamento." : pct >= 1 ? "Chuva muito baixa: recebe o capital todo." : "Quanto menos chover, mais recebe.";
+  const highlight = rowFor(table, rain, T, E);
+  const set = (v: number) => setRain(Math.min(MAX, Math.max(MIN, v)));
+
+  return (
+    <View style={styles.wrap}>
+      <View style={styles.labelRow}>
+        <Text style={styles.fl}>Experimente: se chover</Text>
+        <Text style={[styles.fl, styles.rain]}>{rain} mm</Text>
+      </View>
+      <View
+        style={styles.stepper}
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel="Chuva a experimentar"
+        accessibilityValue={{ min: MIN, max: MAX, now: rain, text: `${rain} mm` }}
+        accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+        onAccessibilityAction={(e) => set(rain + (e.nativeEvent.actionName === "increment" ? STEP : -STEP))}
+      >
+        <Pressable accessibilityRole="button" accessibilityLabel={`Menos ${STEP} mm`} onPress={() => set(rain - STEP)} style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}>
+          <Minus size={22} color={colors.primary} />
+        </Pressable>
+        <View style={styles.track}>
+          <View style={[styles.fill, { width: `${((rain - MIN) / (MAX - MIN)) * 100}%` }]} />
+          <View style={[styles.tick, { left: `${((T - MIN) / (MAX - MIN)) * 100}%` }]} />
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Mais ${STEP} mm`} onPress={() => set(rain + STEP)} style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}>
+          <Plus size={22} color={colors.primary} />
+        </Pressable>
+      </View>
+      <View style={styles.scale}>
+        <Text style={styles.scaleText}>{MIN} mm</Text>
+        <Text style={styles.scaleText}>Limite {T} mm</Text>
+        <Text style={styles.scaleText}>{MAX} mm</Text>
+      </View>
+
+      <View style={[styles.out, pay > 0 ? styles.outPay : styles.outNo]} accessibilityLiveRegion="polite">
+        <Text style={[styles.outValue, { color: pay > 0 ? colors.warningFg : colors.successFg }]}>{formatKzApp(pay)}</Text>
+        <Text style={[styles.outText, { color: pay > 0 ? colors.warningFg : colors.successFg }]}>{text}</Text>
+      </View>
+
+      <View accessibilityRole="list" accessibilityLabel="Tabela de indemnização">
+        <Text style={styles.caption}>Tabela de indemnização</Text>
+        <View style={[styles.tr, styles.th]}>
+          <Text style={styles.thText}>Se chover</Text>
+          <Text style={[styles.thText, styles.right]}>Recebe</Text>
+        </View>
+        {table.map((r, i) => (
+          <View key={r.label} style={[styles.tr, i === highlight && styles.trOn]} accessible accessibilityLabel={`Se chover ${r.label}, recebe ${formatKzApp(r.payout)}`}>
+            <Text style={styles.td}>{r.label}</Text>
+            <Text style={[styles.td, styles.right, styles.strong]}>{formatKzApp(r.payout)}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { gap: 10 },
+  labelRow: { flexDirection: "row", justifyContent: "space-between" },
+  fl: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.text },
+  rain: { color: colors.chartRain, fontVariant: ["tabular-nums"] },
+  stepper: { flexDirection: "row", alignItems: "center", gap: 10 },
+  stepBtn: {
+    width: TOUCH_MIN,
+    height: TOUCH_MIN,
+    borderRadius: radius.control,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.surface,
+  },
+  pressed: { backgroundColor: colors.primaryTint },
+  track: { flex: 1, height: 10, borderRadius: 999, backgroundColor: colors.primaryTint, overflow: "hidden" },
+  fill: { height: 10, backgroundColor: colors.primary },
+  tick: { position: "absolute", top: 0, bottom: 0, width: 2, backgroundColor: colors.warning },
+  scale: { flexDirection: "row", justifyContent: "space-between", paddingHorizontal: TOUCH_MIN + 10 },
+  scaleText: { fontFamily: fonts.body, fontSize: 12, color: colors.text2, fontVariant: ["tabular-nums"] },
+  out: { gap: 4, paddingVertical: 14, paddingHorizontal: 16, borderRadius: radius.card },
+  outPay: { backgroundColor: colors.warningBg },
+  outNo: { backgroundColor: colors.successBg },
+  outValue: { fontFamily: fonts.displayBold, fontSize: 28, fontVariant: ["tabular-nums"] },
+  outText: { fontFamily: fonts.body, fontSize: 15 },
+  caption: { fontFamily: fonts.body, fontSize: 13, color: colors.text2, paddingBottom: 6 },
+  tr: { flexDirection: "row", paddingVertical: 10, paddingHorizontal: 10, borderBottomWidth: 1, borderBottomColor: colors.borderSubtle },
+  trOn: { backgroundColor: colors.primaryTint },
+  th: { backgroundColor: colors.surfaceMuted, borderBottomColor: colors.border },
+  thText: { flex: 1, fontFamily: fonts.bodySemibold, fontSize: 12, letterSpacing: 0.5, textTransform: "uppercase", color: colors.text2 },
+  td: { flex: 1, fontFamily: fonts.body, fontSize: 15, color: colors.text, fontVariant: ["tabular-nums"] },
+  right: { textAlign: "right" },
+  strong: { fontFamily: fonts.bodySemibold },
+});

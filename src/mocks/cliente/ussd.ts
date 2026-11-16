@@ -6,11 +6,10 @@
  */
 import type { ClientClaim, ClientDemoPhase, Farm, Kz, RainIndex, UssdRequest } from "../../types";
 import type { FarmerRec, PolicyRec } from "./state";
+import { USSD_MAX_CHARS, USSD_SERVICE_CODE, USSD_SESSION_MS } from "../../lib/cliente-constants";
 import { kzAscii, normalizePhone, toAscii } from "./util";
 
-export const USSD_MAX_CHARS = 160;
-export const USSD_SESSION_MS = 180_000;
-export const USSD_SERVICE_CODE = "*123#";
+export { USSD_MAX_CHARS, USSD_SERVICE_CODE, USSD_SESSION_MS };
 
 export const USSD_TEXT = {
   menu: "CON NOSSA RURAL - Seguro de Seca\n1. Simular\n2. Aderir\n3. Minha apolice\n4. Pagamentos\n0. Sair",

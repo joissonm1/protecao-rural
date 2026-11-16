@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { SEED_PHONE } from "@/mocks/cliente/state";
+import { DEMO_CLIENT_PHONE as SEED_PHONE } from "@/lib/cliente-constants";
 import { HowToCard } from "./how-to-card";
 import { PhonePicker } from "./phone-picker";
 import { SmsInbox } from "./sms-inbox";

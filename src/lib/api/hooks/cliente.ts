@@ -35,8 +35,9 @@ export function useVerifyOtp() {
   return useMutation({
     mutationFn: (body: OtpVerifyRequest) => unwrap(api.POST("/auth/otp/verify", { body })),
     onSuccess: (session) => {
+      // Remover (não só invalidar): outro agricultor no mesmo browser nunca vê, nem por instantes, dados em cache do anterior.
+      qc.removeQueries({ queryKey: qk.cliente.all });
       setFarmer(session);
-      qc.invalidateQueries({ queryKey: qk.cliente.all });
     },
   });
 }
