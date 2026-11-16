@@ -20,7 +20,16 @@ function initials(name: string) {
 }
 
 /** Menu lateral 220–248 px: marca, navegação por perfil, cartão do utilizador com Sair. */
-export function Sidebar({ user }: { user: Me & { role: "G" | "O" } }) {
+export function Sidebar({
+  user,
+  floating = false,
+  className,
+}: {
+  user: Me & { role: "G" | "O" };
+  /** Sidebar flutuante do painel (decisão 59): afastada das margens, cantos de 24 px e sombra suave. */
+  floating?: boolean;
+  className?: string;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const qc = useQueryClient();
@@ -35,12 +44,19 @@ export function Sidebar({ user }: { user: Me & { role: "G" | "O" } }) {
   };
 
   return (
-    <aside className="flex min-w-[220px] max-w-[248px] flex-[1_1_232px] flex-col gap-1.5 border-r border-border bg-surface px-3.5 py-5 lg:overflow-y-auto">
-      <div className="px-1.5 pb-[18px]">
+    <aside
+      className={cn(
+        floating
+          ? "w-full flex-col gap-2 rounded-panel border border-border-subtle bg-surface p-4 shadow-card lg:w-[248px] lg:shrink-0 lg:overflow-y-auto"
+          : "flex min-w-[220px] max-w-[248px] flex-[1_1_232px] flex-col gap-1.5 border-r border-border bg-surface px-3.5 py-5 lg:overflow-y-auto",
+        className,
+      )}
+    >
+      <div className={floating ? "px-1.5 pt-1 pb-5" : "px-1.5 pb-[18px]"}>
         <BrandMark />
       </div>
 
-      <nav aria-label={user.role === "G" ? "Menu do Gestor" : "Menu do Operador"} className="flex flex-col gap-0.5">
+      <nav aria-label={user.role === "G" ? "Menu do Gestor" : "Menu do Operador"} className={cn("flex flex-col", floating ? "gap-1.5" : "gap-0.5")}>
         {items.map(({ href, label, icon: Icon, also }) => {
           const active = isActive(pathname, href, root, also);
           return (
@@ -49,13 +65,25 @@ export function Sidebar({ user }: { user: Me & { role: "G" | "O" } }) {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex h-10 items-center gap-2.5 rounded-nav px-3 text-sm no-underline",
+                "flex items-center text-sm no-underline transition-colors",
+                floating ? "h-12 gap-3 rounded-2xl px-2" : "h-10 gap-2.5 rounded-nav px-3",
                 active
                   ? "bg-primary-tint font-bold text-primary hover:text-primary"
                   : "font-medium text-text-nav hover:bg-surface-muted hover:text-text-nav",
               )}
             >
-              <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+              {floating ? (
+                <span
+                  className={cn(
+                    "flex size-8 shrink-0 items-center justify-center rounded-tile transition-colors",
+                    active ? "bg-primary text-white" : "bg-surface-muted text-text-nav",
+                  )}
+                >
+                  <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden />
+                </span>
+              ) : (
+                <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+              )}
               <span>{label}</span>
             </Link>
           );
@@ -68,7 +96,12 @@ export function Sidebar({ user }: { user: Me & { role: "G" | "O" } }) {
         ) : null}
       </nav>
 
-      <div className="mt-auto flex items-center gap-2.5 border-t border-border-subtle px-1.5 pt-3">
+      <div
+        className={cn(
+          "mt-auto flex items-center gap-2.5",
+          floating ? "rounded-2xl bg-surface-muted p-3" : "border-t border-border-subtle px-1.5 pt-3",
+        )}
+      >
         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-small font-bold text-white">
           {initials(user.name)}
         </span>

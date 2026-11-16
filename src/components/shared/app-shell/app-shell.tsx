@@ -1,15 +1,20 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { Menu, X } from "lucide-react";
 import type * as React from "react";
 import { useDemoClock } from "@/lib/api";
 import { homeFor, useSession } from "@/stores/session";
 import { useDemoClockStore } from "@/stores/demo-clock";
 import type { Role } from "@/types";
+import { BrandMark } from "../brand";
 import { DemoBand } from "./demo-band";
 import { Sidebar } from "./sidebar";
 
 type PortalRole = Exclude<Role, "C">;
+
+/** Rotas já com o aspecto flutuante (decisão 59). Passa a toda a área quando o estilo for aprovado. */
+const FLOATING_PATHS = ["/gestor"];
 
 /**
  * Layout partilhado do Gestor e do Operador: DemoBand no topo, sidebar à esquerda,
@@ -25,6 +30,7 @@ export function AppShell({ roles, children }: { roles: PortalRole[]; children: R
   const clock = useDemoClock();
   const setClock = useDemoClockStore((s) => s.setClock);
   const mainRef = useRef<HTMLElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const allowed = (r?: Role): r is PortalRole => r != null && (roles as Role[]).includes(r);
 
   // Só em cada navegação (não quando a sessão muda): o "Sair" da Sidebar trata do seu redireccionamento.
@@ -38,6 +44,7 @@ export function AppShell({ roles, children }: { roles: PortalRole[]; children: R
   // O scroll é do <main> (a sidebar fica fixa): voltar ao topo em cada rota nova.
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0 });
+    setMenuOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -46,6 +53,36 @@ export function AppShell({ roles, children }: { roles: PortalRole[]; children: R
 
   if (!user || !allowed(user.role)) return null;
   const role = user.role;
+  const floating = FLOATING_PATHS.includes(pathname);
+
+  if (floating) {
+    return (
+      <div className="flex min-h-full flex-col bg-bg lg:h-dvh lg:overflow-hidden">
+        <DemoBand />
+        <div className="flex items-center justify-between px-4 pt-3 lg:hidden">
+          <BrandMark />
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-expanded={menuOpen}
+            aria-controls="menu-movel"
+            aria-label={menuOpen ? "Fechar o menu" : "Abrir o menu"}
+            className="flex size-11 cursor-pointer items-center justify-center rounded-2xl border border-border-subtle bg-surface shadow-card"
+          >
+            {menuOpen ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
+          </button>
+        </div>
+        <div className="flex flex-1 flex-col gap-4 p-4 lg:min-h-0 lg:flex-row">
+          <div id="menu-movel" className={menuOpen ? "block" : "hidden lg:block"}>
+            <Sidebar floating user={{ ...user, role }} className="flex lg:h-full" />
+          </div>
+          <main ref={mainRef} className="flex min-w-0 flex-1 flex-col gap-6 lg:overflow-y-auto lg:px-2 lg:pb-8">
+            <div className="mx-auto flex w-full max-w-portal flex-col gap-6">{children}</div>
+          </main>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-full flex-col bg-bg lg:h-dvh lg:overflow-hidden">

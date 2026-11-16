@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Play } from "lucide-react";
-import { PageHeader } from "@/components/shared";
+import { PageHeader, TopBar } from "@/components/shared";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ export function DashboardScreen() {
 
   return (
     <>
+      <TopBar />
       <PageHeader
         title="Painel da carteira"
         crumbs={[{ label: SEASON_LABEL }]}

@@ -1,0 +1,38 @@
+import { ChevronDown, Search } from "lucide-react";
+
+/**
+ * Barra de topo do painel: pesquisa e período em pílula. Só visual por agora (sem função na API),
+ * por isso os dois controlos estão desactivados (decisão 59).
+ */
+export function TopBar() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <div
+        role="search"
+        className="flex h-12 min-w-[220px] flex-1 items-center gap-2.5 rounded-chip border border-border-subtle bg-surface px-4 shadow-card"
+      >
+        <Search className="size-[18px] shrink-0 text-text-3" strokeWidth={1.75} aria-hidden />
+        <input
+          type="search"
+          disabled
+          aria-label="Pesquisar (ainda não disponível)"
+          placeholder="Pesquisar apólices, sinistros…"
+          className="min-w-0 flex-1 bg-transparent text-small text-text placeholder:text-text-2 disabled:cursor-not-allowed"
+        />
+      </div>
+      <div className="relative">
+        <select
+          disabled
+          aria-label="Período (ainda não disponível)"
+          className="h-12 cursor-not-allowed appearance-none rounded-chip border border-border-subtle bg-surface pr-10 pl-5 text-small font-medium text-text shadow-card"
+        >
+          <option>Últimos 7 dias</option>
+        </select>
+        <ChevronDown
+          className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-text-3"
+          aria-hidden
+        />
+      </div>
+    </div>
+  );
+}
