@@ -14,6 +14,7 @@ export function StatCard({
   icon,
   iconClassName = "text-primary",
   className,
+  soft = false,
 }: {
   label: string;
   value: React.ReactNode;
@@ -22,7 +23,33 @@ export function StatCard({
   icon?: React.ReactNode;
   iconClassName?: string;
   className?: string;
+  /** Aspecto do painel (decisão 59): cartão soft, rótulo discreto, ícone em pastilha e número mais leve. */
+  soft?: boolean;
 }) {
+  if (soft) {
+    return (
+      <Card soft className={cn("flex flex-col gap-3 p-6", className)}>
+        <div className="flex items-center gap-3">
+          {icon ? (
+            <span
+              className={cn(
+                "flex size-10 shrink-0 items-center justify-center rounded-tile bg-surface-muted [&_svg]:size-5",
+                iconClassName,
+              )}
+            >
+              {icon}
+            </span>
+          ) : null}
+          <span className="text-small font-medium text-text-2">{label}</span>
+        </div>
+        <div className="flex items-baseline gap-1.5">
+          <span className="tabular font-display text-[34px] leading-tight font-bold text-text">{value}</span>
+          {unit ? <span className="font-medium text-text-2">{unit}</span> : null}
+        </div>
+        {detail ? <div className="text-small text-text-2">{detail}</div> : null}
+      </Card>
+    );
+  }
   return (
     <Card className={cn("flex flex-col gap-2 p-[18px]", className)}>
       <div className="flex items-center justify-between">
