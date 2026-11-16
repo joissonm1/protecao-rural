@@ -1,7 +1,18 @@
 import type { Kz, Mm } from "@/types";
 
 const TZ = "Africa/Luanda";
-const nf0 = new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 0, useGrouping: "always" });
+/**
+ * Inteiro com espaço (U+00A0) em todos os milhares, como Intl pt-PT com `useGrouping: "always"`.
+ * Feito à mão porque o Hermes (app Expo) não garante `useGrouping: "always"` e o pt-PT não
+ * agrupa números de 4 algarismos. Arredonda como o Intl (metade para longe do zero), mantém "-0".
+ */
+const nf0 = {
+  format(v: number): string {
+    const sign = v < 0 || Object.is(v, -0) ? "-" : "";
+    const digits = String(Math.round(Math.abs(v)));
+    return sign + digits.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
+  },
+};
 const nf1 = new Intl.NumberFormat("pt-PT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /** 91760 → "91 760 Kz" */

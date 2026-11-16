@@ -20,7 +20,7 @@ function initials(name: string) {
     .join("");
 }
 
-/** Menu lateral flutuante de 248 px (decisão 59): marca, navegação por perfil, cartão do utilizador com Sair. */
+/** Menu lateral flutuante de 248 px (decisão 98): marca, navegação por perfil, cartão do utilizador com Sair. */
 export function Sidebar({
   user,
   onCollapse,

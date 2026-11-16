@@ -69,7 +69,7 @@
   --radius-control: 10px; /* botões e inputs */
   --radius-nav: 8px; /* itens do menu lateral (só nas telas, não no DS) */
   --radius-chip: 999px;
-  --radius-panel: 24px; /* painéis flutuantes e cartões "soft" (decisão 59) */
+  --radius-panel: 24px; /* painéis flutuantes e cartões "soft" (decisão 98) */
   --radius-tile: 14px; /* pastilha de ícone */
 
   /* Sombras: design plano, só popover/modal */
@@ -87,7 +87,7 @@
 
 /* Variáveis semânticas usadas pelos componentes shadcn/ui */
 :root {
-  /* Scrollbars (decisão 60): fina, trilho transparente, thumb cinza-azulado já existente */
+  /* Scrollbars (decisão 99): fina, trilho transparente, thumb cinza-azulado já existente */
   --scrollbar-thumb: var(--color-border);
   --scrollbar-thumb-hover: var(--color-text-3);
   --background: var(--color-bg);

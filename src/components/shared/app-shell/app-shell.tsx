@@ -19,7 +19,7 @@ const COLLAPSE_KEY = "pr_sidebar_collapsed";
 
 /**
  * Layout partilhado do Gestor e do Operador: DemoBand no topo, sidebar flutuante à esquerda (escondível),
- * conteúdo com barra de topo (decisão 59).
+ * conteúdo com barra de topo (decisão 98).
  * `roles`: perfis que podem abrir esta área. A sidebar é sempre a do perfil de quem entrou
  * (ex.: o Gestor abre O1 a partir do alerta do G2 e continua com o menu do Gestor).
  * O middleware já bloqueia o perfil errado; aqui renova a sessão e trata a expiração.

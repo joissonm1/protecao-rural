@@ -2,7 +2,7 @@ import { ChevronDown, Search } from "lucide-react";
 
 /**
  * Barra de topo de todas as telas: pesquisa em pílula e, no Painel, o período. Só visual por agora (sem função na API),
- * por isso os dois controlos estão desactivados (decisão 59). Deixa espaço ao botão que volta a mostrar a barra lateral.
+ * por isso os dois controlos estão desactivados (decisão 98). Deixa espaço ao botão que volta a mostrar a barra lateral.
  */
 export function TopBar({ showPeriod = false }: { showPeriod?: boolean }) {
   return (

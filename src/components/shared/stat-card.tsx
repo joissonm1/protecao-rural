@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Cartão de indicador (G2, G6): ícone em pastilha + rótulo discreto, número grande tabular,
- * unidade em cinza ao lado ("118,4" + "M Kz") e linha de detalhe (decisão 59).
+ * unidade em cinza ao lado ("118,4" + "M Kz") e linha de detalhe (decisão 98).
  */
 export function StatCard({
   label,
