@@ -1,10 +1,10 @@
 import { ChevronDown, Search } from "lucide-react";
 
 /**
- * Barra de topo do painel: pesquisa e período em pílula. Só visual por agora (sem função na API),
+ * Barra de topo de todas as telas: pesquisa em pílula e, no Painel, o período. Só visual por agora (sem função na API),
  * por isso os dois controlos estão desactivados (decisão 59). Deixa espaço ao botão que volta a mostrar a barra lateral.
  */
-export function TopBar() {
+export function TopBar({ showPeriod = false }: { showPeriod?: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-3 group-data-[collapsed=true]:lg:pl-[60px]">
       <div
@@ -20,6 +20,7 @@ export function TopBar() {
           className="min-w-0 flex-1 bg-transparent text-small text-text placeholder:text-text-2 disabled:cursor-not-allowed"
         />
       </div>
+      {showPeriod ? (
       <div className="relative">
         <select
           disabled
@@ -33,6 +34,7 @@ export function TopBar() {
           aria-hidden
         />
       </div>
+      ) : null}
     </div>
   );
 }

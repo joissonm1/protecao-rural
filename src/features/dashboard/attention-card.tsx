@@ -38,7 +38,7 @@ function Body({ a }: { a: DashboardAlert }) {
 export function AttentionCard({ alerts }: { alerts: DashboardAlert[] }) {
   return (
     <section aria-labelledby="attention-title" className="flex min-w-0">
-      <Card soft className="flex min-w-0 flex-1 flex-col gap-4 p-6">
+      <Card className="flex min-w-0 flex-1 flex-col gap-4 p-6">
         <h2 id="attention-title" className="text-section font-semibold">
           Precisa de atenção
         </h2>

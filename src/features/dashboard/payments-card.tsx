@@ -9,7 +9,7 @@ import type { PaymentStatus, StatusTotal } from "@/types";
 export function PaymentsCard({ rows }: { rows: StatusTotal<PaymentStatus>[] }) {
   return (
     <section aria-labelledby="payments-title" className="flex min-w-0">
-      <Card soft className="flex min-w-0 flex-1 flex-col gap-4 p-6">
+      <Card className="flex min-w-0 flex-1 flex-col gap-4 p-6">
         <h2 id="payments-title" className="text-section font-semibold">
           Pagamentos por estado
         </h2>

@@ -7,7 +7,7 @@ import type { Dashboard } from "@/types";
 export function RainCard({ d }: { d: Dashboard }) {
   return (
     <section aria-labelledby="rain-title" className="flex min-w-0">
-      <Card soft className="flex min-w-0 flex-1 flex-col gap-4 p-6">
+      <Card className="flex min-w-0 flex-1 flex-col gap-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 id="rain-title" className="text-section font-semibold">
@@ -20,7 +20,7 @@ export function RainCard({ d }: { d: Dashboard }) {
             <Badge tone="gray">ERA5-Land</Badge>
           </div>
         </div>
-        <RainChart soft data={d.rainSeries} triggerMm={d.triggerMm} exitMm={d.exitMm} height={260} />
+        <RainChart data={d.rainSeries} triggerMm={d.triggerMm} exitMm={d.exitMm} height={260} />
       </Card>
     </section>
   );

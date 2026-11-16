@@ -2,12 +2,12 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Cartão do DS: superfície branca, borda #D5DEE8, raio 12, sem sombra.
- * `soft` (painel da carteira, decisão 59): raio 24, borda subtil, sombra difusa e elevação ao passar o rato.
+ * Cartão do DS (decisão 59): raio 24, borda subtil, sombra difusa e elevação ao passar o rato.
+ * `soft={false}` repõe o aspecto plano anterior (raio 12, borda, sem sombra).
  */
 export function Card({
   className,
-  soft = false,
+  soft = true,
   ...props
 }: React.HTMLAttributes<HTMLDivElement> & { soft?: boolean }) {
   return (

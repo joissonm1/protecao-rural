@@ -7,7 +7,7 @@ import type { ClaimSummary } from "@/types";
 export function RecentClaimsCard({ claims }: { claims: ClaimSummary[] }) {
   return (
     <section aria-labelledby="events-title" className="flex min-w-0">
-      <Card soft className="flex min-w-0 flex-1 flex-col pb-3">
+      <Card className="flex min-w-0 flex-1 flex-col pb-3">
         <div className="flex items-center justify-between px-6 pt-6 pb-3">
           <h2 id="events-title" className="text-section font-semibold">
             Eventos recentes
@@ -16,7 +16,7 @@ export function RecentClaimsCard({ claims }: { claims: ClaimSummary[] }) {
             Ver todos
           </Link>
         </div>
-        <ClaimsTable soft claims={claims} />
+        <ClaimsTable claims={claims} />
       </Card>
     </section>
   );

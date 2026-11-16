@@ -125,8 +125,8 @@ export function PaymentsScreen() {
               ) : null}
               {items.map((p) => (
                 <TR key={p.id}>
-                  <TD className="font-mono">{p.id}</TD>
-                  <TD>
+                  <TD className="font-mono whitespace-nowrap">{p.id}</TD>
+                  <TD className="whitespace-nowrap">
                     <Link href={`/gestor/sinistros/${p.claimId}`}>{p.claimId}</Link>
                   </TD>
                   <TD>{p.clientName}</TD>

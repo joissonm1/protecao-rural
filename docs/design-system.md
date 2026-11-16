@@ -24,7 +24,7 @@ Proporção: 70% neutros · 20% azul · 10% verdes e semânticas.
 - Nunca usar `accent` (#00C800) como texto sobre branco. Só sobre azul.
 - Mostrar sempre estados com ícone e palavra: usar `StatusBadge`.
 - Pôr a `DemoBand` (faixa listrada âmbar) no topo de todas as telas do portal. O `AppShell` já a inclui.
-- Não usar sombras em cartões, excepto nas variantes `soft` do Painel (`shadow-card`, decisão 59). `shadow-overlay` só em modal e popover.
+- Não usar sombras em cartões, excepto nos cartões do portal, que são `soft` por defeito (`shadow-card`, decisão 59). `shadow-overlay` só em modal e popover.
 
 ## Tipografia
 - Títulos: Plus Jakarta Sans (`font-display`, automático em h1–h4). Texto: Inter (`font-sans`).

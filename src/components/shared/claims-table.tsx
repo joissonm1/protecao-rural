@@ -18,14 +18,14 @@ export function ClaimsTable({
   empty,
   selectedId,
   selectHref,
-  soft = false,
+  soft = true,
 }: {
   claims: ClaimSummary[];
   hrefBase?: string;
   empty?: React.ReactNode;
   selectedId?: string;
   selectHref?: (id: string) => string;
-  /** Aspecto do painel (decisão 59): linhas espaçadas, sem divisórias, ícone por linha. */
+  /** Decisão 59: linhas espaçadas, sem divisórias, ícone por linha (`false` = tabela compacta). */
   soft?: boolean;
 }) {
   const th = soft ? "border-b-0 bg-transparent px-3 font-medium tracking-normal normal-case" : undefined;

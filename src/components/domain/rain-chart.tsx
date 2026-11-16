@@ -59,7 +59,7 @@ export function RainChart({
   allTicks = false,
   markers,
   markerLabel,
-  soft = false,
+  soft = true,
 }: {
   data: RainPoint[];
   /** Sem os dois limiares, o gráfico não os desenha. */
@@ -76,7 +76,7 @@ export function RainChart({
   /** Pontos (`date`) a assinalar com um anel vermelho, ex.: épocas em conflito (RN-36). */
   markers?: string[];
   markerLabel?: string;
-  /** Aspecto do painel (decisão 59): área com gradiente suave sob a linha e tooltip em pílula. */
+  /** Decisão 59: área com gradiente suave sob a linha e tooltip em pílula (`false` = linha simples). */
   soft?: boolean;
 }) {
   const hasLimits = triggerMm != null && exitMm != null;
