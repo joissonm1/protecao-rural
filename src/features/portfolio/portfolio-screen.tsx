@@ -112,7 +112,7 @@ export function PortfolioScreen() {
                   ) : (
                     items.map((p) => (
                       <TR key={p.id} className={cn(p.id === selected && "[&>td]:bg-primary-tint/40")}>
-                        <TD>
+                        <TD className="whitespace-nowrap">
                           <Link href={params.href({ sel: p.id })} replace scroll={false} aria-current={p.id === selected ? "true" : undefined}>
                             {p.id}
                           </Link>

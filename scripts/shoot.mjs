@@ -30,9 +30,10 @@ page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
 page.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text()}`));
 
 await page.goto(`${base}/entrar`);
-await page.getByLabel(/email/i).fill("marta.ngola@nossa.demo");
-await page.getByLabel(/palavra-passe/i).fill("demo");
-await page.getByRole("button", { name: /entrar/i }).click();
+await page.waitForTimeout(2000); // esperar pela hidratação antes de preencher
+await page.locator("#em").fill("marta.ngola@nossa.demo");
+await page.locator("#pw").fill("demo");
+await page.getByRole("button", { name: /^entrar/i }).click();
 await page.waitForURL("**/gestor");
 
 for (const [name, route, ready] of SCREENS) {

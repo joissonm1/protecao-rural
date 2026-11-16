@@ -69,8 +69,12 @@
   --radius-control: 10px; /* botões e inputs */
   --radius-nav: 8px; /* itens do menu lateral (só nas telas, não no DS) */
   --radius-chip: 999px;
+  --radius-panel: 24px; /* painéis flutuantes e cartões "soft" (decisão 98) */
+  --radius-tile: 14px; /* pastilha de ícone */
 
   /* Sombras: design plano, só popover/modal */
+  --shadow-card: 0 1px 2px rgba(0, 30, 70, 0.04), 0 8px 24px rgba(0, 30, 70, 0.06);
+  --shadow-card-hover: 0 2px 4px rgba(0, 30, 70, 0.05), 0 14px 32px rgba(0, 30, 70, 0.1);
   --shadow-overlay: 0 12px 24px rgba(0, 30, 70, 0.2);
   --shadow-focus-soft: 0 0 0 3px #dbe7f6;
 
@@ -83,6 +87,9 @@
 
 /* Variáveis semânticas usadas pelos componentes shadcn/ui */
 :root {
+  /* Scrollbars (decisão 99): fina, trilho transparente, thumb cinza-azulado já existente */
+  --scrollbar-thumb: var(--color-border);
+  --scrollbar-thumb-hover: var(--color-text-3);
   --background: var(--color-bg);
   --foreground: var(--color-text);
   --ring: var(--color-info);
@@ -122,6 +129,41 @@
   :focus-visible {
     outline: 2px solid var(--color-info);
     outline-offset: 2px;
+  }
+
+  /* Scrollbar discreta em toda a app, também nas tabelas com scroll horizontal. */
+  @supports (-moz-appearance: none) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+  }
+  /* Chrome, Edge e Safari (não usar scrollbar-width/color aqui: o Chrome ignoraria o ::-webkit-scrollbar). */
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: var(--scrollbar-thumb);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+}
+
+/* Esconde a scrollbar mantendo o scroll (roda do rato e toque). */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 

@@ -8,3 +8,4 @@ export { RuleTag, HashText } from "./rule-tag";
 export { Pagination } from "./pagination";
 export { SearchField } from "./search-field";
 export { ClaimsTable } from "./claims-table";
+export { TopBar } from "./top-bar";

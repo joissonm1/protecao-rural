@@ -13,13 +13,16 @@ const STYLE: Record<DashboardAlertKind, { icon: LucideIcon; cls: string }> = {
   LIMITE_CARTEIRA: { icon: Lock, cls: "bg-primary-tint text-primary hover:text-primary" },
 };
 
-const itemCls = "flex w-full items-center gap-3 rounded-control p-3 text-left no-underline";
+const itemCls =
+  "flex w-full items-center gap-3 rounded-2xl p-3 text-left no-underline transition-shadow hover:shadow-card";
 
 function Body({ a }: { a: DashboardAlert }) {
   const { icon: Icon } = STYLE[a.kind];
   return (
     <>
-      <Icon className="size-5 shrink-0" aria-hidden />
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-tile bg-surface/70">
+        <Icon className="size-5" strokeWidth={1.75} aria-hidden />
+      </span>
       <span className="flex-1 text-sm">
         <strong>{a.title}</strong>
         <br />
@@ -34,13 +37,13 @@ function Body({ a }: { a: DashboardAlert }) {
 /** "Precisa de atenção" do G2: excepções → O1, fontes → G7, pagamentos → G6, limite de carteira → modal (RN-54). */
 export function AttentionCard({ alerts }: { alerts: DashboardAlert[] }) {
   return (
-    <section aria-labelledby="attention-title" className="flex min-w-0 flex-[1_1_320px]">
-      <Card className="flex min-w-0 flex-1 flex-col gap-3.5 p-5">
-        <h2 id="attention-title" className="text-section font-bold">
+    <section aria-labelledby="attention-title" className="flex min-w-0">
+      <Card className="flex min-w-0 flex-1 flex-col gap-4 p-6">
+        <h2 id="attention-title" className="text-section font-semibold">
           Precisa de atenção
         </h2>
         {alerts.length === 0 ? <p className="text-sm text-text-2">Nada a tratar.</p> : null}
-        <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
+        <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {alerts.map((a) => (
             <li key={`${a.kind}-${a.title}`}>
               {a.kind === "LIMITE_CARTEIRA" && a.caseId ? (

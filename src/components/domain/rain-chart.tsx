@@ -1,18 +1,21 @@
 "use client";
 import {
+  Area,
   CartesianGrid,
+  ComposedChart,
   Line,
-  LineChart,
   ReferenceDot,
   ReferenceLine,
   ResponsiveContainer,
+  Tooltip,
+  type TooltipProps,
   XAxis,
   YAxis,
   type ReferenceLineProps,
 } from "recharts";
 import type { Mm } from "@/types";
 import { formatMm } from "@/lib/format";
-import { chartColors as c } from "@/lib/tokens";
+import { chartColors as c, colors } from "@/lib/tokens";
 
 export type RainPoint = { date: string; measured: Mm | null; normal: Mm };
 
@@ -23,6 +26,17 @@ const tickLabel = (d: string) => {
 };
 
 const tickStyle = { fontSize: 11, fill: c.tick, fontFamily: "var(--font-sans)" };
+
+/** Tooltip em pílula do aspecto `soft`: data e valor da chuva medida no ponto activo. */
+function PillTooltip({ active, payload, tickFormatter }: TooltipProps<number, string> & { tickFormatter: (d: string) => string }) {
+  const p = active ? payload?.find((x) => x.dataKey === "measured") : undefined;
+  if (!p || p.value == null) return null;
+  return (
+    <div className="rounded-chip bg-text px-3 py-1.5 text-caption font-semibold whitespace-nowrap text-white shadow-overlay">
+      {formatMm(p.value)} · {tickFormatter(String(p.payload?.date))}
+    </div>
+  );
+}
 
 function thresholdLabel(text: string, color: string): ReferenceLineProps["label"] {
   return { value: text, position: "insideBottomRight", fill: color, fontSize: 11, fontWeight: 600, offset: 6 };
@@ -45,6 +59,7 @@ export function RainChart({
   allTicks = false,
   markers,
   markerLabel,
+  soft = true,
 }: {
   data: RainPoint[];
   /** Sem os dois limiares, o gráfico não os desenha. */
@@ -61,6 +76,8 @@ export function RainChart({
   /** Pontos (`date`) a assinalar com um anel vermelho, ex.: épocas em conflito (RN-36). */
   markers?: string[];
   markerLabel?: string;
+  /** Decisão 59: área com gradiente suave sob a linha e tooltip em pílula (`false` = linha simples). */
+  soft?: boolean;
 }) {
   const hasLimits = triggerMm != null && exitMm != null;
   const last = [...data].reverse().find((p) => p.measured != null);
@@ -78,8 +95,16 @@ export function RainChart({
     <figure className="m-0 flex flex-col gap-3.5">
       <div role="img" aria-label={label} style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 20, right: allTicks ? 28 : 16, bottom: 0, left: -12 }}>
-            <CartesianGrid vertical={false} stroke={c.grid} />
+          <ComposedChart data={data} margin={{ top: 20, right: allTicks ? 28 : 16, bottom: 0, left: -12 }}>
+            {soft ? (
+              <defs>
+                <linearGradient id="rain-fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={c.rain} stopOpacity={0.22} />
+                  <stop offset="100%" stopColor={c.rain} stopOpacity={0} />
+                </linearGradient>
+              </defs>
+            ) : null}
+            <CartesianGrid vertical={false} stroke={c.grid} strokeDasharray={soft ? "3 5" : undefined} />
             <XAxis
               dataKey="date"
               ticks={ticks}
@@ -124,12 +149,33 @@ export function RainChart({
               dot={false}
               isAnimationActive={false}
             />
+            {soft ? (
+              <Area
+                type="linear"
+                dataKey="measured"
+                stroke="none"
+                fill="url(#rain-fill)"
+                connectNulls={false}
+                isAnimationActive={false}
+                activeDot={false}
+              />
+            ) : null}
+            {soft ? (
+              <Tooltip
+                cursor={{ stroke: c.axis, strokeDasharray: "3 4" }}
+                content={<PillTooltip tickFormatter={tickFormatter} />}
+                allowEscapeViewBox={{ x: false, y: true }}
+                offset={14}
+              />
+            ) : null}
             <Line
               type="linear"
               dataKey="measured"
               stroke={c.rain}
-              strokeWidth={3}
+              strokeWidth={soft ? 2.5 : 3}
+              strokeLinecap="round"
               dot={false}
+              activeDot={soft ? { r: 6, fill: c.rain, stroke: colors.surface, strokeWidth: 3 } : undefined}
               connectNulls={false}
               isAnimationActive={false}
             />
@@ -139,7 +185,7 @@ export function RainChart({
                 <ReferenceDot key={date} x={date} y={((p.measured ?? p.normal) + p.normal) / 2} r={9} fill="none" stroke={c.exit} strokeWidth={2} />
               ) : null;
             })}
-          </LineChart>
+          </ComposedChart>
         </ResponsiveContainer>
       </div>
       <figcaption className="flex flex-wrap gap-[18px] text-caption">
