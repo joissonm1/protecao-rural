@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Info, LogOut } from "lucide-react";
+import { Info, LogOut, PanelLeftClose } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Me } from "@/types";
 import { DEMO_MODE } from "@/lib/demo-mode";
@@ -23,11 +23,14 @@ function initials(name: string) {
 export function Sidebar({
   user,
   floating = false,
+  onCollapse,
   className,
 }: {
   user: Me & { role: "G" | "O" };
   /** Sidebar flutuante do painel (decisão 59): afastada das margens, cantos de 24 px e sombra suave. */
   floating?: boolean;
+  /** Esconde a barra (só no desktop, aspecto flutuante). */
+  onCollapse?: () => void;
   className?: string;
 }) {
   const pathname = usePathname();
@@ -52,8 +55,18 @@ export function Sidebar({
         className,
       )}
     >
-      <div className={floating ? "px-1.5 pt-1 pb-5" : "px-1.5 pb-[18px]"}>
+      <div className={cn("flex items-center justify-between gap-2", floating ? "px-1.5 pt-1 pb-5" : "px-1.5 pb-[18px]")}>
         <BrandMark />
+        {floating && onCollapse ? (
+          <button
+            type="button"
+            onClick={onCollapse}
+            aria-label="Esconder a barra lateral"
+            className="hidden size-10 shrink-0 cursor-pointer items-center justify-center rounded-2xl text-text-2 transition-colors hover:bg-primary-tint hover:text-primary lg:flex"
+          >
+            <PanelLeftClose className="size-5" strokeWidth={1.75} aria-hidden />
+          </button>
+        ) : null}
       </div>
 
       <nav aria-label={user.role === "G" ? "Menu do Gestor" : "Menu do Operador"} className={cn("flex flex-col", floating ? "gap-1.5" : "gap-0.5")}>
