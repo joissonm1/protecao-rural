@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { Info, LogOut, PanelLeftClose } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Me } from "@/types";
@@ -36,6 +37,12 @@ export function Sidebar({
   const clear = useSession((s) => s.clear);
   const items = NAV_BY_ROLE[user.role].filter((i) => DEMO_MODE || !i.demoOnly);
   const root = user.role === "G" ? "/gestor" : "/operador";
+  const navRef = useRef<HTMLElement>(null);
+
+  // Com pouca altura a lista rola: manter o item activo à vista.
+  useEffect(() => {
+    navRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
+  }, [pathname]);
 
   const logout = () => {
     clear();
@@ -46,11 +53,11 @@ export function Sidebar({
   return (
     <aside
       className={cn(
-        "w-full flex-col gap-2 rounded-panel border border-border-subtle bg-surface p-4 shadow-card lg:w-[248px] lg:shrink-0 lg:overflow-y-auto",
+        "w-full flex-col gap-2 rounded-panel border border-border-subtle bg-surface p-4 shadow-card lg:w-[248px] lg:shrink-0 lg:overflow-hidden",
         className,
       )}
     >
-      <div className={"flex items-center justify-between gap-2 px-1.5 pt-1 pb-5"}>
+      <div className={"flex shrink-0 items-center justify-between gap-2 px-1.5 pt-1 pb-5"}>
         <BrandMark />
         {onCollapse ? (
           <button
@@ -64,7 +71,7 @@ export function Sidebar({
         ) : null}
       </div>
 
-      <nav aria-label={user.role === "G" ? "Menu do Gestor" : "Menu do Operador"} className="flex flex-col gap-1.5">
+      <nav ref={navRef} aria-label={user.role === "G" ? "Menu do Gestor" : "Menu do Operador"} className="no-scrollbar -mx-1 flex min-h-0 flex-col gap-1.5 px-1 py-1 lg:flex-1 lg:overflow-y-auto">
         {items.map(({ href, label, icon: Icon, also }) => {
           const active = isActive(pathname, href, root, also);
           return (
@@ -99,7 +106,7 @@ export function Sidebar({
         ) : null}
       </nav>
 
-      <div className="mt-auto flex items-center gap-2.5 rounded-2xl bg-surface-muted p-3">
+      <div className="mt-auto flex shrink-0 items-center gap-2.5 rounded-2xl bg-surface-muted p-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-small font-bold text-white">
           {initials(user.name)}
         </span>
