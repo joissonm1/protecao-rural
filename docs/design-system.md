@@ -24,7 +24,7 @@ Proporção: 70% neutros · 20% azul · 10% verdes e semânticas.
 - Nunca usar `accent` (#00C800) como texto sobre branco. Só sobre azul.
 - Mostrar sempre estados com ícone e palavra: usar `StatusBadge`.
 - Pôr a `DemoBand` (faixa listrada âmbar) no topo de todas as telas do portal. O `AppShell` já a inclui.
-- Não usar sombras em cartões. `shadow-overlay` só em modal e popover.
+- Não usar sombras em cartões, excepto nas variantes `soft` do Painel (`shadow-card`, decisão 59). `shadow-overlay` só em modal e popover.
 
 ## Tipografia
 - Títulos: Plus Jakarta Sans (`font-display`, automático em h1–h4). Texto: Inter (`font-sans`).
@@ -34,7 +34,7 @@ Proporção: 70% neutros · 20% azul · 10% verdes e semânticas.
 
 ## Espaço, forma, toque
 - Espaçamento: escala 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 (`--spacing: 4px`).
-- Raios: `rounded-card` 12 · `rounded-control` 10 (botões, inputs) · `rounded-nav` 8 (menu) · `rounded-chip` 999.
+- Raios: `rounded-panel` 24 (variante `soft`) · `rounded-tile` 14 (pastilha de ícone) · `rounded-card` 12 · `rounded-control` 10 (botões, inputs) · `rounded-nav` 8 (menu) · `rounded-chip` 999.
 - Toque no portal ≥ 40 px: `Button size="sm"` 40, `md` 48. Inputs 48.
 - Grelha até 1280 px (`max-w-portal`). Sidebar 220–248 px. Conteúdo com padding 28/32/48 e gap 22.
 - Foco: outline 2 px `info`, offset 2.

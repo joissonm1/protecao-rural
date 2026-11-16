@@ -58,13 +58,13 @@ export function DashboardScreen() {
       ) : (
         <>
           <KpiRow d={d} />
-          <div className="flex flex-wrap gap-4">
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
             <RainCard d={d} />
-            <AttentionCard alerts={d.attention} />
-          </div>
-          <div className="flex flex-wrap gap-4">
             <PaymentsCard rows={d.paymentsByStatus} />
+          </div>
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2.1fr)_minmax(340px,1fr)]">
             <RecentClaimsCard claims={d.recentClaims} />
+            <AttentionCard alerts={d.attention} />
           </div>
           <p className="text-caption text-text-2">
             Dados fictícios de demonstração. Não representam estatísticas da NOSSA Seguros.

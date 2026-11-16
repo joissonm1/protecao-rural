@@ -8,7 +8,7 @@ import type { PaymentStatus, StatusTotal } from "@/types";
 /** "Pagamentos por estado" do G2: gráfico de barras (decorativo, uma barra em destaque) + tabela com ícone e palavra. */
 export function PaymentsCard({ rows }: { rows: StatusTotal<PaymentStatus>[] }) {
   return (
-    <section aria-labelledby="payments-title" className="flex min-w-0 flex-[1_1_340px]">
+    <section aria-labelledby="payments-title" className="flex min-w-0">
       <Card soft className="flex min-w-0 flex-1 flex-col gap-4 p-6">
         <h2 id="payments-title" className="text-section font-semibold">
           Pagamentos por estado

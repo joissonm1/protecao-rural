@@ -6,7 +6,7 @@ import type { Dashboard } from "@/types";
 /** Cartão "Chuva acumulada · píxeis da carteira" do G2. */
 export function RainCard({ d }: { d: Dashboard }) {
   return (
-    <section aria-labelledby="rain-title" className="flex min-w-0 flex-[2_1_560px]">
+    <section aria-labelledby="rain-title" className="flex min-w-0">
       <Card soft className="flex min-w-0 flex-1 flex-col gap-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
