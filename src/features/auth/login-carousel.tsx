@@ -1,28 +1,21 @@
 "use client";
 import { useEffect, useState } from "react";
-import { CloudRain, ChartLine, ClipboardCheck, MapPin, ShieldCheck, Sprout, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type Slide = { title: string; text: string; main: LucideIcon; chips: [LucideIcon, LucideIcon] };
+type Slide = { title: string; text: string };
 
 const SLIDES: Slide[] = [
   {
     title: "Seguro paramétrico de seca para o massango do Cunene",
     text: "Configure o produto, acompanhe a carteira e as fontes de dados, e decida os casos que o sistema não resolve sozinho.",
-    main: CloudRain,
-    chips: [ShieldCheck, Sprout],
   },
   {
     title: "Acompanhe a chuva e a carteira",
     text: "A chuva medida por satélite, as apólices e os pagamentos ficam num só painel, por produto e por localidade.",
-    main: ChartLine,
-    chips: [MapPin, CloudRain],
   },
   {
     title: "Decida as excepções com evidência",
     text: "Quando as fontes divergem, o sistema não paga sozinho: o Operador decide e a decisão fica na auditoria.",
-    main: ClipboardCheck,
-    chips: [ShieldCheck, ChartLine],
   },
 ];
 
@@ -51,7 +44,7 @@ export function LoginCarousel() {
 
   return (
     <div
-      className="flex max-w-[480px] flex-col gap-6"
+      className="flex max-w-[560px] flex-col gap-4"
       role="region"
       aria-roledescription="carrossel"
       aria-label="Apresentação do portal"
@@ -60,12 +53,6 @@ export function LoginCarousel() {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div className="relative flex h-[280px] w-[280px] items-center justify-center rounded-[28px] bg-primary">
-        {SLIDES.map((s, i) => (
-          <Illustration key={s.title} slide={s} active={i === index} />
-        ))}
-      </div>
-
       <div className="grid" aria-live={auto ? "off" : "polite"}>
         {SLIDES.map((s, i) => (
           <div
@@ -76,8 +63,8 @@ export function LoginCarousel() {
               i === index ? "opacity-100" : "pointer-events-none opacity-0",
             )}
           >
-            <h1 className="text-[32px] leading-[1.15] font-bold text-text">{s.title}</h1>
-            <p className="text-[16px] leading-[1.55] text-text-2">{s.text}</p>
+            <h1 className="text-[32px] leading-[1.15] font-bold text-white">{s.title}</h1>
+            <p className="text-[16px] leading-[1.55] text-white">{s.text}</p>
           </div>
         ))}
       </div>
@@ -95,38 +82,12 @@ export function LoginCarousel() {
             <span
               className={cn(
                 "h-2 rounded-full transition-all",
-                i === index ? "w-9 bg-primary" : "w-2 bg-border hover:bg-text-3",
+                i === index ? "w-9 bg-white" : "w-2 bg-white/50 hover:bg-white/80",
               )}
             />
           </button>
         ))}
       </div>
-    </div>
-  );
-}
-
-function Illustration({ slide, active }: { slide: Slide; active: boolean }) {
-  const Main = slide.main;
-  const [A, B] = slide.chips;
-  return (
-    <div
-      aria-hidden
-      className={cn(
-        "absolute inset-0 flex items-center justify-center transition-opacity duration-500",
-        active ? "opacity-100" : "opacity-0",
-      )}
-    >
-      <span className="absolute size-[220px] rounded-full bg-white/10" />
-      <span className="absolute size-[150px] rounded-full bg-white/10" />
-      <span className="relative flex size-24 items-center justify-center rounded-[24px] bg-surface">
-        <Main className="size-12 text-primary" strokeWidth={1.5} />
-      </span>
-      <span className="absolute top-9 right-9 flex size-12 items-center justify-center rounded-2xl bg-accent">
-        <A className="size-6 text-primary" strokeWidth={1.75} />
-      </span>
-      <span className="absolute bottom-10 left-8 flex size-12 items-center justify-center rounded-2xl bg-primary-tint">
-        <B className="size-6 text-primary" strokeWidth={1.75} />
-      </span>
     </div>
   );
 }
