@@ -59,7 +59,7 @@ export default function Simular() {
             <Text style={styles.farmText}>
               <Text style={styles.strong}>Lavra em {farm.municipio}</Text> · {formatDecimal(farm.areaHa)} ha · massango
             </Text>
-            <Pressable accessibilityRole="link" accessibilityLabel="Mudar a lavra" hitSlop={12} onPress={() => router.push({ pathname: "/lavra", params: { from: "simular" } })}>
+            <Pressable accessibilityRole="link" accessibilityLabel="Mudar de lavra" hitSlop={12} onPress={() => router.push("/inicio/lavras")}>
               <Text style={styles.link}>Mudar</Text>
             </Pressable>
           </Card>

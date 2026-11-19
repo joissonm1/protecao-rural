@@ -1,6 +1,6 @@
 import { Redirect, router } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { CloudRain, MapPinPlus, Shield } from "lucide-react-native";
+import { CloudRain, MapPinPlus, Shield, Wheat } from "lucide-react-native";
 import { usePolicies, useSession } from "@/api";
 import { Button, Card, ScreenHeader, Skeleton, StatusBadge } from "@/components/ui";
 import { formatDayMonthShort } from "@/lib/dates";
@@ -55,6 +55,12 @@ export default function Inicio() {
           ) : null}
         </Card>
         ))}
+        <Button
+          variant="secondary"
+          label="As minhas lavras"
+          icon={<Wheat size={20} color={colors.primary} strokeWidth={1.75} />}
+          onPress={() => router.push("/inicio/lavras")}
+        />
         <Button
           variant="tertiary"
           label="Proteger outra lavra"

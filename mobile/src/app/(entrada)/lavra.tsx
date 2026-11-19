@@ -12,6 +12,11 @@ import { colors, fonts, radius } from "@/theme";
 
 type Point = { lat: number; lon: number };
 
+/** Área mínima da lavra (SPEC §4, C2). */
+const MIN_AREA_HA = 0.25;
+/** Culturas ainda sem produto publicado: aparecem desactivadas, com "Em breve" (SPEC §4, D-004). */
+const SOON_CROPS = ["Milho", "Feijão"];
+
 /** C2 · A minha lavra (RN-02, RN-03, RN-06). Textos de design/screens/C2-Lavra.dc.html e C-Estados. */
 export default function Lavra() {
   const { from } = useLocalSearchParams<{ from?: string }>();
@@ -79,7 +84,12 @@ export default function Lavra() {
 
   function save() {
     const ha = parseDecimal(areaValue);
-    const e = !Number.isFinite(ha) || ha <= 0 ? "Escreva a área em hectares, por exemplo 1,5." : null;
+    const e =
+      !Number.isFinite(ha) || ha <= 0
+        ? "Escreva a área em hectares, por exemplo 1,5."
+        : ha < MIN_AREA_HA
+          ? "A área mínima é 0,25 ha. Confirme a área da lavra."
+          : null;
     setAreaError(e);
     if (!shownPoint) {
       setCoordError("Marque a lavra no mapa ou escreva as coordenadas.");
@@ -193,6 +203,13 @@ export default function Lavra() {
               </View>
               <Check size={20} color={colors.secondary} strokeWidth={2.25} />
             </View>
+            {SOON_CROPS.map((c) => (
+              <View key={c} style={[styles.crop, styles.cropSoon]} accessible accessibilityState={{ disabled: true }} accessibilityLabel={`${c}: em breve, ainda sem seguro`}>
+                <Wheat size={22} color={colors.text2} strokeWidth={1.75} />
+                <Text style={[styles.cropTitle, styles.flex, { color: colors.text2 }]}>{c}</Text>
+                <Text style={styles.soon}>Em breve</Text>
+              </View>
+            ))}
           </View>
 
           {manual || Platform.OS === "web" ? (
@@ -245,7 +262,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
   },
   readonlyText: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.text },
-  cropWrap: {},
+  cropWrap: { gap: 8 },
+  cropSoon: { borderColor: colors.border, backgroundColor: colors.bg },
+  soon: { fontFamily: fonts.bodySemibold, fontSize: 13, color: colors.text2 },
   crop: {
     flexDirection: "row",
     alignItems: "center",

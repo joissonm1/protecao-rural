@@ -23,7 +23,7 @@ Outros comandos:
 ```bash
 npm run android     # abre no emulador Android
 npm run ios         # abre no simulador iOS (macOS)
-npm run web         # versão web (só para desenvolvimento; o mapa não funciona na web)
+npm run web         # versão web (só para desenvolvimento; mapa Leaflet + OpenStreetMap)
 npm run typecheck   # tsc --noEmit
 npm run lint        # expo lint
 npm run doctor      # expo-doctor
