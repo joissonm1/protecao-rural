@@ -10,6 +10,9 @@
   --color-primary: #003573;
   --color-primary-hover: #002a5c;
   --color-primary-tint: #dbe7f6;
+  --color-primary-deep: #00183a; /* hero e secções escuras da landing (SPEC §2.1) */
+  --color-primary-ink: #00112b; /* rodapé da landing */
+  --color-text-on-dark: #c9d8ee;
   --color-accent: #00c800; /* só sobre azul; nunca texto sobre branco */
   --color-secondary: #2f6b3a;
 
@@ -185,4 +188,14 @@
     var(--color-warning-bg) 0 12px,
     var(--color-warning-stripe) 12px 24px
   );
+}
+
+/* ---------- Landing (SPEC §5): faixa de texto e cartões a flutuar ---------- */
+@keyframes landing-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes landing-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.landing-marquee { animation: landing-marquee 40s linear infinite; }
+.landing-bob { animation: landing-bob 7s ease-in-out infinite; }
+.landing-bob-slow { animation: landing-bob 8.5s ease-in-out infinite; animation-delay: -3s; }
+@media (prefers-reduced-motion: reduce) {
+  .landing-marquee, .landing-bob, .landing-bob-slow { animation: none; }
 }

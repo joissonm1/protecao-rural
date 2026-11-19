@@ -1,0 +1,88 @@
+/**
+ * Textos da landing (SPEC §5). Os números com fonte externa têm a referência ao lado,
+ * para o Carlos validar (REV-07, DOC-13). Valores do produto NÃO vivem aqui: vêm da API.
+ */
+
+export const nav = [
+  { href: "#como", label: "Como funciona" },
+  { href: "#protecoes", label: "Protecções" },
+  { href: "#simular", label: "Simular" },
+  { href: "#confianca", label: "Confiança" },
+  { href: "#parceiros", label: "Para parceiros" },
+  { href: "#perguntas", label: "Perguntas" },
+] as const;
+
+export const ticker = [
+  "Sem peritagem",
+  "Paga no telemóvel",
+  "Dados independentes",
+  "Regras públicas",
+  "Duas fontes de chuva",
+  "Auditoria de cada decisão",
+];
+
+/** Secção 01 · O problema. `source` aparece em legenda por baixo de cada número. */
+export const problem = [
+  {
+    value: "5",
+    label: "secas documentadas no Cunene desde 2012",
+    source: "2012/13, 2015/16, 2018/19, 2020/21 e 2023/24 · doc. 00 (v0.2), D-001",
+  },
+  {
+    value: "0",
+    label: "visitas de peritagem para pagar uma indemnização",
+    source: "Seguro paramétrico: decide pela chuva medida, não pela vistoria da lavra",
+  },
+  {
+    value: "3",
+    label: "canais para aderir e receber: app, web e USSD",
+    source: "A maioria dos agricultores do Cunene não tem smartphone · D-014",
+  },
+];
+
+export const steps = [
+  { title: "Registe a lavra", text: "Marque o sítio no mapa e diga a área. Leva dois minutos, no telemóvel ou por USSD." },
+  { title: "Escolha a protecção", text: "Escolha o capital. Vê logo quanto paga, quanto paga o patrocinador e quando recebe." },
+  { title: "Medimos a chuva", text: "Satélite todos os dias, confirmado por outra fonte. Pode acompanhar a chuva da sua zona." },
+  { title: "Recebe no telemóvel", text: "Se a chuva passar o limite, o pagamento sai sozinho para a sua carteira móvel." },
+];
+
+export const trust = [
+  { title: "Duas fontes", text: "Uma fonte principal de satélite e uma fonte independente de confirmação. Cada valor mostra de onde vem." },
+  { title: "Sem pagamento às cegas", text: "Se as fontes discordarem ou faltarem dados, ninguém paga nem recusa sozinho: o caso vai para uma pessoa." },
+  { title: "Cada decisão tem rasto", text: "Cada cálculo, decisão e pagamento fica numa cadeia de auditoria que se pode verificar." },
+  { title: "Dizemos quando não paga", text: "As condições explicam também quando não há pagamento. O risco de base é dito, não escondido." },
+];
+
+export const partners = [
+  { title: "Agricultores", text: "Protecção da colheita sem papéis nem vistorias. Adere e recebe no telemóvel, mesmo sem smartphone." },
+  { title: "Cooperativas", text: "Inscrevem os membros, acompanham as apólices e ajudam na adesão por USSD." },
+  { title: "Patrocinadores", text: "Pagam parte do prémio e vêem, com transparência, quantos agricultores protegeram e quanto foi pago." },
+];
+
+export const faq = [
+  {
+    q: "Preciso de alguém que venha ver a minha lavra?",
+    a: "Não. O seguro decide pela chuva medida na sua zona. Não há peritagem nem vistoria.",
+  },
+  {
+    q: "Como sei quanto choveu?",
+    a: "Na app, na web ou por SMS vê a chuva acumulada desde o início da época, com a fonte de cada valor.",
+  },
+  {
+    q: "E se chover na zona mas não na minha lavra?",
+    a: "Pode acontecer: é o risco de base. Se perder a colheita e não receber, pode reclamar e o caso é analisado por uma pessoa.",
+  },
+  {
+    q: "Quanto custa?",
+    a: "Depende do capital que escolher. O simulador acima mostra o prémio, a parte do patrocinador e a sua parte, com os valores do produto em vigor.",
+  },
+  {
+    q: "Não tenho smartphone. Posso aderir?",
+    a: "Pode. O menu USSD funciona em qualquer telemóvel e os avisos chegam por SMS.",
+  },
+  {
+    q: "Quando recebo?",
+    a: "Depois do fim da época, quando a chuva é avaliada e confirmada. O pagamento vai para a sua carteira móvel e recebe um SMS.",
+  },
+];

@@ -1,68 +1,133 @@
-# Protecção Rural · Portal web (Gestor e Operador)
+# CLAUDE.md — Protecção Rural (Hackathon NOSSA Seguros · ITEL 2026)
 
-Protótipo do Hackathon NOSSA Seguros · ITEL 2026: seguro paramétrico de seca para o massango do Cunene.
-Este projecto é o `web/` do repositório `protecao-rural` (doc 10). Âmbito actual: telas G1–G9 e O1–O2.
+Instruções para o Claude Code neste repositório. Lê também `docs/SPEC.md` (o que construir) e `docs/DECISIONS.md` (porque é assim). Se este ficheiro e o SPEC discordarem, o SPEC manda no comportamento da UI e este ficheiro manda nas convenções de código.
+
+## O projecto em 30 segundos
+
+Plataforma de **seguro paramétrico agrícola**: o agricultor adere, a plataforma mede a chuva acumulada por satélite e por uma fonte de confirmação, e paga automaticamente quando o valor passa um limite. Não há peritagem.
+
+- **Piloto:** seca · massango · Cunene (municípios de Ombadja e Cuanhama) · campanha 2026/27.
+- **Desde 19/11:** a plataforma é **parametrizável**. Cultura, região e **direcção do risco** (seca = chuva abaixo do limite; excesso = chuva acima do limite) são parâmetros do produto. O excesso de chuva entra como «produto B» por configuração, não por código novo.
+- **Perfis:** Cliente (agricultor), Gestor NOSSA, Operador. Mais um canal USSD/SMS simulado.
+- **Calendário:** protótipo entregue a **21/11**; feedback de 22 a 26/11; hackathon de 53 h de **27 a 29/11**, com a entrega final no domingo às 13:00.
 
 ## Stack
-- Next.js 15 (App Router) + TypeScript + Tailwind v4 (tokens em `src/app/globals.css`).
-- Componentes estilo shadcn/ui (Radix + cva) em `src/components/ui`.
-- Dados: TanStack Query + openapi-fetch. Tipos manuais até ao OpenAPI v0.1 (16/11).
-- Mocks: MSW, ligados por defeito (também no deploy) até haver API real; `NEXT_PUBLIC_API_MOCKING=disabled` desliga.
-- Estado de UI: search params para filtros; Zustand só para sessão e relógio demo.
-- Ícones: lucide-react. Fontes locais: `@fontsource-variable` (Inter, Plus Jakarta Sans).
+
+| Camada                                         | Tecnologia                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------ |
+| API                                            | NestJS 10 + TypeScript (Node 20), class-validator, @nestjs/swagger |
+| Dados                                          | PostgreSQL 16 + PostGIS, Prisma                                    |
+| Auth                                           | @nestjs/jwt + Passport, argon2, @nestjs/throttler                  |
+| Dinheiro                                       | `decimal.js`, nunca `number`                                       |
+| Web (landing, cliente, gestor, operador, USSD) | Next.js (App Router) + TypeScript + Tailwind, Recharts, Leaflet    |
+| Mobile (cliente)                               | Expo (React Native) + TypeScript                                   |
+| PDF                                            | pdfmake                                                            |
+| Testes                                         | Jest + Supertest (API)                                             |
+| Execução                                       | Docker Compose                                                     |
+
+## Estrutura
+
+```
+protecao-rural/
+├── api/        NestJS: src/modules/<módulo>/, prisma/, test/
+├── web/        Next.js: app/(site) landing · app/(cliente) · app/gestor · app/operador · app/ussd
+├── mobile/     Expo: app do agricultor
+├── shared/     tipos gerados do OpenAPI · tokens de design (tokens.ts) · textos (copy/)
+├── data/       raw/ (não versionado) · replay/ · notebooks/
+└── docs/       SPEC.md · DECISIONS.md · documentos 00–10
+```
+
+## Regras que não se negociam
+
+1. **Nenhum valor do produto escrito no código da UI.** Limiares, janela, capital, taxa, subsídio, cultura, região e direcção do risco vêm sempre da API (`/products/active`, `/quotes`, `/policies/{id}`). Os números do SPEC são dados de exemplo.
+2. **Os textos dependem da direcção do risco.** Nunca escrevas «se chover menos de…» directamente: usa os helpers de `shared/copy/` (ver SPEC §3.3), que escolhem «abaixo/acima» a partir de `product.riskDirection`.
+3. **Indicador ≠ decisão.** Durante a época mostra «até hoje choveu X mm; o limite é T mm». «Vai receber Y Kz» só aparece depois de a janela ser avaliada pela API.
+4. **Tipos gerados do OpenAPI** (`/openapi.json` → `shared/`). Ninguém inventa campos; enquanto uma rota não existir, usa um mock com o mesmo formato.
+5. **Dinheiro:** Kz inteiros, arredondamento por defeito (`ROUND_DOWN`), `decimal.js`. Mostra com espaço fino nos milhares: `5 160 Kz`.
+6. **Datas:** UTC na API; na UI em hora de Angola, `dd/mm/aaaa`.
+7. **Erros da API:** `{ "code", "message", "rule" }`. O cliente vê `message`; o portal vê também `rule` (RN-xx).
+8. **Protecção de rotas** no frontend **e** na API: `/gestor/*` só G, `/operador/*` só O, rotas do cliente só C.
+9. **Sem credenciais no código.** Só `.env.example` no repositório.
+10. **Dados fictícios e simulados** sempre marcados («Dados de demonstração», faixa SIMULADO). Nunca apresentar como estatísticas da NOSSA.
+
+## Design system (resumo; detalhe no SPEC §2)
+
+Tokens em `shared/tokens.ts`, exportados para `web/tailwind.config.ts` e para o tema do Expo.
+
+```ts
+export const colors = {
+  primary: {
+    DEFAULT: "#003573",
+    hover: "#002A5C",
+    tint: "#DBE7F6",
+    deep: "#00183A",
+    ink: "#00112B",
+  },
+  accent: { DEFAULT: "#00C800", tint: "#E3FAE5" }, // #00C800 só sobre azul ou como ícone; nunca texto sobre branco
+  secondary: "#2F6B3A", // verde massango: lavra, cultura
+  bg: "#F3F8FB",
+  surface: "#FFFFFF",
+  border: "#D5DEE8",
+  borderStrong: "#7A8594",
+  text: { DEFAULT: "#1F3047", muted: "#5B6676", onDark: "#C9D8EE" },
+  success: { DEFAULT: "#12803C", tint: "#E3FAE5" },
+  warning: { DEFAULT: "#B54708", tint: "#FEF3E2" },
+  error: { DEFAULT: "#B42318", tint: "#FDECEA" },
+  info: { DEFAULT: "#1D63C7", tint: "#E8F1FC" },
+  chart: {
+    rain: "#2B7BD8",
+    normal: "#8A97A8",
+    trigger: "#B54708",
+    exit: "#B42318",
+  },
+};
+export const fonts = {
+  display: '"Plus Jakarta Sans", Inter, sans-serif',
+  body: "Inter, system-ui, sans-serif",
+};
+export const radius = { card: 12, control: 10, pill: 999, hero: 20 };
+export const space = [4, 8, 12, 16, 24, 32, 48, 64];
+```
+
+- Números em `font-variant-numeric: tabular-nums`.
+- Estados sempre com **ícone + palavra**, nunca só cor.
+- Foco visível: anel de 2 px `#1D63C7` com 2 px de afastamento.
+- Áreas de toque ≥ 48 px no cliente, ≥ 40 px no portal.
+- Ícones: `lucide-react` / `lucide-react-native`, traço 1,75.
+
+## Língua
+
+Português de Angola com a grafia da equipa: _protecção, activação, actividade, excepção, acção, actualização_. Com o agricultor usa «você» e frases curtas. Vocabulário fixo: **lavra**, **prémio**, **capital seguro**, **apólice**, **indemnização**, **patrocinador**, **cooperativa**; **limite** para o agricultor e **limiar de activação/saída** no portal. Os textos vivem em `shared/copy/pt-AO.ts`, não espalhados pelos componentes.
+
+## Acessibilidade (mínimo para aceitar um PR)
+
+- Contraste AA: texto ≥ 4,5:1, elementos gráficos ≥ 3:1.
+- `<button>`, `<a href>`, `<label>` reais; nada de `onClick` em `div`.
+- `aria-label` em botões só com ícone; gráficos com `role="img"` e descrição textual.
+- `prefers-reduced-motion`: desliga o escudo 3D, a faixa de texto e as contagens animadas.
+
+## Como trabalhar
+
+- Ramos `feat/<código-da-tarefa>` (ex.: `feat/FE-C-05`), PR pequeno, revisto por outra pessoa no mesmo dia; `main` sempre a funcionar.
+- Cada ecrã referencia o seu código (C3, G5…) no nome do componente ou da rota e as regras RN-xx que aplica num comentário curto.
+- Antes de criar um componente, procura em `web/components/ui/`; os componentes são partilhados entre landing, cliente e portal.
+- Ao mudar uma regra do produto, actualiza `docs/DECISIONS.md` com uma entrada nova.
 
 ## Comandos
+
+```bash
+docker compose up -d            # API + Postgres/PostGIS + web
+pnpm --filter web dev           # Next.js em http://localhost:3000
+pnpm --filter mobile start      # Expo
+pnpm --filter api test          # Jest + Supertest
+pnpm gen:api                    # gera os tipos de shared/ a partir de /openapi.json
 ```
-npm run dev         # http://localhost:3000, MSW ligado por .env.development
-npm run typecheck   # tsc --noEmit
-npm run lint
-npm test            # vitest: cálculo da PayoutCurve
-npm run build
-npm run shoot       # capturas a 1440 px; PLAYWRIGHT_EXECUTABLE_PATH opcional
-npm run api:types   # gera src/lib/api/schema.d.ts a partir de $OPENAPI_URL
-```
-Login de demonstração (palavra-passe `demo`): `marta.ngola@nossa.demo` (Gestor), `paulo.kiala@nossa.demo` (Operador).
 
-## Onde está cada coisa
-- `src/app/(auth)/entrar` · `src/app/gestor/(portal)/*` · `src/app/operador/(portal)/*`: rotas.
-- `src/components/ui`: primitivos. `src/components/shared`: AppShell e peças usadas em 2 ou mais telas.
-- `src/features/<módulo>/`: componentes de uma única tela (criar ao implementar a tela).
-- `src/lib/api`: cliente, query keys, hooks. `src/lib/format.ts`: Kz, mm, datas.
-- `src/types`: contrato. `src/mocks`: constants, data, handlers.
-- `design/screens/*.dc.html` + `design/screenshots/*.png`: referência visual de cada tela.
-- `src/app/(cliente)/` e `src/app/ussd/`: reservados para o Victor. Não mexer.
+(Ajusta os comandos se o repositório usar npm ou yarn.)
 
-## Regras
-- Implementar cada tela a partir de `design/screens/<código>*.dc.html`. Copiar os textos tal como estão.
-- Usar só tokens do `@theme`. Nunca hex soltos nas telas.
-- Importar tipos de `@/types` e hooks de `@/lib/api`. Nunca `fetch` nas telas.
-- Tirar época, datas, prefixos e limiares de `src/mocks/constants.ts` (época 2018/19).
-- Tratar dinheiro em Kz inteiros (RN-57). Mostrar o código `RN-xx` junto de decisões e estados.
-- Mostrar estados com `StatusBadge` (ícone + palavra).
-- Escrever com a ortografia das telas ("activa", "excepções", "Protecção").
-- Antes de dar uma tela por feita: correr `npm run typecheck && npm run lint` e comparar com a captura a 1440 px.
-- Registar em `docs/decisoes.md` qualquer decisão sobre ambiguidades das telas.
+## O que NÃO fazer
 
-## Estado
-- Victor (`feat/victor`): feito o cliente web C1–C8 (+ estados e início desktop), o simulador USSD (`/ussd`) e o backend fictício do cliente. App Expo (`mobile/`) feita: C1–C8, demo e USSD com o mesmo backend fictício. QA e segurança: `docs/victor/qa-seguranca.md`.
-- v0.3 (19/11, ramo `feat/FE-G-v03-workshop`): segunda opinião (O1, O2, G5), quatro quadrantes e frase simples (G5, G2), hierarquia de fontes (G7), perfil do campo e área agrícola GGPEN (G4, O2), carteira em stress (G10, `/gestor/carteira/stress`) e produto A/B no G9. Decisões 100–108. O estúdio de produto (G3 novo) é do Victor (FE-C-13).
-- As rotas ainda sem tela mostram `PendingScreen` (temporário).
-- Feito: scaffold, tokens, AppShell, componentes base, tipos, mocks, camada de API, G1–G9 (G2 com modal RN-54 e RainChart; G4 e G5 com lista, painel e página) e O1, O2 (mais `/operador/sinistros` em leitura).
-- Por fazer: ligar ao OpenAPI real (v0.1, 16/11) e desligar o MSW; confirmar cores com o manual da NOSSA; confirmar a curva "Escalões" (hoje "Ilustrativa"); pedir à API as rotas só do mock (`/admin/sources/comparison`, `/demo/product`, PDF da apólice, exportação completa) e as novas da v0.3 (`/admin/second-opinion/flags`, `/admin/indicators`, `/admin/quadrants`, `/admin/portfolio/stress`, `/admin/sources/hierarchy`, `/admin/land-use`, `/admin/farm-profile`, `/catalog/products`).
-
-## Parte do Victor (ramo `feat/victor`)
-- Cliente web C1–C8 em `src/app/(cliente)` (entrada em `/cliente/entrar`, decisão 36), simulador USSD em `/ussd`, app Expo em `mobile/`.
-- Plano e regras: `docs/victor/plano.md`. Contexto da conversa de design: `docs/victor/contexto.md`. Skill do design: `docs/skills/protecao-rural-design.md`.
-- Backend fictício único (TS puro) em `src/mocks/cliente/`: MSW na web, transporte de mock na app.
-- `mobile/` está fora do tsconfig/eslint/vitest da web; comandos próprios em `mobile/README.md`.
-
-## Grafo do projecto (graphify)
-- Antes de ler muitos ficheiros, perguntar ao grafo: `graphify query "<pergunta>"` (ou `graphify explain "<nó>"`). Relatório: `graphify-out/GRAPH_REPORT.md`.
-- Depois de mudanças grandes: `/graphify . --update`. `graphify-out/` não vai para o git.
-
-## Docs
-- `docs/architecture.md`: ler antes de criar uma rota, um layout ou uma pasta nova.
-- `docs/design-system.md`: ler antes de estilizar uma tela ou criar um componente.
-- `docs/conventions.md`: ler antes de escrever código, texto ou abrir um pull request.
-- `docs/data-layer.md`: ler antes de ligar uma tela a dados, criar um mock ou trocar para o OpenAPI real.
-- `docs/decisoes.md`: ler quando uma tela parecer contradizer outra ou o doc 10.
+- Não implementar pagamentos reais nem integração real com operadora ou banco.
+- Não usar WebGL/Three.js para o escudo da landing: é CSS 3D (DECISIONS D-011).
+- Não mostrar o produto de excesso de chuva como activo enquanto a API não o publicar.
+- Não escrever regras de negócio no frontend além da pré-visualização do simulador, que tem de usar a mesma fórmula da API (SPEC §3.2).
