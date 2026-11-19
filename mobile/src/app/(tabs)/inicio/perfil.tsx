@@ -1,0 +1,164 @@
+import { Alert as RNAlert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { router } from "expo-router";
+import Constants from "expo-constants";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  BellRing,
+  ChevronRight,
+  CloudRain,
+  HelpCircle,
+  LogOut,
+  MessageSquareText,
+  Phone,
+  PlayCircle,
+  ShieldCheck,
+  Wallet,
+  Wheat,
+  type LucideIcon,
+} from "lucide-react-native";
+import { logout, useSession } from "@/api";
+import { ScreenHeader } from "@/components/ui";
+import { formatAoPhone } from "@/lib/phone";
+import { setPref, usePrefs, type Prefs } from "@/lib/prefs";
+import { colors, fonts, radius } from "@/theme";
+
+/** Perfil e definições (decisão 114): poucos itens, palavras simples, um toque para cada coisa. */
+export default function Perfil() {
+  const session = useSession();
+  const prefs = usePrefs();
+  const qc = useQueryClient();
+  const farmer = session?.farmer;
+  const initials = farmer?.name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+
+  function confirmLogout() {
+    RNAlert.alert("Sair da conta?", "Para voltar a entrar, recebe um código por SMS.", [
+      { text: "Cancelar", style: "cancel" },
+      {
+        text: "Sair",
+        style: "destructive",
+        onPress: async () => {
+          await logout(qc);
+          router.replace("/entrar");
+        },
+      },
+    ]);
+  }
+
+  return (
+    <View style={styles.root}>
+      <ScreenHeader title="Perfil" back />
+      <ScrollView contentContainerStyle={styles.body}>
+        <View style={styles.profile}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{initials ?? "?"}</Text>
+          </View>
+          <View style={styles.flex}>
+            <Text style={styles.name}>{farmer?.name ?? "—"}</Text>
+            <Text style={styles.muted}>{farmer ? formatAoPhone(farmer.phone) : ""}</Text>
+          </View>
+          <View style={styles.verified}>
+            <ShieldCheck size={16} color={colors.success} strokeWidth={2} />
+            <Text style={styles.verifiedText}>Verificado</Text>
+          </View>
+        </View>
+
+        <Group title="A minha conta">
+          <Row icon={Wheat} label="As minhas lavras" onPress={() => router.push("/inicio/lavras")} />
+          <Row icon={Wallet} label="Pagamentos" onPress={() => router.navigate("/avisos/pagamentos")} />
+        </Group>
+
+        <Group title="Avisos">
+          <Toggle icon={MessageSquareText} label="Receber avisos por SMS" pref="smsAlerts" value={prefs.smsAlerts} />
+          <Toggle icon={CloudRain} label="Avisos da chuva na minha zona" pref="rainAlerts" value={prefs.rainAlerts} />
+          <Toggle icon={BellRing} label="Avisos de pagamento" pref="paymentAlerts" value={prefs.paymentAlerts} />
+        </Group>
+
+        <Group title="Ajuda">
+          <Row icon={PlayCircle} label="Ver a introdução outra vez" onPress={() => router.push("/boas-vindas")} />
+          <Row icon={Phone} label="Sem Internet? Use *123#" onPress={() => router.push("/ussd")} />
+          <Row icon={HelpCircle} label="Fazer uma reclamação" onPress={() => router.navigate("/avisos/reclamacao")} />
+        </Group>
+
+        <Pressable
+          onPress={confirmLogout}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.logout, pressed && { backgroundColor: colors.errorBg }]}
+        >
+          <LogOut size={20} color={colors.error} strokeWidth={1.75} />
+          <Text style={styles.logoutText}>Sair da conta</Text>
+        </Pressable>
+
+        <Text style={styles.version}>
+          Protecção Rural {Constants.expoConfig?.version ?? ""} · NOSSA Seguros{"\n"}Protótipo do Hackathon ITEL 2026
+        </Text>
+      </ScrollView>
+    </View>
+  );
+}
+
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View style={styles.group}>
+      <Text style={styles.groupTitle}>{title}</Text>
+      <View style={styles.card}>{children}</View>
+    </View>
+  );
+}
+
+function Row({ icon: Icon, label, onPress }: { icon: LucideIcon; label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.bg }]}>
+      <View style={styles.rowIcon}>
+        <Icon size={20} color={colors.primary} strokeWidth={1.75} />
+      </View>
+      <Text style={styles.rowLabel}>{label}</Text>
+      <ChevronRight size={20} color={colors.text3} strokeWidth={1.75} />
+    </Pressable>
+  );
+}
+
+function Toggle({ icon: Icon, label, pref, value }: { icon: LucideIcon; label: string; pref: keyof Prefs; value: boolean }) {
+  return (
+    <View style={styles.row}>
+      <View style={styles.rowIcon}>
+        <Icon size={20} color={colors.primary} strokeWidth={1.75} />
+      </View>
+      <Text style={styles.rowLabel}>{label}</Text>
+      <Switch
+        value={value}
+        onValueChange={(v) => void setPref(pref, v)}
+        accessibilityLabel={label}
+        trackColor={{ true: colors.primary, false: colors.border }}
+        thumbColor={colors.surface}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
+  body: { padding: 20, gap: 24, paddingBottom: 40 },
+  flex: { flex: 1 },
+  profile: { flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: colors.surface, borderRadius: 16, padding: 16 },
+  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  avatarText: { fontFamily: fonts.displayBold, fontSize: 20, color: colors.surface },
+  name: { fontFamily: fonts.display, fontSize: 18, color: colors.text },
+  muted: { fontFamily: fonts.body, fontSize: 15, color: colors.text2, marginTop: 2 },
+  verified: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: colors.successBg, borderRadius: radius.chip, paddingHorizontal: 10, paddingVertical: 4 },
+  verifiedText: { fontFamily: fonts.bodySemibold, fontSize: 13, color: colors.successFg },
+  group: { gap: 8 },
+  groupTitle: { fontFamily: fonts.bodySemibold, fontSize: 13, color: colors.text2, textTransform: "uppercase", letterSpacing: 0.8, marginLeft: 4 },
+  card: { backgroundColor: colors.surface, borderRadius: 16, overflow: "hidden" },
+  row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 60, paddingHorizontal: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  rowIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.primaryTint, alignItems: "center", justifyContent: "center" },
+  rowLabel: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.text },
+  logout: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 56, borderRadius: 16, backgroundColor: colors.surface },
+  logoutText: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.error },
+  version: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.text3, textAlign: "center" },
+});

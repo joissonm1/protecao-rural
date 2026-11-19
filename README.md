@@ -71,7 +71,7 @@ Enquanto a API real (NestJS, do Paulo) não existe, todos os pedidos são servid
 | [`docs/SPEC.md`](docs/SPEC.md) | Especificação da UI v0.3: design system, modelo do produto, ecrãs C/G/O, USSD, landing, 10 demonstrações | Comportamento e textos da UI |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Decisões de produto D-001… (piloto, cores, plataforma parametrizável, fontes, landing) | Porquê de cada regra do produto |
 | [`CLAUDE.md`](CLAUDE.md) | Regras que não se negociam, convenções de código, língua, acessibilidade | Convenções de código |
-| [`docs/decisoes.md`](docs/decisoes.md) | Decisões de implementação deste repositório (1–112) | Ambiguidades resolvidas nas telas |
+| [`docs/decisoes.md`](docs/decisoes.md) | Decisões de implementação deste repositório (1–114) | Ambiguidades resolvidas nas telas |
 | [Canvas de design](https://claude.ai/artifact/8hdj67KFNkCcKuv2kA2oWE#page-92af2320fb51) | «Protecção Rural — Design da plataforma» (Claude): referência visual de todos os ecrãs e da landing | Aspecto visual |
 | `design/screens/*.dc.html` | Cópia local das telas do canvas | Textos de cada tela |
 
@@ -162,7 +162,7 @@ graph TB
     CW & APP --> OSM
 ```
 
-**Decisões de arquitectura principais** (detalhe em `docs/architecture.md` e `docs/decisoes.md`, 112 decisões registadas):
+**Decisões de arquitectura principais** (detalhe em `docs/architecture.md` e `docs/decisoes.md`, 114 decisões registadas):
 
 - Um só repositório: a web na raiz e a app em `mobile/`, que lê `src/types`, `src/mocks/cliente`, `payout.ts`, `format.ts` e `tokens.ts` pelo alias `@shared/*`.
 - As telas nunca chamam `fetch`: usam hooks de `@/lib/api`. Trocar de mock para API real é mudar uma variável.
@@ -188,7 +188,7 @@ protecao-rural/
 │   ├── data-layer.md            mocks, hooks e passagem ao OpenAPI real
 │   ├── SPEC.md                  especificação da UI v0.3 (fonte de verdade)
 │   ├── DECISIONS.md             decisões de produto D-001…
-│   ├── decisoes.md              112 decisões de implementação
+│   ├── decisoes.md              114 decisões de implementação
 │   ├── design-system.md         tokens, componentes, estados
 │   ├── guia-das-telas.md        o que é cada tela e para que serve
 │   └── licencas.md              licenças de todas as dependências
@@ -315,6 +315,7 @@ Cada tela foi feita a partir de `design/screens/<código>*.dc.html`, com os text
 | C1 / C1b | `/cliente/entrar` · `/cliente/codigo` | Entrar e código OTP | ✅ | ✅ |
 | C2 | `/lavra` | Lavra no mapa ou por coordenadas; área mínima 0,25 ha; culturas «Em breve» | ✅ | ✅ (mapa nativo e Leaflet na web) |
 | C2+ | — | As minhas lavras: lista, estado do seguro, simular por lavra, registar nova (decisão 110) | — | ✅ |
+| App | — | Abertura animada, introdução em 3 passos, Início simples com atalhos, Perfil e definições (avisos, ajuda, sair) (decisão 114) | — | ✅ |
 | C3 | `/simular` | Simulação e "Se chover → Recebe" | ✅ | ✅ |
 | C4 / C4b | `/adesao/[quoteId]` · `/emitida` | Condições, pagamento, apólice emitida | ✅ | ✅ |
 | C5 | `/apolices` · `/[id]` · `/imprimir` | Apólice e PDF | ✅ | ✅ |
@@ -596,7 +597,7 @@ Tabelas completas em `docs/licencas.md` e `mobile/LICENCAS.md`.
 
 - **Calendário:** Hackathon ITEL 2026, Novembro de 2026. Conversa de design 10–13/11, workshop GGPEN/INAMET a 14/11, OpenAPI v0.1 a 16/11, v0.3 a 19/11.
 - **Ramos:** `main` (integração), `feat/<código-da-tarefa>` por tarefa (ex.: `feat/FE-G-v03-workshop`, `feat/victor`), integração por pull request.
-- **Decisões:** cada ambiguidade das telas fica em `docs/decisoes.md` (112 decisões, com autor).
+- **Decisões:** cada ambiguidade das telas fica em `docs/decisoes.md` (114 decisões, com autor).
 - **Definição de feito:** `npm run typecheck && npm run lint` e comparação com a captura a 1440 px.
 - **Convenções:** `docs/conventions.md`. Português de Angola com a ortografia das telas ("activa", "excepções", "Protecção"); códigos `RN-xx` junto de cada decisão; estados com `StatusBadge` (ícone + palavra).
 

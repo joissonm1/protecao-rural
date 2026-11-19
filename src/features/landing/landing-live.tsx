@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { CloudRain, Sprout, Wheat } from "lucide-react";
+import { ArrowDown, CloudRain, Sprout, Wheat } from "lucide-react";
 import { payoutKz } from "@/components/domain/payout";
 import { useActiveProduct, useProductCatalog } from "@/lib/api";
 import { formatDate, formatInt, formatKz } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { StoreBadge } from "./landing-brand";
 
 /** Prémio, como no backend: Kz inteiros, por defeito (RN-57). */
 function premium(capital: number, ratePct: number, subsidyPct: number) {
@@ -102,10 +101,13 @@ export function LandingSimulator() {
         Valores de demonstração. Subscrição até {formatDate(p.subscriptionClose)}. Fonte principal: {p.primarySource}; confirmação:{" "}
         {p.confirmationSource}.
       </p>
-      <div className="mt-5 grid gap-2 sm:grid-cols-2">
-        <StoreBadge store="google" />
-        <StoreBadge store="apple" />
-      </div>
+      <a
+        href="#app"
+        className="group mt-5 flex min-h-12 items-center justify-center gap-2 rounded-control bg-primary px-5 font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary-hover"
+      >
+        Gostou? Descarregue a app
+        <ArrowDown className="size-4 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
+      </a>
     </div>
   );
 }

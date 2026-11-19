@@ -404,8 +404,13 @@ export function LandingPage() {
               </p>
             </Reveal>
             <Reveal delay={150} className="flex flex-col gap-3 sm:flex-row">
-              <StoreBadge store="google" tone="light" />
-              <StoreBadge store="apple" tone="light" />
+              <a
+                href="#app"
+                className="group inline-flex min-h-[52px] items-center justify-center gap-2 whitespace-nowrap rounded-control px-7 font-semibold text-white ring-1 ring-white/30 transition-all duration-300 hover:bg-white/10"
+              >
+                Ver a app
+                <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
+              </a>
             </Reveal>
           </div>
 

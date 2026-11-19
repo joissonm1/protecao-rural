@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import { Redirect } from "expo-router";
 import { getSession } from "@/api";
 import { homeAfterLogin } from "@/lib/navigation";
+import { loadPrefs } from "@/lib/prefs";
 
-/** Entrada: sem sessão → Entrar; com sessão e sem lavra → Lavra; senão → Início. */
+/** Entrada: primeira vez → Boas-vindas; sem sessão → Entrar; com sessão e sem lavra → Lavra; senão → Início. */
 export default function Index() {
-  const [target, setTarget] = useState<"/inicio" | "/entrar" | "/lavra" | null>(null);
+  const [target, setTarget] = useState<"/inicio" | "/entrar" | "/lavra" | "/boas-vindas" | null>(null);
   useEffect(() => {
-    getSession()
-      .then((s) => (s ? homeAfterLogin() : "/entrar"))
+    Promise.all([getSession(), loadPrefs()])
+      .then(([s, prefs]) => (!prefs.onboardingDone ? "/boas-vindas" : s ? homeAfterLogin() : "/entrar"))
       .then(setTarget)
       .catch(() => setTarget("/entrar"));
   }, []);

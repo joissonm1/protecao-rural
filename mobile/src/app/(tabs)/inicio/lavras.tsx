@@ -3,7 +3,6 @@ import { router } from "expo-router";
 import { MapPin, MapPinPlus, Shield, Wheat } from "lucide-react-native";
 import { useFarms, usePolicies } from "@/api";
 import { Badge, Button, Card, ErrorState, ScreenHeader, Skeleton } from "@/components/ui";
-import { formatCoord } from "@/lib/geo";
 import { formatDecimal } from "@/lib/money";
 import { colors, fonts, radius } from "@/theme";
 
@@ -50,9 +49,6 @@ export default function Lavras() {
                   </View>
                   {policy ? <Badge label="Protegida" tone="ok" icon={Shield} /> : <Badge label="Sem seguro" tone="gray" />}
                 </View>
-                <Text style={styles.meta}>
-                  {formatCoord(f.lat)} · {formatCoord(f.lon)} · ponto de satélite {f.pixel}
-                </Text>
                 {policy ? (
                   <Button
                     variant="secondary"
@@ -86,5 +82,4 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   title: { fontFamily: fonts.display, fontSize: 17, color: colors.text },
   text: { fontFamily: fonts.body, fontSize: 15, color: colors.text2, fontVariant: ["tabular-nums"] },
-  meta: { fontFamily: fonts.body, fontSize: 13, color: colors.text2, fontVariant: ["tabular-nums"] },
 });

@@ -51,6 +51,7 @@ Depois de mudar o `.env`, reiniciar com `npx expo start -c`.
 - O estado do mock vive só em memória: recarregar a app repõe a demonstração (a sessão guardada deixa de valer e a app volta a "Entrar").
 
 ### Percurso de demonstração
+0. **Primeira vez**: abertura animada e introdução em 3 passos ("Saltar" ou "Começar"). Para a ver outra vez: Início → avatar → Perfil → "Ver a introdução outra vez".
 1. **Entrar** → "Já tenho conta — entrar" → `923 456 123` (Dona Ndapandula, já tem a apólice `NS-PAR-2018-000123`), ou registar um número novo para fazer tudo do zero.
 2. **Código**: "Abrir a caixa de SMS (simulada)" mostra o código de 6 números.
 3. Número novo: **Lavra** (mapa ou coordenadas; fora de Ombadja/Cuanhama dá "Região ainda não coberta") → **Simular** → **Condições** → pagar. Carteira a terminar em `000` simula falta de saldo.
