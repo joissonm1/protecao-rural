@@ -23,6 +23,7 @@
 ## Índice
 
 1. [Descrição](#descrição)
+   - [Documentação do projecto (fonte de verdade)](#documentação-do-projecto-fonte-de-verdade)
 2. [Como funciona o seguro](#como-funciona-o-seguro)
 3. [Arquitectura](#arquitectura)
 4. [Estrutura do projecto](#estrutura-do-projecto)
@@ -58,6 +59,27 @@ O protótipo cobre o processo de ponta a ponta, com três canais:
 - **Simulador USSD (`*123#`)**: o mesmo percurso para quem não tem smartphone.
 
 Enquanto a API real (NestJS, do Paulo) não existe, todos os pedidos são servidos por um **backend fictício** (MSW no browser, transporte de mock na app), com as mesmas regras de negócio (`RN-xx`) do contrato v1.
+
+---
+
+## Documentação do projecto (fonte de verdade)
+
+> **Este bloco é actualizado sempre que os documentos de referência mudam.** O README resume; quando houver diferença, mandam os documentos abaixo. Estado de referência: **SPEC v0.3 · 19/11/2026**.
+
+| Documento | Para quê | Manda em |
+|---|---|---|
+| [`docs/SPEC.md`](docs/SPEC.md) | Especificação da UI v0.3: design system, modelo do produto, ecrãs C/G/O, USSD, landing, 10 demonstrações | Comportamento e textos da UI |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Decisões de produto D-001… (piloto, cores, plataforma parametrizável, fontes, landing) | Porquê de cada regra do produto |
+| [`CLAUDE.md`](CLAUDE.md) | Regras que não se negociam, convenções de código, língua, acessibilidade | Convenções de código |
+| [`docs/decisoes.md`](docs/decisoes.md) | Decisões de implementação deste repositório (1–110) | Ambiguidades resolvidas nas telas |
+| [Canvas de design](https://claude.ai/artifact/8hdj67KFNkCcKuv2kA2oWE#page-92af2320fb51) | «Protecção Rural — Design da plataforma» (Claude): referência visual de todos os ecrãs e da landing | Aspecto visual |
+| `design/screens/*.dc.html` | Cópia local das telas do canvas | Textos de cada tela |
+
+**O que mudou na v0.3 (19/11):** o produto passa a ser **parametrizável** (cultura, região e direcção do risco; o excesso de chuva entra como produto B), os textos invertem-se conforme a direcção do risco, as fontes de dados seguem o workshop de 14/11, o risco de base mostra os quatro quadrantes e há uma **landing page pública** (`/`).
+
+**Calendário:** protótipo entregue a **21/11**; feedback de 22 a 26/11; hackathon de 53 h de **27 a 29/11** (entrega final domingo às 13:00).
+
+**Estado actual vs alvo.** O `CLAUDE.md` descreve a arquitectura alvo da equipa (`api/` NestJS + PostgreSQL/PostGIS + Prisma, `web/`, `mobile/`, `shared/`, Docker Compose, pnpm). Este repositório tem hoje a web na raiz (`src/`) e a app em `mobile/`, com o **backend fictício** (MSW) no lugar da API. Tudo o que está documentado abaixo descreve **o que existe hoje**; a passagem para a API real faz-se mudando `NEXT_PUBLIC_API_MOCKING` e `EXPO_PUBLIC_API_MOCKING`.
 
 ---
 
@@ -140,7 +162,7 @@ graph TB
     CW & APP --> OSM
 ```
 
-**Decisões de arquitectura principais** (detalhe em `docs/architecture.md` e `docs/decisoes.md`, 108 decisões registadas):
+**Decisões de arquitectura principais** (detalhe em `docs/architecture.md` e `docs/decisoes.md`, 110 decisões registadas):
 
 - Um só repositório: a web na raiz e a app em `mobile/`, que lê `src/types`, `src/mocks/cliente`, `payout.ts`, `format.ts` e `tokens.ts` pelo alias `@shared/*`.
 - As telas nunca chamam `fetch`: usam hooks de `@/lib/api`. Trocar de mock para API real é mudar uma variável.
@@ -164,7 +186,9 @@ protecao-rural/
 │   ├── architecture.md          rotas, pastas, fluxo de um pedido
 │   ├── conventions.md           código, texto e ramos
 │   ├── data-layer.md            mocks, hooks e passagem ao OpenAPI real
-│   ├── decisoes.md              108 decisões sobre ambiguidades das telas
+│   ├── SPEC.md                  especificação da UI v0.3 (fonte de verdade)
+│   ├── DECISIONS.md             decisões de produto D-001…
+│   ├── decisoes.md              110 decisões de implementação
 │   ├── design-system.md         tokens, componentes, estados
 │   ├── guia-das-telas.md        o que é cada tela e para que serve
 │   └── licencas.md              licenças de todas as dependências
@@ -177,6 +201,7 @@ protecao-rural/
 │   └── .env.example
 ├── public/
 │   ├── assets/                  logótipos NOSSA (uso no âmbito do hackathon)
+│   ├── landing/hero.jpg         fotografia do hero da landing (de design/)
 │   └── mockServiceWorker.js     worker do MSW
 ├── scripts/
 │   ├── e2e-cliente.mjs          E2E do cliente (18 passos, Playwright)
@@ -184,6 +209,7 @@ protecao-rural/
 ├── src/
 │   ├── app/
 │   │   ├── (auth)/entrar        G1 login comum
+│   │   ├── page.tsx             landing pública (/)
 │   │   ├── (cliente)/           C1–C8 (entrada em /cliente/entrar)
 │   │   ├── gestor/(portal)/     G2–G10
 │   │   ├── operador/(portal)/   O1, O2, sinistros em leitura
@@ -194,7 +220,7 @@ protecao-rural/
 │   │   ├── domain/              RainChart, PayoutCurve, payout.ts, severity.ts, SourceEvidenceCard…
 │   │   ├── shared/              AppShell, Sidebar, TopBar, StatusBadge, RuleTag, ClaimsTable…
 │   │   └── ui/                  primitivos estilo shadcn (Radix + cva)
-│   ├── features/                audit, auth, claims, cliente, dashboard, demo, exceptions,
+│   ├── features/                audit, auth, claims, cliente, dashboard, demo, exceptions, landing,
 │   │                            payments, portfolio, product, sources, ussd
 │   ├── lib/
 │   │   ├── api/                 cliente openapi-fetch, query keys, hooks
@@ -246,7 +272,7 @@ protecao-rural/
 |---|---|---|---|
 | Plataforma | Expo SDK + Expo Router | 58 | Corre no Expo Go sem build nativo |
 | Runtime | React Native | 0.88.1 | iOS e Android |
-| Mapa | react-native-maps (`UrlTile` OpenStreetMap no Android, Apple Maps no iOS) | 1.29.11 | Sem chave Google (decisão 96) |
+| Mapa | react-native-maps (`UrlTile` OpenStreetMap no Android, Apple Maps no iOS); Leaflet na versão web | 1.29.11 · 1.9.4 | Sem chave Google (decisões 96 e 110) |
 | Sessão | expo-secure-store | 58 | Token guardado de forma cifrada no aparelho |
 | Rede | @react-native-community/netinfo + AsyncStorage | 12.0 · 2.2 | Estado "Está sem Internet" e cópia offline |
 | PDF | expo-print + expo-sharing | 58 | Apólice em PDF |
@@ -257,6 +283,12 @@ protecao-rural/
 ## Telas implementadas
 
 Cada tela foi feita a partir de `design/screens/<código>*.dc.html`, com os textos copiados tal como estão. O guia completo está em `docs/guia-das-telas.md`.
+
+### Landing pública
+
+| Rota | Conteúdo | Estado |
+|---|---|---|
+| `/` | Hero com fotografia (agricultora numa lavra de massango), faixa em movimento, problema, como funciona, protecções (da API), simulador (da API), confiança e risco de base, parceiros, canais, perguntas, CTA e rodapé com aviso de protótipo (decisão 109) | ✅ |
 
 ### Gestor (G) e Operador (O)
 
@@ -281,7 +313,8 @@ Cada tela foi feita a partir de `design/screens/<código>*.dc.html`, com os text
 | Código | Rota | Tela | Web | App |
 |---|---|---|---|---|
 | C1 / C1b | `/cliente/entrar` · `/cliente/codigo` | Entrar e código OTP | ✅ | ✅ |
-| C2 | `/lavra` | Lavra no mapa ou por coordenadas | ✅ | ✅ |
+| C2 | `/lavra` | Lavra no mapa ou por coordenadas; área mínima 0,25 ha; culturas «Em breve» | ✅ | ✅ (mapa nativo e Leaflet na web) |
+| C2+ | — | As minhas lavras: lista, estado do seguro, simular por lavra, registar nova (decisão 110) | — | ✅ |
 | C3 | `/simular` | Simulação e "Se chover → Recebe" | ✅ | ✅ |
 | C4 / C4b | `/adesao/[quoteId]` · `/emitida` | Condições, pagamento, apólice emitida | ✅ | ✅ |
 | C5 | `/apolices` · `/[id]` · `/imprimir` | Apólice e PDF | ✅ | ✅ |
@@ -402,7 +435,7 @@ Revisão completa, com o que foi corrigido e o que está em aberto (A1–A11), e
 git clone https://github.com/joissonm1/protecao-rural.git
 cd protecao-rural
 npm install
-npm run dev          # http://localhost:3000, MSW ligado por .env.development
+npm run dev          # http://localhost:3000 (landing), MSW ligado por .env.development
 ```
 
 ### App do agricultor
@@ -529,6 +562,8 @@ O protótipo **não descarrega dados reais**: as séries são ilustrativas. As f
 - OpenStreetMap contributors. *Planet dump* e mosaicos padrão. https://www.openstreetmap.org — © OpenStreetMap contributors, ODbL 1.0.
 - Copernicus Climate Change Service (C3S). *ERA5-Land hourly data from 1950 to present.* Climate Data Store. https://doi.org/10.24381/cds.e2161bac
 
+**Imagem do hero:** `design/Mulher no Campo ao Pôr do Sol.png` (cópia optimizada em `public/landing/hero.jpg`), fornecida pela equipa. Origem e licença de uso a confirmar antes de publicar fora do hackathon.
+
 **Marcas:** "NOSSA Seguros" e o logótipo em `public/assets/` pertencem à NOSSA Seguros e são usados só no âmbito do hackathon. "Unitel Money" é marca da Unitel e aparece apenas como pagamento simulado. As cores foram tiradas dos slides do hackathon e estão por confirmar com o manual da NOSSA.
 
 ---
@@ -561,7 +596,7 @@ Tabelas completas em `docs/licencas.md` e `mobile/LICENCAS.md`.
 
 - **Calendário:** Hackathon ITEL 2026, Novembro de 2026. Conversa de design 10–13/11, workshop GGPEN/INAMET a 14/11, OpenAPI v0.1 a 16/11, v0.3 a 19/11.
 - **Ramos:** `main` (integração), `feat/<código-da-tarefa>` por tarefa (ex.: `feat/FE-G-v03-workshop`, `feat/victor`), integração por pull request.
-- **Decisões:** cada ambiguidade das telas fica em `docs/decisoes.md` (108 decisões, com autor).
+- **Decisões:** cada ambiguidade das telas fica em `docs/decisoes.md` (110 decisões, com autor).
 - **Definição de feito:** `npm run typecheck && npm run lint` e comparação com a captura a 1440 px.
 - **Convenções:** `docs/conventions.md`. Português de Angola com a ortografia das telas ("activa", "excepções", "Protecção"); códigos `RN-xx` junto de cada decisão; estados com `StatusBadge` (ícone + palavra).
 
@@ -571,7 +606,7 @@ Tabelas completas em `docs/licencas.md` e `mobile/LICENCAS.md`.
 
 A equipa usou **Claude (Anthropic)** em duas formas:
 
-- **Claude (web), conversa "Ideia de projeto de grupo" (10–13/11/2026):** desenho do produto e das 27 telas de referência (`design/screens/*.dc.html`), a partir das regras do regulamento e dos slides do hackathon. Resumo em `docs/victor/contexto.md`.
+- **Claude (web), conversa "Ideia de projeto de grupo" (10–13/11/2026):** desenho do produto e das telas de referência ([canvas de design](https://claude.ai/artifact/8hdj67KFNkCcKuv2kA2oWE#page-92af2320fb51), copiadas para `design/screens/*.dc.html`), a partir das regras do regulamento e dos slides do hackathon. Resumo em `docs/victor/contexto.md`.
 - **Claude Code (assistente no terminal):** implementação assistida das telas a partir do design, testes, revisão de segurança e acessibilidade (`docs/victor/qa-seguranca.md`), verificação de licenças e documentação (incluindo este README). As instruções que o assistente segue estão em `CLAUDE.md` e `mobile/AGENTS.md`.
 
 Regras que mantivemos:
@@ -589,7 +624,8 @@ Regras que mantivemos:
 - [ERA5-Land · Copernicus Climate Data Store](https://cds.climate.copernicus.eu/)
 - [INAMET Angola](https://www.inamet.gov.ao/)
 - [OpenStreetMap: copyright e licença](https://www.openstreetmap.org/copyright) · [política de uso dos mosaicos](https://operations.osmfoundation.org/policies/tiles/)
-- Documentação interna: `docs/guia-das-telas.md`, `docs/skills/protecao-rural-design.md`
+- [Canvas de design da plataforma](https://claude.ai/artifact/8hdj67KFNkCcKuv2kA2oWE#page-92af2320fb51)
+- Documentação interna: `docs/SPEC.md`, `docs/DECISIONS.md`, `docs/guia-das-telas.md`, `docs/skills/protecao-rural-design.md`
 
 ### Web
 - [Next.js](https://nextjs.org/docs) · [React](https://react.dev/) · [TypeScript](https://www.typescriptlang.org/docs/)
