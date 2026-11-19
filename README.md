@@ -528,13 +528,13 @@ Não há segredos: todas estas variáveis são públicas (vão para o browser ou
 | **Apple Maps** | Mapa da lavra no iOS | `react-native-maps` | Incluído no iOS, sem chave | 0 Kz |
 | **Expo Go** | Correr a app sem build nativo | `mobile/` | Gratuito | 0 Kz |
 | **npm registry** | Dependências | `package.json` | Gratuito | 0 Kz |
-| **Claude** (Anthropic) | Desenho das telas e assistência no código (ver [Uso de IA](#uso-de-inteligência-artificial)) | Fora do produto | Subscrições pessoais da equipa | Sem custo para o projecto |
+| **Claude** (Anthropic) | Desenho das telas e assistência no código (ver [Uso de IA](#uso-de-inteligência-artificial)) | Fora do produto | Claude Pro, uma subscrição (só o Victor) | 20 USD/mês |
 
 **Serviços simulados (não há chamadas reais):** Unitel Money (pagamento), envio de SMS, gateway USSD, ingestão de CHIRPS/ERA5-Land/INAMET e GGPEN. Tudo isto é servido pelo backend fictício.
 
 **Fontes locais:** Inter e Plus Jakarta Sans vêm de `@fontsource-variable` (web) e `@expo-google-fonts` (app, empacotadas na build). O site não faz pedidos ao Google Fonts.
 
-**Custo total do protótipo: 0 Kz.**
+**Custo total do protótipo: 20 USD/mês** (só a subscrição Claude Pro do Victor). Todos os outros serviços usados são gratuitos.
 
 **Para produção (estimativa, a confirmar):**
 - A política da OSM não permite uso pesado em apps: será preciso um servidor de mosaicos próprio, um fornecedor pago ou uma chave Google Maps real (decisão 96).
@@ -605,7 +605,7 @@ Tabelas completas em `docs/licencas.md` e `mobile/LICENCAS.md`.
 
 ## Uso de inteligência artificial
 
-A equipa usou **Claude (Anthropic)** em duas formas:
+Só o Victor tinha uma subscrição paga (**Claude Pro**, 20 USD/mês, o único custo do projecto). Usou **Claude (Anthropic)** em duas formas:
 
 - **Claude (web), conversa "Ideia de projeto de grupo" (10–13/11/2026):** desenho do produto e das telas de referência ([canvas de design](https://claude.ai/artifact/8hdj67KFNkCcKuv2kA2oWE#page-92af2320fb51), copiadas para `design/screens/*.dc.html`), a partir das regras do regulamento e dos slides do hackathon. Resumo em `docs/victor/contexto.md`.
 - **Claude Code (assistente no terminal):** implementação assistida das telas a partir do design, testes, revisão de segurança e acessibilidade (`docs/victor/qa-seguranca.md`), verificação de licenças e documentação (incluindo este README). As instruções que o assistente segue estão em `CLAUDE.md` e `mobile/AGENTS.md`.
