@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/shared";
 import { Alert } from "@/components/ui/alert";
 import { ClockCard } from "./clock-card";
 import { FailureCard } from "./failure-card";
+import { ProductCard } from "./product-card";
 import { ReplayCard } from "./replay-card";
 import { ResetCard } from "./reset-card";
 
@@ -22,6 +23,9 @@ export function DemoScreen() {
       <div className="flex flex-wrap gap-4">
         <FailureCard />
         <ResetCard />
+      </div>
+      <div className="flex flex-wrap gap-4">
+        <ProductCard />
       </div>
     </>
   );

@@ -22,6 +22,7 @@
 - Nas mutações, invalidar pela raiz do recurso (`qk.claims.all`).
 
 ## Rotas só do mock
+- `GET/POST /demo/product` (G9, produto A ou B): pedir ao Paulo se a API a quiser (decisão 100).
 - `GET /admin/sources/comparison` (G7, valores ilustrativos): pedir à API ou tirar o gráfico.
 - `GET /sms/inbox?phone=` e `GET/POST /demo/client-clock` (cliente, ver abaixo).
 

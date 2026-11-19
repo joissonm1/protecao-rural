@@ -1,5 +1,6 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { DEMO_MODE } from "@/lib/demo-mode";
 import { useDemoClockStore } from "@/stores/demo-clock";
 import type { DemoClock, FailureKind, ReplaySeason, ReplayStatus } from "@/types";
 import { api, unwrap } from "../client";
@@ -77,6 +78,21 @@ export function useResetDemo() {
     onSuccess: (r) => {
       setClock(r.clock);
       qc.invalidateQueries();
+    },
+  });
+}
+
+/** G9: produto em uso na demonstração (A piloto ou B). Só mock até o Paulo expor a rota. */
+export const useDemoProduct = () =>
+  useQuery({ queryKey: qk.demo.product, enabled: DEMO_MODE, queryFn: () => unwrap(api.GET("/demo/product")) });
+
+export function useSetDemoProduct() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (productId: string) => unwrap(api.POST("/demo/product", { body: { productId } })),
+    onSuccess: (p) => {
+      qc.setQueryData(qk.demo.product, p);
+      qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "demo" });
     },
   });
 }

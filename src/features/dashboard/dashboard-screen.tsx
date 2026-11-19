@@ -6,7 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { useDashboard } from "@/lib/api";
+import { useDashboard, useDemoProduct } from "@/lib/api";
 import { DEMO_MODE } from "@/lib/demo-mode";
 import { SEASON_LABEL } from "@/mocks/constants";
 import { AttentionCard } from "./attention-card";
@@ -19,6 +19,7 @@ import { RecentClaimsCard } from "./recent-claims-card";
 /** G2 Painel da carteira. */
 export function DashboardScreen() {
   const { data: d, isPending, isError, refetch } = useDashboard();
+  const demoProduct = useDemoProduct().data;
 
   return (
     <>
@@ -30,6 +31,11 @@ export function DashboardScreen() {
             {d ? (
               <Badge tone="neu" className="h-8">
                 Produto {d.productVersion}
+              </Badge>
+            ) : null}
+            {demoProduct ? (
+              <Badge tone={demoProduct.active.pilot ? "gray" : "warn"} className="h-8">
+                {demoProduct.active.name}
               </Badge>
             ) : null}
             {DEMO_MODE ? (
@@ -56,14 +62,19 @@ export function DashboardScreen() {
         </Alert>
       ) : (
         <>
+          {d.headline ? (
+            <Alert tone="info">
+              <strong>Em palavras simples:</strong> {d.headline}
+            </Alert>
+          ) : null}
           <KpiRow d={d} />
-          <div className="flex flex-wrap gap-4">
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
             <RainCard d={d} />
-            <AttentionCard alerts={d.attention} />
-          </div>
-          <div className="flex flex-wrap gap-4">
             <PaymentsCard rows={d.paymentsByStatus} />
+          </div>
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2.1fr)_minmax(340px,1fr)]">
             <RecentClaimsCard claims={d.recentClaims} />
+            <AttentionCard alerts={d.attention} />
           </div>
           <p className="text-caption text-text-2">
             Dados fictícios de demonstração. Não representam estatísticas da NOSSA Seguros.

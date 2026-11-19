@@ -7,6 +7,9 @@ import { ClaimDetail } from "./claim-detail";
 const claim = vi.hoisted(() => ({ current: undefined as unknown }));
 vi.mock("@/lib/api", () => ({
   useClaim: () => ({ data: claim.current, isPending: false, isError: false, error: null, refetch: () => {} }),
+  // O painel de segunda opinião (v0.3) também consulta a API: aqui, sem sinalização.
+  useSecondOpinion: () => ({ data: [], isPending: false, isError: false }),
+  useIndicators: () => ({ data: [], isPending: false, isError: false }),
 }));
 
 afterEach(cleanup);

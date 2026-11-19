@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Download } from "lucide-react";
+import { Download, TrendingDown } from "lucide-react";
 import { PageHeader, Pagination, SearchField, StatusBadge, statusLabel } from "@/components/shared";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -43,7 +43,17 @@ export function PortfolioScreen() {
 
   return (
     <>
-      <PageHeader title="Carteira" crumbs={[{ label: "Carteira" }, { label: `Campanha ${SEASON}` }]} />
+      <PageHeader
+        title="Carteira"
+        crumbs={[{ label: "Carteira" }, { label: `Campanha ${SEASON}` }]}
+        actions={
+          <Button asChild variant="secondary" size="sm">
+            <Link href="/gestor/carteira/stress">
+              <TrendingDown aria-hidden /> Carteira em stress
+            </Link>
+          </Button>
+        }
+      />
 
       <Card className="flex flex-wrap items-end gap-3 p-3.5">
         <Field id="q" label="Procurar" className="flex-[2_1_260px]">
@@ -112,7 +122,7 @@ export function PortfolioScreen() {
                   ) : (
                     items.map((p) => (
                       <TR key={p.id} className={cn(p.id === selected && "[&>td]:bg-primary-tint/40")}>
-                        <TD>
+                        <TD className="whitespace-nowrap">
                           <Link href={params.href({ sel: p.id })} replace scroll={false} aria-current={p.id === selected ? "true" : undefined}>
                             {p.id}
                           </Link>

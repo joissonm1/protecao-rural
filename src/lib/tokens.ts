@@ -94,6 +94,8 @@ export const radius = {
   control: 10,
   nav: 8,
   chip: 999,
+  panel: 24,
+  tile: 14,
 } as const;
 
 /** Base do espaçamento (px) e escala 4·8·12·16·24·32·48·64. */
@@ -102,6 +104,8 @@ export const spacing = [4, 8, 12, 16, 24, 32, 48, 64] as const;
 export const space = (n: number) => n * spacingBase;
 
 export const shadows = {
+  card: "0 1px 2px rgba(0, 30, 70, 0.04), 0 8px 24px rgba(0, 30, 70, 0.06)",
+  cardHover: "0 2px 4px rgba(0, 30, 70, 0.05), 0 14px 32px rgba(0, 30, 70, 0.1)",
   overlay: "0 12px 24px rgba(0, 30, 70, 0.2)",
   focusSoft: "0 0 0 3px #dbe7f6",
 } as const;

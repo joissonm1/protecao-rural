@@ -51,6 +51,14 @@ export interface paths {
   "/admin/observations": Get<T.Observation[], { source?: string; from?: string; to?: string; pixel?: string }>;
   "/admin/observations/ingest": Post<{ accepted: boolean }, { sourceId: string; from: string; to: string }>;
   "/admin/evaluations/run": Post<{ claimId: string; duplicate: boolean }, { season: string }>;
+  "/admin/sources/hierarchy": Get<T.SourceHierarchy>;
+  "/admin/indicators": Get<T.EvidenceIndicator[], { policy_id?: string; season?: string }>;
+  "/admin/quadrants": Get<T.QuadrantsReport, { product_id?: string; season?: string }>;
+  "/admin/second-opinion/flags": Get<T.SecondOpinionFlag[], { claim_id?: string }>;
+  "/admin/portfolio/stress": Get<T.PortfolioStress, { product_id?: string; scenario?: string }>;
+  "/admin/land-use": Get<T.LandUse, { farm_id: string }>;
+  "/admin/farm-profile": Get<T.FarmProfile, { farm_id: string }>;
+  "/catalog/products": Get<T.ProductCatalogItem[]>;
   "/admin/audit": Get<T.AuditEntry[], { entity?: T.AuditEntity; id?: string; from?: string; to?: string }>;
   "/admin/audit/verify": Get<T.AuditVerifyResult>;
 
@@ -63,6 +71,8 @@ export interface paths {
   "/demo/replay/status": Get<T.ReplayStatus>;
   "/demo/failures": Post<{ caseId: string }, { kind: T.FailureKind }>;
   "/demo/reset": Post<{ ok: true; clock: T.DemoClock }>;
+  /** Só mock: trocar o produto da demonstração (A piloto / B). Pedir ao Paulo. */
+  "/demo/product": Get<T.DemoProduct> & Post<T.DemoProduct, { productId: string }>;
 
   /* Cliente (agricultor) · C1–C8. Erros: C.ClientApiError. */
   "/auth/register": Post<C.Farmer, C.RegisterRequest>;

@@ -10,6 +10,7 @@ import { TBody, TD, TH, THead, TR, Table } from "@/components/ui/table";
 import { useIngest, useObservations, useSourceComparison, useSources } from "@/lib/api";
 import { formatDate, formatNumber } from "@/lib/format";
 import { useDemoClockStore } from "@/stores/demo-clock";
+import { HierarchyCard } from "./hierarchy-card";
 import { SourceCard } from "./source-card";
 
 /** G7 Fontes de dados: cartões por fonte, comparação ilustrativa principal vs confirmação e últimas observações. */
@@ -48,6 +49,8 @@ export function SourcesScreen() {
           sources.data.map((s) => <SourceCard key={s.id} s={s} />)
         )}
       </section>
+
+      <HierarchyCard />
 
       <Card className="flex flex-col gap-3.5 p-[22px]" aria-label="Comparação de fontes">
         <div className="flex flex-wrap items-center justify-between gap-2">

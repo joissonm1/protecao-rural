@@ -123,6 +123,8 @@ const featured: PolicySummary[] = [
   { id: policyId(201), clientName: "Ndahafa Iipumbu", municipio: "Cuanhama", capital: 100_000, status: "ACTIVA", issuedAt: "2018-10-22T11:40:00Z", productVersion: PRODUCT_VERSION },
   { id: policyId(245), clientName: "Coop. Omukwa (membro 12)", municipio: "Ombadja", capital: 50_000, status: "PENDENTE_PAGAMENTO", issuedAt: "2018-10-30T08:20:00Z", productVersion: PRODUCT_VERSION },
   { id: policyId(250), clientName: "Hilma Shaanika", municipio: "Cuanhama", capital: 100_000, status: "ACTIVA", issuedAt: "2018-10-31T16:45:00Z", productVersion: PRODUCT_VERSION },
+  // v0.3: apólice do caso de segunda opinião (O2). Fica no fim para não mexer na primeira página do G4.
+  { id: policyId(215), clientName: "Mwatile Haufiku", municipio: "Ombadja", capital: 100_000, status: "EM_ANALISE", issuedAt: "2018-10-24T10:05:00Z", productVersion: PRODUCT_VERSION },
 ];
 
 export const POLICIES_TOTAL = 1248;
@@ -328,6 +330,7 @@ const measured = [0, 5, 12, 22, 38, 55, 70, 85, 102, 128, 150, 172, 195.3];
 const normal = [0, 8, 18, 30, 48, 66, 82, 98, 116, 140, 160, 180, 196];
 
 export const dashboard: Dashboard = {
+  headline: `Campanha ${SEASON}: choveu 195,3 mm, abaixo de ${TRIGGER_MM} mm. 1 096 apólices recebem pagamento, num total de 72,9 M Kz.`,
   season: SEASON,
   productVersion: PRODUCT_VERSION,
   activePolicies: { total: 1248, byMunicipio: { Ombadja: 812, Cuanhama: 436 } },
@@ -339,7 +342,8 @@ export const dashboard: Dashboard = {
   exitMm: EXIT_MM,
   rainSeries: decades.map((d, i) => ({ date: d, measured: measured[i], normal: normal[i] })),
   attention: [
-    { kind: "EXCEPCOES", title: "14 casos em análise", detail: "9 conflito de fontes · 4 dados insuficientes · 1 reclamação", href: "/operador" },
+    { kind: "EXCEPCOES", title: "15 casos em análise", detail: "9 conflito de fontes · 4 dados insuficientes · 1 reclamação · 1 segunda opinião", href: "/operador" },
+    { kind: "SEGUNDA_OPINIAO", title: "1 sinalização de segunda opinião", detail: "Não activou, mas 3 de 4 indicadores mostram stress · só o Operador decide", rule: "RN-85", href: `/operador/casos/${claimId(215)}` },
     { kind: "FONTE", title: "ERA5-Land atrasado 6 dias", detail: "Contingência pronta", rule: "RN-34", href: "/gestor/fontes" },
     { kind: "PAGAMENTOS", title: "3 pagamentos falhados", detail: "Após 3 tentativas", rule: "RN-71", href: "/gestor/pagamentos" },
     { kind: "LIMITE_CARTEIRA", title: "Limite de carteira · lote de 412 apólices", detail: "100% em > 30% da carteira · confirmação do Gestor", rule: "RN-54", href: "/gestor", caseId: claimId(260) },
@@ -404,6 +408,7 @@ export const exceptions: ExceptionCase[] = [
   { id: claimId(201), reason: "DADOS_INSUFICIENTES", policyLabel: `${policyId(201)} · Cuanhama`, evidence: "82% dias válidos", openedAt: "2019-04-02T04:30:00Z", dueAt: "2019-04-12", readOnly: false },
   { id: claimId(233), reason: "FONTE_INDISPONIVEL", policyLabel: `${policyId(233)} · Ombadja`, evidence: "ERA5 e INAMET em falta", openedAt: "2019-04-01T09:30:00Z", dueAt: "2019-04-11", readOnly: false },
   { id: "RC-2019-000004", reason: "RECLAMACAO", policyLabel: `${policyId(140)} · Ombadja`, evidence: "«Perdi a colheita e não recebi»", openedAt: "2019-03-31T09:30:00Z", dueAt: "2019-04-10", readOnly: false },
+  { id: claimId(215), reason: "SEGUNDA_OPINIAO", policyLabel: `${policyId(215)} · Ombadja`, evidence: "Não activou · 3 de 4 indicadores em stress", openedAt: "2019-04-02T08:10:00Z", dueAt: "2019-04-12", readOnly: false },
   { id: claimId(260), reason: "LIMITE_CARTEIRA", policyLabel: "Lote 412 apólices · Ombadja", evidence: "100% em > 30% da carteira", openedAt: "2019-04-02T06:30:00Z", dueAt: "2019-04-05", readOnly: true },
 ];
 
@@ -429,6 +434,18 @@ const chirpsPartial = (rainMm: number): Claim["evidence"][number] => ({
   sourceId: "chirps-v3", sourceName: "CHIRPS v3", role: "PRINCIPAL", rainMm, period: "1/12–31/3", validDays: { valid: 121, total: 121 },
   version: "chirps-v3.0-daily", hash: "5b02…e7d1", activates: rainMm < TRIGGER_MM,
   payoutPct: payoutPct(rainMm, TRIGGER_MM, EXIT_MM) * 100, payout: payoutKz(100_000, rainMm, TRIGGER_MM, EXIT_MM),
+});
+claimDetails[claimId(215)] = caseClaim(claimId(215), 215, {
+  rule: "RN-85", rainLabel: "318,5 / 321,0",
+  evidence: [
+    chirpsPartial(318.5),
+    { sourceId: "era5-land", sourceName: "ERA5-Land", role: "CONFIRMACAO", rainMm: 321, period: "1/12–31/3", validDays: { valid: 116, total: 121 }, version: "era5land-2019-05", hash: "c4b1…0d29", activates: false, payoutPct: 0, payout: 0 },
+  ],
+  checks: [
+    { label: "Concordância das fontes", rule: "RN-36", ok: true },
+    { label: "Segunda opinião: indicadores em stress", rule: "RN-85", ok: false },
+  ],
+  timeline: [{ at: "2019-04-02T08:10:00Z", text: "Nenhuma fonte activa (318,5 e 321,0 mm). A segunda opinião sinalizou 3 de 4 indicadores em stress → fila do Operador; o valor não muda sozinho", rules: ["RN-85"] }],
 });
 claimDetails[claimId(233)] = caseClaim(claimId(233), 233, {
   rule: "RN-34", rainLabel: "—", evidence: [chirpsPartial(301.2)],

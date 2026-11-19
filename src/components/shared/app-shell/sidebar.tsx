@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Info, LogOut } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Info, LogOut, PanelLeftClose } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Me } from "@/types";
 import { DEMO_MODE } from "@/lib/demo-mode";
@@ -19,14 +20,29 @@ function initials(name: string) {
     .join("");
 }
 
-/** Menu lateral 220–248 px: marca, navegação por perfil, cartão do utilizador com Sair. */
-export function Sidebar({ user }: { user: Me & { role: "G" | "O" } }) {
+/** Menu lateral flutuante de 248 px (decisão 98): marca, navegação por perfil, cartão do utilizador com Sair. */
+export function Sidebar({
+  user,
+  onCollapse,
+  className,
+}: {
+  user: Me & { role: "G" | "O" };
+  /** Esconde a barra (só no desktop). */
+  onCollapse?: () => void;
+  className?: string;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const qc = useQueryClient();
   const clear = useSession((s) => s.clear);
   const items = NAV_BY_ROLE[user.role].filter((i) => DEMO_MODE || !i.demoOnly);
   const root = user.role === "G" ? "/gestor" : "/operador";
+  const navRef = useRef<HTMLElement>(null);
+
+  // Com pouca altura a lista rola: manter o item activo à vista.
+  useEffect(() => {
+    navRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
+  }, [pathname]);
 
   const logout = () => {
     clear();
@@ -35,12 +51,27 @@ export function Sidebar({ user }: { user: Me & { role: "G" | "O" } }) {
   };
 
   return (
-    <aside className="flex min-w-[220px] max-w-[248px] flex-[1_1_232px] flex-col gap-1.5 border-r border-border bg-surface px-3.5 py-5 lg:overflow-y-auto">
-      <div className="px-1.5 pb-[18px]">
+    <aside
+      className={cn(
+        "w-full flex-col gap-2 rounded-panel border border-border-subtle bg-surface p-4 shadow-card lg:w-[248px] lg:shrink-0 lg:overflow-hidden",
+        className,
+      )}
+    >
+      <div className={"flex shrink-0 items-center justify-between gap-2 px-1.5 pt-1 pb-5"}>
         <BrandMark />
+        {onCollapse ? (
+          <button
+            type="button"
+            onClick={onCollapse}
+            aria-label="Esconder a barra lateral"
+            className="hidden size-10 shrink-0 cursor-pointer items-center justify-center rounded-2xl text-text-2 transition-colors hover:bg-primary-tint hover:text-primary lg:flex"
+          >
+            <PanelLeftClose className="size-5" strokeWidth={1.75} aria-hidden />
+          </button>
+        ) : null}
       </div>
 
-      <nav aria-label={user.role === "G" ? "Menu do Gestor" : "Menu do Operador"} className="flex flex-col gap-0.5">
+      <nav ref={navRef} aria-label={user.role === "G" ? "Menu do Gestor" : "Menu do Operador"} className="no-scrollbar -mx-1 flex min-h-0 flex-col gap-1.5 px-1 py-1 lg:flex-1 lg:overflow-y-auto">
         {items.map(({ href, label, icon: Icon, also }) => {
           const active = isActive(pathname, href, root, also);
           return (
@@ -49,13 +80,20 @@ export function Sidebar({ user }: { user: Me & { role: "G" | "O" } }) {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex h-10 items-center gap-2.5 rounded-nav px-3 text-sm no-underline",
+                "flex h-12 items-center gap-3 rounded-2xl px-2 text-sm no-underline transition-colors",
                 active
                   ? "bg-primary-tint font-bold text-primary hover:text-primary"
                   : "font-medium text-text-nav hover:bg-surface-muted hover:text-text-nav",
               )}
             >
-              <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+              <span
+                className={cn(
+                  "flex size-8 shrink-0 items-center justify-center rounded-tile transition-colors",
+                  active ? "bg-primary text-white" : "bg-surface-muted text-text-nav",
+                )}
+              >
+                <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden />
+              </span>
               <span>{label}</span>
             </Link>
           );
@@ -68,7 +106,7 @@ export function Sidebar({ user }: { user: Me & { role: "G" | "O" } }) {
         ) : null}
       </nav>
 
-      <div className="mt-auto flex items-center gap-2.5 border-t border-border-subtle px-1.5 pt-3">
+      <div className="mt-auto flex shrink-0 items-center gap-2.5 rounded-2xl bg-surface-muted p-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-small font-bold text-white">
           {initials(user.name)}
         </span>

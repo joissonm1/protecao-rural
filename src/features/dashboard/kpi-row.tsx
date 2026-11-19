@@ -6,7 +6,7 @@ import type { Dashboard } from "@/types";
 /** Linha de 4 indicadores do G2. */
 export function KpiRow({ d }: { d: Dashboard }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-6">
       <StatCard
         label="Apólices activas"
         icon={<Shield aria-hidden />}

@@ -225,6 +225,8 @@ export interface Claim extends ClaimSummary {
    * Sem eles, o G5 mostra só o valor final e o aviso "cálculo detalhado disponível com a API".
    */
   calculationDetail?: string[];
+  /** Camada 1 (frase simples). Sem ela, o G5 escreve-a a partir das evidências. */
+  summary?: string;
   /** Ordem de pagamento do sinistro, quando existe (G5 → G6). */
   paymentId?: string;
   evidence: SourceEvidence[];
@@ -256,7 +258,7 @@ export interface StatusTotal<S extends string> {
   amount: Kz;
 }
 
-export type DashboardAlertKind = "EXCEPCOES" | "FONTE" | "PAGAMENTOS" | "LIMITE_CARTEIRA";
+export type DashboardAlertKind = "EXCEPCOES" | "FONTE" | "PAGAMENTOS" | "LIMITE_CARTEIRA" | "SEGUNDA_OPINIAO";
 
 export interface DashboardAlert {
   kind: DashboardAlertKind;
@@ -269,6 +271,8 @@ export interface DashboardAlert {
 }
 
 export interface Dashboard {
+  /** Camada 1 da linguagem simples (decisão A8): uma frase para quem não é técnico. */
+  headline?: string;
   season: string;
   productVersion: string;
   activePolicies: { total: number; byMunicipio: Record<Municipio, number> };
@@ -331,7 +335,9 @@ export type ExceptionReason =
   | "DADOS_INSUFICIENTES"
   | "FONTE_INDISPONIVEL"
   | "RECLAMACAO"
-  | "LIMITE_CARTEIRA";
+  | "LIMITE_CARTEIRA"
+  /** v0.3 (RN-85): sinalização da IA de apoio. Abre excepção, nunca altera o valor. */
+  | "SEGUNDA_OPINIAO";
 
 export interface ExceptionCase {
   id: string;
@@ -359,4 +365,147 @@ export interface DecisionRequest {
   waitUntil?: IsoDate;
   /** ≥ 20 caracteres (RN-81). */
   justification: string;
+}
+
+/* ---------- v0.3 (19/11): segunda opinião, quadrantes, carteira em stress, fontes, campo e produtos ---------- */
+
+/** Níveis de severidade com nome simples (RN-14). Derivados da curva; o pagamento continua a sair dela (RN-56). */
+export type SeverityLevel = "NENHUMA" | "LEVE" | "MODERADA" | "SEVERA" | "MAXIMA";
+
+export type IndicatorKey = "SPI3" | "CDD" | "P30" | "NDVI";
+
+/** `GET /admin/indicators`: indicador de evidência. Nunca é gatilho (RN-35). */
+export interface EvidenceIndicator {
+  key: IndicatorKey;
+  label: string;
+  value: string;
+  normal: string;
+  /** Este indicador está em stress face ao normal da zona. */
+  stress: boolean;
+  hint: string;
+}
+
+/** `GET /admin/second-opinion/flags`: o que a IA de apoio sinalizou. Explicável; nunca altera o valor (RN-85). */
+export interface SecondOpinionFlag {
+  claimId: string;
+  rule: RuleCode;
+  /** Regra "pelo menos k de n indicadores em stress". */
+  k: number;
+  n: number;
+  contributing: IndicatorKey[];
+  uncertainty: { level: "BAIXA" | "MEDIA" | "ALTA"; text: string };
+  /** O que sugere ao Operador, em linguagem simples. */
+  suggestion: string;
+}
+
+/** Os quatro quadrantes (paga ou não × houve perda ou não). */
+export type Quadrant = "PAGA_COM_PERDA" | "PAGA_SEM_PERDA" | "NAO_PAGA_COM_PERDA" | "NAO_PAGA_SEM_PERDA";
+
+export interface QuadrantSeason {
+  season: string;
+  rainMm: Mm;
+  paid: boolean;
+  /** Anomalia do NDVI face ao normal (%). Proxy de perda, imperfeito. */
+  ndviAnomalyPct: number;
+  loss: boolean;
+  quadrant: Quadrant;
+}
+
+/** `GET /admin/quadrants` (demo 6). */
+export interface QuadrantsReport {
+  productId: string;
+  pixelName: string;
+  /** Há perda quando a anomalia do NDVI fica igual ou abaixo deste valor (%). */
+  lossThresholdPct: number;
+  counts: Record<Quadrant, number>;
+  seasons: QuadrantSeason[];
+  note: string;
+}
+
+export interface StressScenario {
+  id: "PIOR_ANO" | "ANO_MEDIO";
+  label: string;
+  season: string;
+  rainMm: Mm;
+  payout: Kz;
+  /** Pagamentos / prémio total (com subsídio do patrocinador). */
+  lossRatioWithSubsidyPct: number;
+  /** Pagamentos / só o prémio dos agricultores (sem subsídio). */
+  lossRatioWithoutSubsidyPct: number;
+  /** Parte dos pagamentos acima da retenção, a passar a resseguro. */
+  reinsuranceNeeded: Kz;
+}
+
+/** `GET /admin/portfolio/stress` (G10). VALORES ILUSTRATIVOS. */
+export interface PortfolioStress {
+  productId: string;
+  exposedCapital: Kz;
+  premiums: { total: Kz; farmers: Kz; sponsor: Kz };
+  /** Retenção ilustrativa: pagamentos até este % do prémio total ficam na NOSSA. */
+  retentionPct: number;
+  scenarios: StressScenario[];
+  note: string;
+}
+
+export type SourceTier = "ANCORA" | "COMBINADA" | "CONFIRMACAO" | "EVIDENCIA";
+
+export interface SourceTierItem {
+  tier: SourceTier;
+  sourceId: string;
+  name: string;
+  what: string;
+  status: SourceStatus;
+  note: string;
+}
+
+/** `GET /admin/sources/hierarchy` (G7): estações INAMET → fonte combinada → confirmação independente → evidência. */
+export interface SourceHierarchy {
+  decision: { decided: boolean; sourceName: string; note: string };
+  tiers: SourceTierItem[];
+  independenceNote: string;
+}
+
+/** `GET /admin/land-use`: área e cultura estimadas pelo GGPEN contra o que o cliente declarou (RN-02, RN-03, RN-06). */
+export interface LandUse {
+  policyId: string;
+  status: "COERENTE" | "DIVERGE" | "SEM_DADOS";
+  declaredAreaHa: number;
+  estimatedAreaHa: number | null;
+  declaredCrop: string;
+  estimatedCrop: string | null;
+  source: string;
+  note: string;
+}
+
+/** `GET /admin/farm-profile`: perfil de risco do campo (RN-94). Evidência, não gatilho. */
+export interface FarmProfile {
+  policyId: string;
+  riskLevel: "BAIXO" | "MEDIO" | "ALTO";
+  summary: string;
+  /** Pico do NDVI de cada época face ao normal (%). */
+  vegetation: { season: string; ndviPeakAnomalyPct: number }[];
+  /** Épocas em que a chuva da lavra ficou abaixo de T. */
+  seasonsBelowTrigger: { below: number; total: number };
+  landUse: LandUse;
+}
+
+export type ProductDirection = "SECA" | "EXCESSO";
+
+/** `GET /catalog/products`. Uma apólice cobre uma cultura, uma região e uma campanha (RN-09). */
+export interface ProductCatalogItem {
+  id: string;
+  name: string;
+  pilot: boolean;
+  region: string;
+  crop: string;
+  direction: ProductDirection;
+  windowLabel: string;
+  limitsLabel: string;
+  note: string;
+}
+
+/** `GET/POST /demo/product` (só mock): produto em uso na demonstração (A ou B). */
+export interface DemoProduct {
+  active: ProductCatalogItem;
+  available: ProductCatalogItem[];
 }
