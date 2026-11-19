@@ -34,7 +34,7 @@ export function LandingSimulator() {
   const prem = premium(cap, p.ratePct, p.subsidyPct);
 
   return (
-    <div className="rounded-[20px] bg-surface p-6 text-text shadow-overlay sm:p-8">
+    <div className="rounded-[24px] bg-surface p-6 text-text shadow-[0_40px_80px_-30px_rgba(0,0,0,.55)] ring-1 ring-white/10 sm:p-8">
       <fieldset>
         <legend className="text-small font-semibold uppercase tracking-[.06em] text-text-2">Capital seguro</legend>
         <div className="mt-3 grid grid-cols-2 gap-3">
@@ -42,7 +42,7 @@ export function LandingSimulator() {
             <label
               key={c}
               className={cn(
-                "flex min-h-12 cursor-pointer items-center justify-center rounded-control border px-3 text-center font-display text-lg font-extrabold tabular-nums transition-colors",
+                "flex min-h-12 cursor-pointer items-center justify-center rounded-control border px-3 text-center font-display text-lg font-extrabold tabular-nums transition-all duration-300 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-info",
                 c === cap ? "border-primary bg-primary-tint text-primary" : "border-border hover:border-primary",
               )}
             >
@@ -85,7 +85,7 @@ export function LandingSimulator() {
       </div>
 
       <div
-        className={cn("mt-6 rounded-card p-4", pay > 0 ? "bg-success-bg text-success-fg" : "bg-neutral-bg text-text")}
+        className={cn("mt-6 rounded-card p-4 transition-colors duration-500", pay > 0 ? "bg-success-bg text-success-fg" : "bg-neutral-bg text-text")}
         aria-live="polite"
       >
         <div className="text-small font-semibold">{pay > 0 ? "Recebe" : "Não há pagamento"}</div>
@@ -103,9 +103,9 @@ export function LandingSimulator() {
       </p>
       <a
         href="/cliente/entrar"
-        className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-control bg-primary px-5 font-semibold text-white transition-colors hover:bg-primary-hover"
+        className="group mt-4 flex min-h-12 items-center justify-center gap-2 rounded-control bg-primary px-5 font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-card-hover"
       >
-        Proteger a minha lavra <ArrowRight className="size-4" aria-hidden />
+        Proteger a minha lavra <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
       </a>
     </div>
   );
@@ -124,7 +124,7 @@ export function LandingProducts() {
             <article
               key={p.id}
               className={cn(
-                "flex flex-col rounded-[20px] p-6",
+                "flex flex-col rounded-[20px] p-7 transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-card-hover",
                 p.pilot ? "bg-primary text-white" : "border border-border bg-surface text-text",
               )}
             >
@@ -145,7 +145,7 @@ export function LandingProducts() {
               <p className={cn("mt-auto pt-4 text-caption", p.pilot ? "text-text-on-dark" : "text-text-2")}>{p.note}</p>
             </article>
           ))}
-      <article className="flex flex-col rounded-[20px] border border-dashed border-text-3 bg-surface p-6 text-text">
+      <article className="flex flex-col rounded-[20px] border border-dashed border-text-3 bg-surface p-7 text-text transition-colors duration-500 hover:border-primary">
         <span className="inline-flex w-fit rounded-chip bg-neutral-bg px-3 py-1 text-caption font-semibold uppercase tracking-[.06em] text-text-2">
           Configurável
         </span>

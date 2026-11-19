@@ -86,3 +86,11 @@ export const faq = [
     a: "Depois do fim da época, quando a chuva é avaliada e confirmada. O pagamento vai para a sua carteira móvel e recebe um SMS.",
   },
 ];
+
+/** Manifesto (linhas alternadas, ao estilo editorial). */
+export const manifesto = [
+  "Não mandamos peritos à lavra.",
+  "Medimos a chuva, com duas fontes.",
+  "Escrevemos as regras antes da época.",
+  "E quando a chuva falha, pagamos sem pedir papéis.",
+];

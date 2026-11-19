@@ -2,8 +2,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import type * as React from "react";
-import { MOCKING_ENABLED } from "@/lib/api/config";
+import { MOCKING_ENABLED, markMocksReady } from "@/lib/api/config";
 
 /** Arranca o MSW (só em desenvolvimento) antes de renderizar, para nenhum pedido escapar aos mocks. */
 function useMocks() {
@@ -12,7 +13,10 @@ function useMocks() {
     if (!MOCKING_ENABLED) return;
     import("@/mocks/browser")
       .then(({ worker }) => worker.start({ onUnhandledRequest: "bypass", quiet: true }))
-      .then(() => setReady(true));
+      .then(() => {
+        markMocksReady();
+        setReady(true);
+      });
   }, []);
   return ready;
 }
@@ -25,11 +29,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
       }),
   );
   const ready = useMocks();
+  // A landing (/) é sobretudo estática: mostra-se logo; os pedidos esperam pelo MSW no cliente da API.
+  const open = usePathname() === "/";
 
   return (
     <QueryClientProvider client={client}>
-      {ready ? children : null}
-      {process.env.NODE_ENV === "development" ? <ReactQueryDevtools buttonPosition="top-right" /> : null}
+      {ready || open ? children : null}
+      {/* Ferramenta de depuração: só com NEXT_PUBLIC_QUERY_DEVTOOLS=true em desenvolvimento. */}
+      {process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_QUERY_DEVTOOLS === "true" ? (
+        <ReactQueryDevtools buttonPosition="bottom-left" />
+      ) : null}
     </QueryClientProvider>
   );
 }
