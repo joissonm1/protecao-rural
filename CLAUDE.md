@@ -131,3 +131,10 @@ pnpm gen:api                    # gera os tipos de shared/ a partir de /openapi.
 - Não usar WebGL/Three.js para o escudo da landing: é CSS 3D (DECISIONS D-011).
 - Não mostrar o produto de excesso de chuva como activo enquanto a API não o publicar.
 - Não escrever regras de negócio no frontend além da pré-visualização do simulador, que tem de usar a mesma fórmula da API (SPEC §3.2).
+
+## Estado actual do repositório (actualizar a cada entrega)
+
+- A estrutura acima é o alvo. Hoje: web Next.js na raiz (`src/`), app Expo em `mobile/`, API simulada com MSW (`src/mocks`); comandos com `npm` (ver `README.md`).
+- Feito: landing pública (`/`), portal Gestor G1–G10 e Operador O1–O2, cliente web C1–C8, USSD, app Expo (C1–C8, lavras, introdução, perfil).
+- Decisões de implementação: `docs/decisoes.md` (1–114). Decisões de produto: `docs/DECISIONS.md` (D-001…D-020).
+

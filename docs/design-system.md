@@ -7,6 +7,7 @@ Cores base extraídas dos slides do hackathon. Confirmar com o manual da NOSSA a
 | Uso | Classe | Hex |
 |---|---|---|
 | Marca | `primary` · `primary-hover` · `primary-tint` | #003573 · #002A5C · #DBE7F6 |
+| Landing (fundos escuros) | `primary-deep` · `primary-ink` · `text-on-dark` | #00183A · #00112B · #C9D8EE |
 | Verde Hackathon | `accent` | #00C800 |
 | Verde Massango | `secondary` | #2F6B3A |
 | Fundo · superfície | `bg` · `surface` · `surface-muted` | #F3F8FB · #FFFFFF · #F8FAFC |

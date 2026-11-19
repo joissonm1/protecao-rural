@@ -105,7 +105,7 @@ Uma entrada por decisão. **Estado:** Decidida · Proposta · Aberta · Substitu
 
 ### D-015 · Landing page pública com escudo 3D em CSS
 
-- **Estado:** Decidida a 19/11.
+- **Estado:** Substituída em parte por D-020 (hero e acção principal). Decidida a 19/11.
 - **Contexto:** não havia landing page. As referências estruturais são beeznoo.ao (mockups de produto em vez de fotografias, passos, confiança, perguntas, WhatsApp) e lumenao.tech (secções numeradas, faixa de texto em movimento, estilo editorial).
 - **Decisão:** o escudo é feito com CSS 3D e SVG (camadas em `translateZ`), **sem WebGL/Three.js**. Assim fica leve, sem dependências, funciona em telemóveis fracos e respeita `prefers-reduced-motion`.
 - **Consequência:** se cair abaixo de 60 fps em Android de gama baixa, reduzir as camadas de 14 para 8.
@@ -131,6 +131,13 @@ Uma entrada por decisão. **Estado:** Decidida · Proposta · Aberta · Substitu
 - **Impacto na UI:** em G3, a validação mostra a mensagem e bloqueia a publicação.
 
 ---
+
+
+### D-020 · Landing: fotografia no hero, app em vez do login web, identidade NOSSA
+
+- **Estado:** Decidida a 19/11 (pedido da equipa). Substitui em parte D-015.
+- **Decisão:** o hero usa uma fotografia (gerada por IA) com véu azul, sem escudo 3D. A acção principal são os botões Google Play e App Store ("Em breve" até a app estar publicada) e "Ou simule primeiro"; a landing não leva ao login web do cliente (que continua em `/cliente/entrar`). A faixa em movimento mostra o logótipo da NOSSA e emblemas próprios das instituições do hackathon e das fontes de dados (não os logótipos oficiais). Ícone do site = símbolo da NOSSA.
+- **Impacto na UI:** detalhe em `docs/decisoes.md`, decisões 109 e 111–113. Na app: abertura animada, introdução, Início simples e perfil (decisão 114).
 
 ## Em aberto
 

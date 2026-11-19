@@ -9,6 +9,7 @@ Portal web do Gestor e do Operador do seguro de seca (Protecção Rural). Fonte:
 ## Rotas
 | Rota | Tela | Perfil |
 |---|---|---|
+| `/` | Landing pública (SPEC §5; decisões 109, 111–113). Anuncia a app (Google Play/App Store) e o USSD, não o login web do cliente | público |
 | `/entrar` | G1 Login comum, redirecciona por perfil | público |
 | `/gestor/entrar` | redirecciona para `/entrar` | — |
 | `/gestor` | G2 Painel | G |
@@ -26,6 +27,8 @@ Portal web do Gestor e do Operador do seguro de seca (Protecção Rural). Fonte:
 
 ## Pastas
 ```
+src/app/page.tsx           landing pública (src/features/landing: copy, live, motion, brand)
+src/app/icon.png           ícone do site = símbolo da NOSSA (+ apple-icon.png)
 src/app/(auth)/            layout do login (sem sidebar) + /entrar
 src/app/gestor/(portal)/   layout com AppShell roles={["G"]} + páginas G2–G9
 src/app/operador/(portal)/ layout com AppShell roles={["O","G"]} + O1, O2, sinistros
