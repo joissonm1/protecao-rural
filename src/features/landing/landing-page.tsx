@@ -4,22 +4,21 @@ import {
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
-  CloudRain,
   FileSearch,
   Handshake,
   MessageCircle,
-  Phone,
   Satellite,
   ShieldCheck,
   Smartphone,
   Sprout,
   Users,
-  Wallet,
 } from "lucide-react";
 import heroImg from "../../../public/landing/hero.jpg";
-import { faq, manifesto, partners, problem, steps, ticker, trust } from "./copy";
+import agricultoraImg from "../../../public/landing/agricultora.jpg";
+import { faq, institutions, manifesto, partners, problem, steps, trust } from "./copy";
+import { InstitutionShield, NossaBrand, Shield3D } from "./landing-brand";
 import { LandingHistory, LandingProducts, LandingSimulator } from "./landing-live";
-import { BackToTop, Brand, CountUp, DrawLine, FaqItem, LandingNav, Reveal, SectionRail } from "./landing-motion";
+import { BackToTop, CountUp, DrawLine, FaqItem, LandingNav, Reveal, SectionRail } from "./landing-motion";
 
 const container = "mx-auto w-full max-w-[1240px] px-5 sm:px-8";
 const card =
@@ -33,7 +32,7 @@ const rail = [
   { id: "simular", n: "04", label: "Simular" },
   { id: "confianca", n: "05", label: "Confiança" },
   { id: "parceiros", n: "06", label: "Parceiros" },
-  { id: "canais", n: "07", label: "Canais" },
+  { id: "app", n: "07", label: "App" },
   { id: "perguntas", n: "08", label: "Perguntas" },
 ];
 
@@ -82,7 +81,6 @@ function GhostCta({ href, children }: { href: string; children: React.ReactNode 
   );
 }
 
-const glass = "rounded-2xl bg-white/10 p-5 text-white shadow-[0_30px_60px_-20px_rgba(0,0,0,.5)] ring-1 ring-white/20 backdrop-blur-xl";
 
 /** Landing pública (SPEC §5). Hero com fotografia (decisão 109); movimento e detalhe editorial (decisão 111). */
 export function LandingPage() {
@@ -135,38 +133,9 @@ export function LandingPage() {
                 </ul>
               </div>
 
-              {/* Cartões de vidro sobre a fotografia (SPEC §5.2) */}
-              <div
-                className="landing-rise relative hidden h-[440px] lg:block"
-                style={d(900)}
-                role="img"
-                aria-label="Exemplo: chuva desde 1 de Dezembro, pagamento confirmado no telemóvel e duas fontes verificadas."
-              >
-                <div className={`landing-bob absolute right-[36%] top-4 w-64 ${glass}`}>
-                  <div className="flex items-center gap-2 text-caption font-semibold uppercase tracking-[.08em] text-text-on-dark">
-                    <CloudRain className="size-4" aria-hidden /> Chuva desde 1/12
-                  </div>
-                  <div className="mt-2 font-display text-[34px] font-extrabold leading-none tabular-nums">142 mm</div>
-                  <div className="mt-3 h-1.5 rounded-chip bg-white/15">
-                    <div className="h-full w-[46%] rounded-chip bg-gradient-to-r from-chart-rain to-[#7fb5f5]" />
-                  </div>
-                  <div className="mt-2 flex justify-between text-caption text-text-on-dark">
-                    <span>até hoje</span>
-                    <span>limite 310 mm</span>
-                  </div>
-                </div>
-                <div className={`landing-bob-slow absolute bottom-20 right-[48%] w-64 ${glass}`}>
-                  <div className="flex items-center gap-2 text-caption font-semibold uppercase tracking-[.08em] text-text-on-dark">
-                    <Wallet className="size-4" aria-hidden /> Pago no telemóvel
-                  </div>
-                  <div className="mt-2 font-display text-[34px] font-extrabold leading-none tabular-nums">38 880 Kz</div>
-                  <div className="mt-3 flex items-center gap-1.5 text-caption font-semibold text-accent">
-                    <BadgeCheck className="size-4" aria-hidden /> Confirmado · SMS enviado
-                  </div>
-                </div>
-                <div className="landing-bob absolute bottom-0 right-[6%] flex items-center gap-3 rounded-chip bg-white/10 px-4 py-3 text-small font-semibold text-white ring-1 ring-white/20 backdrop-blur-xl">
-                  <Satellite className="size-4 text-accent" aria-hidden /> Satélite ✓ · Estação ✓
-                </div>
+              {/* Escudo da agricultura (SPEC §5.2, decisão 112) */}
+              <div className="landing-rise hidden lg:block" style={d(900)}>
+                <Shield3D />
               </div>
             </div>
           </div>
@@ -182,16 +151,19 @@ export function LandingPage() {
             </span>
           </a>
 
-          <div className="border-y border-white/10 bg-primary-deep/70 py-5 backdrop-blur" aria-label={ticker.join(" · ")}>
+          <div className="border-y border-white/10 bg-primary-deep/70 py-6 backdrop-blur">
+            <p className="sr-only">Instituições envolvidas no hackathon, no workshop de 14/11 e nas fontes de dados: NOSSA Seguros, {institutions.map((i) => i.short).join(", ")}.</p>
             <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]" aria-hidden>
-              <div className="landing-marquee flex w-max gap-12 whitespace-nowrap font-display text-[15px] font-bold uppercase tracking-[.12em] text-text-on-dark">
-                {[...ticker, ...ticker, ...ticker, ...ticker].map((t, i) => (
-                  <span key={i} className="flex items-center gap-12">
-                    {t}
-                    <svg viewBox="0 0 12 12" className="size-2.5 fill-accent" aria-hidden>
-                      <path d="M6 0l1.6 4.4L12 6l-4.4 1.6L6 12l-1.6-4.4L0 6l4.4-1.6z" />
-                    </svg>
-                  </span>
+              <div className="landing-marquee flex w-max items-center gap-14">
+                {[0, 1].map((k) => (
+                  <div key={k} className="flex items-center gap-14">
+                    <span className="flex items-center gap-3 rounded-control bg-white px-4 py-2">
+                      <Image src="/assets/logo_nossa_corte.webp" alt="" width={766} height={185} className="h-7 w-auto" />
+                    </span>
+                    {institutions.map((i) => (
+                      <InstitutionShield key={i.short} short={i.short} name={i.name} />
+                    ))}
+                  </div>
                 ))}
               </div>
             </div>
@@ -369,42 +341,51 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* 07 · Canais */}
-        <section id="canais" className="scroll-mt-16 py-24 sm:py-32">
-          <div className={`${container} grid items-center gap-14 lg:grid-cols-2`}>
-            <SectionHead
-              n="07"
-              label="Canais"
-              title="No smartphone ou num telemóvel simples."
-              lead="App, web e USSD têm as mesmas regras e os mesmos dados. Os avisos chegam por SMS em qualquer telemóvel."
-            />
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Reveal className={`${card} p-7`}>
-                <Phone className="size-6 text-primary" aria-hidden />
-                <div className="mt-5 rounded-control bg-primary-ink p-5 font-mono text-small leading-relaxed text-accent shadow-inner">
-                  *123#
-                  <br />1 Simular
-                  <br />2 Aderir
-                  <br />3 Minha apolice
-                  <br />4 Pagamentos
-                </div>
-                <Link href="/ussd" className="group mt-5 inline-flex items-center gap-1.5 text-small font-semibold text-primary">
-                  Experimentar o USSD
-                  <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
-                </Link>
+        {/* 07 · App e canais */}
+        <section id="app" className="scroll-mt-16 overflow-hidden py-24 sm:py-32">
+          <div className={`${container} grid items-center gap-14 lg:grid-cols-[1.1fr_1fr]`}>
+            <div>
+              <SectionHead
+                n="07"
+                label="App e canais"
+                title="A sua apólice no bolso. Ou num telemóvel simples."
+                lead="Descarregue a app Protecção Rural para registar a lavra no mapa, simular, aderir, ver a chuva da sua zona e receber os avisos. Sem smartphone, o menu USSD faz o mesmo."
+              />
+              <Reveal delay={200} className="mt-10 flex flex-wrap gap-3">
+                <StoreBadge store="google" />
+                <StoreBadge store="apple" />
               </Reveal>
-              <Reveal delay={120} className={`${card} p-7`}>
-                <Smartphone className="size-6 text-primary" aria-hidden />
-                <h3 className="mt-5 font-display text-lg font-extrabold text-primary">App e web</h3>
-                <p className="mt-2 text-body leading-relaxed text-text-2">
-                  Lavra no mapa, simulação, apólice em PDF, chuva da época e pagamentos. Funciona também sem Internet com os últimos dados.
-                </p>
-                <Link href="/cliente/entrar" className="group mt-5 inline-flex items-center gap-1.5 text-small font-semibold text-primary">
-                  Entrar como agricultor
+              <Reveal delay={260} as="p" className="mt-4 text-caption text-text-2">
+                Em breve nas lojas. A versão de demonstração corre no Expo Go (ver <code className="font-mono">mobile/README.md</code>).
+              </Reveal>
+              <Reveal delay={320} className={`${card} mt-10 flex items-center gap-5 p-5`}>
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-tile bg-primary-ink font-mono text-small font-bold text-accent">*123#</span>
+                <div className="flex-1">
+                  <h3 className="font-display text-base font-extrabold text-primary">Sem smartphone? Marque *123#</h3>
+                  <p className="text-small text-text-2">Simular, aderir, ver a apólice e os pagamentos em qualquer telemóvel. Avisos por SMS.</p>
+                </div>
+                <Link href="/ussd" className="group inline-flex shrink-0 items-center gap-1 text-small font-semibold text-primary">
+                  Experimentar
                   <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
                 </Link>
               </Reveal>
             </div>
+            <Reveal delay={150} className="relative">
+              <div className="relative overflow-hidden rounded-[28px] shadow-[0_40px_80px_-40px_rgba(0,24,58,.6)]">
+                <Image src={agricultoraImg} alt="Agricultora numa lavra de massango no Cunene" placeholder="blur" sizes="(min-width: 1024px) 520px, 100vw" className="aspect-[4/5] w-full object-cover" />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary-deep/70 via-transparent to-transparent" />
+                <div className="absolute inset-x-5 bottom-5 flex items-center gap-3 rounded-2xl bg-white/95 p-4 shadow-overlay backdrop-blur">
+                  <span className="flex size-10 items-center justify-center rounded-tile bg-success-bg text-success">
+                    <ShieldCheck className="size-5" aria-hidden />
+                  </span>
+                  <div className="flex-1">
+                    <div className="text-caption font-semibold uppercase tracking-[.08em] text-text-2">Apólice activa</div>
+                    <div className="font-display text-base font-extrabold text-primary">Lavra em Ombadja · 1,5 ha</div>
+                  </div>
+                  <Smartphone className="size-5 text-text-3" aria-hidden />
+                </div>
+              </div>
+            </Reveal>
           </div>
         </section>
 
@@ -443,18 +424,18 @@ export function LandingPage() {
                 Proteja a próxima colheita antes de a chuva decidir por si.
               </h2>
               <p className="mt-5 max-w-[560px] text-[17px] leading-relaxed">
-                A subscrição fecha antes do início da época das chuvas. Registe a lavra hoje: leva dois minutos.
+                A subscrição fecha antes do início da época das chuvas. Descarregue a app e registe a lavra: leva dois minutos.
               </p>
             </Reveal>
             <Reveal delay={150} className="flex flex-col gap-3 sm:flex-row">
-              <PrimaryCta href="/cliente/entrar">Proteger a minha lavra</PrimaryCta>
+              <PrimaryCta href="#app">Descarregar a app</PrimaryCta>
               <GhostCta href="#simular">Simular primeiro</GhostCta>
             </Reveal>
           </div>
 
           <div className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
             <div>
-              <Brand />
+              <NossaBrand size="lg" />
               <p className="mt-5 max-w-[300px] text-small leading-relaxed">
                 Seguro paramétrico de seca para o massango do Cunene. Decide pela chuva medida, paga no telemóvel.
               </p>
@@ -463,7 +444,7 @@ export function LandingPage() {
               </span>
             </div>
             <FooterCol title="Produto" links={[["#como", "Como funciona"], ["#protecoes", "Protecções"], ["#simular", "Simular"], ["#confianca", "Confiança"]]} />
-            <FooterCol title="Acesso" links={[["/cliente/entrar", "Agricultor"], ["/entrar", "Gestor e Operador"], ["/ussd", "Simulador USSD"]]} />
+            <FooterCol title="Acesso" links={[["#app", "App do agricultor"], ["/ussd", "Simulador USSD"], ["/entrar", "Portal NOSSA"]]} />
             <div>
               <h3 className="text-caption font-semibold uppercase tracking-[.14em] text-white">Dados e fontes</h3>
               <ul className="mt-5 grid gap-3 text-small">
@@ -511,5 +492,35 @@ function FooterCol({ title, links }: { title: string; links: [string, string][] 
         ))}
       </ul>
     </div>
+  );
+}
+
+/** Botões das lojas (decisão 112): desenho próprio, sem as imagens oficiais. Ainda sem página nas lojas. */
+function StoreBadge({ store }: { store: "google" | "apple" }) {
+  const google = store === "google";
+  return (
+    <a
+      href="#app"
+      aria-label={google ? "Descarregar no Google Play (em breve)" : "Descarregar na App Store (em breve)"}
+      className="group inline-flex min-h-[56px] items-center gap-3 rounded-[14px] bg-primary-ink px-5 text-white shadow-[0_14px_30px_-14px_rgba(0,17,43,.8)] ring-1 ring-white/10 transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary"
+    >
+      {google ? (
+        <svg viewBox="0 0 24 24" className="size-7" aria-hidden>
+          <path d="M3.6 2.3 13.3 12l-9.7 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1Z" fill="#00c800" />
+          <path d="m16.6 8.7-3.3 3.3-9.7-9.7c.3-.2.8-.2 1.2 0l11.8 6.4Z" fill="#7fb5f5" />
+          <path d="m16.6 15.3-11.8 6.4c-.4.2-.9.2-1.2 0l9.7-9.7 3.3 3.3Z" fill="#2b7bd8" />
+          <path d="m20.3 10.7-3.7-2-3.3 3.3 3.3 3.3 3.7-2c1-.6 1-2 0-2.6Z" fill="#9bd33f" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 24 24" className="size-7 fill-white" aria-hidden>
+          <path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1ZM13.9 4.9c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5Z" />
+        </svg>
+      )}
+      <span className="text-left leading-tight">
+        <span className="block text-[11px] font-medium uppercase tracking-[.08em] text-text-on-dark">{google ? "Disponível no" : "Descarregar na"}</span>
+        <span className="block font-display text-[17px] font-bold">{google ? "Google Play" : "App Store"}</span>
+      </span>
+      <span className="ml-1 rounded-chip bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[.06em] text-text-on-dark">Em breve</span>
+    </a>
   );
 }

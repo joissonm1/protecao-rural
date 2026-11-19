@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUp, Menu, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { nav } from "./copy";
+import { NossaBrand } from "./landing-brand";
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -108,22 +109,7 @@ function useActiveSection(ids: string[]) {
   return active;
 }
 
-function Brand() {
-  return (
-    <span className="flex items-center gap-2.5">
-      <span className="flex size-9 items-center justify-center rounded-control bg-white/10 ring-1 ring-white/20 transition-colors group-hover:bg-white/15">
-        <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
-          <path d="M12 2.5 4 5.6v6.1c0 4.9 3.4 8.6 8 9.8 4.6-1.2 8-4.9 8-9.8V5.6L12 2.5Z" fill="none" stroke="currentColor" strokeWidth="1.75" className="text-white" />
-          <path d="M12 7.5c1.9 2.3 2.9 4 2.9 5.3a2.9 2.9 0 1 1-5.8 0c0-1.3 1-3 2.9-5.3Z" className="fill-accent" />
-        </svg>
-      </span>
-      <span className="leading-[1.1]">
-        <span className="block font-display text-[15px] font-extrabold tracking-[.04em] text-white">NOSSA</span>
-        <span className="block text-caption font-semibold text-text-on-dark">Protecção Rural</span>
-      </span>
-    </span>
-  );
-}
+const Brand = () => <NossaBrand />;
 
 /** Navegação: transparente sobre o hero, sólida e mais baixa depois de descer; menu móvel em ecrã inteiro. */
 export function LandingNav({ sections }: { sections: string[] }) {
@@ -169,7 +155,7 @@ export function LandingNav({ sections }: { sections: string[] }) {
                     href={n.href}
                     aria-current={on ? "true" : undefined}
                     className={cn(
-                      "relative rounded-chip px-3.5 py-2 transition-colors duration-300",
+                      "relative whitespace-nowrap rounded-chip px-3 py-2 transition-colors duration-300",
                       on ? "bg-white/10 text-white" : "text-text-on-dark hover:text-white",
                     )}
                   >
@@ -181,16 +167,16 @@ export function LandingNav({ sections }: { sections: string[] }) {
           </ul>
         </nav>
         <div className="hidden items-center gap-2 lg:flex">
-          <Link href="/entrar" className="rounded-control px-4 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-white/10">
-            Entrar
+          <Link href="/entrar" className="whitespace-nowrap rounded-control px-3 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-white/10">
+            Portal NOSSA
           </Link>
-          <Link
-            href="/cliente/entrar"
-            className="group/cta inline-flex items-center gap-2 rounded-control bg-accent px-4 py-2.5 text-[14px] font-bold text-primary-hover shadow-[0_8px_24px_-8px_rgba(0,200,0,.6)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-10px_rgba(0,200,0,.7)]"
+          <a
+            href="#app"
+            className="group/cta inline-flex items-center gap-2 whitespace-nowrap rounded-control bg-accent px-4 py-2.5 text-[14px] font-bold text-primary-hover shadow-[0_8px_24px_-8px_rgba(0,200,0,.6)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-10px_rgba(0,200,0,.7)]"
           >
-            Proteger a minha lavra
+            Descarregar a app
             <ArrowRight className="size-4 transition-transform duration-300 group-hover/cta:translate-x-0.5" aria-hidden />
-          </Link>
+          </a>
         </div>
         <button
           type="button"
@@ -235,11 +221,11 @@ export function LandingNav({ sections }: { sections: string[] }) {
         </ul>
         <div className="mt-auto grid gap-3">
           <Link href="/entrar" onClick={() => setOpen(false)} className="rounded-control px-4 py-3.5 text-center font-semibold text-white ring-1 ring-white/25">
-            Entrar
+            Portal NOSSA
           </Link>
-          <Link href="/cliente/entrar" onClick={() => setOpen(false)} className="rounded-control bg-accent px-4 py-3.5 text-center font-bold text-primary-hover">
-            Proteger a minha lavra
-          </Link>
+          <a href="#app" onClick={() => setOpen(false)} className="rounded-control bg-accent px-4 py-3.5 text-center font-bold text-primary-hover">
+            Descarregar a app
+          </a>
         </div>
       </div>
     </header>

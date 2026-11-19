@@ -71,7 +71,7 @@ Enquanto a API real (NestJS, do Paulo) não existe, todos os pedidos são servid
 | [`docs/SPEC.md`](docs/SPEC.md) | Especificação da UI v0.3: design system, modelo do produto, ecrãs C/G/O, USSD, landing, 10 demonstrações | Comportamento e textos da UI |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Decisões de produto D-001… (piloto, cores, plataforma parametrizável, fontes, landing) | Porquê de cada regra do produto |
 | [`CLAUDE.md`](CLAUDE.md) | Regras que não se negociam, convenções de código, língua, acessibilidade | Convenções de código |
-| [`docs/decisoes.md`](docs/decisoes.md) | Decisões de implementação deste repositório (1–110) | Ambiguidades resolvidas nas telas |
+| [`docs/decisoes.md`](docs/decisoes.md) | Decisões de implementação deste repositório (1–112) | Ambiguidades resolvidas nas telas |
 | [Canvas de design](https://claude.ai/artifact/8hdj67KFNkCcKuv2kA2oWE#page-92af2320fb51) | «Protecção Rural — Design da plataforma» (Claude): referência visual de todos os ecrãs e da landing | Aspecto visual |
 | `design/screens/*.dc.html` | Cópia local das telas do canvas | Textos de cada tela |
 
@@ -162,7 +162,7 @@ graph TB
     CW & APP --> OSM
 ```
 
-**Decisões de arquitectura principais** (detalhe em `docs/architecture.md` e `docs/decisoes.md`, 110 decisões registadas):
+**Decisões de arquitectura principais** (detalhe em `docs/architecture.md` e `docs/decisoes.md`, 112 decisões registadas):
 
 - Um só repositório: a web na raiz e a app em `mobile/`, que lê `src/types`, `src/mocks/cliente`, `payout.ts`, `format.ts` e `tokens.ts` pelo alias `@shared/*`.
 - As telas nunca chamam `fetch`: usam hooks de `@/lib/api`. Trocar de mock para API real é mudar uma variável.
@@ -188,7 +188,7 @@ protecao-rural/
 │   ├── data-layer.md            mocks, hooks e passagem ao OpenAPI real
 │   ├── SPEC.md                  especificação da UI v0.3 (fonte de verdade)
 │   ├── DECISIONS.md             decisões de produto D-001…
-│   ├── decisoes.md              110 decisões de implementação
+│   ├── decisoes.md              112 decisões de implementação
 │   ├── design-system.md         tokens, componentes, estados
 │   ├── guia-das-telas.md        o que é cada tela e para que serve
 │   └── licencas.md              licenças de todas as dependências
@@ -201,7 +201,7 @@ protecao-rural/
 │   └── .env.example
 ├── public/
 │   ├── assets/                  logótipos NOSSA (uso no âmbito do hackathon)
-│   ├── landing/hero.jpg         fotografia do hero da landing (de design/)
+│   ├── landing/                 hero.jpg, agricultora.jpg, nossa-mark.png (landing)
 │   └── mockServiceWorker.js     worker do MSW
 ├── scripts/
 │   ├── e2e-cliente.mjs          E2E do cliente (18 passos, Playwright)
@@ -288,7 +288,7 @@ Cada tela foi feita a partir de `design/screens/<código>*.dc.html`, com os text
 
 | Rota | Conteúdo | Estado |
 |---|---|---|
-| `/` | Hero com fotografia (agricultora numa lavra de massango), faixa em movimento, problema, como funciona, protecções (da API), simulador (da API), confiança e risco de base, parceiros, canais, perguntas, CTA e rodapé com aviso de protótipo (decisão 109) | ✅ |
+| `/` | Hero com fotografia e escudo da agricultura em CSS 3D, faixa de instituições (NOSSA, ITEL, INAMET, GGPEN, CHIRPS, ERA5), problema, manifesto, como funciona, protecções (da API), simulador (da API), confiança e risco de base, parceiros, **app para Android e iOS** (em vez do login web) e USSD, perguntas e rodapé editorial com aviso de protótipo. Ícone do site com o símbolo da NOSSA (decisões 109, 111 e 112) | ✅ |
 
 ### Gestor (G) e Operador (O)
 
@@ -562,7 +562,7 @@ O protótipo **não descarrega dados reais**: as séries são ilustrativas. As f
 - OpenStreetMap contributors. *Planet dump* e mosaicos padrão. https://www.openstreetmap.org — © OpenStreetMap contributors, ODbL 1.0.
 - Copernicus Climate Change Service (C3S). *ERA5-Land hourly data from 1950 to present.* Climate Data Store. https://doi.org/10.24381/cds.e2161bac
 
-**Imagem do hero:** `design/Mulher no Campo ao Pôr do Sol.png` (cópia optimizada em `public/landing/hero.jpg`), **gerada por IA** e fornecida pela equipa. Não retrata uma pessoa real nem foi tirada de um banco de imagens. Ao reutilizar fora do hackathon, confirmar os termos da ferramenta que a gerou.
+**Imagens da landing:** `design/Mulher no Campo ao Pôr do Sol.png` (hero, cópia em `public/landing/hero.jpg`) e `public/assets/imagem.png` (secção da app, cópia em `public/landing/agricultora.jpg`), **geradas por IA** e fornecida pela equipa. Não retratam pessoas reais nem foram tiradas de um banco de imagens. Os emblemas das instituições na faixa da landing são desenhos próprios, não os logótipos oficiais; só o logótipo da NOSSA é o real. Ao reutilizar fora do hackathon, confirmar os termos da ferramenta que a gerou.
 
 **Marcas:** "NOSSA Seguros" e o logótipo em `public/assets/` pertencem à NOSSA Seguros e são usados só no âmbito do hackathon. "Unitel Money" é marca da Unitel e aparece apenas como pagamento simulado. As cores foram tiradas dos slides do hackathon e estão por confirmar com o manual da NOSSA.
 
@@ -596,7 +596,7 @@ Tabelas completas em `docs/licencas.md` e `mobile/LICENCAS.md`.
 
 - **Calendário:** Hackathon ITEL 2026, Novembro de 2026. Conversa de design 10–13/11, workshop GGPEN/INAMET a 14/11, OpenAPI v0.1 a 16/11, v0.3 a 19/11.
 - **Ramos:** `main` (integração), `feat/<código-da-tarefa>` por tarefa (ex.: `feat/FE-G-v03-workshop`, `feat/victor`), integração por pull request.
-- **Decisões:** cada ambiguidade das telas fica em `docs/decisoes.md` (110 decisões, com autor).
+- **Decisões:** cada ambiguidade das telas fica em `docs/decisoes.md` (112 decisões, com autor).
 - **Definição de feito:** `npm run typecheck && npm run lint` e comparação com a captura a 1440 px.
 - **Convenções:** `docs/conventions.md`. Português de Angola com a ortografia das telas ("activa", "excepções", "Protecção"); códigos `RN-xx` junto de cada decisão; estados com `StatusBadge` (ícone + palavra).
 

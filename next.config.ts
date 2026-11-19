@@ -18,8 +18,8 @@ const nextConfig: NextConfig = {
   // Raiz fixa no próprio projecto (QA A10): sem isto, um package-lock.json numa pasta acima do repo
   // (ex.: na pasta pessoal) faz o Next escolher essa pasta como raiz para o file tracing.
   outputFileTracingRoot: path.join(__dirname),
-  // O indicador de dev no canto esquerdo tapava o cartão do utilizador na sidebar.
-  devIndicators: { position: "bottom-right" },
+  // Sem o indicador "N" do Next em desenvolvimento (identidade NOSSA; decisão 112).
+  devIndicators: false,
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

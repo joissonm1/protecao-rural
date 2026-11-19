@@ -222,3 +222,14 @@ html:has(.landing-root) { scroll-behavior: smooth; }
   .landing-marquee, .landing-bob, .landing-bob-slow, .landing-kenburns, .landing-rise, .landing-cue { animation: none; }
   .reveal, .reveal-line { opacity: 1; transform: none; filter: none; transition: none; }
 }
+
+/* Escudo 3D da landing (SPEC §5.2): CSS 3D, sem WebGL */
+@keyframes landing-sway { 0%, 100% { transform: rotateY(-20deg) rotateX(6deg); } 50% { transform: rotateY(20deg) rotateX(4deg); } }
+@keyframes landing-floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+@keyframes landing-shadow { 0%, 100% { transform: scaleX(1); opacity: .45; } 50% { transform: scaleX(.8); opacity: .3; } }
+.landing-sway { animation: landing-sway 9s ease-in-out infinite; transform-style: preserve-3d; }
+.landing-floaty { animation: landing-floaty 6s ease-in-out infinite; }
+.landing-shadow { animation: landing-shadow 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .landing-sway, .landing-floaty, .landing-shadow { animation: none; }
+}

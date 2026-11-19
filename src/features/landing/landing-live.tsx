@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, CloudRain, Wheat } from "lucide-react";
+import { ArrowRight, CloudRain, Sprout, Wheat } from "lucide-react";
 import { payoutKz } from "@/components/domain/payout";
 import { useActiveProduct, useProductCatalog } from "@/lib/api";
 import { formatDate, formatInt, formatKz } from "@/lib/format";
@@ -102,10 +102,10 @@ export function LandingSimulator() {
         {p.confirmationSource}.
       </p>
       <a
-        href="/cliente/entrar"
+        href="#app"
         className="group mt-4 flex min-h-12 items-center justify-center gap-2 rounded-control bg-primary px-5 font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-card-hover"
       >
-        Proteger a minha lavra <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
+        Descarregar a app <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
       </a>
     </div>
   );
@@ -125,19 +125,21 @@ export function LandingProducts() {
               key={p.id}
               className={cn(
                 "flex flex-col rounded-[20px] p-7 transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-card-hover",
-                p.pilot ? "bg-primary text-white" : "border border-border bg-surface text-text",
+                p.pilot ? "bg-primary-deep text-white ring-1 ring-primary" : "border border-border bg-surface text-text",
               )}
             >
               <span
                 className={cn(
                   "inline-flex w-fit items-center gap-1.5 rounded-chip px-3 py-1 text-caption font-semibold uppercase tracking-[.06em]",
-                  p.pilot ? "bg-white/15 text-white" : "bg-warning-bg text-warning-fg",
+                  p.pilot ? "bg-accent/15 text-accent" : "bg-primary-tint text-primary",
                 )}
               >
                 {p.pilot ? "Piloto activo" : "Em preparação"}
               </span>
-              <Wheat className={cn("mt-5 size-7", p.pilot ? "text-accent" : "text-secondary")} aria-hidden />
-              <h3 className="mt-3 font-display text-xl font-extrabold">{p.name}</h3>
+              <span className={cn("mt-6 flex size-12 items-center justify-center rounded-tile", p.pilot ? "bg-white/10" : "bg-primary-tint")}>
+                <Wheat className={cn("size-6", p.pilot ? "text-accent" : "text-primary")} aria-hidden />
+              </span>
+              <h3 className={cn("mt-4 font-display text-xl font-extrabold", p.pilot ? "text-white" : "text-primary")}>{p.name}</h3>
               <p className={cn("mt-1 text-small", p.pilot ? "text-text-on-dark" : "text-text-2")}>
                 {p.region} · {p.crop} · {p.windowLabel}
               </p>
@@ -145,11 +147,14 @@ export function LandingProducts() {
               <p className={cn("mt-auto pt-4 text-caption", p.pilot ? "text-text-on-dark" : "text-text-2")}>{p.note}</p>
             </article>
           ))}
-      <article className="flex flex-col rounded-[20px] border border-dashed border-text-3 bg-surface p-7 text-text transition-colors duration-500 hover:border-primary">
-        <span className="inline-flex w-fit rounded-chip bg-neutral-bg px-3 py-1 text-caption font-semibold uppercase tracking-[.06em] text-text-2">
+      <article className="flex flex-col rounded-[20px] border border-dashed border-border bg-bg p-7 text-text transition-colors duration-500 hover:border-primary">
+        <span className="inline-flex w-fit rounded-chip bg-surface px-3 py-1 text-caption font-semibold uppercase tracking-[.06em] text-primary ring-1 ring-border">
           Configurável
         </span>
-        <h3 className="mt-12 font-display text-xl font-extrabold">Outras culturas e regiões</h3>
+        <span className="mt-6 flex size-12 items-center justify-center rounded-tile bg-surface ring-1 ring-border">
+          <Sprout className="size-6 text-primary" aria-hidden />
+        </span>
+        <h3 className="mt-3 font-display text-xl font-extrabold text-primary">Outras culturas e regiões</h3>
         <p className="mt-2 text-body text-text-2">
           Cultura, região e direcção do risco (seca ou excesso de chuva) são parâmetros do produto, não código novo.
         </p>

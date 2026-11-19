@@ -8,7 +8,7 @@ export const nav = [
   { href: "#protecoes", label: "Protecções" },
   { href: "#simular", label: "Simular" },
   { href: "#confianca", label: "Confiança" },
-  { href: "#parceiros", label: "Para parceiros" },
+  { href: "#app", label: "App" },
   { href: "#perguntas", label: "Perguntas" },
 ] as const;
 
@@ -93,4 +93,17 @@ export const manifesto = [
   "Medimos a chuva, com duas fontes.",
   "Escrevemos as regras antes da época.",
   "E quando a chuva falha, pagamos sem pedir papéis.",
+];
+
+/**
+ * Faixa de instituições (decisão 112): organização do hackathon, workshop de 14/11 e fontes de dados.
+ * Emblemas próprios em escudo, não os logótipos oficiais (excepto a NOSSA). Não implica parceria comercial.
+ */
+export const institutions = [
+  { short: "ITEL", name: "Organização do hackathon" },
+  { short: "INAMET", name: "Meteorologia de Angola" },
+  { short: "GGPEN", name: "Observação da Terra" },
+  { short: "CHIRPS", name: "Chuva por satélite · UCSB" },
+  { short: "ERA5", name: "Copernicus · confirmação" },
+  { short: "COOP", name: "Cooperativas do Cunene" },
 ];
