@@ -1,84 +1,6 @@
 import Image from "next/image";
 import nossaMark from "../../../public/landing/nossa-mark.png";
 
-const SHIELD = "M150 8 22 54v104c0 92 54 160 128 194 74-34 128-102 128-194V54L150 8Z";
-const LAYERS = 8;
-
-/**
- * Escudo da agricultura (SPEC §5.2, decisão 112): CSS 3D com camadas SVG em translateZ (espessura),
- * frente em gradiente azul NOSSA, massango e gota de chuva ao centro e o símbolo da NOSSA no topo.
- * Sem WebGL; parado com prefers-reduced-motion.
- */
-export function Shield3D({ className }: { className?: string }) {
-  return (
-    <div
-      className={className}
-      role="img"
-      aria-label="Escudo da Protecção Rural: massango e uma gota de chuva, com o símbolo da NOSSA Seguros"
-    >
-      <div className="relative mx-auto w-[220px] sm:w-[300px]" style={{ perspective: "1200px" }}>
-        <div aria-hidden className="absolute -inset-16 rounded-full bg-accent/20 blur-[80px]" />
-        <div className="landing-floaty">
-          <div className="landing-sway relative aspect-[300/360]">
-            {Array.from({ length: LAYERS }, (_, i) => (
-              <svg
-                key={i}
-                viewBox="0 0 300 360"
-                aria-hidden
-                className="absolute inset-0 size-full"
-                style={{ transform: `translateZ(${-(i + 1) * 3.5}px)` }}
-              >
-                <path d={SHIELD} fill={i < 3 ? "#0a2e5c" : "#00183a"} />
-              </svg>
-            ))}
-            <svg viewBox="0 0 300 360" aria-hidden className="absolute inset-0 size-full drop-shadow-[0_30px_40px_rgba(0,0,0,.45)]">
-              <defs>
-                <linearGradient id="sh-face" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#1d5aa8" />
-                  <stop offset=".55" stopColor="#003573" />
-                  <stop offset="1" stopColor="#00214a" />
-                </linearGradient>
-                <linearGradient id="sh-rim" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#8fb4e6" />
-                  <stop offset="1" stopColor="#2e5e9c" />
-                </linearGradient>
-                <linearGradient id="sh-shine" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#fff" stopOpacity=".28" />
-                  <stop offset="1" stopColor="#fff" stopOpacity="0" />
-                </linearGradient>
-                <clipPath id="sh-clip">
-                  <path d={SHIELD} />
-                </clipPath>
-              </defs>
-              <path d={SHIELD} fill="url(#sh-face)" stroke="url(#sh-rim)" strokeWidth="6" />
-              <g clipPath="url(#sh-clip)">
-                <path d="M0 0h300v150C210 120 90 120 0 160Z" fill="url(#sh-shine)" />
-                {/* Campo ao fundo */}
-                <path d="M22 262c60-22 196-22 256 0v120H22Z" fill="#2f6b3a" opacity=".55" />
-                <path d="M22 286c70-16 186-16 256 0v100H22Z" fill="#2f6b3a" opacity=".75" />
-              </g>
-              {/* Gota de chuva */}
-              <path d="M150 98c20 26 31 45 31 60a31 31 0 1 1-62 0c0-15 11-34 31-60Z" fill="#2b7bd8" stroke="#8fb4e6" strokeWidth="2" />
-              <path d="M138 162a14 14 0 0 0 14 13" stroke="#fff" strokeOpacity=".7" strokeWidth="4" strokeLinecap="round" fill="none" />
-              {/* Massango (espiga) */}
-              <path d="M150 300V200" stroke="#00c800" strokeWidth="5" strokeLinecap="round" />
-              <path d="M150 262c-26-4-40-20-46-38 22 2 38 14 46 38ZM150 248c26-4 40-20 46-38-22 2-38 14-46 38Z" fill="#00c800" />
-              {Array.from({ length: 6 }, (_, i) => (
-                <ellipse key={i} cx={150 + (i % 2 ? 7 : -7)} cy={206 + i * 8} rx="7" ry="5" fill="#e3fae5" opacity=".95" />
-              ))}
-            </svg>
-            {/* Símbolo da NOSSA no topo do escudo */}
-            <div className="absolute left-1/2 top-[7%] -translate-x-1/2" style={{ transform: "translateX(-50%) translateZ(2px)" }}>
-              <Image src={nossaMark} alt="" width={44} height={44} className="size-9 rounded-[8px] ring-2 ring-white/70 sm:size-11" />
-            </div>
-          </div>
-        </div>
-        <div aria-hidden className="landing-shadow mx-auto mt-6 h-5 w-2/3 rounded-[50%] bg-black/50 blur-md" />
-      </div>
-    </div>
-  );
-}
-
 /** Marca do site: símbolo da NOSSA + "NOSSA Seguros · Protecção Rural". */
 export function NossaBrand({ size = "md" }: { size?: "md" | "lg" }) {
   return (
@@ -109,5 +31,39 @@ export function InstitutionShield({ short, name }: { short: string; name: string
         <span className="block text-caption text-text-on-dark">{name}</span>
       </span>
     </span>
+  );
+}
+
+/** Botões das lojas (decisão 112): desenho próprio, sem as imagens oficiais. Ainda sem página nas lojas. */
+export function StoreBadge({ store, tone = "dark" }: { store: "google" | "apple"; tone?: "dark" | "light" }) {
+  const google = store === "google";
+  return (
+    <a
+      href="#app"
+      aria-label={google ? "Descarregar no Google Play (em breve)" : "Descarregar na App Store (em breve)"}
+      className={
+        tone === "light"
+          ? "group inline-flex min-h-[60px] items-center gap-3 rounded-[14px] bg-white px-5 text-primary-ink shadow-[0_18px_40px_-16px_rgba(0,0,0,.6)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_50px_-18px_rgba(0,0,0,.7)]"
+          : "group inline-flex min-h-[60px] items-center gap-3 rounded-[14px] bg-primary-ink px-5 text-white shadow-[0_14px_30px_-14px_rgba(0,17,43,.8)] ring-1 ring-white/10 transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary"
+      }
+    >
+      {google ? (
+        <svg viewBox="0 0 24 24" className="size-7" aria-hidden>
+          <path d="M3.6 2.3 13.3 12l-9.7 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1Z" fill="#00c800" />
+          <path d="m16.6 8.7-3.3 3.3-9.7-9.7c.3-.2.8-.2 1.2 0l11.8 6.4Z" fill="#7fb5f5" />
+          <path d="m16.6 15.3-11.8 6.4c-.4.2-.9.2-1.2 0l9.7-9.7 3.3 3.3Z" fill="#2b7bd8" />
+          <path d="m20.3 10.7-3.7-2-3.3 3.3 3.3 3.3 3.7-2c1-.6 1-2 0-2.6Z" fill="#9bd33f" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 24 24" className={tone === "light" ? "size-7 fill-primary-ink" : "size-7 fill-white"} aria-hidden>
+          <path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1ZM13.9 4.9c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5Z" />
+        </svg>
+      )}
+      <span className="text-left leading-tight">
+        <span className={tone === "light" ? "block text-[11px] font-medium uppercase tracking-[.08em] text-text-2" : "block text-[11px] font-medium uppercase tracking-[.08em] text-text-on-dark"}>{google ? "Disponível no" : "Descarregar na"}</span>
+        <span className="block font-display text-[17px] font-bold">{google ? "Google Play" : "App Store"}</span>
+      </span>
+      <span className={tone === "light" ? "ml-1 rounded-chip bg-primary-tint px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[.06em] text-primary" : "ml-1 rounded-chip bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[.06em] text-text-on-dark"}>Em breve</span>
+    </a>
   );
 }

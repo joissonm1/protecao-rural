@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ElementType, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUp, Menu, Plus, X } from "lucide-react";
+import { ArrowUp, Menu, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { nav } from "./copy";
 import { NossaBrand } from "./landing-brand";
@@ -117,6 +117,23 @@ export function LandingNav({ sections }: { sections: string[] }) {
   const [open, setOpen] = useState(false);
   const active = useActiveSection(sections);
 
+  // Âncoras internas com scroll suave sem criar entradas no histórico (o "voltar" do browser sai da landing
+  // de uma vez, sem percorrer as secções) e sem scroll-behavior global, que animava o regresso (decisão 113).
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey) return;
+      const id = a.getAttribute("href")!.slice(1);
+      const el = id ? document.getElementById(id) : null;
+      if (!el) return;
+      e.preventDefault();
+      el.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+      history.replaceState(history.state, "", `#${id}`);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 24);
     on();
@@ -170,13 +187,6 @@ export function LandingNav({ sections }: { sections: string[] }) {
           <Link href="/entrar" className="whitespace-nowrap rounded-control px-3 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-white/10">
             Portal NOSSA
           </Link>
-          <a
-            href="#app"
-            className="group/cta inline-flex items-center gap-2 whitespace-nowrap rounded-control bg-accent px-4 py-2.5 text-[14px] font-bold text-primary-hover shadow-[0_8px_24px_-8px_rgba(0,200,0,.6)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-10px_rgba(0,200,0,.7)]"
-          >
-            Descarregar a app
-            <ArrowRight className="size-4 transition-transform duration-300 group-hover/cta:translate-x-0.5" aria-hidden />
-          </a>
         </div>
         <button
           type="button"
@@ -223,9 +233,7 @@ export function LandingNav({ sections }: { sections: string[] }) {
           <Link href="/entrar" onClick={() => setOpen(false)} className="rounded-control px-4 py-3.5 text-center font-semibold text-white ring-1 ring-white/25">
             Portal NOSSA
           </Link>
-          <a href="#app" onClick={() => setOpen(false)} className="rounded-control bg-accent px-4 py-3.5 text-center font-bold text-primary-hover">
-            Descarregar a app
-          </a>
+
         </div>
       </div>
     </header>

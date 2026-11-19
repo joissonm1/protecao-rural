@@ -16,7 +16,7 @@ import {
 import heroImg from "../../../public/landing/hero.jpg";
 import agricultoraImg from "../../../public/landing/agricultora.jpg";
 import { faq, institutions, manifesto, partners, problem, steps, trust } from "./copy";
-import { InstitutionShield, NossaBrand, Shield3D } from "./landing-brand";
+import { InstitutionShield, NossaBrand, StoreBadge } from "./landing-brand";
 import { LandingHistory, LandingProducts, LandingSimulator } from "./landing-live";
 import { BackToTop, CountUp, DrawLine, FaqItem, LandingNav, Reveal, SectionRail } from "./landing-motion";
 
@@ -58,30 +58,6 @@ function SectionHead({ n, label, title, lead, dark = false }: { n: string; label
   );
 }
 
-function PrimaryCta({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <a
-      href={href}
-      className="group inline-flex min-h-[52px] items-center justify-center gap-2.5 whitespace-nowrap rounded-control bg-accent px-7 font-bold text-primary-hover shadow-[0_10px_30px_-10px_rgba(0,200,0,.65)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-12px_rgba(0,200,0,.75)]"
-    >
-      {children}
-      <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
-    </a>
-  );
-}
-
-function GhostCta({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <a
-      href={href}
-      className="inline-flex min-h-[52px] items-center justify-center whitespace-nowrap rounded-control px-7 font-semibold text-white ring-1 ring-white/30 backdrop-blur-sm transition-all duration-300 hover:bg-white/10 hover:ring-white/50"
-    >
-      {children}
-    </a>
-  );
-}
-
-
 /** Landing pública (SPEC §5). Hero com fotografia (decisão 109); movimento e detalhe editorial (decisão 111). */
 export function LandingPage() {
   return (
@@ -120,11 +96,15 @@ export function LandingPage() {
                   Protecção da colheita contra a seca para os agricultores do Cunene. Medimos a chuva por satélite, confirmamos com outra fonte e, se
                   faltar, o pagamento chega ao seu telemóvel. Sem peritagem, sem papéis.
                 </p>
-                <div className="landing-rise mt-9 flex flex-col gap-3 sm:flex-row" style={d(640)}>
-                  <PrimaryCta href="#simular">Simular o meu seguro</PrimaryCta>
-                  <GhostCta href="#como">Ver como funciona</GhostCta>
+                <div className="landing-rise mt-9 flex flex-wrap gap-3" style={d(640)}>
+                  <StoreBadge store="google" tone="light" />
+                  <StoreBadge store="apple" tone="light" />
                 </div>
-                <ul className="landing-rise mt-10 flex flex-wrap gap-x-8 gap-y-3 text-[15px] text-white" style={d(760)}>
+                <a href="#simular" className="landing-rise group mt-5 inline-flex items-center gap-2 text-[15px] font-semibold text-white underline-offset-4 hover:underline" style={d(700)}>
+                  Ou simule primeiro quanto paga
+                  <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
+                </a>
+                <ul className="landing-rise mt-9 flex flex-wrap gap-x-8 gap-y-3 text-[15px] text-white" style={d(760)}>
                   {["Sem peritagem", "Paga no telemóvel", "Regras públicas"].map((t) => (
                     <li key={t} className="flex items-center gap-2">
                       <BadgeCheck className="size-5 shrink-0 text-accent" aria-hidden /> {t}
@@ -133,10 +113,6 @@ export function LandingPage() {
                 </ul>
               </div>
 
-              {/* Escudo da agricultura (SPEC §5.2, decisão 112) */}
-              <div className="landing-rise hidden lg:block" style={d(900)}>
-                <Shield3D />
-              </div>
             </div>
           </div>
 
@@ -428,8 +404,8 @@ export function LandingPage() {
               </p>
             </Reveal>
             <Reveal delay={150} className="flex flex-col gap-3 sm:flex-row">
-              <PrimaryCta href="#app">Descarregar a app</PrimaryCta>
-              <GhostCta href="#simular">Simular primeiro</GhostCta>
+              <StoreBadge store="google" tone="light" />
+              <StoreBadge store="apple" tone="light" />
             </Reveal>
           </div>
 
@@ -492,35 +468,5 @@ function FooterCol({ title, links }: { title: string; links: [string, string][] 
         ))}
       </ul>
     </div>
-  );
-}
-
-/** Botões das lojas (decisão 112): desenho próprio, sem as imagens oficiais. Ainda sem página nas lojas. */
-function StoreBadge({ store }: { store: "google" | "apple" }) {
-  const google = store === "google";
-  return (
-    <a
-      href="#app"
-      aria-label={google ? "Descarregar no Google Play (em breve)" : "Descarregar na App Store (em breve)"}
-      className="group inline-flex min-h-[56px] items-center gap-3 rounded-[14px] bg-primary-ink px-5 text-white shadow-[0_14px_30px_-14px_rgba(0,17,43,.8)] ring-1 ring-white/10 transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary"
-    >
-      {google ? (
-        <svg viewBox="0 0 24 24" className="size-7" aria-hidden>
-          <path d="M3.6 2.3 13.3 12l-9.7 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1Z" fill="#00c800" />
-          <path d="m16.6 8.7-3.3 3.3-9.7-9.7c.3-.2.8-.2 1.2 0l11.8 6.4Z" fill="#7fb5f5" />
-          <path d="m16.6 15.3-11.8 6.4c-.4.2-.9.2-1.2 0l9.7-9.7 3.3 3.3Z" fill="#2b7bd8" />
-          <path d="m20.3 10.7-3.7-2-3.3 3.3 3.3 3.3 3.7-2c1-.6 1-2 0-2.6Z" fill="#9bd33f" />
-        </svg>
-      ) : (
-        <svg viewBox="0 0 24 24" className="size-7 fill-white" aria-hidden>
-          <path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1ZM13.9 4.9c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5Z" />
-        </svg>
-      )}
-      <span className="text-left leading-tight">
-        <span className="block text-[11px] font-medium uppercase tracking-[.08em] text-text-on-dark">{google ? "Disponível no" : "Descarregar na"}</span>
-        <span className="block font-display text-[17px] font-bold">{google ? "Google Play" : "App Store"}</span>
-      </span>
-      <span className="ml-1 rounded-chip bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[.06em] text-text-on-dark">Em breve</span>
-    </a>
   );
 }
