@@ -562,7 +562,7 @@ O protótipo **não descarrega dados reais**: as séries são ilustrativas. As f
 - OpenStreetMap contributors. *Planet dump* e mosaicos padrão. https://www.openstreetmap.org — © OpenStreetMap contributors, ODbL 1.0.
 - Copernicus Climate Change Service (C3S). *ERA5-Land hourly data from 1950 to present.* Climate Data Store. https://doi.org/10.24381/cds.e2161bac
 
-**Imagem do hero:** `design/Mulher no Campo ao Pôr do Sol.png` (cópia optimizada em `public/landing/hero.jpg`), fornecida pela equipa. Origem e licença de uso a confirmar antes de publicar fora do hackathon.
+**Imagem do hero:** `design/Mulher no Campo ao Pôr do Sol.png` (cópia optimizada em `public/landing/hero.jpg`), **gerada por IA** e fornecida pela equipa. Não retrata uma pessoa real nem foi tirada de um banco de imagens. Ao reutilizar fora do hackathon, confirmar os termos da ferramenta que a gerou.
 
 **Marcas:** "NOSSA Seguros" e o logótipo em `public/assets/` pertencem à NOSSA Seguros e são usados só no âmbito do hackathon. "Unitel Money" é marca da Unitel e aparece apenas como pagamento simulado. As cores foram tiradas dos slides do hackathon e estão por confirmar com o manual da NOSSA.
 
@@ -608,6 +608,8 @@ A equipa usou **Claude (Anthropic)** em duas formas:
 
 - **Claude (web), conversa "Ideia de projeto de grupo" (10–13/11/2026):** desenho do produto e das telas de referência ([canvas de design](https://claude.ai/artifact/8hdj67KFNkCcKuv2kA2oWE#page-92af2320fb51), copiadas para `design/screens/*.dc.html`), a partir das regras do regulamento e dos slides do hackathon. Resumo em `docs/victor/contexto.md`.
 - **Claude Code (assistente no terminal):** implementação assistida das telas a partir do design, testes, revisão de segurança e acessibilidade (`docs/victor/qa-seguranca.md`), verificação de licenças e documentação (incluindo este README). As instruções que o assistente segue estão em `CLAUDE.md` e `mobile/AGENTS.md`.
+
+- **Imagem do hero da landing:** gerada por IA (ver [Fontes de dados e citações](#fontes-de-dados-e-citações)).
 
 Regras que mantivemos:
 - As decisões de produto (limiares, prémio, fontes, regras `RN-xx`) vêm do regulamento, do workshop e da equipa, não da IA.
