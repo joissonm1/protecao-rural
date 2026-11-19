@@ -4,6 +4,8 @@ import { DEMO_MODE } from "@/lib/demo-mode";
 import { API_BASE } from "@/lib/api/config";
 import * as db from "./data";
 import { clienteHandlers } from "./handlers-cliente";
+import { handlersV3 } from "./handlers-v3";
+import { resetDemoProduct } from "./data-v3";
 
 const url = (path: string) => `${API_BASE}${path}`;
 const err = (status: number, body: ApiError) => HttpResponse.json(body, { status });
@@ -203,8 +205,12 @@ export const handlers = [
   })),
   http.post(url("/demo/reset"), demoOnly(async () => {
     await delay(300);
+    resetDemoProduct();
     return HttpResponse.json({ ok: true, clock: db.resetDemo() });
   })),
+
+  /* v0.3: fontes, segunda opinião, quadrantes, stress, GGPEN, produtos: src/mocks/handlers-v3.ts */
+  ...handlersV3,
 
   /* Cliente (agricultor), USSD e SMS: src/mocks/handlers-cliente.ts */
   ...clienteHandlers,

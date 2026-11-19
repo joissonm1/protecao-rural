@@ -9,6 +9,7 @@ import { oneOf, useListParams } from "@/lib/use-list-params";
 import { SEASON } from "@/mocks/constants";
 import type { ClaimStatus } from "@/types";
 import { ClaimDetail } from "./claim-detail";
+import { QuadrantsCard } from "./quadrants-card";
 
 const STATUSES = [
   "APROVADO",
@@ -36,6 +37,8 @@ export function ClaimsScreen({ readOnly = false }: { readOnly?: boolean }) {
   return (
     <>
       <PageHeader title={title} crumbs={[{ label: title }, { label: `Campanha ${SEASON}` }]} />
+
+      {!readOnly ? <QuadrantsCard /> : null}
 
       <Card className="flex flex-wrap items-end gap-3 p-3.5">
         <Field id="q" label="Procurar" className="flex-[2_1_260px]">

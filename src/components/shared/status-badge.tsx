@@ -12,6 +12,7 @@ import {
   MessageSquareWarning,
   Pencil,
   Send,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
@@ -66,6 +67,7 @@ const STATUS = {
     FONTE_INDISPONIVEL: { label: "Fonte indisponível", tone: "warn", icon: CircleX },
     RECLAMACAO: { label: "Reclamação", tone: "neu", icon: MessageSquareWarning },
     LIMITE_CARTEIRA: { label: "Limite de carteira", tone: "err", icon: Lock },
+    SEGUNDA_OPINIAO: { label: "Segunda opinião", tone: "neu", icon: Sparkles },
   } satisfies Record<ExceptionReason, Entry>,
 };
 

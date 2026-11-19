@@ -3,6 +3,9 @@ import type * as React from "react";
 import Link from "next/link";
 import { CircleCheck, CircleX, Link2, TriangleAlert, Wallet } from "lucide-react";
 import { payoutKz } from "@/components/domain/payout";
+import { plainSummary } from "@/components/domain/plain-summary";
+import { SecondOpinionPanel } from "@/components/domain/second-opinion-panel";
+import { SEVERITY_LABEL, severityOf } from "@/components/domain/severity";
 import { SourceEvidenceCard } from "@/components/domain/source-evidence-card";
 import { Timeline } from "@/components/domain/timeline";
 import { RuleTag, StatusBadge } from "@/components/shared";
@@ -14,7 +17,7 @@ import { useClaim } from "@/lib/api";
 import { formatKz, formatMm, formatNumber } from "@/lib/format";
 import { AGREEMENT_LIMIT_PTS, SEASON, SEASON_START_YEAR } from "@/mocks/constants";
 import { cn } from "@/lib/utils";
-import type { Claim } from "@/types";
+import type { Claim, SeverityLevel } from "@/types";
 
 /**
  * Detalhe do sinistro (G5). Um único componente: no painel lateral da lista (`panel`)
@@ -77,6 +80,8 @@ function ClaimBody({ c, variant, readOnly }: { c: Claim; variant: "panel" | "pag
         ) : null}
       </div>
 
+      <SimpleSummary c={c} page={page} href={`${base}/${c.id}`} />
+
       {page && !readOnly && c.paymentId ? (
         <div className="flex">
           <PaymentLink c={c} />
@@ -89,6 +94,8 @@ function ClaimBody({ c, variant, readOnly }: { c: Claim; variant: "panel" | "pag
         ))}
         <Agreement c={c} className={page ? "flex-[1_1_260px]" : undefined} />
       </section>
+
+      <SecondOpinionPanel claimId={c.id} policyId={c.policyId} />
 
       {page && principal?.rainMm != null ? <Calculation c={c} rainMm={principal.rainMm} /> : null}
 
@@ -108,6 +115,43 @@ function ClaimBody({ c, variant, readOnly }: { c: Claim; variant: "panel" | "pag
         </div>
       ) : null}
     </div>
+  );
+}
+
+const SEVERITY_TONE: Record<SeverityLevel, "gray" | "info" | "warn" | "err"> = {
+  NENHUMA: "gray",
+  LEVE: "info",
+  MODERADA: "warn",
+  SEVERA: "err",
+  MAXIMA: "err",
+};
+
+/**
+ * Camada 1 da linguagem simples: uma frase para quem não é técnico, com o nível de severidade.
+ * A camada 2 ("ver cálculo") é o cálculo passo a passo da página do sinistro.
+ */
+function SimpleSummary({ c, page, href }: { c: Claim; page: boolean; href: string }) {
+  const rain = c.evidence.find((e) => e.role === "PRINCIPAL")?.rainMm;
+  const level = rain != null ? severityOf(rain, c.triggerMm, c.exitMm, c.curve, c.curveSteps) : null;
+  return (
+    <Card className="flex flex-col gap-2 p-[18px]" aria-label="Em palavras simples">
+      <span className="label-caps">Em palavras simples</span>
+      <p className="text-body leading-normal font-semibold">{plainSummary(c)}</p>
+      <p className="flex flex-wrap items-center gap-2 text-small text-text-2">
+        {level && level !== "NENHUMA" ? (
+          <>
+            Nível <Badge tone={SEVERITY_TONE[level]}>{SEVERITY_LABEL[level]}</Badge>
+          </>
+        ) : null}
+        {page ? (
+          <span>Ver cálculo: mais abaixo, em «Cálculo passo a passo».</span>
+        ) : (
+          <Link href={href} className="font-semibold">
+            Ver cálculo
+          </Link>
+        )}
+      </p>
+    </Card>
   );
 }
 

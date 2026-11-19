@@ -99,6 +99,9 @@ export function ExceptionsScreen() {
       <p className="text-small text-text-2">
         O caso de limite de carteira é decidido pelo Gestor (<RuleTag rule="RN-54" />); aparece aqui só para leitura.
       </p>
+      <p className="text-small text-text-2">
+        A segunda opinião só sinaliza: abre o caso, mas quem decide é o Operador, com evidência (<RuleTag rule="RN-85" />).
+      </p>
     </>
   );
 }

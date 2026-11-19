@@ -14,6 +14,7 @@ Portal web do Gestor e do Operador do seguro de seca (Protecção Rural). Fonte:
 | `/gestor` | G2 Painel | G |
 | `/gestor/produto` | G3 Produto e versões | G |
 | `/gestor/carteira` · `/[id]` | G4 lista + painel lateral · página | G |
+| `/gestor/carteira/stress` | G10 Carteira em stress (v0.3, desejável) | G |
 | `/gestor/sinistros` · `/[id]` | G5 lista + painel lateral · página | G |
 | `/gestor/pagamentos` | G6 | G |
 | `/gestor/fontes` | G7 | G |
