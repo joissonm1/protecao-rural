@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Leaf, Lock } from "lucide-react";
 import { SourceEvidenceCard } from "@/components/domain/source-evidence-card";
+import { FarmProfileCard } from "@/components/domain/farm-profile-card";
+import { SecondOpinionPanel } from "@/components/domain/second-opinion-panel";
 import { Timeline } from "@/components/domain/timeline";
 import { PageHeader, RuleTag, StatusBadge } from "@/components/shared";
 import { Alert } from "@/components/ui/alert";
@@ -52,6 +54,13 @@ function Notice({ d }: { d: ExceptionDetail }) {
       return (
         <Alert tone="info">
           O cliente contesta o resultado: {d.evidence}. <strong>Analise a evidência</strong> e decida; não pode alterar regras nem valores.
+        </Alert>
+      );
+    case "SEGUNDA_OPINIAO":
+      return (
+        <Alert tone="info">
+          Nenhuma fonte activou, mas a segunda opinião sinalizou este caso ({d.evidence}). O sistema não altera o valor sozinho (RN-85).{" "}
+          <strong>Veja os indicadores</strong> e decida; não pode alterar regras nem valores.
         </Alert>
       );
     case "LIMITE_CARTEIRA":
@@ -138,6 +147,11 @@ export function CaseScreen({ id }: { id: string }) {
             <p className="text-small text-text-2">{c.extraCheck.hint}</p>
           </Card>
         ) : null}
+      </section>
+
+      <section className="flex flex-wrap gap-4" aria-label="Segunda opinião e perfil do campo">
+        <SecondOpinionPanel claimId={c.claim.id} policyId={c.claim.policyId} className="flex-[2_1_420px]" />
+        <FarmProfileCard policyId={c.claim.policyId} compact className="flex-[1_1_300px]" />
       </section>
 
       {canDecide ? (

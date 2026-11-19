@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ChevronRight, Inbox, Lock, TriangleAlert, Wallet, type LucideIcon } from "lucide-react";
+import { ChevronRight, Inbox, Lock, Sparkles, TriangleAlert, Wallet, type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { DashboardAlert, DashboardAlertKind } from "@/types";
@@ -11,6 +11,7 @@ const STYLE: Record<DashboardAlertKind, { icon: LucideIcon; cls: string }> = {
   FONTE: { icon: TriangleAlert, cls: "bg-warning-bg text-warning-fg hover:text-warning-fg" },
   PAGAMENTOS: { icon: Wallet, cls: "bg-error-bg text-error-fg hover:text-error-fg" },
   LIMITE_CARTEIRA: { icon: Lock, cls: "bg-primary-tint text-primary hover:text-primary" },
+  SEGUNDA_OPINIAO: { icon: Sparkles, cls: "bg-primary-tint text-primary hover:text-primary" },
 };
 
 const itemCls =

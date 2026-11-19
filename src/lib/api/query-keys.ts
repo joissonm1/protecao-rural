@@ -16,6 +16,14 @@ export const qk = {
   payments: { all: ["payments"] as const, list: (f: object) => ["payments", "list", f] as const },
   sources: ["sources"] as const,
   sourceComparison: ["sources", "comparison"] as const,
+  sourceHierarchy: ["sources", "hierarchy"] as const,
+  indicators: (f: object) => ["indicators", f] as const,
+  quadrants: (f: object) => ["quadrants", f] as const,
+  secondOpinion: (claimId: string) => ["second-opinion", claimId] as const,
+  stress: (f: object) => ["portfolio", "stress", f] as const,
+  landUse: (farmId: string) => ["land-use", farmId] as const,
+  farmProfile: (farmId: string) => ["farm-profile", farmId] as const,
+  catalog: ["catalog", "products"] as const,
   observations: (f: object) => ["observations", f] as const,
   audit: { all: ["audit"] as const, list: (f: object) => ["audit", "list", f] as const, verify: ["audit", "verify"] as const },
   exceptions: {
@@ -23,7 +31,7 @@ export const qk = {
     list: (f: object) => ["exceptions", "list", f] as const,
     one: (id: string) => ["exceptions", id] as const,
   },
-  demo: { clock: ["demo", "clock"] as const, replay: ["demo", "replay"] as const },
+  demo: { clock: ["demo", "clock"] as const, replay: ["demo", "replay"] as const, product: ["demo", "product"] as const },
   /** Cliente (agricultor). Tudo debaixo de "cliente" para não colidir com as chaves do Gestor. */
   cliente: {
     all: ["cliente"] as const,

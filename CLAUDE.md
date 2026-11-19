@@ -45,9 +45,10 @@ Login de demonstração (palavra-passe `demo`): `marta.ngola@nossa.demo` (Gestor
 
 ## Estado
 - Victor (`feat/victor`): feito o cliente web C1–C8 (+ estados e início desktop), o simulador USSD (`/ussd`) e o backend fictício do cliente. App Expo (`mobile/`) feita: C1–C8, demo e USSD com o mesmo backend fictício. QA e segurança: `docs/victor/qa-seguranca.md`.
+- v0.3 (19/11, ramo `feat/FE-G-v03-workshop`): segunda opinião (O1, O2, G5), quatro quadrantes e frase simples (G5, G2), hierarquia de fontes (G7), perfil do campo e área agrícola GGPEN (G4, O2), carteira em stress (G10, `/gestor/carteira/stress`) e produto A/B no G9. Decisões 100–108. O estúdio de produto (G3 novo) é do Victor (FE-C-13).
 - As rotas ainda sem tela mostram `PendingScreen` (temporário).
 - Feito: scaffold, tokens, AppShell, componentes base, tipos, mocks, camada de API, G1–G9 (G2 com modal RN-54 e RainChart; G4 e G5 com lista, painel e página) e O1, O2 (mais `/operador/sinistros` em leitura).
-- Por fazer: ligar ao OpenAPI real (v0.1, 16/11) e desligar o MSW; confirmar cores com o manual da NOSSA; confirmar a curva "Escalões" (hoje "Ilustrativa"); pedir à API as rotas só do mock (`/admin/sources/comparison`, PDF da apólice, exportação completa).
+- Por fazer: ligar ao OpenAPI real (v0.1, 16/11) e desligar o MSW; confirmar cores com o manual da NOSSA; confirmar a curva "Escalões" (hoje "Ilustrativa"); pedir à API as rotas só do mock (`/admin/sources/comparison`, `/demo/product`, PDF da apólice, exportação completa) e as novas da v0.3 (`/admin/second-opinion/flags`, `/admin/indicators`, `/admin/quadrants`, `/admin/portfolio/stress`, `/admin/sources/hierarchy`, `/admin/land-use`, `/admin/farm-profile`, `/catalog/products`).
 
 ## Parte do Victor (ramo `feat/victor`)
 - Cliente web C1–C8 em `src/app/(cliente)` (entrada em `/cliente/entrar`, decisão 36), simulador USSD em `/ussd`, app Expo em `mobile/`.

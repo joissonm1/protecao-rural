@@ -129,3 +129,59 @@ export const useAudit = (f: { entity?: AuditEntity; id?: string; from?: string; 
 export function useVerifyAudit() {
   return useMutation({ mutationFn: () => unwrap(api.GET("/admin/audit/verify")) });
 }
+
+/* v0.3 (19/11) · diferenciais */
+
+/** G7: hierarquia das fontes (estações INAMET → fonte combinada → confirmação independente → evidência). */
+export const useSourceHierarchy = () =>
+  useQuery({ queryKey: qk.sourceHierarchy, queryFn: () => unwrap(api.GET("/admin/sources/hierarchy")) });
+
+/** O2 e G4: indicadores de evidência de uma apólice (nunca são gatilho). */
+export const useIndicators = (policyId: string | undefined, season?: string) =>
+  useQuery({
+    queryKey: qk.indicators({ policyId, season }),
+    enabled: Boolean(policyId),
+    queryFn: () => unwrap(api.GET("/admin/indicators", { params: { query: { policy_id: policyId, season } } })),
+  });
+
+/** G5 e O2: o que a IA de apoio sinalizou num sinistro (RN-85). Lista vazia = sem sinalização. */
+export const useSecondOpinion = (claimId: string | undefined) =>
+  useQuery({
+    queryKey: qk.secondOpinion(claimId ?? ""),
+    enabled: Boolean(claimId),
+    queryFn: () => unwrap(api.GET("/admin/second-opinion/flags", { params: { query: { claim_id: claimId } } })),
+  });
+
+/** G5: os quatro quadrantes por época (demo 6). */
+export const useQuadrants = (productId?: string) =>
+  useQuery({
+    queryKey: qk.quadrants({ productId }),
+    queryFn: () => unwrap(api.GET("/admin/quadrants", { params: { query: { product_id: productId } } })),
+  });
+
+/** G10: carteira em stress (pior ano, sinistralidade, resseguro). */
+export const usePortfolioStress = (productId?: string) =>
+  useQuery({
+    queryKey: qk.stress({ productId }),
+    queryFn: () => unwrap(api.GET("/admin/portfolio/stress", { params: { query: { product_id: productId } } })),
+  });
+
+/** G4: área e cultura estimadas pelo GGPEN contra o declarado. */
+export const useLandUse = (farmId: string | undefined) =>
+  useQuery({
+    queryKey: qk.landUse(farmId ?? ""),
+    enabled: Boolean(farmId),
+    queryFn: () => unwrap(api.GET("/admin/land-use", { params: { query: { farm_id: farmId! } } })),
+  });
+
+/** G4 e O2: perfil de risco do campo (RN-94). */
+export const useFarmProfile = (farmId: string | undefined) =>
+  useQuery({
+    queryKey: qk.farmProfile(farmId ?? ""),
+    enabled: Boolean(farmId),
+    queryFn: () => unwrap(api.GET("/admin/farm-profile", { params: { query: { farm_id: farmId! } } })),
+  });
+
+/** Produtos publicados (A piloto, B). */
+export const useProductCatalog = () =>
+  useQuery({ queryKey: qk.catalog, queryFn: () => unwrap(api.GET("/catalog/products")) });

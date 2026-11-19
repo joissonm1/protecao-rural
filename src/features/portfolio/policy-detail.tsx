@@ -2,6 +2,7 @@
 import type * as React from "react";
 import Link from "next/link";
 import { FileText } from "lucide-react";
+import { FarmProfileCard } from "@/components/domain/farm-profile-card";
 import { Timeline } from "@/components/domain/timeline";
 import { StatusBadge } from "@/components/shared";
 import { Alert } from "@/components/ui/alert";
@@ -81,6 +82,7 @@ function PolicyDetailCard({ p, variant }: { p: Policy; variant: "panel" | "page"
           </div>
         ))}
       </dl>
+      <FarmProfileCard policyId={p.id} compact={variant === "panel"} className="bg-surface-muted shadow-none" />
       <h3 className="mt-1 text-sm font-bold">Histórico de estados</h3>
       <Timeline
         label="Histórico de estados"
