@@ -15,7 +15,7 @@ const STYLE: Record<DashboardAlertKind, { icon: LucideIcon; cls: string }> = {
 };
 
 const itemCls =
-  "flex w-full items-center gap-3 rounded-2xl p-3 text-left no-underline transition-shadow hover:shadow-card";
+  "flex w-full items-center gap-3 rounded-control p-3 text-left no-underline transition-shadow hover:shadow-card";
 
 function Body({ a }: { a: DashboardAlert }) {
   const { icon: Icon } = STYLE[a.kind];
