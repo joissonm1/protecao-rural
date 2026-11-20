@@ -64,7 +64,7 @@ export function Sidebar({
             type="button"
             onClick={onCollapse}
             aria-label="Esconder a barra lateral"
-            className="hidden size-10 shrink-0 cursor-pointer items-center justify-center rounded-2xl text-text-2 transition-colors hover:bg-primary-tint hover:text-primary lg:flex"
+            className="hidden size-10 shrink-0 cursor-pointer items-center justify-center rounded-control text-text-2 transition-colors hover:bg-primary-tint hover:text-primary lg:flex"
           >
             <PanelLeftClose className="size-5" strokeWidth={1.75} aria-hidden />
           </button>
@@ -80,7 +80,7 @@ export function Sidebar({
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex h-12 items-center gap-3 rounded-2xl px-2 text-sm no-underline transition-colors",
+                "flex h-12 items-center gap-3 rounded-control px-2 text-sm no-underline transition-colors",
                 active
                   ? "bg-primary-tint font-bold text-primary hover:text-primary"
                   : "font-medium text-text-nav hover:bg-surface-muted hover:text-text-nav",
@@ -106,7 +106,7 @@ export function Sidebar({
         ) : null}
       </nav>
 
-      <div className="mt-auto flex shrink-0 items-center gap-2.5 rounded-2xl bg-surface-muted p-3">
+      <div className="mt-auto flex shrink-0 items-center gap-2.5 rounded-control bg-surface-muted p-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-small font-bold text-white">
           {initials(user.name)}
         </span>

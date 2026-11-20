@@ -70,7 +70,7 @@ export function AppShell({ roles, children }: { roles: PortalRole[]; children: R
   const role = user.role;
 
   return (
-    <div className="flex min-h-full flex-col bg-bg lg:h-dvh lg:overflow-hidden">
+    <div className="portal-staff flex min-h-full flex-col bg-bg lg:h-dvh lg:overflow-hidden">
       <DemoBand />
       <div className="flex items-center justify-between px-4 pt-3 lg:hidden">
         <BrandMark />
@@ -80,7 +80,7 @@ export function AppShell({ roles, children }: { roles: PortalRole[]; children: R
           aria-expanded={menuOpen}
           aria-controls="menu-movel"
           aria-label={menuOpen ? "Fechar o menu" : "Abrir o menu"}
-          className="flex size-11 cursor-pointer items-center justify-center rounded-2xl border border-border-subtle bg-surface shadow-card"
+          className="flex size-11 cursor-pointer items-center justify-center rounded-control border border-border-subtle bg-surface shadow-card"
         >
           {menuOpen ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
         </button>
@@ -94,7 +94,7 @@ export function AppShell({ roles, children }: { roles: PortalRole[]; children: R
             type="button"
             onClick={() => toggleCollapsed(false)}
             aria-label="Mostrar a barra lateral"
-            className="absolute top-4 left-4 z-10 hidden size-12 cursor-pointer items-center justify-center rounded-2xl border border-border-subtle bg-surface text-text-nav shadow-card transition-shadow hover:shadow-card-hover lg:flex"
+            className="absolute top-4 left-4 z-10 hidden size-12 cursor-pointer items-center justify-center rounded-control border border-border-subtle bg-surface text-text-nav shadow-card transition-shadow hover:shadow-card-hover lg:flex"
           >
             <PanelLeftOpen className="size-5" strokeWidth={1.75} aria-hidden />
           </button>

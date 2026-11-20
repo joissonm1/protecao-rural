@@ -186,3 +186,12 @@
     var(--color-warning-stripe) 12px 24px
   );
 }
+
+/* Portal do Gestor e do Operador: cantos moderados (o cliente mantém os raios do DS). */
+.portal-staff {
+  --radius-panel: 14px;
+  --radius-card: 12px;
+  --radius-control: 10px;
+  --radius-tile: 10px;
+  --radius-nav: 10px;
+}
