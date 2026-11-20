@@ -23,7 +23,8 @@ Exemplo da demonstração (sinistro SN-2019-000123): chuva 195,3 mm, que é meno
 |---|---|---|---|
 | **Gestor (G)** | Gestora da NOSSA (Marta Ngola) | `/entrar` | Configura o produto, acompanha a carteira, os pagamentos, as fontes e a auditoria |
 | **Operador (O)** | Operador (Paulo Kiala) | `/entrar` | Decide os casos de excepção que o sistema não resolve sozinho |
-| **Cliente (C)** | Agricultor | `/cliente/entrar` | Simula, contrata, paga e acompanha o seu seguro (obra do Victor) |
+| **Público** | Qualquer visitante | `/` | Landing: explica o seguro, simulador, protecções, perguntas e botões para descarregar a app |
+| **Cliente (C)** | Agricultor | App (Android/iOS) ou `/cliente/entrar` | Simula, contrata, paga e acompanha o seu seguro (obra do Victor). A landing anuncia a app; o cliente web continua a existir |
 | **USSD** | Agricultor sem smartphone | `/ussd` | Simulador do menu `*123#` |
 
 Login de demonstração do Gestor e do Operador: palavra-passe `demo`, emails `marta.ngola@nossa.demo` e `paulo.kiala@nossa.demo`. O cliente entra com o telefone `923456123` e um código que aparece na "caixa de SMS simulada".
@@ -142,6 +143,8 @@ Resolve um caso.
 Os mesmos ecrãs do G5, **só para ler**.
 
 ## 6. Telas do Cliente (Victor)
+
+**App (Expo):** abertura animada, introdução em 3 passos no primeiro arranque, Início com o estado da protecção em palavras e seis atalhos, As minhas lavras, Perfil e definições (avisos, ajuda, sair). As telas C1–C8 abaixo existem na web e na app (decisões 110 e 114).
 
 Entrada por telefone e código de 6 números (o código vê-se na caixa de SMS simulada).
 

@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextInputInstance } from "react-native";
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextInputInstance } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import Svg, { Path } from "react-native-svg";
 import { ChevronRight, Lock, MessageSquareText } from "lucide-react-native";
 import type { OtpRequestResponse } from "@shared/types";
 import { DEMO_ACCOUNTS } from "@shared/lib/cliente-constants";
@@ -12,18 +11,11 @@ import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
 
 type Errors = Partial<Record<"name" | "phone" | "documentId", string>>;
 
-/** Logótipo (escudo com espiga) tirado de C1-Entrar.dc.html. */
+/** Marca: símbolo da NOSSA (decisão 114; antes o escudo com espiga do C1-Entrar.dc.html). */
 function Brand() {
   return (
     <View style={styles.brand} accessible accessibilityRole="image" accessibilityLabel="NOSSA Protecção Rural">
-      <View style={styles.logo}>
-        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={colors.accent} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-          <Path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-          <Path d="M12 16V9" />
-          <Path d="M12 12c-1.5 0-3-1-3-3 1.5 0 3 1 3 3z" />
-          <Path d="M12 11c1.5 0 3-1 3-3-1.5 0-3 1-3 3z" />
-        </Svg>
-      </View>
+      <Image source={require("../../../assets/nossa-mark.png")} style={styles.logo} accessibilityIgnoresInvertColors />
       <View>
         <Text style={styles.brandName}>NOSSA</Text>
         <Text style={styles.brandSub}>Protecção Rural</Text>
@@ -247,7 +239,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   body: { flexGrow: 1, paddingTop: 28, paddingHorizontal: 24, paddingBottom: 24, gap: 24 },
   brand: { flexDirection: "row", alignItems: "center", gap: 10 },
-  logo: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  logo: { width: 40, height: 40, borderRadius: 10 },
   brandName: { fontFamily: fonts.displayBold, fontSize: 15, letterSpacing: 0.3, color: colors.primary },
   brandSub: { fontFamily: fonts.bodySemibold, fontSize: 12, color: colors.secondary },
   intro: { gap: 8, marginTop: 8 },

@@ -14,7 +14,9 @@ import { PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans/70
 import { PlusJakartaSans_800ExtraBold } from "@expo-google-fonts/plus-jakarta-sans/800ExtraBold";
 import { loadSession, queryClient } from "@/api";
 import { AppChrome } from "@/components/shell/AppChrome";
+import { BrandIntro } from "@/components/shell/BrandIntro";
 import { SessionGate } from "@/components/shell/SessionGate";
+import { loadPrefs } from "@/lib/prefs";
 import { ensureCrypto } from "@/lib/crypto";
 import { colors, stackMotion } from "@/theme";
 
@@ -34,7 +36,7 @@ export default function RootLayout() {
   const [sessionReady, setSessionReady] = useState(false);
 
   useEffect(() => {
-    loadSession()
+    Promise.all([loadSession().catch(() => null), loadPrefs()])
       .catch(() => null)
       .finally(() => setSessionReady(true));
   }, []);
@@ -55,6 +57,7 @@ export default function RootLayout() {
           {/* Transições (theme/motion.ts): entrar na app e sair dela por fade; demo sobe de baixo; USSD desliza. */}
           <Stack screenOptions={{ ...stackMotion, contentStyle: { backgroundColor: colors.bg } }}>
             <Stack.Screen name="index" options={{ animation: "none" }} />
+            <Stack.Screen name="boas-vindas" options={{ animation: "fade", gestureEnabled: false }} />
             <Stack.Screen name="(entrada)" options={{ animation: "fade" }} />
             <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
             <Stack.Screen name="demo" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
@@ -62,6 +65,7 @@ export default function RootLayout() {
           </Stack>
           </SessionGate>
         </AppChrome>
+        <BrandIntro />
       </QueryClientProvider>
     </SafeAreaProvider>
   );

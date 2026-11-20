@@ -11,6 +11,9 @@ export const colors = {
   primary: "#003573",
   primaryHover: "#002a5c",
   primaryTint: "#dbe7f6",
+  primaryDeep: "#00183a",
+  primaryInk: "#00112b",
+  textOnDark: "#c9d8ee",
   /** Só sobre azul; nunca texto sobre branco. */
   accent: "#00c800",
   secondary: "#2f6b3a",

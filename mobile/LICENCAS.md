@@ -19,6 +19,7 @@ Verificado a 13/11/2026 e de novo a 14/11/2026 (revisão de QA, ver `../docs/lic
 | @tanstack/react-query | 5.107.1 | MIT | Pedidos, cache, estados de carregamento |
 | react-native-svg | 15.16.0 | MIT | Ícones, faixa SIMULADO, gráficos da chuva |
 | lucide-react-native | 1.72.0 | ISC | Ícones (o mesmo conjunto da web) |
+| leaflet | 1.9.4 | BSD-2-Clause | Mapa da lavra só na versão web da app (decisão 110); nativo usa react-native-maps |
 | expo-print | 58.0.9 | MIT | PDF da apólice (C5) |
 | expo-sharing | 58.0.23 | MIT | Partilhar/guardar o PDF |
 | expo-location | 58.0.22 | MIT | "Usar a minha localização" (C2) |

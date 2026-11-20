@@ -1,11 +1,12 @@
 import createClient, { type Middleware } from "openapi-fetch";
 import type { ApiError } from "@/types";
 import { useSession } from "@/stores/session";
-import { API_BASE } from "./config";
+import { API_BASE, mocksReady } from "./config";
 import type { paths } from "./schema";
 
 const auth: Middleware = {
-  onRequest({ request }) {
+  async onRequest({ request }) {
+    await mocksReady;
     const token = useSession.getState().token;
     if (token) request.headers.set("Authorization", `Bearer ${token}`);
     return request;

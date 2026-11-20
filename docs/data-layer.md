@@ -46,6 +46,8 @@
 
 ## MSW
 - O MSW arranca por defeito, em dev e em deploys (ex.: Vercel), enquanto não houver API real. `NEXT_PUBLIC_API_MOCKING=disabled` desliga-o (decisão 39).
+- A landing (`/`) aparece antes de o MSW arrancar: o cliente da API espera por `mocksReady` (`src/lib/api/config.ts`) antes de cada pedido. As outras rotas continuam à espera do MSW em `providers.tsx` (decisão 111).
+- React Query Devtools só com `NEXT_PUBLIC_QUERY_DEVTOOLS=true` em desenvolvimento.
 - O worker está em `public/mockServiceWorker.js`. Para o recriar: `npx msw init public --save`.
 - Para usar a API real em dev: `NEXT_PUBLIC_API_MOCKING=disabled` e `NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1`.
 - Login de demonstração (palavra-passe `demo`):
