@@ -22,7 +22,8 @@ import { BackToTop, FaqItem, LandingNav, Reveal, SectionRail } from "./landing-m
 import { LegalLinks } from "./legal-links";
 
 const container = "mx-auto w-full max-w-[1240px] px-5 sm:px-8";
-const card = "rounded-card border border-border bg-surface transition-colors duration-200 hover:border-primary/40";
+const card =
+  "rounded-card border border-border bg-surface transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 const rail = [
   { id: "topo", n: "00", label: "Início" },
@@ -75,27 +76,27 @@ export function LandingPage() {
       <main id="conteudo">
         {/* Hero */}
         <section id="topo" className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-primary-deep">
-          <div className="absolute inset-0 -z-20">
+          <div className="landing-settle absolute inset-0 -z-20">
             <Image src={heroImg} alt="Agricultora numa lavra de massango ao pôr do sol (imagem ilustrativa)" fill priority placeholder="blur" sizes="100vw" className="object-cover object-[70%_center]" />
           </div>
           {/* Véu de cor única (sem gradiente) para o texto ter contraste AA sobre a fotografia. */}
           <div aria-hidden className="absolute inset-0 -z-10 bg-primary-deep/80" />
 
-          <div className={`${container} flex flex-1 items-center pb-16 pt-[128px]`}>
+          <div className={`${container} flex flex-1 items-center pb-10 pt-[104px] lg:pb-8 lg:pt-[96px]`}>
             <div className="grid w-full items-center gap-12 lg:grid-cols-[1.35fr_1fr]">
               <div className="max-w-[720px]">
                 <span className="landing-rise inline-flex items-center gap-2 rounded-control bg-white/10 px-3.5 py-1.5 text-small font-semibold text-white ring-1 ring-white/20" style={d(0)}>
                   <span aria-hidden className="inline-flex size-2 rounded-full bg-accent" />
                   Protótipo do piloto 2026/27 · Cunene · massango
                 </span>
-                <h1 className="landing-rise mt-7 font-display text-[34px] font-extrabold leading-[1.08] tracking-[-.02em] text-white sm:text-[52px] xl:text-[58px]" style={d(60)}>
+                <h1 className="landing-rise mt-6 font-display text-[34px] font-extrabold leading-[1.06] tracking-[-.02em] text-white sm:text-[50px] xl:text-[56px]" style={d(80)}>
                   Seguro de seca para o massango. <span className="text-accent">Se a chuva falhar, paga no telemóvel.</span>
                 </h1>
-                <p className="landing-rise mt-6 max-w-[560px] text-[17px] leading-relaxed text-text-on-dark sm:text-lg" style={d(120)}>
+                <p className="landing-rise mt-5 max-w-[580px] text-[17px] leading-relaxed text-text-on-dark sm:text-lg" style={d(180)}>
                   Para os agricultores do Cunene. Medimos a chuva com a estação do INAMET e o satélite e confirmamos com outra fonte. Se a chuva
                   ficar abaixo do limite do contrato, o pagamento é calculado sem peritagem e enviado para a carteira móvel.
                 </p>
-                <div className="landing-rise mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={d(180)}>
+                <div className="landing-rise mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={d(280)}>
                   <a
                     href="#simular"
                     className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-control bg-accent px-6 font-semibold text-primary-ink no-underline hover:bg-white hover:text-primary-ink"
@@ -110,7 +111,7 @@ export function LandingPage() {
                     Ver como funciona
                   </a>
                 </div>
-                <ul className="landing-rise mt-8 flex flex-wrap gap-x-8 gap-y-3 text-[15px] text-white" style={d(220)}>
+                <ul className="landing-rise mt-6 flex flex-wrap gap-x-8 gap-y-3 text-[15px] text-white" style={d(360)}>
                   {["Sem peritagem", "Paga no telemóvel", "Regras públicas"].map((t) => (
                     <li key={t} className="flex items-center gap-2">
                       <BadgeCheck className="size-5 shrink-0 text-accent" aria-hidden /> {t}
@@ -122,7 +123,7 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="border-t border-white/10 bg-primary-deep py-6">
+          <div className="landing-rise border-t border-white/10 bg-primary-deep py-5" style={d(440)}>
             <p className="sr-only">
               Hackathon NOSSA Seguros · ITEL 2026 e fontes de dados (não implica parceria comercial): NOSSA Seguros,{" "}
               {institutions.map((i) => i.short).join(", ")}.
@@ -172,7 +173,7 @@ export function LandingPage() {
           <div className={container}>
             <div className="max-w-[1000px] font-display text-[28px] font-extrabold leading-[1.18] tracking-[-.02em] sm:text-[44px]">
               {manifesto.map((line, i) => (
-                <Reveal key={line} as="p" className={i % 2 ? "text-white" : "text-white/70"}>
+                <Reveal key={line} delay={i * 90} as="p" className={i % 2 ? "text-white" : "text-white/70"}>
                   {line}
                 </Reveal>
               ))}
@@ -297,7 +298,7 @@ export function LandingPage() {
               {partners.map((p, i) => {
                 const Icon = [Sprout, Users, Handshake][i];
                 return (
-                  <Reveal key={p.title} className="relative overflow-hidden rounded-card border border-border bg-bg p-8">
+                  <Reveal key={p.title} delay={i * 100} className="relative overflow-hidden rounded-card border border-border bg-bg p-8 transition-colors duration-300 hover:border-primary/40">
                     <Icon className="size-8 text-secondary" aria-hidden />
                     <h3 className="mt-8 font-display text-2xl font-extrabold text-primary">{p.title}</h3>
                     <p className="mt-3 text-body leading-relaxed text-text-2">{p.text}</p>

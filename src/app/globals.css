@@ -202,8 +202,12 @@
 /* ---------- Landing (SPEC §5, decisões 109, 111 e 117) ----------
    Movimento contido (decisão 117): só um fade curto ao entrar, sem desfoque, sem zoom nem
    animações em ciclo, excepto o carrossel lento das instituições (118). Tudo desligado com prefers-reduced-motion. */
-@keyframes landing-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.landing-rise { animation: landing-rise .45s ease-out both; animation-delay: var(--d, 0ms); }
+/* Movimento moderado (decisão 119, revê a 117): entradas com subida e fade de ~0,7 s, escalonadas;
+   a fotografia do hero entra com um zoom muito leve (1,04 → 1) uma vez. Nada em ciclo além do carrossel. */
+@keyframes landing-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.landing-rise { animation: landing-rise .7s cubic-bezier(.22, 1, .36, 1) both; animation-delay: var(--d, 0ms); }
+@keyframes landing-settle { from { opacity: .6; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+.landing-settle { animation: landing-settle 1.6s cubic-bezier(.22, 1, .36, 1) both; }
 
 /* Carrossel das instituições (decisão 118): lento, pára ao passar o rato, sem gradiente nas pontas. */
 @keyframes landing-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -211,14 +215,16 @@
 .landing-marquee-wrap:hover .landing-marquee, .landing-marquee-wrap:focus-within .landing-marquee { animation-play-state: paused; }
 
 /* Revelar ao entrar no ecrã (Reveal em landing-motion.tsx) */
-.reveal { opacity: 0; transform: translateY(8px); transition: opacity .45s ease-out, transform .45s ease-out; }
+.reveal { opacity: 0; transform: translateY(22px);
+  transition: opacity .7s cubic-bezier(.22, 1, .36, 1), transform .7s cubic-bezier(.22, 1, .36, 1);
+  transition-delay: var(--d, 0ms); }
 .reveal[data-in="true"] { opacity: 1; transform: none; }
 
 /* Texto só com contorno (rodapé) */
 .landing-outline { color: transparent; -webkit-text-stroke: 1px rgba(201, 216, 238, .28); }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing-rise, .landing-marquee { animation: none; }
+  .landing-rise, .landing-marquee, .landing-settle { animation: none; }
   .landing-marquee { flex-wrap: wrap; width: auto; row-gap: 20px; }
   .landing-marquee > div + div { display: none; }
   .landing-marquee > div { flex-wrap: wrap; row-gap: 20px; padding-inline: 20px; }

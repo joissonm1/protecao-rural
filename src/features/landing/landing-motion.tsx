@@ -35,9 +35,10 @@ function useInView<T extends Element>(margin = "0px 0px -12% 0px") {
   return [ref, inView] as const;
 }
 
-/** Aparece com um fade curto ao entrar no ecrã (decisão 117: movimento contido). `delay` fica por compatibilidade e é ignorado. */
+/** Aparece com subida e fade ao entrar no ecrã (decisão 119: movimento moderado). `delay` em ms para escalonar. */
 export function Reveal({
   as: Tag = "div",
+  delay = 0,
   className,
   children,
 }: {
@@ -48,7 +49,7 @@ export function Reveal({
 }) {
   const [ref, inView] = useInView<HTMLElement>();
   return (
-    <Tag ref={ref} data-in={inView} className={cn("reveal", className)}>
+    <Tag ref={ref} data-in={inView} className={cn("reveal", className)} style={{ "--d": `${Math.min(delay, 360)}ms` } as React.CSSProperties}>
       {children}
     </Tag>
   );
@@ -114,9 +115,13 @@ export function LandingNav({ sections }: { sections: string[] }) {
   // Menu móvel acessível ao teclado: foco no "Fechar" ao abrir, Tab preso dentro do menu, Esc fecha e o foco volta ao botão.
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
-    if (open) closeBtn.current?.focus();
-    else if (wasOpen.current) openBtn.current?.focus();
+    // Foco depois de o painel ficar visível (no mesmo ciclo ainda está "invisible" e o focus() falha).
+    const returning = !open && wasOpen.current;
     wasOpen.current = open;
+    const raf = requestAnimationFrame(() => {
+      if (open) closeBtn.current?.focus();
+      else if (returning) openBtn.current?.focus();
+    });
     const onKey = (e: KeyboardEvent) => {
       if (!open) return;
       if (e.key === "Escape") setOpen(false);
@@ -135,12 +140,14 @@ export function LandingNav({ sections }: { sections: string[] }) {
     };
     window.addEventListener("keydown", onKey);
     return () => {
+      cancelAnimationFrame(raf);
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
   return (
+    <>
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-40 transition-[background-color,backdrop-filter,border-color,height] duration-500 ease-out",
@@ -188,12 +195,14 @@ export function LandingNav({ sections }: { sections: string[] }) {
           <Menu className="size-5" aria-hidden />
         </button>
       </div>
+    </header>
 
-      {/* Menu móvel */}
+      {/* Menu móvel: fora do <header>. O header tem backdrop-blur depois de descer, e um elemento com filtro
+          passa a ser o bloco de contenção dos filhos "fixed": o menu ficava com a altura da barra (64 px). */}
       <div
         ref={panel}
         className={cn(
-          "fixed inset-0 z-50 flex flex-col overflow-y-auto bg-primary-deep px-5 pb-8 transition-[opacity,visibility] duration-200 lg:hidden",
+          "fixed inset-0 z-50 flex h-[100dvh] flex-col overflow-y-auto bg-primary-deep px-5 pb-[max(2rem,env(safe-area-inset-bottom))] transition-opacity duration-300 motion-reduce:transition-none lg:hidden",
           open ? "visible opacity-100" : "invisible opacity-0",
         )}
         role="dialog"
@@ -208,7 +217,14 @@ export function LandingNav({ sections }: { sections: string[] }) {
         </div>
         <ul className="mt-6 flex flex-col">
           {nav.map((n, i) => (
-            <li key={n.href} className="border-b border-white/10">
+            <li
+              key={n.href}
+              className={cn(
+                "border-b border-white/10 transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none",
+                open ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0",
+              )}
+              style={{ transitionDelay: open ? `${60 + i * 40}ms` : "0ms" }}
+            >
               <a href={n.href} onClick={() => setOpen(false)} className="flex items-baseline gap-4 py-4 font-display text-2xl font-extrabold text-white">
                 <span className="text-small font-semibold tabular-nums text-text-on-dark">0{i + 2}</span>
                 {n.label}
@@ -223,7 +239,7 @@ export function LandingNav({ sections }: { sections: string[] }) {
 
         </div>
       </div>
-    </header>
+    </>
   );
 }
 
@@ -286,9 +302,15 @@ export function FaqItem({ q, a, index }: { q: string; a: string; index: number }
       <div
         id={id}
         role="region"
-        hidden={!open}
+        aria-hidden={!open}
+        className={cn(
+          "grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+        )}
       >
-        <p className="max-w-[620px] pb-6 pl-10 text-body leading-relaxed text-text-2">{a}</p>
+        <div className="overflow-hidden">
+          <p className="max-w-[620px] pb-6 pl-10 text-body leading-relaxed text-text-2">{a}</p>
+        </div>
       </div>
     </div>
   );

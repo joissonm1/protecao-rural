@@ -1,16 +1,25 @@
 import Image from "next/image";
 import nossaMark from "../../../public/landing/nossa-mark.png";
 
-/** Marca do site: símbolo da NOSSA + "NOSSA Seguros · Protecção Rural". */
+/** Verde do logótipo oficial da NOSSA (amostrado de public/assets/logo_nossa.webp). Só na marca, nunca em texto corrido. */
+const NOSSA_GREEN = "#99c93d";
+
+/**
+ * Marca do site: símbolo da NOSSA + "NOSSA SEGUROS · Protecção Rural".
+ * Cores como no logótipo oficial: "NOSSA" a verde e "SEGUROS" em maiúsculas espaçadas (a branco, por estar sobre azul escuro).
+ * O símbolo mantém a forma original (sem cantos arredondados acrescentados) e leva um contorno claro para se ver sobre o azul.
+ */
 export function NossaBrand({ size = "md" }: { size?: "md" | "lg" }) {
   return (
     <span className="flex items-center gap-3">
-      <Image src={nossaMark} alt="" width={40} height={40} className={size === "lg" ? "size-11 rounded-[9px]" : "size-9 rounded-[8px]"} />
-      <span className="shrink-0 leading-[1.1]">
-        <span className="block whitespace-nowrap font-display text-[15px] font-extrabold tracking-[.06em] text-white">
-          NOSSA <span className="font-semibold text-[#9bd33f]">Seguros</span>
+      <Image src={nossaMark} alt="" width={40} height={40} className={size === "lg" ? "size-11 ring-1 ring-white/25" : "size-9 ring-1 ring-white/25"} />
+      <span aria-hidden className="h-8 w-px bg-white/30" />
+      <span className="shrink-0 leading-none">
+        <span className="block whitespace-nowrap font-display text-[17px] font-extrabold tracking-[.02em]" style={{ color: NOSSA_GREEN }}>
+          NOSSA
         </span>
-        <span className="block text-caption font-semibold text-text-on-dark">Protecção Rural</span>
+        <span className="mt-0.5 block whitespace-nowrap text-[9.5px] font-semibold tracking-[.32em] text-white">SEGUROS</span>
+        <span className="mt-1 block whitespace-nowrap text-[11px] font-semibold text-text-on-dark">Protecção Rural</span>
       </span>
     </span>
   );
