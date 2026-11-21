@@ -16,7 +16,7 @@
 
 </div>
 
-> **Dados fictícios de demonstração.** A época simulada é 2018/19. As séries de chuva, NDVI e carteira são **ilustrativas** e não representam estatísticas da NOSSA, do INAMET nem do GGPEN.
+> **Dados fictícios de demonstração.** A época simulada é 2018-19. As séries de chuva, NDVI e carteira são **ilustrativas** e não representam estatísticas da NOSSA, do INAMET nem do GGPEN.
 
 ---
 
