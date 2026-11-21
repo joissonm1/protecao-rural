@@ -34,7 +34,7 @@ export default function Lavras() {
           </Card>
         ) : (
           farms.data.map((f) => {
-            const policy = policies.data?.find((p) => p.farm.id === f.id && p.status !== "TERMINADA");
+            const policy = policies.data?.find((p) => p.farm.id === f.id && p.status !== "ENCERRADA" && p.status !== "CANCELADA");
             return (
               <Card key={f.id} style={styles.card}>
                 <View style={styles.row}>

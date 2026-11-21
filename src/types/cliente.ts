@@ -5,7 +5,7 @@
  * Regras: dinheiro em Kz inteiros (RN-57); datas ISO em UTC; erros no formato ApiError { code, message, rule }.
  * Este ficheiro não pode importar nada de Next, React, MSW ou DOM (a app Expo também o lê).
  */
-import type { ApiError, IsoDate, Kz, Mm, Municipio, PolicyStatus, ClaimStatus, PaymentStatus, RuleCode } from "./api";
+import type { ApiError, IsoDate, Kz, Mm, Municipio, PolicyStatus, ClaimStatus, PaymentStatus, ProductDirection, RuleCode, SeverityLevel } from "./api";
 
 /**
  * Erro da API do cliente: ApiError com campos extra opcionais.
@@ -93,6 +93,8 @@ export interface ActiveProduct {
   id: string;
   version: string;
   crop: "MASSANGO";
+  /** Direcção do risco (backend `windows[].direction`). Os textos invertem-se com ela (SPEC §3.3). */
+  direction: ProductDirection;
   /** Opções de capital (cartões de rádio no C3). */
   capitalOptions: Kz[];
   triggerMm: Mm;
@@ -123,6 +125,8 @@ export interface PayoutRow {
   /** "310 mm ou mais", "185 mm ou menos" ou só "250 mm". */
   label: string;
   payout: Kz;
+  /** Nível com nome simples (RN-14): leve, moderada, severa, máxima. Vem da API (`severityTable`). */
+  severity?: SeverityLevel;
 }
 
 export interface Quote {
@@ -172,6 +176,9 @@ export interface ClientPolicy {
   id: string; // "NS-PAR-2018-000123"
   status: PolicyStatus;
   productVersion: string;
+  /** Cultura e direcção do produto congelado na apólice (RN-23): os textos dependem delas. */
+  crop: string;
+  direction: ProductDirection;
   capital: Kz;
   premium: { total: Kz; farmer: Kz; farmerPaid: boolean; sponsor: Kz; sponsorPaid: boolean };
   farm: Farm;
@@ -233,6 +240,13 @@ export interface ClientNotification {
 export interface ClientClaim {
   id: string;
   policyId: string;
+  /**
+   * Fase da liquidação (backend `settlementPhase`). `ADVANCE` = adiantamento garantido a meio da época (RN-95):
+   * só quando, mesmo com muita chuva até ao fim, já não se chega ao limite. Sem o campo, trata-se como final.
+   */
+  phase?: "ADVANCE" | "FINAL_SETTLEMENT";
+  /** Na liquidação final: adiantamentos já pagos (o `amount` é só o restante). */
+  alreadyPaidAdvance?: Kz;
   status: ClaimStatus;
   rainMm: Mm | null;
   amount: Kz | null;

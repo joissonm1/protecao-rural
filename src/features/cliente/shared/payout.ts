@@ -18,8 +18,9 @@ export function payoutRows(capital: Kz, p: Curve): PayoutRow[] {
 
 /** Escala do medidor e do "Experimente": de ~E/2 a ~1,45×T, arredondada a 10 mm. */
 export const rainScale = (triggerMm: Mm, exitMm: Mm) => ({
-  min: Math.floor((exitMm * 0.55) / 10) * 10,
-  max: Math.ceil((triggerMm * 1.45) / 10) * 10,
+  // Funciona nas duas direcções: seca (E < T) e excesso (E > T).
+  min: Math.floor((Math.min(triggerMm, exitMm) * 0.55) / 10) * 10,
+  max: Math.ceil((Math.max(triggerMm, exitMm) * 1.45) / 10) * 10,
 });
 
 /** Linha da tabela mais próxima de uma chuva (para destacar o cenário actual). */

@@ -73,7 +73,7 @@ export function ClaimsTable({
             <TD className={td}>
               <RuleTag rule={c.rule} />
             </TD>
-            <TD className={cn("text-right whitespace-nowrap", td)}>{c.amount != null ? formatKz(c.amount) : "—"}</TD>
+            <TD className={cn("text-right whitespace-nowrap", td)}>{c.amount != null ? formatKz(c.amount) : "n/d"}</TD>
             <TD className={cn("whitespace-nowrap", td)}>
               <StatusBadge kind="claim" status={c.status} />
             </TD>

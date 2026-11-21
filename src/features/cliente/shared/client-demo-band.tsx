@@ -41,7 +41,7 @@ export function ClientDemoBand() {
             disabled={setClock.isPending}
             onClick={() => setClock.mutate({ phase })}
             className={cn(
-              "min-h-10 rounded-chip border border-warning-fg/40 px-3 text-small font-semibold",
+              "min-h-10 rounded-control border border-warning-fg/40 px-3 text-small font-semibold",
               current === phase ? "bg-warning-fg text-white" : "bg-surface/70 text-warning-fg hover:bg-surface",
             )}
           >

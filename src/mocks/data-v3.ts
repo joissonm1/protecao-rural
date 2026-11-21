@@ -182,15 +182,15 @@ export const secondOpinionFlags: Record<string, SecondOpinionFlag> = {
 
 export const hierarchy: SourceHierarchy = {
   decision: {
-    decided: false,
-    sourceName: "A decidir: estação INAMET onde houver cobertura e qualidade, senão CHIRPS corrigido",
-    note: "A organização trata o INAMET como fonte nacional prioritária e o CHIRPS como teste histórico. A decisão por lavra está por tomar (tarefa DA-17).",
+    decided: true,
+    sourceName: "Fonte combinada nacional: estação INAMET a ≤ 15 km com ≥ 90% de dias válidos, senão CHIRPS v3 corrigido",
+    note: "Decidido no backend (RN-35, doc 04 §2). Substituição: CHIRPS v3 final → preliminar → ERA5-Land corrigido; se cair na confirmação, vai para o Operador.",
   },
   tiers: [
     { tier: "ANCORA", sourceId: "inamet-ondjiva", name: "Estações INAMET", what: "Chuva diária validada, 1990–2025", status: "A_PEDIR_ACESSO", note: "Dados só para este desafio: repositório privado." },
-    { tier: "COMBINADA", sourceId: "chirps-v3", name: "CHIRPS v3 corrigido com as estações", what: "Fonte combinada, ~5 km, desde 1981", status: "EM_DIA", note: "O INAMET mostrou a v2, que termina após Dezembro de 2026: usar a v3." },
-    { tier: "CONFIRMACAO", sourceId: "era5-land", name: "ERA5-Land", what: "Confirmação independente, ~9 km (Copernicus Climate Data Store)", status: "ATRASADO", note: "Atraso dentro do previsto (RN-34)." },
-    { tier: "EVIDENCIA", sourceId: "ggpen-tech-agro", name: "GGPEN · vegetação e áreas agrícolas", what: "NDVI, uso do solo, tipo de cultura e área", status: "A_PEDIR_ACESSO", note: "Evidência, nunca gatilho (RN-35). Acesso por pedir ao GGPEN." },
+    { tier: "COMBINADA", sourceId: "chirps-v3", name: "CHIRPS v3 corrigido com as estações", what: "Fonte combinada, ~5 km, desde 1981", status: "EM_DIA", note: "CHIRPS v3 (a v2 termina após Dezembro de 2026)." },
+    { tier: "CONFIRMACAO", sourceId: "era5-land", name: "ERA5-Land", what: "Confirmação independente, ~9 km (Copernicus Climate Data Store), corrigida por mapeamento de quantis", status: "ATRASADO", note: "Atraso dentro do previsto (RN-34)." },
+    { tier: "EVIDENCIA", sourceId: "ggpen-tech-agro", name: "GGPEN Tech-Agro · vegetação e áreas agrícolas", what: "NDVI (≥ 0,66 muito saudável · < 0,33 alguma deficiência), uso do solo, cultura e área", status: "A_PEDIR_ACESSO", note: "Evidência, nunca gatilho (RN-35). Acesso por pedir ao GGPEN." },
   ],
   independenceNote:
     "CHIRPS, ARC2 e TAMSAT usam estimativas por infravermelho e podem errar de forma correlacionada: só contam como confirmação independente depois de confirmado na documentação (RN-35).",

@@ -17,7 +17,7 @@ import { SEASON } from "@/mocks/constants";
 import type { Municipio, PolicyStatus } from "@/types";
 import { PolicyDetail } from "./policy-detail";
 
-const STATUSES = ["ACTIVA", "PENDENTE_PAGAMENTO", "EM_ANALISE", "TERMINADA"] as const satisfies readonly PolicyStatus[];
+const STATUSES = ["ACTIVA", "PENDENTE_PAGAMENTO", "EM_ANALISE", "ENCERRADA", "CANCELADA"] as const satisfies readonly PolicyStatus[];
 const MUNICIPIOS = ["Ombadja", "Cuanhama"] as const satisfies readonly Municipio[];
 
 /** G4 Carteira: filtros, lista de apólices e painel de detalhe. Filtros, página e selecção ficam no URL. */

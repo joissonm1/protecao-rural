@@ -148,7 +148,7 @@ export function AuditScreen() {
                   <TD>{a.actor}</TD>
                   <TD className="font-mono font-semibold">{a.operation}</TD>
                   <TD className="font-mono">{a.entityId}</TD>
-                  <TD>{a.rule ? <RuleTag rule={a.rule} /> : "—"}</TD>
+                  <TD>{a.rule ? <RuleTag rule={a.rule} /> : "n/d"}</TD>
                   <TD>
                     <HashText value={a.hash} />
                   </TD>

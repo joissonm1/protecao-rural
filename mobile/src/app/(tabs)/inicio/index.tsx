@@ -16,7 +16,7 @@ export default function Inicio() {
   const session = useSession();
   const policies = usePolicies();
   const insets = useSafeAreaInsets();
-  const open = policies.data?.filter((x) => x.status !== "TERMINADA") ?? [];
+  const open = policies.data?.filter((x) => x.status !== "ENCERRADA" && x.status !== "CANCELADA") ?? [];
   const active = open.find((p) => p.status === "ACTIVA");
   const pending = open.find((p) => p.status === "PENDENTE_PAGAMENTO");
   const first = session?.farmer.name.split(" ")[0];
@@ -95,7 +95,7 @@ export default function Inicio() {
               style={({ pressed }) => [styles.hero, styles.heroOn, pressed && styles.pressed]}
             >
               <ShieldPlus size={32} color={colors.accent} strokeWidth={1.75} />
-              <Text style={styles.heroTitle}>Proteja a sua lavra contra a seca</Text>
+              <Text style={styles.heroTitle}>Proteja a colheita da sua lavra</Text>
               <Text style={styles.heroText}>Veja quanto custa e quanto pode receber. Leva dois minutos.</Text>
               <View style={styles.heroCta}>
                 <Text style={styles.heroCtaText}>Começar</Text>
@@ -136,8 +136,8 @@ function Tile({ icon: Icon, label, tint, color, onPress }: { icon: LucideIcon; l
   return (
     <Pressable
       onPress={onPress}
-      onPressIn={() => Animated.spring(s, { toValue: 0.95, useNativeDriver: true }).start()}
-      onPressOut={() => Animated.spring(s, { toValue: 1, friction: 4, useNativeDriver: true }).start()}
+      onPressIn={() => Animated.spring(s, { toValue: 0.97, bounciness: 0, useNativeDriver: true }).start()}
+      onPressOut={() => Animated.spring(s, { toValue: 1, bounciness: 0, useNativeDriver: true }).start()}
       accessibilityRole="button"
       accessibilityLabel={label}
       style={styles.tileWrap}

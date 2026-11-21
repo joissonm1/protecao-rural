@@ -17,6 +17,17 @@ import { VersionsCard } from "./versions-card";
 
 type Notice = { tone: "ok" | "err"; text: React.ReactNode } | undefined;
 
+/** Zonas climáticas do INAMET (slide 5 do workshop de 14/11). */
+const ZONE = {
+  R1: "Noroeste",
+  R2: "Nordeste",
+  R3: "Centro-Oeste",
+  R4: "Centro-Leste",
+  R5: "Sudoeste",
+  R6: "Centro-Sul",
+  R7: "Sudeste",
+} as const;
+
 const errorText = (e: unknown) =>
   e instanceof ApiRequestError ? `${e.body.message}${e.body.rule ? ` (${e.body.rule})` : ""}` : "Não foi possível concluir. Tente de novo.";
 
@@ -55,7 +66,8 @@ export function ProductEditor({
   const t = parseNumber(values.triggerMm);
   const e = parseNumber(values.exitMm);
   const steps = parseNumber(values.curveSteps);
-  const curveOk = t > 0 && e >= 0 && e < t && (values.curve === "LINEAR" || !errors.curveSteps);
+  const excess = values.direction === "EXCESSO";
+  const curveOk = t > 0 && e >= 0 && (excess ? e > t : e < t) && (values.curve === "LINEAR" || !errors.curveSteps);
 
   const onSave = async () => {
     if (!params) return;
@@ -119,6 +131,72 @@ export function ProductEditor({
         >
           <fieldset disabled={!isDraft} className="contents">
             <Card className="flex flex-col gap-4 p-[22px]">
+              <h2 className="text-section font-bold">Esquema do produto · 8 parâmetros do INAMET</h2>
+              <p className="text-small text-text-2">
+                Uma apólice cobre uma cultura, uma região e uma campanha (RN-09). Mudar estes campos cria outro produto por configuração,
+                sem código novo (RN-86, RN-87).
+              </p>
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
+                <Field id="regionName" label="1. Região" error={err("regionName")}>
+                  <Input {...field("regionName")} />
+                </Field>
+                <Field id="climateZoneCode" label="Zona climática INAMET" help="de Sousa Afonso et al., 2025">
+                  <Select {...field("climateZoneCode")}>
+                    {(["R1", "R2", "R3", "R4", "R5", "R6", "R7"] as const).map((z) => (
+                      <option key={z} value={z}>
+                        {z} · {ZONE[z]}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field id="crop" label="2. Cultura" error={err("crop")}>
+                  <Input {...field("crop")} />
+                </Field>
+                <Field id="agriculturalCalendar" label="3. Calendário agrícola" error={err("agriculturalCalendar")}>
+                  <Input placeholder="Out–Mai" {...field("agriculturalCalendar")} />
+                </Field>
+                <Field id="cycleDurationDays" label="4. Duração do ciclo" error={err("cycleDurationDays")}>
+                  <UnitInput unit="dias" inputMode="numeric" {...field("cycleDurationDays")} />
+                </Field>
+                <Field id="phenologicalPhases" label="5. Fases fenológicas" help="Separadas por vírgulas" error={err("phenologicalPhases")}>
+                  <Input {...field("phenologicalPhases")} />
+                </Field>
+                <Field id="climateRisk" label="6. Risco climático" error={err("climateRisk")}>
+                  <Input {...field("climateRisk")} />
+                </Field>
+                <Field id="relevantIndex" label="7. Índice relevante" error={err("relevantIndex")}>
+                  <Input {...field("relevantIndex")} />
+                </Field>
+                <Field id="mostSensitivePhase" label="8. Fase mais sensível" error={err("mostSensitivePhase")}>
+                  <Input {...field("mostSensitivePhase")} />
+                </Field>
+                <Field id="direction" label="Direcção do risco" help="A cultura define o risco (D-005)">
+                  <Select {...field("direction")}>
+                    <option value="SECA">Seca ↓ · paga abaixo de T</option>
+                    <option value="EXCESSO">Excesso ↑ · paga acima de T</option>
+                  </Select>
+                </Field>
+                <Field id="settlementModel" label="Modelo de liquidação" help="No piloto só o paramétrico automático">
+                  <Select {...field("settlementModel")}>
+                    <option value="PARAMETRIC_AUTOMATIC">Paramétrico automático</option>
+                    <option value="HYBRID_REMOTE_SENSING" disabled>
+                      Híbrido com satélite (plano de evolução)
+                    </option>
+                    <option value="TRADITIONAL_INDEMNITY" disabled>
+                      Indemnização tradicional (plano de evolução)
+                    </option>
+                  </Select>
+                </Field>
+                <Field id="earlyPayout" label="Adiantamento garantido" help="Paga a parte já certa a meio da época (RN-95)">
+                  <Select {...field("earlyPayout")}>
+                    <option value="SIM">Ligado</option>
+                    <option value="NAO">Desligado</option>
+                  </Select>
+                </Field>
+              </div>
+            </Card>
+
+            <Card className="flex flex-col gap-4 p-[22px]">
               <h2 className="text-section font-bold">Cobertura e indicador</h2>
               <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
                 <Field id="windowStart" label="Início da janela" error={err("windowStart")}>
@@ -127,7 +205,7 @@ export function ProductEditor({
                 <Field id="windowEnd" label="Fim da janela" error={err("windowEnd")}>
                   <Input inputMode="numeric" placeholder="DD/MM" className="tabular" {...field("windowEnd")} />
                 </Field>
-                <Field id="primarySource" label="Fonte principal" error={err("primarySource")}>
+                <Field id="primarySource" label="Fonte que decide" help="Fonte combinada nacional (RN-35)" error={err("primarySource")}>
                   <Input {...field("primarySource")} />
                 </Field>
                 <Field id="confirmationSource" label="Fonte de confirmação" error={err("confirmationSource")}>
@@ -139,10 +217,10 @@ export function ProductEditor({
             <Card className="flex flex-col gap-4 p-[22px]">
               <h2 className="text-section font-bold">Limiares e indemnização</h2>
               <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
-                <Field id="triggerMm" label="Limiar de activação (T)" help="Abaixo disto começa a pagar" error={err("triggerMm")}>
+                <Field id="triggerMm" label="Limiar de activação (T)" help={excess ? "Acima disto começa a pagar" : "Abaixo disto começa a pagar"} error={err("triggerMm")}>
                   <UnitInput unit="mm" inputMode="decimal" {...field("triggerMm")} />
                 </Field>
-                <Field id="exitMm" label="Limiar de saída (E)" help="Abaixo disto paga 100%" error={err("exitMm")}>
+                <Field id="exitMm" label="Limiar de saída (E)" help={excess ? "Acima disto paga 100%" : "Abaixo disto paga 100%"} error={err("exitMm")}>
                   <UnitInput unit="mm" inputMode="decimal" {...field("exitMm")} />
                 </Field>
                 <Field id="curve" label="Curva">

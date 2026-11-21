@@ -30,6 +30,18 @@ function dayStart(year: number, md: string): number {
 const dayEnd = (year: number, md: string) => dayStart(year, md) + 86_400_000 - 1000;
 const iso = (ms: number) => new Date(ms).toISOString().replace(".000Z", "Z");
 
+/** Direcção do risco do produto do mock do cliente (só o produto A, seca). A API devolve-a do produto. */
+export const MOCK_DIRECTION = "SECA" as const;
+
+const MONTHS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+/** "12-01" e "03-31" → "Dez-Mar" (USSD e SMS, sem acentos). */
+export const windowMonthsLabel = () => {
+  const p = publishedParams();
+  return `${MONTHS[Number(p.windowStart.slice(0, 2)) - 1]}-${MONTHS[Number(p.windowEnd.slice(0, 2)) - 1]}`;
+};
+/** "03-31" → "31/3"; "12-01" → "1/12". */
+export const mdShort = (md: string) => `${Number(md.slice(3, 5))}/${Number(md.slice(0, 2))}`;
+
 /** Parâmetros da versão publicada (v0.2) do produto. */
 export const publishedParams = () => (product.versions.find((v) => v.status === "PUBLICADA") ?? product.versions[0]).params;
 

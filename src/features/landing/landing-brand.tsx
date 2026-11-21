@@ -34,17 +34,20 @@ export function InstitutionShield({ short, name }: { short: string; name: string
   );
 }
 
-/** Botões das lojas (decisão 112): desenho próprio, sem as imagens oficiais. Ainda sem página nas lojas. */
+/**
+ * Indicação das lojas (decisões 112 e 117): desenho próprio, sem as imagens oficiais. A app ainda não está publicada,
+ * por isso não é uma ligação nem diz "Disponível": é um aviso "Em breve", sem acção.
+ */
 export function StoreBadge({ store, tone = "dark" }: { store: "google" | "apple"; tone?: "dark" | "light" }) {
   const google = store === "google";
   return (
-    <a
-      href="#app"
-      aria-label={google ? "Descarregar no Google Play (em breve)" : "Descarregar na App Store (em breve)"}
+    <span
+      role="img"
+      aria-label={google ? "Google Play: em breve, ainda não publicada" : "App Store: em breve, ainda não publicada"}
       className={
         tone === "light"
-          ? "group inline-flex min-h-[60px] items-center gap-3 rounded-[14px] bg-white px-5 text-primary-ink shadow-[0_18px_40px_-16px_rgba(0,0,0,.6)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_50px_-18px_rgba(0,0,0,.7)]"
-          : "group inline-flex min-h-[60px] items-center gap-3 rounded-[14px] bg-primary-ink px-5 text-white shadow-[0_14px_30px_-14px_rgba(0,17,43,.8)] ring-1 ring-white/10 transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary"
+          ? "inline-flex min-h-[60px] items-center gap-3 rounded-control bg-white px-5 text-primary-ink"
+          : "inline-flex min-h-[60px] items-center gap-3 rounded-control bg-primary-ink px-5 text-white ring-1 ring-white/10"
       }
     >
       {google ? (
@@ -60,10 +63,9 @@ export function StoreBadge({ store, tone = "dark" }: { store: "google" | "apple"
         </svg>
       )}
       <span className="text-left leading-tight">
-        <span className={tone === "light" ? "block text-[11px] font-medium uppercase tracking-[.08em] text-text-2" : "block text-[11px] font-medium uppercase tracking-[.08em] text-text-on-dark"}>{google ? "Disponível no" : "Descarregar na"}</span>
+        <span className={tone === "light" ? "block text-[11px] font-medium uppercase tracking-[.08em] text-text-2" : "block text-[11px] font-medium uppercase tracking-[.08em] text-text-on-dark"}>{google ? "Em breve no" : "Em breve na"}</span>
         <span className="block font-display text-[17px] font-bold">{google ? "Google Play" : "App Store"}</span>
       </span>
-      <span className={tone === "light" ? "ml-1 rounded-chip bg-primary-tint px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[.06em] text-primary" : "ml-1 rounded-chip bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[.06em] text-text-on-dark"}>Em breve</span>
-    </a>
+    </span>
   );
 }

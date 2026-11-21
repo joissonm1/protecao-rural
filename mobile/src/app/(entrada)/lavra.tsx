@@ -188,7 +188,7 @@ export default function Lavra() {
             <View style={styles.flex}>
               <Text style={styles.fl}>Município</Text>
               <View style={styles.readonly} accessible accessibilityLabel={`Município: ${municipio ?? "fora da zona coberta"}`}>
-                <Text style={[styles.readonlyText, !municipio && { color: colors.text2 }]}>{municipio ?? "—"}</Text>
+                <Text style={[styles.readonlyText, !municipio && { color: colors.text2 }]}>{municipio ?? "n/d"}</Text>
               </View>
             </View>
           </View>

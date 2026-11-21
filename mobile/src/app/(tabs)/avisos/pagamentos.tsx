@@ -49,7 +49,7 @@ export default function Pagamentos() {
 }
 
 function PolicyPayments({ policy: p }: { policy: ClientPolicy }) {
-  const claims = useClaims(p.status === "ACTIVA" || p.status === "TERMINADA" ? p.id : undefined);
+  const claims = useClaims(p.status === "ACTIVA" || p.status === "ENCERRADA" ? p.id : undefined);
   const claim = claims.data?.[0];
   return (
     <>

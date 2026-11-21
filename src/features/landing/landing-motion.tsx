@@ -35,10 +35,9 @@ function useInView<T extends Element>(margin = "0px 0px -12% 0px") {
   return [ref, inView] as const;
 }
 
-/** Aparece com subida, fade e desfoque ao entrar no ecrã. `delay` em ms para escalonar. */
+/** Aparece com um fade curto ao entrar no ecrã (decisão 117: movimento contido). `delay` fica por compatibilidade e é ignorado. */
 export function Reveal({
   as: Tag = "div",
-  delay = 0,
   className,
   children,
 }: {
@@ -49,42 +48,9 @@ export function Reveal({
 }) {
   const [ref, inView] = useInView<HTMLElement>();
   return (
-    <Tag ref={ref} data-in={inView} className={cn("reveal", className)} style={{ "--d": `${delay}ms` } as React.CSSProperties}>
+    <Tag ref={ref} data-in={inView} className={cn("reveal", className)}>
       {children}
     </Tag>
-  );
-}
-
-/** Linha que se desenha da esquerda para a direita. */
-export function DrawLine({ className }: { className?: string }) {
-  const [ref, inView] = useInView<HTMLSpanElement>();
-  return <span ref={ref} data-in={inView} aria-hidden className={cn("reveal-line block", className)} />;
-}
-
-/** Número que conta até ao valor quando aparece. */
-export function CountUp({ value, className }: { value: number; className?: string }) {
-  const [ref, inView] = useInView<HTMLSpanElement>();
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    if (!inView) return;
-    if (reduced()) {
-      setN(value);
-      return;
-    }
-    let raf = 0;
-    const t0 = performance.now();
-    const tick = (t: number) => {
-      const k = Math.min((t - t0) / 1400, 1);
-      setN(Math.round(value * (1 - Math.pow(1 - k, 4))));
-      if (k < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [inView, value]);
-  return (
-    <span ref={ref} className={className} aria-label={String(value)}>
-      <span aria-hidden>{inView ? n : 0}</span>
-    </span>
   );
 }
 
@@ -115,6 +81,10 @@ const Brand = () => <NossaBrand />;
 export function LandingNav({ sections }: { sections: string[] }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const openBtn = useRef<HTMLButtonElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(false);
   const active = useActiveSection(sections);
 
   // Âncoras internas com scroll suave sem criar entradas no histórico (o "voltar" do browser sai da landing
@@ -141,13 +111,32 @@ export function LandingNav({ sections }: { sections: string[] }) {
     return () => window.removeEventListener("scroll", on);
   }, []);
 
+  // Menu móvel acessível ao teclado: foco no "Fechar" ao abrir, Tab preso dentro do menu, Esc fecha e o foco volta ao botão.
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", esc);
+    if (open) closeBtn.current?.focus();
+    else if (wasOpen.current) openBtn.current?.focus();
+    wasOpen.current = open;
+    const onKey = (e: KeyboardEvent) => {
+      if (!open) return;
+      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Tab" && panel.current) {
+        const f = panel.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
+        const first = f[0];
+        const last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
-      window.removeEventListener("keydown", esc);
+      window.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
@@ -172,7 +161,7 @@ export function LandingNav({ sections }: { sections: string[] }) {
                     href={n.href}
                     aria-current={on ? "true" : undefined}
                     className={cn(
-                      "relative whitespace-nowrap rounded-chip px-3 py-2 transition-colors duration-300",
+                      "relative whitespace-nowrap rounded-control px-3 py-2 transition-colors duration-200",
                       on ? "bg-white/10 text-white" : "text-text-on-dark hover:text-white",
                     )}
                   >
@@ -184,11 +173,12 @@ export function LandingNav({ sections }: { sections: string[] }) {
           </ul>
         </nav>
         <div className="hidden items-center gap-2 lg:flex">
-          <Link href="/entrar" className="whitespace-nowrap rounded-control px-3 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-white/10">
-            Portal NOSSA
+          <Link href="/entrar" className="whitespace-nowrap rounded-control px-3 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-white/10 hover:text-white">
+            Portal da equipa
           </Link>
         </div>
         <button
+          ref={openBtn}
           type="button"
           onClick={() => setOpen(true)}
           className="flex size-11 items-center justify-center rounded-control text-white ring-1 ring-white/20 lg:hidden"
@@ -201,8 +191,9 @@ export function LandingNav({ sections }: { sections: string[] }) {
 
       {/* Menu móvel */}
       <div
+        ref={panel}
         className={cn(
-          "fixed inset-0 z-50 flex flex-col bg-primary-deep px-5 pb-8 transition-[opacity,visibility] duration-500 lg:hidden",
+          "fixed inset-0 z-50 flex flex-col overflow-y-auto bg-primary-deep px-5 pb-8 transition-[opacity,visibility] duration-200 lg:hidden",
           open ? "visible opacity-100" : "invisible opacity-0",
         )}
         role="dialog"
@@ -211,17 +202,13 @@ export function LandingNav({ sections }: { sections: string[] }) {
       >
         <div className="flex h-[84px] items-center justify-between">
           <Brand />
-          <button type="button" onClick={() => setOpen(false)} className="flex size-11 items-center justify-center rounded-control text-white ring-1 ring-white/20" aria-label="Fechar o menu">
+          <button ref={closeBtn} type="button" onClick={() => setOpen(false)} className="flex size-11 items-center justify-center rounded-control text-white ring-1 ring-white/20" aria-label="Fechar o menu">
             <X className="size-5" aria-hidden />
           </button>
         </div>
         <ul className="mt-6 flex flex-col">
           {nav.map((n, i) => (
-            <li
-              key={n.href}
-              className={cn("border-b border-white/10 transition-all duration-500", open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0")}
-              style={{ transitionDelay: open ? `${80 + i * 50}ms` : "0ms" }}
-            >
+            <li key={n.href} className="border-b border-white/10">
               <a href={n.href} onClick={() => setOpen(false)} className="flex items-baseline gap-4 py-4 font-display text-2xl font-extrabold text-white">
                 <span className="text-small font-semibold tabular-nums text-text-on-dark">0{i + 2}</span>
                 {n.label}
@@ -231,7 +218,7 @@ export function LandingNav({ sections }: { sections: string[] }) {
         </ul>
         <div className="mt-auto grid gap-3">
           <Link href="/entrar" onClick={() => setOpen(false)} className="rounded-control px-4 py-3.5 text-center font-semibold text-white ring-1 ring-white/25">
-            Portal NOSSA
+            Portal da equipa
           </Link>
 
         </div>
@@ -254,13 +241,13 @@ export function SectionRail({ items }: { items: { id: string; n: string; label: 
               <a href={`#${i.id}`} className="group flex items-center gap-3" aria-label={`${i.n} ${i.label}`}>
                 <span
                   className={cn(
-                    "text-caption font-semibold tabular-nums transition-all duration-300",
+                    "text-caption font-semibold tabular-nums transition-opacity duration-200",
                     on ? "text-primary opacity-100" : "text-text-3 opacity-0 group-hover:opacity-100",
                   )}
                 >
                   {i.n} · {i.label}
                 </span>
-                <span className={cn("h-px transition-all duration-500", on ? "w-10 bg-primary" : "w-5 bg-text-3/50 group-hover:w-8")} />
+                <span className={cn("h-px transition-[width] duration-200", on ? "w-10 bg-primary" : "w-5 bg-text-3/50 group-hover:w-8")} />
               </a>
             </li>
           );
@@ -288,7 +275,7 @@ export function FaqItem({ q, a, index }: { q: string; a: string; index: number }
           <span className="flex-1 font-display text-[18px] font-bold text-primary transition-colors group-hover:text-primary-hover">{q}</span>
           <span
             className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-chip border transition-all duration-500",
+              "flex size-9 shrink-0 items-center justify-center rounded-control border transition-transform duration-200",
               open ? "rotate-45 border-primary bg-primary text-white" : "border-border text-primary group-hover:border-primary",
             )}
           >
@@ -299,11 +286,9 @@ export function FaqItem({ q, a, index }: { q: string; a: string; index: number }
       <div
         id={id}
         role="region"
-        className={cn("grid transition-[grid-template-rows,opacity] duration-500 ease-out", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}
+        hidden={!open}
       >
-        <div className="overflow-hidden">
-          <p className="max-w-[620px] pb-6 pl-10 text-body leading-relaxed text-text-2">{a}</p>
-        </div>
+        <p className="max-w-[620px] pb-6 pl-10 text-body leading-relaxed text-text-2">{a}</p>
       </div>
     </div>
   );
@@ -316,7 +301,7 @@ export function BackToTop() {
       className="group inline-flex items-center gap-3 text-small font-semibold text-white"
     >
       Voltar ao topo
-      <span className="flex size-10 items-center justify-center rounded-chip ring-1 ring-white/25 transition-all duration-300 group-hover:-translate-y-1 group-hover:bg-white group-hover:text-primary-deep">
+      <span className="flex size-10 items-center justify-center rounded-control ring-1 ring-white/25 transition-colors duration-200 group-hover:bg-white group-hover:text-primary-deep">
         <ArrowUp className="size-4" aria-hidden />
       </span>
     </a>

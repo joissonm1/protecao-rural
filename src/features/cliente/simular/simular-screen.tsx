@@ -7,6 +7,7 @@ import type { Kz } from "@/types";
 import { useActiveProduct, useCreateQuote, useFarms } from "@/lib/api";
 import { formatDate, formatInt, formatNumber } from "@/lib/format";
 import { payoutKz } from "@/components/domain/payout";
+import { explain, moreLess, previewMax, previewNoPay } from "@/lib/copy/direction";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -174,11 +175,7 @@ export function SimularScreen() {
           >
             <KzAmount value={payout} size="md" />
             <span className="text-sm">
-              {payout === 0
-                ? "Choveu acima do limite: não há pagamento."
-                : full
-                  ? "Chuva muito baixa: recebe o capital todo."
-                  : "Quanto menos chover, mais recebe."}
+              {payout === 0 ? previewNoPay(p.direction) : full ? previewMax(p.direction) : moreLess(p.direction)}
             </span>
           </div>
           {quote ? <PayoutTable rows={quote.table} highlight={rowFor(quote.table, rain)} caption="Tabela de indemnização" /> : null}
@@ -198,7 +195,7 @@ export function SimularScreen() {
           <HistoryGrid history={p.history} examples={examples} />
           <p className="text-small text-text-2">
             {examples.length ? `Exemplos: ${examples.map((e) => `${e.season} (${mmValue(Math.round(e.rainMm))} mm)`).join(" e ")}. ` : ""}
-            Dados de satélite {p.primarySource.split(" ")[0]} desde {p.history.seasons[0]?.season.slice(0, 4)}.
+            Chuva medida desde {p.history.seasons[0]?.season.slice(0, 4)} ({p.primarySource}).
           </p>
         </section>
       ) : null}
@@ -207,9 +204,8 @@ export function SimularScreen() {
         <section aria-label="Como funciona" className="flex flex-col gap-2 rounded-card border border-border bg-surface p-[18px]">
           <div className="label-caps">Como funciona</div>
           <p className="text-[15px] leading-normal">
-            Este seguro protege o seu massango contra a falta de chuva. Medimos a chuva na sua zona com satélite e confirmamos com outra
-            fonte. Se de {monthName(p.windowStart)} a {monthName(p.windowEnd)} chover menos de {p.triggerMm} mm, recebe dinheiro. Quanto
-            menos chover, mais recebe. Não precisa de chamar ninguém: o pagamento chega ao seu telemóvel.
+            {explain(p.direction, p.crop, monthName(p.windowStart), monthName(p.windowEnd), p.triggerMm)} Não precisa de chamar ninguém: o
+            pagamento chega ao seu telemóvel.
           </p>
         </section>
       ) : null}

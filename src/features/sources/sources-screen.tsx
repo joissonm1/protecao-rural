@@ -54,7 +54,7 @@ export function SourcesScreen() {
 
       <Card className="flex flex-col gap-3.5 p-[22px]" aria-label="Comparação de fontes">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-section font-bold">Principal vs confirmação · por época</h2>
+          <h2 className="text-section font-bold">Fonte que decide vs confirmação · por época</h2>
           <Badge tone="warn">
             <TriangleAlert aria-hidden /> Valores ilustrativos
           </Badge>

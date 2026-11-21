@@ -30,13 +30,14 @@ export function PayoutCurve({
   steps?: number;
   className?: string;
 }) {
-  const maxMm = Math.ceil((triggerMm * 1.25) / 50) * 50;
+  const excess = exitMm > triggerMm;
+  const maxMm = Math.ceil((Math.max(triggerMm, exitMm) * 1.25) / 50) * 50;
   const x = (mm: Mm) => X0 + ((X1 - X0) * mm) / maxMm;
   const y = (pct: number) => Y_BASE - (Y_BASE - Y_TOP) * pct;
   const points = curvePoints(triggerMm, exitMm, curve, maxMm, steps)
     .map((p) => `${x(p.mm)},${y(p.pct)}`)
     .join(" ");
-  const label = `Curva: 0% acima de ${nf.format(triggerMm)} mm, ${
+  const label = `Curva: 0% ${excess ? "abaixo" : "acima"} de ${nf.format(triggerMm)} mm, ${
     curve === "ESCALOES" ? `sobe em ${steps} escalões (ilustrativa)` : "sobe linearmente"
   } até 100% em ${nf.format(exitMm)} mm`;
 

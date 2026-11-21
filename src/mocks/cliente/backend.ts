@@ -37,6 +37,7 @@ import type {
   OtpRequestResponse,
   OtpVerifyRequest,
   PayoutRow,
+  SeverityLevel,
   PremiumPayment,
   PremiumPaymentRequest,
   Quote,
@@ -51,7 +52,8 @@ import { payoutKz } from "../../components/domain/payout";
 import { formatKz } from "../../lib/format";
 import { PRODUCT_VERSION, SEASON, SEASON_START_YEAR, claimId, paymentId, policyId } from "../constants";
 import { product } from "../data";
-import { createClock, phaseFor, publishedParams, seasonDates } from "./clock";
+import { MOCK_DIRECTION, createClock, mdShort, phaseFor, publishedParams, seasonDates, windowMonthsLabel } from "./clock";
+import { noPay, paySide } from "../../lib/copy/direction";
 import { seasonNotices, smsTexts, texts, toNotification, type DerivedNotice } from "./notices";
 import { COVERAGE_REGIONS, municipioAt, pixelAt } from "./regions";
 import { rainIndexAt, seasonTotalMm } from "./rain";
@@ -218,11 +220,15 @@ export function createClientBackend(opts: ClientBackendOptions = {}) {
     const E = p.exitMm;
     const mids = [1, 2, 3].map((k) => Math.round((T - (k * (T - E)) / 4) / 10) * 10);
     const pay = (mm: number) => payoutKz(capital, mm, T, E, p.curve, p.curveSteps);
-    return [
-      { rainMm: T, label: `${T} mm ou mais`, payout: pay(T) },
-      ...mids.map((mm) => ({ rainMm: mm, label: `${mm} mm`, payout: pay(mm) })),
-      { rainMm: E, label: `${E} mm ou menos`, payout: pay(E) },
-    ];
+    // Nível (RN-14) com os cortes do motor do backend: até 25% leve, até 50% moderada, < 100% severa.
+    const level = (kz: Kz): SeverityLevel => {
+      const pct = capital > 0 ? kz / capital : 0;
+      if (pct <= 0) return "SEM_EVENTO";
+      if (pct >= 1) return "MAXIMA";
+      return pct <= 0.25 ? "LEVE" : pct <= 0.5 ? "MODERADA" : "SEVERA";
+    };
+    const row = (mm: number, label: string): PayoutRow => ({ rainMm: mm, label, payout: pay(mm), severity: level(pay(mm)) });
+    return [row(T, `${T} mm ou mais`), ...mids.map((mm) => row(mm, `${mm} mm`)), row(E, `${E} mm ou menos`)];
   }
 
   function capitalOptions(): Kz[] {
@@ -278,6 +284,9 @@ export function createClientBackend(opts: ClientBackendOptions = {}) {
       id: p.id,
       status: p.status,
       productVersion: p.productVersion,
+      // O mock do cliente só tem o produto A (seca · massango); a API devolve-os do produto congelado na apólice.
+      crop: "massango",
+      direction: "SECA",
       capital: p.capital,
       premium: { ...p.premium, farmerPaid: p.farmerPaid, sponsorPaid: false },
       farm: farmOut,
@@ -460,6 +469,7 @@ export function createClientBackend(opts: ClientBackendOptions = {}) {
       id: product.id,
       version: ver.version,
       crop: "MASSANGO",
+      direction: "SECA", // produto A no mock do cliente
       capitalOptions: capitalOptions(),
       triggerMm: p.triggerMm,
       exitMm: p.exitMm,
@@ -524,10 +534,10 @@ export function createClientBackend(opts: ClientBackendOptions = {}) {
     return ok({
       version: TERMS_VERSION,
       sections: [
-        { id: "o-que-paga", title: "O que paga", body: `Dinheiro quando a chuva na sua zona fica abaixo de ${p.triggerMm} mm entre 1/12 e 31/3. Até ${formatKz(p.capitalMax)}.` },
-        { id: "como-medimos", title: "Como medimos", body: `Satélite ${p.primarySource.split(" ")[0]} no ponto da sua lavra, confirmado com outra fonte de dados.` },
-        { id: "quando-recebe", title: "Quando recebe", body: "Depois de 31 de Março, no seu telemóvel (Unitel Money). Recebe SMS com o valor." },
-        { id: "quando-nao-recebe", title: "Quando não recebe", body: `Se chover ${p.triggerMm} mm ou mais. Pragas, doenças, cheias, roubo e gado não estão cobertos.` },
+        { id: "o-que-paga", title: "O que paga", body: `Dinheiro quando a chuva na sua zona fica ${paySide(MOCK_DIRECTION)} de ${p.triggerMm} mm entre ${mdShort(p.windowStart)} e ${mdShort(p.windowEnd)}. Até ${formatKz(p.capitalMax)}.` },
+        { id: "como-medimos", title: "Como medimos", body: "Juntamos a estação do INAMET mais próxima e o satélite no ponto da sua lavra. Outra fonte, independente, confirma." },
+        { id: "quando-recebe", title: "Quando recebe", body: `Depois de ${mdShort(p.windowEnd)}, até 10 dias depois, no seu telemóvel (Unitel Money). Se antes disso já for certo que vai receber, pagamos uma parte como adiantamento. Recebe SMS com o valor.` },
+        { id: "quando-nao-recebe", title: "Quando não recebe", body: `${noPay(MOCK_DIRECTION, p.triggerMm)} Pragas, doenças, cheias, roubo e gado não estão cobertos.` },
         { id: "risco-de-base", title: "Pode não coincidir com a sua lavra", body: "Medimos a chuva da zona. Se perder a colheita e não receber, pode reclamar e o caso é analisado." },
       ],
     });
@@ -541,7 +551,7 @@ export function createClientBackend(opts: ClientBackendOptions = {}) {
     if (!subscriptionOpen()) return windowClosed();
     if (body?.termsVersion !== TERMS_VERSION)
       return fail(422, "CONDICOES_DESACTUALIZADAS", "As condições mudaram. Leia a versão actual antes de aceitar.", "RN-20");
-    const dup = s.policies.find((p) => p.farmId === q.farmId && p.season === SEASON && p.status !== "TERMINADA");
+    const dup = s.policies.find((p) => p.farmId === q.farmId && p.season === SEASON && p.status !== "CANCELADA");
     if (dup)
       return fail(409, "APOLICE_DUPLICADA", `Esta lavra já está protegida. Já existe a apólice ${dup.id} para esta lavra nesta campanha.`, "RN-05", {
         policyId: dup.id,
@@ -714,11 +724,14 @@ export function createClientBackend(opts: ClientBackendOptions = {}) {
       capitalOptions,
       premiumFor,
       triggerMm: () => publishedParams().triggerMm,
+      direction: () => MOCK_DIRECTION,
+      windowMonths: windowMonthsLabel,
+      windowEnd: () => mdShort(publishedParams().windowEnd),
       subscriptionOpen,
       subscriptionCloseLabel: () => ddmm(seasonDates().subscriptionClose),
       nextOpenLabel: () => ddmm(seasonDates().nextSubscriptionOpen),
       latestFarm: (f) => [...s.farms].reverse().find((x) => x.farmerId === f.farmer.id) ?? null,
-      policyForFarm: (farmId) => s.policies.find((p) => p.farmId === farmId && p.season === SEASON && p.status !== "TERMINADA") ?? null,
+      policyForFarm: (farmId) => s.policies.find((p) => p.farmId === farmId && p.season === SEASON && p.status !== "CANCELADA") ?? null,
       latestPolicy: (f) => {
         const mine = s.policies.filter((p) => p.farmerId === f.farmer.id).sort((a, b) => b.n - a.n);
         return mine.find((p) => p.status === "ACTIVA") ?? mine[0] ?? null;

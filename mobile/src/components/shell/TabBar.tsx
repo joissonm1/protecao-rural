@@ -22,7 +22,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
       slide.setValue(state.index);
       return;
     }
-    Animated.spring(slide, { toValue: state.index, speed: 18, bounciness: 4, useNativeDriver: true }).start();
+    Animated.spring(slide, { toValue: state.index, speed: 18, bounciness: 0, useNativeDriver: true }).start();
   }, [state.index, reduced, slide]);
 
   const tabWidth = state.routes.length ? width / state.routes.length : 0;
@@ -88,7 +88,7 @@ function TabIcon({ focused, reduced, children }: { focused: boolean; reduced: bo
   useEffect(() => {
     if (!focused || reduced) return;
     scale.setValue(0.85);
-    Animated.spring(scale, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }).start();
+    Animated.spring(scale, { toValue: 1, bounciness: 0, useNativeDriver: true }).start();
   }, [focused, reduced, scale]);
   return <Animated.View style={{ transform: [{ scale }] }}>{children}</Animated.View>;
 }

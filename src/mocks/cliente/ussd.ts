@@ -8,11 +8,15 @@ import type { ClientClaim, ClientDemoPhase, Farm, Kz, RainIndex, UssdRequest } f
 import type { FarmerRec, PolicyRec } from "./state";
 import { USSD_MAX_CHARS, USSD_SERVICE_CODE, USSD_SESSION_MS } from "../../lib/cliente-constants";
 import { kzAscii, normalizePhone, toAscii } from "./util";
+import { payWhen, ussdNoPaySide, ussdTitle, type RiskDirection } from "../../lib/copy/direction";
 
 export { USSD_MAX_CHARS, USSD_SERVICE_CODE, USSD_SESSION_MS };
 
+/** Menu principal com o nome do seguro conforme a direcção do produto. */
+export const ussdMenu = (d: RiskDirection) => `CON NOSSA RURAL - ${ussdTitle(d)}\n1. Simular\n2. Aderir\n3. Minha apolice\n4. Pagamentos\n0. Sair`;
+
 export const USSD_TEXT = {
-  menu: "CON NOSSA RURAL - Seguro de Seca\n1. Simular\n2. Aderir\n3. Minha apolice\n4. Pagamentos\n0. Sair",
+  menu: ussdMenu("SECA"),
   bye: "END Obrigado. NOSSA Seguros.",
   invalid: `END Opcao invalida. Marque ${USSD_SERVICE_CODE} de novo.`,
   expired: `END Sessao expirada. Marque ${USSD_SERVICE_CODE} de novo.`,
@@ -32,6 +36,10 @@ export interface UssdDeps {
   capitalOptions: () => Kz[];
   premiumFor: (capital: Kz) => { total: Kz; farmer: Kz; sponsor: Kz };
   triggerMm: () => number;
+  /** Direcção do risco do produto e meses da janela ("Dez-Mar") e fim ("31/3"), vindos do produto. */
+  direction: () => RiskDirection;
+  windowMonths: () => string;
+  windowEnd: () => string;
   subscriptionOpen: () => boolean;
   subscriptionCloseLabel: () => string;
   nextOpenLabel: () => string;
@@ -65,7 +73,7 @@ function screenFor(req: UssdRequest, d: UssdDeps): string {
   const sid = req.sessionId ?? "";
   if (text === "") {
     d.sessions.set(sid, t);
-    return USSD_TEXT.menu;
+    return ussdMenu(d.direction());
   }
   const started = d.sessions.get(sid);
   if (started === undefined) d.sessions.set(sid, t);
@@ -80,6 +88,7 @@ function screenFor(req: UssdRequest, d: UssdDeps): string {
   const farmer = d.farmerByPhone(phone);
   const caps = d.capitalOptions();
   const T = d.triggerMm();
+  const dir = d.direction();
 
   switch (parts[0]) {
     /* 1. Simular (não precisa de conta) */
@@ -89,7 +98,7 @@ function screenFor(req: UssdRequest, d: UssdDeps): string {
       if (parts.length > 2 || cap === undefined) return USSD_TEXT.invalid;
       d.lastCapital.set(phone, cap);
       const p = d.premiumFor(cap);
-      return `END Premio ${kzAscii(p.total)}. Paga ${kzAscii(p.farmer)} (patrocinador paga o resto). Recebe se chover menos de ${T} mm (Dez-Mar).`;
+      return `END Premio ${kzAscii(p.total)}. Paga ${kzAscii(p.farmer)} (patrocinador paga o resto). Recebe se ${payWhen(dir, T)} (${d.windowMonths()}).`;
     }
 
     /* 2. Aderir: lavra registada → confirmar → pagar → SMS com a apólice */
@@ -142,9 +151,9 @@ function screenFor(req: UssdRequest, d: UssdDeps): string {
         const st = c.payment.status === "CONFIRMADO" ? "CONFIRMADA" : "ENVIADA";
         return `END Indemnizacao ${kzAscii(c.amount)} ${st}.${c.payment.reference ? ` Ref. ${c.payment.reference}.` : ""}`;
       }
-      if (c) return `END Sem indemnizacao: choveu ${mm(c.rainMm ?? 0)}, acima do limite.`;
+      if (c) return `END Sem indemnizacao: choveu ${mm(c.rainMm ?? 0)}, ${ussdNoPaySide(dir)}.`;
       const ref = d.premiumPaidRef(p.id);
-      return `END Premio ${kzAscii(p.premium.farmer)} pago${ref ? ` (Ref. ${ref})` : ""}. Indemnizacao so depois de 31/3, se chover menos de ${T} mm.`;
+      return `END Premio ${kzAscii(p.premium.farmer)} pago${ref ? ` (Ref. ${ref})` : ""}. Indemnizacao so depois de ${d.windowEnd()}, se ${payWhen(dir, T)}.`;
     }
 
     default:

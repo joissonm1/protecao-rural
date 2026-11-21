@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CloudRain, SearchCheck, Satellite, ShieldCheck } from "lucide-react";
 import { useClientPolicy, usePolicyClaims, useRainIndex } from "@/lib/api";
 import { formatDate, formatDateTime, formatKz } from "@/lib/format";
+import { resultNone, resultRain } from "@/lib/copy/direction";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -72,7 +73,7 @@ export function ChuvaScreen({ policyId }: { policyId: string }) {
             ) : null}
           </div>
           <div className="rounded-card border border-border bg-surface px-4 py-4">
-            <RainGauge accumulatedMm={r.accumulatedMm} triggerMm={r.triggerMm} exitMm={r.exitMm} />
+            <RainGauge accumulatedMm={r.accumulatedMm} triggerMm={r.triggerMm} exitMm={r.exitMm} direction={p.direction} />
           </div>
           <div className="rounded-card border border-border bg-surface px-3 pt-4 pb-2">
             <DekadChart dekads={r.dekads} />
@@ -88,13 +89,13 @@ export function ChuvaScreen({ policyId }: { policyId: string }) {
             ) : claim && claim.rainMm !== null ? (
               claim.amount ? (
                 <Alert tone="ok">
-                  Choveu {Math.round(claim.rainMm)} mm, abaixo do limite. Vai receber {formatKz(claim.amount)}.{" "}
+                  {resultRain(p.direction, Math.round(claim.rainMm))}. Vai receber {formatKz(claim.amount)}.{" "}
                   <Link href="/notificacoes" className="font-semibold">
                     Ver os avisos
                   </Link>
                 </Alert>
               ) : (
-                <Alert tone="info">Choveu {Math.round(claim.rainMm)} mm, acima do limite. Não há pagamento.</Alert>
+                <Alert tone="info">{resultNone(p.direction, Math.round(claim.rainMm))}</Alert>
               )
             ) : (
               <Alert tone="info">O resultado da época está a ser calculado.</Alert>

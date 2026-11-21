@@ -51,7 +51,7 @@ export const users: (Me & { password: string })[] = [
 const baseParams = {
   windowStart: "12-01",
   windowEnd: "03-31",
-  primarySource: "CHIRPS v3",
+  primarySource: "Fonte combinada (INAMET + CHIRPS v3)",
   confirmationSource: "ERA5-Land",
   triggerMm: TRIGGER_MM,
   exitMm: EXIT_MM,
@@ -64,6 +64,21 @@ const baseParams = {
   subscriptionOpen: "09-15",
   subscriptionClose: "10-31",
   maxRatePct: 20,
+  direction: "SECA" as const,
+  // Valores do seed do backend (PROD_A_CUNENE), ilustrativos.
+  inamet: {
+    regionName: "Cunene: Ombadja e Cuanhama",
+    climateZoneCode: "R5" as const,
+    crop: "Massango",
+    agriculturalCalendar: "Out–Mai",
+    cycleDurationDays: 120,
+    phenologicalPhases: ["Estabelecimento", "Vegetativa", "Floração e enchimento de grão", "Maturação"],
+    climateRisk: "Défice hídrico severo",
+    relevantIndex: "Precipitação acumulada",
+    mostSensitivePhase: "Floração e enchimento de grão",
+  },
+  settlementModel: "PARAMETRIC_AUTOMATIC" as const,
+  earlyPayout: true,
 };
 
 /**
@@ -141,7 +156,7 @@ const generated: PolicySummary[] = Array.from({ length: POLICIES_TOTAL - feature
     clientName: `${firstNames[n % firstNames.length]} ${lastNames[(n * 7) % lastNames.length]}`,
     municipio: n % 3 === 0 ? "Cuanhama" : "Ombadja",
     capital: n % 4 === 0 ? 50_000 : 100_000,
-    status: n % 29 === 0 ? "PENDENTE_PAGAMENTO" : n % 41 === 0 ? "EM_ANALISE" : n % 97 === 0 ? "TERMINADA" : "ACTIVA",
+    status: n % 29 === 0 ? "PENDENTE_PAGAMENTO" : n % 41 === 0 ? "EM_ANALISE" : n % 97 === 0 ? "ENCERRADA" : "ACTIVA",
     issuedAt: issued.toISOString(),
     productVersion: PRODUCT_VERSION,
   } satisfies PolicySummary;
@@ -176,7 +191,7 @@ export function policyDetail(id: string): Policy | undefined {
 export const claims: ClaimSummary[] = [
   { id: claimId(123), policyId: policyId(123), rainLabel: "195,3 mm", rule: "RN-53", amount: 91_760, status: "APROVADO" },
   { id: claimId(187), policyId: policyId(187), rainLabel: "298,0 / 322,4", rule: "RN-36", amount: null, status: "EM_ANALISE" },
-  { id: claimId(201), policyId: policyId(201), rainLabel: "—", rule: "RN-33", amount: null, status: "DADOS_INSUFICIENTES" },
+  { id: claimId(201), policyId: policyId(201), rainLabel: "n/d", rule: "RN-33", amount: null, status: "DADOS_INSUFICIENTES" },
   { id: claimId(123), policyId: policyId(123), rainLabel: "195,3 mm", rule: "RN-51", amount: null, status: "DUPLICADO_REJEITADO" },
 ];
 
@@ -192,7 +207,7 @@ export const claimDetails: Record<string, Claim> = {
     curve: "LINEAR",
     paymentId: paymentId(123),
     evidence: [
-      { sourceId: "chirps-v3", sourceName: "CHIRPS v3", role: "PRINCIPAL", rainMm: 195.3, period: "1/12–31/3", validDays: { valid: 121, total: 121 }, version: "chirps-v3.0-daily", hash: "9f3c…a71e", activates: true, payoutPct: 91.76, payout: 91_760 },
+      { sourceId: "chirps-v3", sourceName: "Fonte combinada (INAMET + CHIRPS v3)", role: "PRINCIPAL", rainMm: 195.3, period: "1/12–31/3", validDays: { valid: 121, total: 121 }, version: "chirps-v3.0-daily", hash: "9f3c…a71e", activates: true, payoutPct: 91.76, payout: 91_760 },
       { sourceId: "era5-land", sourceName: "ERA5-Land", role: "CONFIRMACAO", rainMm: 204.8, period: "1/12–31/3", validDays: { valid: 121, total: 121 }, version: "era5land-2019-05", hash: "c4b1…0d29", activates: true, payoutPct: 84.16, payout: 84_160 },
     ],
     checks: [
@@ -218,7 +233,7 @@ export const claimDetails: Record<string, Claim> = {
     capital: 100_000,
     curve: "LINEAR",
     evidence: [
-      { sourceId: "chirps-v3", sourceName: "CHIRPS v3", role: "PRINCIPAL", rainMm: 298.0, period: "1/12–31/3", validDays: { valid: 121, total: 121 }, version: "chirps-v3.0-daily", hash: "41aa…90cf", activates: true, payoutPct: 9.6, payout: 9_600 },
+      { sourceId: "chirps-v3", sourceName: "Fonte combinada (INAMET + CHIRPS v3)", role: "PRINCIPAL", rainMm: 298.0, period: "1/12–31/3", validDays: { valid: 121, total: 121 }, version: "chirps-v3.0-daily", hash: "41aa…90cf", activates: true, payoutPct: 9.6, payout: 9_600 },
       { sourceId: "era5-land", sourceName: "ERA5-Land", role: "CONFIRMACAO", rainMm: 322.4, period: "1/12–31/3", validDays: { valid: 121, total: 121 }, version: "era5land-2019-05", hash: "d02e…5b14", activates: false, payoutPct: 0, payout: 0 },
     ],
     checks: [{ label: "Concordância das fontes", rule: "RN-36", ok: false }],
@@ -234,7 +249,7 @@ export const claimDetails: Record<string, Claim> = {
     capital: 100_000,
     curve: "LINEAR",
     evidence: [
-      { sourceId: "chirps-v3", sourceName: "CHIRPS v3", role: "PRINCIPAL", rainMm: null, period: "1/12–31/3", validDays: { valid: 99, total: 121 }, version: "chirps-v3.0-daily", hash: "7e20…c3a8", activates: false, payoutPct: 0, payout: 0 },
+      { sourceId: "chirps-v3", sourceName: "Fonte combinada (INAMET + CHIRPS v3)", role: "PRINCIPAL", rainMm: null, period: "1/12–31/3", validDays: { valid: 99, total: 121 }, version: "chirps-v3.0-daily", hash: "7e20…c3a8", activates: false, payoutPct: 0, payout: 0 },
     ],
     checks: [{ label: "Cobertura ≥ 90%", rule: "RN-33", ok: false }],
     timeline: [{ at: "2019-04-02T03:30:00Z", text: "Cobertura de 82% abaixo de 90% → fila do Operador", rules: ["RN-33"] }],
@@ -360,9 +375,9 @@ export const dashboard: Dashboard = {
 /* ---------- Fontes (G7) ---------- */
 
 export const sources: DataSource[] = [
-  { id: "chirps-v3", name: "CHIRPS v3", role: "PRINCIPAL", description: "Fonte principal · satélite + estações · ~5 km", status: "EM_DIA", lastIngestAt: "2019-04-02T05:00:00Z", delayDays: 2, validDays: { valid: 121, total: 121 }, note: "Ficheiros COG do CHC lidos por ponto. Cache local para o ambiente isolado." },
+  { id: "chirps-v3", name: "Fonte combinada (INAMET + CHIRPS v3)", role: "PRINCIPAL", description: "Chuva que decide · estação INAMET ou CHIRPS v3 corrigido · ~5 km", status: "EM_DIA", lastIngestAt: "2019-04-02T05:00:00Z", delayDays: 2, validDays: { valid: 121, total: 121 }, note: "Ficheiros COG do CHC lidos por ponto. Cache local para o ambiente isolado." },
   { id: "era5-land", name: "ERA5-Land", role: "CONFIRMACAO", description: "Confirmação · reanálise · ~9 km", status: "ATRASADO", lastIngestAt: "2019-03-27T05:00:00Z", delayDays: 6, validDays: { valid: 116, total: 121 }, note: "Atraso dentro do previsto. Se passar 10 dias após o fim da janela aplica-se a contingência (RN-34)." },
-  { id: "inamet-ondjiva", name: "INAMET · Ondjiva", role: "REFERENCIA", description: "Referência nacional · estação", status: "A_PEDIR_ACESSO", note: "Acesso solicitado no workshop de 14/11. Hipótese a validar." },
+  { id: "inamet-ondjiva", name: "INAMET · Ondjiva", role: "REFERENCIA", description: "Âncora nacional · estação (entra na fonte combinada)", status: "A_PEDIR_ACESSO", note: "Acesso solicitado no workshop de 14/11. Hipótese a validar." },
 ];
 
 /**
@@ -431,7 +446,7 @@ function caseClaim(id: string, policyN: number, f: Partial<Claim> & Pick<Claim, 
   };
 }
 const chirpsPartial = (rainMm: number): Claim["evidence"][number] => ({
-  sourceId: "chirps-v3", sourceName: "CHIRPS v3", role: "PRINCIPAL", rainMm, period: "1/12–31/3", validDays: { valid: 121, total: 121 },
+  sourceId: "chirps-v3", sourceName: "Fonte combinada (INAMET + CHIRPS v3)", role: "PRINCIPAL", rainMm, period: "1/12–31/3", validDays: { valid: 121, total: 121 },
   version: "chirps-v3.0-daily", hash: "5b02…e7d1", activates: rainMm < TRIGGER_MM,
   payoutPct: payoutPct(rainMm, TRIGGER_MM, EXIT_MM) * 100, payout: payoutKz(100_000, rainMm, TRIGGER_MM, EXIT_MM),
 });
@@ -448,7 +463,7 @@ claimDetails[claimId(215)] = caseClaim(claimId(215), 215, {
   timeline: [{ at: "2019-04-02T08:10:00Z", text: "Nenhuma fonte activa (318,5 e 321,0 mm). A segunda opinião sinalizou 3 de 4 indicadores em stress → fila do Operador; o valor não muda sozinho", rules: ["RN-85"] }],
 });
 claimDetails[claimId(233)] = caseClaim(claimId(233), 233, {
-  rule: "RN-34", rainLabel: "—", evidence: [chirpsPartial(301.2)],
+  rule: "RN-34", rainLabel: "n/d", evidence: [chirpsPartial(301.2)],
   checks: [{ label: "Fontes de confirmação disponíveis", rule: "RN-34", ok: false }],
   timeline: [{ at: "2019-04-01T09:30:00Z", text: "ERA5-Land e INAMET não publicaram → contingência", rules: ["RN-34"] }],
 });
@@ -458,7 +473,7 @@ claimDetails["RC-2019-000004"] = caseClaim("RC-2019-000004", 140, {
   timeline: [{ at: "2019-03-31T09:30:00Z", text: "Reclamação recebida: «Perdi a colheita e não recebi»", rules: ["RN-81"] }],
 });
 claimDetails[claimId(260)] = caseClaim(claimId(260), 250, {
-  rule: "RN-54", rainLabel: "—", capital: 41_200_000,
+  rule: "RN-54", rainLabel: "n/d", capital: 41_200_000,
   checks: [{ label: "Limite de carteira", rule: "RN-54", ok: false }],
   timeline: [{ at: "2019-04-02T06:30:00Z", text: "Lote de 412 apólices: 100% em > 30% da carteira → confirmação do Gestor", rules: ["RN-54"] }],
 });
@@ -504,7 +519,7 @@ export function decideException(id: string, body: DecisionRequest, login: string
     if (detail) Object.assign(detail, { status: "SEM_PAGAMENTO", amount: 0 });
     if (summary) Object.assign(summary, { status: "SEM_PAGAMENTO", amount: 0 });
   } else {
-    text = `Operador pediu para aguardar dados até ${body.waitUntil ?? "—"}`;
+    text = `Operador pediu para aguardar dados até ${body.waitUntil ?? "n/d"}`;
   }
   detail?.timeline.push({ at, text: `${text} · ${body.justification}`, rules: ["RN-81"] });
 
@@ -573,9 +588,9 @@ const FAILURES: Record<
   FailureKind,
   { reason: ExceptionReason; rule: RuleCode; status: ClaimStatus; rain: string; evidence: string; text: string; evidenceFrom?: number }
 > = {
-  FONTE_INDISPONIVEL: { reason: "FONTE_INDISPONIVEL", rule: "RN-34", status: "EM_ANALISE", rain: "—", evidence: "CHIRPS em falta", text: "CHIRPS não publicou → contingência" },
-  DIAS_EM_FALTA: { reason: "DADOS_INSUFICIENTES", rule: "RN-33", status: "DADOS_INSUFICIENTES", rain: "—", evidence: "82% dias válidos", text: "Cobertura de 82% abaixo de 90% → fila do Operador", evidenceFrom: 201 },
-  VALOR_INVALIDO: { reason: "DADOS_INSUFICIENTES", rule: "RN-32", status: "DADOS_INSUFICIENTES", rain: "—", evidence: "−3 mm e 350 mm/dia excluídos", text: "Valores inválidos excluídos (−3 mm, 350 mm/dia) → fila do Operador", evidenceFrom: 201 },
+  FONTE_INDISPONIVEL: { reason: "FONTE_INDISPONIVEL", rule: "RN-34", status: "EM_ANALISE", rain: "n/d", evidence: "CHIRPS em falta", text: "CHIRPS não publicou → contingência" },
+  DIAS_EM_FALTA: { reason: "DADOS_INSUFICIENTES", rule: "RN-33", status: "DADOS_INSUFICIENTES", rain: "n/d", evidence: "82% dias válidos", text: "Cobertura de 82% abaixo de 90% → fila do Operador", evidenceFrom: 201 },
+  VALOR_INVALIDO: { reason: "DADOS_INSUFICIENTES", rule: "RN-32", status: "DADOS_INSUFICIENTES", rain: "n/d", evidence: "−3 mm e 350 mm/dia excluídos", text: "Valores inválidos excluídos (−3 mm, 350 mm/dia) → fila do Operador", evidenceFrom: 201 },
   CONFLITO: { reason: "CONFLITO_FONTES", rule: "RN-36", status: "EM_ANALISE", rain: "298,0 / 322,4", evidence: "298,0 / 322,4 mm", text: "Conflito de fontes → fila do Operador", evidenceFrom: 187 },
 };
 

@@ -80,6 +80,27 @@ export interface ProductParams {
   subscriptionClose: string;
   /** Taxa máxima (%). Acima de RATE_CAP_PCT o caso vai para o Gestor (RN-60). */
   maxRatePct: number;
+  /** Direcção do risco (backend `windows[].direction`). Seca: E < T; excesso: E > T. Sem o campo, SECA. */
+  direction?: ProductDirection;
+  /** Os 8 parâmetros do INAMET e a zona climática (backend `inametParams`, RN-86). */
+  inamet?: InametParams;
+  /** Modelo de liquidação (backend `settlementModel`). No piloto só `PARAMETRIC_AUTOMATIC`. */
+  settlementModel?: "PARAMETRIC_AUTOMATIC" | "HYBRID_REMOTE_SENSING" | "TRADITIONAL_INDEMNITY";
+  /** Pagamento antecipado garantido ligado (RN-95, backend `earlyPayout.enabled`). */
+  earlyPayout?: boolean;
+}
+
+/** Os 8 parâmetros oficiais do INAMET (slide 4 do workshop de 14/11) + zona climática R1–R7. */
+export interface InametParams {
+  regionName: string;
+  climateZoneCode: "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7";
+  crop: string;
+  agriculturalCalendar: string;
+  cycleDurationDays: number;
+  phenologicalPhases: string[];
+  climateRisk: string;
+  relevantIndex: string;
+  mostSensitivePhase: string;
 }
 
 export interface ProductVersion {
@@ -106,7 +127,11 @@ export interface Product {
 
 /* ---------- Carteira (apólices) ---------- */
 
-export type PolicyStatus = "ACTIVA" | "PENDENTE_PAGAMENTO" | "EM_ANALISE" | "TERMINADA";
+/**
+ * Estados da apólice do backend (`PENDENTE_PAGAMENTO`, `ACTIVA`, `ENCERRADA`, `CANCELADA`).
+ * `EM_ANALISE` é só do mock antigo do portal (no backend o «em análise» é do sinistro): a retirar ao ligar à API.
+ */
+export type PolicyStatus = "ACTIVA" | "PENDENTE_PAGAMENTO" | "EM_ANALISE" | "ENCERRADA" | "CANCELADA";
 export type Municipio = "Ombadja" | "Cuanhama";
 
 export interface PolicySummary {
@@ -227,6 +252,14 @@ export interface Claim extends ClaimSummary {
   calculationDetail?: string[];
   /** Camada 1 (frase simples). Sem ela, o G5 escreve-a a partir das evidências. */
   summary?: string;
+  /** Tolerância δ do conflito em mm (RN-36), calibrada pela API. */
+  conflictDeltaMm?: Mm;
+  /** Fase da liquidação (backend `settlementPhase`): adiantamento garantido (RN-95) ou final. */
+  settlementPhase?: "ADVANCE" | "FINAL_SETTLEMENT" | "MANUAL_CLAIM";
+  /** Adiantamentos já pagos e valor líquido desta liquidação. */
+  alreadyPaidAdvanceKz?: Kz;
+  /** Hash SHA-256 do recibo verificável (RN-96). */
+  receiptHash?: string;
   /** Ordem de pagamento do sinistro, quando existe (G5 → G6). */
   paymentId?: string;
   evidence: SourceEvidence[];
@@ -369,8 +402,8 @@ export interface DecisionRequest {
 
 /* ---------- v0.3 (19/11): segunda opinião, quadrantes, carteira em stress, fontes, campo e produtos ---------- */
 
-/** Níveis de severidade com nome simples (RN-14). Derivados da curva; o pagamento continua a sair dela (RN-56). */
-export type SeverityLevel = "NENHUMA" | "LEVE" | "MODERADA" | "SEVERA" | "MAXIMA";
+/** Níveis de severidade com nome simples (RN-14), com os nomes do motor do backend (`SeverityLabel`). Derivados da curva; o pagamento continua a sair dela (RN-56). */
+export type SeverityLevel = "SEM_EVENTO" | "LEVE" | "MODERADA" | "SEVERA" | "MAXIMA";
 
 export type IndicatorKey = "SPI3" | "CDD" | "P30" | "NDVI";
 
@@ -489,7 +522,8 @@ export interface FarmProfile {
   landUse: LandUse;
 }
 
-export type ProductDirection = "SECA" | "EXCESSO";
+/** Direcção do risco (backend `RiskDirection`). AMBOS = seca e excesso na mesma apólice, com dois pares T/E. */
+export type ProductDirection = "SECA" | "EXCESSO" | "AMBOS";
 
 /** `GET /catalog/products`. Uma apólice cobre uma cultura, uma região e uma campanha (RN-09). */
 export interface ProductCatalogItem {

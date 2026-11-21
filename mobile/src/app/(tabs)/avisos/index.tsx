@@ -21,6 +21,7 @@ import { ApiErrorAlert, Badge, Button, Card, EmptyState, ScreenHeader, Skeleton,
 import { formatDateTimeWat, formatDateWat, seasonLabel } from "@/lib/dates";
 import { formatKzNumber } from "@/lib/money";
 import { colors, fonts, radius } from "@/theme";
+import { advanceText, resultNone, resultRain } from "@shared/lib/copy/direction";
 
 const ICONS: Record<NotificationKind, ComponentType<LucideProps>> = {
   APOLICE_EMITIDA: ShieldCheck,
@@ -38,7 +39,7 @@ export default function Avisos() {
   const notes = useNotifications();
   const policies = usePolicies();
   const policy = policies.data?.[0];
-  const claims = useClaims(policy?.status === "ACTIVA" || policy?.status === "TERMINADA" ? policy.id : undefined);
+  const claims = useClaims(policy?.status === "ACTIVA" || policy?.status === "ENCERRADA" ? policy.id : undefined);
   const markRead = useMarkNotificationsRead();
   const hasUnread = useRef(false);
   const anyUnread = Boolean(notes.data?.some((n) => !n.read));
@@ -146,7 +147,7 @@ function ClaimCard({ policy, claim }: { policy: ClientPolicy; claim: ClientClaim
   return (
     <View style={styles.claim} accessibilityLabel="Indemnização">
       <View style={styles.claimHead}>
-        <Text style={styles.caps}>Indemnização {seasonLabel(policy.windowStart)}</Text>
+        <Text style={styles.caps}>{claim.phase === "ADVANCE" ? "Adiantamento" : "Indemnização"} {seasonLabel(policy.windowStart)}</Text>
         {claim.payment ? <StatusBadge kind="payment" status={claim.payment.status} /> : <StatusBadge kind="claim" status={claim.status} />}
       </View>
       {pays ? (
@@ -156,11 +157,14 @@ function ClaimCard({ policy, claim }: { policy: ClientPolicy; claim: ClientClaim
             <Text style={styles.amountUnit}>Kz</Text>
           </View>
           <Text style={styles.text}>
-            Choveu <Text style={styles.strong}>{Math.round(claim.rainMm ?? 0)} mm</Text>, abaixo do limite de {policy.triggerMm} mm.
+            {claim.phase === "ADVANCE"
+              ? advanceText(policy.direction, Math.round(claim.rainMm ?? 0), policy.triggerMm)
+              : `${resultRain(policy.direction, Math.round(claim.rainMm ?? 0), policy.triggerMm)}.`}
+            {claim.phase !== "ADVANCE" && claim.alreadyPaidAdvance ? ` Já recebeu ${formatKzNumber(claim.alreadyPaidAdvance)} Kz de adiantamento; este é o restante.` : ""}
           </Text>
         </>
       ) : claim.status === "SEM_PAGAMENTO" ? (
-        <Text style={styles.text}>{`Choveu ${Math.round(claim.rainMm ?? 0)} mm, acima do limite de ${policy.triggerMm} mm. Não há pagamento.`}</Text>
+        <Text style={styles.text}>{resultNone(policy.direction, Math.round(claim.rainMm ?? 0), policy.triggerMm)}</Text>
       ) : (
         <Text style={styles.text}>O resultado da sua zona está em análise. Avisamos por SMS.</Text>
       )}

@@ -4,33 +4,45 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActiveProduct, useFarms, usePolicyClaims, useRainIndex } from "@/lib/api";
 import { formatKz } from "@/lib/format";
+import { advanceText, explain, payWhen, protectHeadline, resultNone, resultRain } from "@/lib/copy/direction";
 import { useSession } from "@/stores/session";
 import type { ClientPolicy } from "@/types";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ErrorAlert, PayoutTable, PolicyAside, RainSummary, dayMonthLong, firstName, greeting, monthName, payoutRows, rowFor, useMainPolicy } from "../shared";
 
-/** Decisão ou "ainda não há decisão" (nunca "vai receber" antes da avaliação). */
+/** Decisão ou "ainda não há decisão": "vai receber" só depois de a API decidir (fim da janela ou adiantamento, RN-95). */
 function Outcome({ policy }: { policy: ClientPolicy }) {
   const idx = useRainIndex(policy.id);
   const claims = usePolicyClaims(policy.id);
   const c = claims.data?.[0];
   if (!idx.data) return null;
+  const d = policy.direction;
+  if (c && c.phase === "ADVANCE" && c.rainMm !== null && c.amount) {
+    return (
+      <Alert tone="ok">
+        {advanceText(d, Math.round(c.rainMm), policy.triggerMm)} Vai receber {formatKz(c.amount)}.{" "}
+        <Link href="/notificacoes" className="font-semibold">
+          Ver os avisos
+        </Link>
+      </Alert>
+    );
+  }
   if (idx.data.phase === "AVALIADA" && c && c.rainMm !== null) {
     return c.amount ? (
       <Alert tone="ok">
-        Choveu {Math.round(c.rainMm)} mm, abaixo do limite. Vai receber {formatKz(c.amount)}.{" "}
+        {resultRain(d, Math.round(c.rainMm))}. Vai receber {formatKz(c.amount)}.{" "}
         <Link href="/notificacoes" className="font-semibold">
           Ver os avisos
         </Link>
       </Alert>
     ) : (
-      <Alert tone="info">Choveu {Math.round(c.rainMm)} mm, acima do limite. Não há pagamento.</Alert>
+      <Alert tone="info">{resultNone(d, Math.round(c.rainMm))}</Alert>
     );
   }
   return (
     <Alert tone="info">
-      Ainda não há decisão: o resultado sai depois de {dayMonthLong(policy.windowEnd)}. Se no fim chover menos de {policy.triggerMm} mm,
+      Ainda não há decisão: o resultado sai depois de {dayMonthLong(policy.windowEnd)}. Se no fim {payWhen(d, policy.triggerMm)},
       recebe dinheiro.
     </Alert>
   );
@@ -54,13 +66,13 @@ export function InicioScreen() {
     return (
       <div className="mx-auto flex w-full max-w-[560px] flex-col gap-5 px-4 pt-8 pb-28 md:px-6">
         <p className="text-text-2">{hello}</p>
-        <h1 className="text-[28px] leading-tight font-extrabold md:text-[32px]">Proteja o seu massango contra a seca</h1>
+        <h1 className="text-[28px] leading-tight font-extrabold md:text-[32px]">
+          {product.data ? protectHeadline(product.data.direction, product.data.crop) : "Proteja a sua lavra"}
+        </h1>
         {product.data ? (
           <p className="text-base leading-normal">
-            Este seguro protege o seu massango contra a falta de chuva. Medimos a chuva na sua zona com satélite e confirmamos com outra
-            fonte. Se de {monthName(product.data.windowStart)} a {monthName(product.data.windowEnd)} chover
-            menos de {product.data.triggerMm} mm, recebe dinheiro. Quanto menos chover, mais recebe. Não precisa de chamar ninguém: o pagamento
-            chega ao seu telemóvel.
+            {explain(product.data.direction, product.data.crop, monthName(product.data.windowStart), monthName(product.data.windowEnd), product.data.triggerMm)}{" "}
+            Não precisa de chamar ninguém: o pagamento chega ao seu telemóvel.
           </p>
         ) : null}
         <ErrorAlert error={error} />

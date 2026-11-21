@@ -33,8 +33,11 @@ export const DEMO_EVAL_DATE = `${SEASON_START_YEAR + 1}-04-01T09:30:00Z`;
 /** Início do relógio quando se repõe a demonstração (G9 "Fixar data": 01/10/2018). */
 export const DEMO_START_DATE = `${SEASON_START_YEAR}-10-01T09:30:00Z`;
 
-/** Diferença máxima entre fontes que activam, em pontos percentuais (RN-36). */
-export const AGREEMENT_LIMIT_PTS = 25;
+/**
+ * Tolerância δ do conflito entre fontes, em mm (RN-36, D-023). Calibrada no backtest pela API
+ * (taxa de casos para o Operador ≤ 10%); este valor é o exemplo do doc 02 e só vale enquanto a API não o devolver.
+ */
+export const CONFLICT_DELTA_MM = 25;
 /** Cobertura mínima de dias válidos na janela, em % (RN-33). */
 export const MIN_COVERAGE_PCT = 90;
 

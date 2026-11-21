@@ -207,7 +207,7 @@ export function LavraScreen() {
             Município
           </span>
           <output aria-labelledby="mun-l" className="flex h-12 items-center rounded-control border border-border bg-surface-muted px-3.5">
-            {municipio ?? "—"}
+            {municipio ?? "n/d"}
           </output>
         </div>
       </div>

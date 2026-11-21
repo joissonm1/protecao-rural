@@ -39,11 +39,11 @@ function ScenarioRow({ s, p }: { s: StressScenario; p: PortfolioStress }) {
         <br />
         <span className="text-small text-text-2">{s.season}</span>
       </TD>
-      <TD>{s.rainMm > 0 ? formatMm(s.rainMm) : "—"}</TD>
+      <TD>{s.rainMm > 0 ? formatMm(s.rainMm) : "n/d"}</TD>
       <TD>{formatKz(s.payout)}</TD>
       <TD>{formatNumber(s.lossRatioWithSubsidyPct)}%</TD>
       <TD>{formatNumber(s.lossRatioWithoutSubsidyPct)}%</TD>
-      <TD>{s.reinsuranceNeeded > 0 ? formatKz(s.reinsuranceNeeded) : "—"}</TD>
+      <TD>{s.reinsuranceNeeded > 0 ? formatKz(s.reinsuranceNeeded) : "n/d"}</TD>
       <TD>
         <Light s={s} retentionPct={p.retentionPct} />
       </TD>

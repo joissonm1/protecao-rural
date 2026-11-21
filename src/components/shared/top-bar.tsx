@@ -9,7 +9,7 @@ export function TopBar({ showPeriod = false }: { showPeriod?: boolean }) {
     <div className="flex flex-wrap items-center gap-3 group-data-[collapsed=true]:lg:pl-[60px]">
       <div
         role="search"
-        className="flex h-12 min-w-[220px] flex-1 items-center gap-2.5 rounded-chip border border-border-subtle bg-surface px-4 shadow-card"
+        className="flex h-12 min-w-[220px] flex-1 items-center gap-2.5 rounded-control border border-border-subtle bg-surface px-4 shadow-card"
       >
         <Search className="size-[18px] shrink-0 text-text-3" strokeWidth={1.75} aria-hidden />
         <input
@@ -25,7 +25,7 @@ export function TopBar({ showPeriod = false }: { showPeriod?: boolean }) {
         <select
           disabled
           aria-label="Período (ainda não disponível)"
-          className="h-12 cursor-not-allowed appearance-none rounded-chip border border-border-subtle bg-surface pr-10 pl-5 text-small font-medium text-text shadow-card"
+          className="h-12 cursor-not-allowed appearance-none rounded-control border border-border-subtle bg-surface pr-10 pl-5 text-small font-medium text-text shadow-card"
         >
           <option>Últimos 7 dias</option>
         </select>

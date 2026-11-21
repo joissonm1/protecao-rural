@@ -21,7 +21,7 @@ export function BrandIntro() {
         return;
       }
       Animated.sequence([
-        Animated.timing(mark, { toValue: 1, duration: 520, easing: Easing.out(Easing.back(1.6)), useNativeDriver: true }),
+        Animated.timing(mark, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
         Animated.timing(text, { toValue: 1, duration: 360, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
         Animated.delay(320),
         Animated.timing(out, { toValue: 0, duration: 320, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
@@ -36,7 +36,7 @@ export function BrandIntro() {
 
   return (
     <Animated.View style={[StyleSheet.absoluteFill, styles.root, { opacity: out }]} pointerEvents="none" accessibilityElementsHidden>
-      <Animated.View style={{ opacity: mark, transform: [{ scale: mark.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }}>
+      <Animated.View style={{ opacity: mark, transform: [{ scale: mark.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }] }}>
         <Image source={require("../../../assets/nossa-mark.png")} style={styles.mark} />
       </Animated.View>
       <Animated.View style={[styles.textWrap, { opacity: text, transform: [{ translateY: text.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }]}>
@@ -46,7 +46,7 @@ export function BrandIntro() {
         <Text style={styles.product}>Protecção Rural</Text>
       </Animated.View>
       <View style={styles.foot}>
-        <Text style={styles.footText}>Seguro de seca para o massango</Text>
+        <Text style={styles.footText}>Seguro agrícola paramétrico</Text>
       </View>
     </Animated.View>
   );

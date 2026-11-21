@@ -19,8 +19,8 @@ export function ImpactCard({
 }) {
   const total = backtest.seasonRainMm.length;
   const hits = backtest.seasonRainMm.filter((mm) => mm < triggerMm).length;
-  const freq = triggerMm > 0 ? `${hits} / ${total} anos (${Math.round((hits / total) * 100)}%)` : "—";
-  const premium = capital > 0 && ratePct > 0 ? formatKz(Math.floor((capital * ratePct) / 100)) : "—";
+  const freq = triggerMm > 0 ? `${hits} / ${total} anos (${Math.round((hits / total) * 100)}%)` : "n/d";
+  const premium = capital > 0 && ratePct > 0 ? formatKz(Math.floor((capital * ratePct) / 100)) : "n/d";
 
   return (
     <Card className="flex flex-col gap-2.5 p-5" aria-labelledby="impact-title">
@@ -31,7 +31,7 @@ export function ImpactCard({
         Frequência histórica <strong>{freq}</strong>
       </p>
       <p className="tabular text-sm">
-        Prémio para {capital > 0 ? formatKz(capital) : "—"}: <strong>{premium}</strong>
+        Prémio para {capital > 0 ? formatKz(capital) : "n/d"}: <strong>{premium}</strong>
       </p>
       <p className="text-caption text-text-2">
         Calculado no píxel de {backtest.pixelName}. Ver backtest por píxel (RN-60).

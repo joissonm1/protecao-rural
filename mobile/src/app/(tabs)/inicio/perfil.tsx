@@ -1,8 +1,9 @@
-import { Alert as RNAlert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { Alert as RNAlert, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { router } from "expo-router";
 import Constants from "expo-constants";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  FileText,
   BellRing,
   ChevronRight,
   CloudRain,
@@ -17,6 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 import { logout, useSession } from "@/api";
+import { SITE_URL } from "@/api/config";
 import { ScreenHeader } from "@/components/ui";
 import { formatAoPhone } from "@/lib/phone";
 import { setPref, usePrefs, type Prefs } from "@/lib/prefs";
@@ -59,12 +61,12 @@ export default function Perfil() {
             <Text style={styles.avatarText}>{initials ?? "?"}</Text>
           </View>
           <View style={styles.flex}>
-            <Text style={styles.name}>{farmer?.name ?? "—"}</Text>
+            <Text style={styles.name}>{farmer?.name ?? "n/d"}</Text>
             <Text style={styles.muted}>{farmer ? formatAoPhone(farmer.phone) : ""}</Text>
           </View>
           <View style={styles.verified}>
             <ShieldCheck size={16} color={colors.success} strokeWidth={2} />
-            <Text style={styles.verifiedText}>Verificado</Text>
+            <Text style={styles.verifiedText}>Telefone confirmado</Text>
           </View>
         </View>
 
@@ -85,6 +87,13 @@ export default function Perfil() {
           <Row icon={HelpCircle} label="Fazer uma reclamação" onPress={() => router.navigate("/avisos/reclamacao")} />
         </Group>
 
+        <Group title="Informação legal">
+          <Row icon={FileText} label="Política de Privacidade" onPress={() => void Linking.openURL(`${SITE_URL}/privacidade`)} />
+          <Row icon={FileText} label="Termos e condições" onPress={() => void Linking.openURL(`${SITE_URL}/termos`)} />
+          <Row icon={FileText} label="Reembolso" onPress={() => void Linking.openURL(`${SITE_URL}/reembolso`)} />
+          <Row icon={FileText} label="Acessibilidade" onPress={() => void Linking.openURL(`${SITE_URL}/acessibilidade`)} />
+        </Group>
+
         <Pressable
           onPress={confirmLogout}
           accessibilityRole="button"
@@ -95,7 +104,8 @@ export default function Perfil() {
         </Pressable>
 
         <Text style={styles.version}>
-          Protecção Rural {Constants.expoConfig?.version ?? ""} · NOSSA Seguros{"\n"}Protótipo do Hackathon ITEL 2026
+          Protecção Rural {Constants.expoConfig?.version ?? ""}{"\n"}Protótipo do Hackathon NOSSA Seguros · ITEL 2026. Não é uma app oficial da NOSSA
+          Seguros: não vende apólices nem faz pagamentos reais.
         </Text>
       </ScrollView>
     </View>

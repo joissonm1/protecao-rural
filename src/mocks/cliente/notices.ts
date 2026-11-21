@@ -5,7 +5,8 @@
  */
 import type { ClientClaim, ClientNotification, IsoDate, Kz, Mm, NotificationKind } from "../../types";
 import { formatKz } from "../../lib/format";
-import { CLIENT_PHASE_DATES, seasonDates } from "./clock";
+import { CLIENT_PHASE_DATES, MOCK_DIRECTION, seasonDates, windowMonthsLabel } from "./clock";
+import { payWhen, resultNone, resultRain } from "../../lib/copy/direction";
 import { accumulatedAt } from "./rain";
 import type { PolicyRec } from "./state";
 import { kzAscii, toAscii } from "./util";
@@ -24,8 +25,8 @@ export const texts = {
   rainTitle: "Chuva até hoje",
   rain: (mm: Mm, triggerMm: Mm) => `Até hoje choveu ${mmInt(mm)} mm. O limite é ${mmInt(triggerMm)} mm.`,
   resultTitle: "Resultado da época",
-  resultPays: (mm: Mm, amount: Kz) => `Choveu ${mmInt(mm)} mm, abaixo do limite. Vai receber ${formatKz(amount)}.`,
-  resultNoPay: (mm: Mm) => `Choveu ${mmInt(mm)} mm, acima do limite. Não há pagamento.`,
+  resultPays: (mm: Mm, amount: Kz) => `${resultRain(MOCK_DIRECTION, mmInt(mm))}. Vai receber ${formatKz(amount)}.`,
+  resultNoPay: (mm: Mm) => resultNone(MOCK_DIRECTION, mmInt(mm)),
   paidTitle: (amount: Kz) => `Recebeu ${formatKz(amount)}`,
   paid: (amount: Kz, ref: string) => `Recebeu ${formatKz(amount)}. Referência ${ref}.`,
   dataPending: (answerBy: string) => `Os dados da sua zona estão a ser confirmados. Resposta até ${answerBy}.`,
@@ -36,7 +37,7 @@ export const texts = {
 export const smsTexts = {
   otp: (code: string) => `${SMS_PREFIX}O seu codigo e ${code}. Valido 5 minutos. Nao partilhe este codigo com ninguem.`,
   issued: (policyId: string, capital: Kz, triggerMm: Mm) =>
-    `${SMS_PREFIX}Apolice ${policyId} emitida. Capital ${kzAscii(capital)}. Recebe se chover menos de ${mmInt(triggerMm)} mm (Dez-Mar).`,
+    `${SMS_PREFIX}Apolice ${policyId} emitida. Capital ${kzAscii(capital)}. Recebe se ${payWhen(MOCK_DIRECTION, mmInt(triggerMm))} (${windowMonthsLabel()}).`,
   /** SMS de um aviso: mesmo texto, sem acentos. */
   fromNotice: (text: string) => `${SMS_PREFIX}${toAscii(text)}`,
 };

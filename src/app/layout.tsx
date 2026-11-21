@@ -4,10 +4,11 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import { Providers } from "./providers";
+import { CookieNotice } from "@/components/shared/cookie-notice";
 
 export const metadata: Metadata = {
   title: { default: "NOSSA · Protecção Rural", template: "%s · Protecção Rural" },
-  description: "Portal interno do seguro paramétrico de seca para o massango do Cunene (protótipo).",
+  description: "Protótipo do Hackathon NOSSA Seguros · ITEL 2026: seguro agrícola paramétrico (não é um site oficial da NOSSA Seguros).",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -15,6 +16,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="pt-AO">
       <body>
         <Providers>{children}</Providers>
+        <CookieNotice />
       </body>
     </html>
   );

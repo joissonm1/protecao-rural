@@ -3,12 +3,14 @@ import { API_MOCKING } from "@/api/config";
 import { colors } from "@/theme";
 import { formatDateTimeWat, formatDateWat } from "./dates";
 import { formatDecimal, formatKzApp } from "./money";
+import { paySide, productHeading } from "@shared/lib/copy/direction";
 
 const STATUS: Record<PolicyStatus, string> = {
   ACTIVA: "Activa",
   PENDENTE_PAGAMENTO: "Pendente pagamento",
   EM_ANALISE: "Em análise",
-  TERMINADA: "Terminada",
+  ENCERRADA: "Encerrada",
+  CANCELADA: "Cancelada",
 };
 
 const esc = (s: string | number) =>
@@ -36,7 +38,7 @@ export function policyHtml(p: ClientPolicy, farmer: Farmer | null): string {
 </style></head><body>
 ${API_MOCKING ? `<p class="demo">Simulado · valores de demonstração</p>` : ""}
 <h1>Apólice ${esc(p.id)}</h1>
-<p class="muted">NOSSA Seguros · Protecção Rural · Seguro de seca para massango · produto ${esc(p.productVersion)}</p>
+<p class="muted">NOSSA Seguros · Protecção Rural · ${esc(productHeading(p.direction, p.crop))} · produto ${esc(p.productVersion)}</p>
 
 <h2>Segurado</h2>
 <table>
@@ -50,9 +52,9 @@ ${row("Coordenadas", `${formatDecimal(p.farm.lat, 4)}, ${formatDecimal(p.farm.lo
 ${row("Estado", STATUS[p.status])}
 ${row("Capital seguro", formatKzApp(p.capital))}
 ${row("Período medido", `${formatDateWat(p.windowStart)} a ${formatDateWat(p.windowEnd)}`)}
-${row("Recebe se chover menos de", `${p.triggerMm} mm`)}
+${row(`Recebe se chover ${paySide(p.direction) === "abaixo" ? "menos" : "mais"} de`, `${p.triggerMm} mm`)}
 ${row("Recebe o capital todo abaixo de", `${p.exitMm} mm`)}
-${row("Fonte principal", p.primarySource)}
+${row("Fonte que decide", p.primarySource)}
 ${row("Fonte de confirmação", p.confirmationSource)}
 </table>
 <div class="box">Indemnização = capital × (${p.triggerMm} − chuva) ÷ ${span}, entre 0 e o capital, arredondada ao kwanza por defeito.

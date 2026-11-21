@@ -50,6 +50,8 @@ design/screenshots/        capturas PNG das telas
 ## Fluxo de um pedido
 Tela → hook em `@/lib/api` → `api` (openapi-fetch) → `/api/v1/...` → MSW (dev) ou API NestJS.
 
+A API NestJS vive em `../protecao-rural-backend` (monólito modular + motor puro `shared/engine` + pipeline Python offline; Swagger em `/docs`). Os tipos de `src/types/` são manuais e seguem os nomes do motor (D-027) até se gerar `src/lib/api/schema.d.ts` do `openapi.json` dele (`npm run api:types`). Rotas novas do backend com ecrã previsto: `GET /policies/{id}/explanation` (duas camadas), `POST /public/verify-receipt` (`/verificar`, ainda só no doc 11), `GET /catalog/products`, `POST /policies/cooperative-enroll`.
+
 ## Protecção de rotas
 - `src/middleware.ts` lê o cookie `pr_role` e bloqueia o perfil errado.
 - `AppShell` renova a sessão em cada navegação e manda para `/entrar` após 30 min sem actividade.

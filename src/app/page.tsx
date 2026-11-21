@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { LandingPage } from "@/features/landing/landing-page";
 
 export const metadata: Metadata = {
-  title: { absolute: "NOSSA · Protecção Rural — seguro de seca que paga sozinho" },
+  title: { absolute: "NOSSA · Protecção Rural: seguro paramétrico de seca (protótipo)" },
   description:
-    "Seguro paramétrico de seca para o massango do Cunene: medimos a chuva por satélite e, se faltar, o pagamento chega ao telemóvel. Sem peritagem.",
+    "Protótipo de seguro paramétrico de seca para o massango do Cunene: a chuva é medida com a estação do INAMET e o satélite e, se faltar, o pagamento é calculado sem peritagem.",
   openGraph: {
     title: "NOSSA · Protecção Rural",
-    description: "Quando a chuva falha, o seguro paga sozinho.",
+    description: "Protótipo do Hackathon NOSSA Seguros · ITEL 2026.",
     images: ["/landing/hero.jpg"],
     locale: "pt_AO",
     type: "website",

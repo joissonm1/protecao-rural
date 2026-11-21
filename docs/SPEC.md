@@ -1,6 +1,16 @@
-# SPEC — Interface da Protecção Rural (v0.3 · 19/11/2026)
+# SPEC — Interface da Protecção Rural (v0.4 · 21/11/2026)
 
-Especificação da UI para implementar no repositório. Substitui a v0.2 dos ecrãs. Referência visual: o canvas «Protecção Rural — Design da plataforma» (https://claude.ai/artifact/8hdj67KFNkCcKuv2kA2oWE). Decisões e justificações: `DECISIONS.md`.
+Especificação da UI para implementar no repositório. Substitui a v0.3. As regras de negócio vêm do repositório do backend (`../protecao-rural-backend/docs/`: 01 e 02 v0.2, 03, 04, 06, 11 e `AGENTS.md`); este SPEC só diz como a UI as mostra. Referência visual: o canvas «Protecção Rural — Design da plataforma» (https://claude.ai/artifact/8hdj67KFNkCcKuv2kA2oWE). Decisões e justificações: `DECISIONS.md`.
+
+**O que mudou na v0.4 (21/11, alinhamento com o backend)**
+
+- Enums com os nomes do backend: direcção `SECA | EXCESSO | AMBOS`, curva `LINEAR | ESCALOES`, níveis `SEM_EVENTO | LEVE | MODERADA | SEVERA | MAXIMA`, apólice `ENCERRADA`/`CANCELADA` (§3.1, §3.4, D-027).
+- **Pagamento antecipado garantido** (RN-95): a API pode pagar uma parte a meio da época quando já é certo que a chuva não chega ao limite. É uma decisão da API, não do ecrã (§3.3, C7, G5, D-024).
+- **Recibo verificável** (RN-96): cada pagamento traz um recibo com hash; nova página pública `/verificar` (§4.1, D-025).
+- **Linguagem simples em duas camadas** (RN-89): `summary` para o agricultor e «Ver cálculo» com `calculation`. Palavras proibidas no cliente: «limiar», «indicador», «sinistro», «evento» (§3.3, D-026).
+- **Fonte que decide** = fonte combinada nacional (estação INAMET a ≤ 15 km com ≥ 90% de dias válidos, ou CHIRPS v3 corrigido); confirmação ERA5-Land corrigida por mapeamento de quantis; GGPEN Tech-Agro como evidência (§3.5, D-022).
+- Conflito com tolerância δ calibrada (não 25 p.p.) (D-023). Níveis de severidade com nome no C3 (RN-14).
+- G3 passa a ter os **8 parâmetros do INAMET**, a zona climática (R1–R7), o modelo de liquidação e o adiantamento (§6).
 
 **O que mudou na v0.3**
 
@@ -107,44 +117,77 @@ _Plus Jakarta Sans_ 700–800 para display e títulos; _Inter_ 400–700 para o 
 ### 3.1 Campos que a UI lê (de `/products/active` e `/policies/{id}`)
 
 ```ts
-type RiskDirection = "DEFICIT" | "EXCESS"; // seca | excesso de chuva
+// Nomes do motor do backend (shared/engine/types.ts). Valores decimais chegam em string.
+type RiskDirection = "SECA" | "EXCESSO" | "AMBOS"; // AMBOS = dois limites na mesma apólice
+type CurveMode = "LINEAR" | "ESCALOES";
+type SeverityLabel = "SEM_EVENTO" | "LEVE" | "MODERADA" | "SEVERA" | "MAXIMA";
+type SettlementModel = "PARAMETRIC_AUTOMATIC" | "HYBRID_REMOTE_SENSING" | "TRADITIONAL_INDEMNITY";
 interface ProductView {
   id: string;
-  version: string;
+  version: number;
   status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
   name: string; // "Seca · massango"
-  crop: string; // "massango"
-  region: { province: string; municipalities: string[] };
-  riskDirection: RiskDirection;
-  window: { start: string; end: string }; // "12-01", "03-31"
-  indicator: "RAIN_ACCUMULATED";
-  triggerMm: number; // T
-  exitMm: number; // E (pagamento máximo)
-  curve: "LINEAR" | "STEPS";
-  capitalOptions: number[]; // Kz
-  rate: string; // decimal em string, ex. "0.129"
-  sponsorShare: string; // "0.60"
-  subscription: { opens: string; closes: string };
-  primarySource: string;
-  confirmationSource: string;
-  historyHits: { paid: number; years: number }; // "8 de 44"
+  inametParams: {
+    // os 8 parâmetros do INAMET + zona climática
+    regionName: string; // "Cunene — Ombadja e Cuanhama"
+    climateZoneCode: "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7";
+    crop: string; // "Massango"
+    agriculturalCalendar: string;
+    cycleDurationDays: number;
+    phenologicalPhases: string[];
+    climateRisk: string;
+    relevantIndex: string; // "Precipitação acumulada"
+    mostSensitivePhase: string;
+  };
+  settlementModel: SettlementModel;
+  windows: {
+    windowId: string; // "JANELA_UNICA"
+    label: string;
+    startMonthDay: string; // "12-01"
+    endMonthDay: string; // "03-31"
+    direction: RiskDirection;
+    triggerT: string; // T ("310.0")
+    exitE: string; // E ("185.0")
+    excessTriggerT?: string; // só em AMBOS
+    excessExitE?: string;
+    curveMode: CurveMode;
+    breakpoints: { rainfallMm: string; payoutPct: string; severity: SeverityLabel }[];
+  }[];
+  subscriptionStartMonthDay: string; // "09-15"
+  subscriptionEndMonthDay: string; // "10-31"
+  minCapitalKz: string;
+  maxCapitalKz: string;
+  loadingPct: string; // "30"
+  minRatePct: string; // "5"
+  maxRatePct: string; // "20"
+  defaultSubsidyPct: string; // "60"
+  earlyPayout: { enabled: boolean; minElapsedDekads: number }; // RN-95
 }
+// /quotes devolve também: pureRatePct, commercialRatePct, finalRatePct, totalPremiumKz, sponsorShareKz,
+// farmerShareKz, historicalTriggerCount, historicalTotalYears (8 de 44) e severityTable[] (RN-14),
+// mais a explicação em duas camadas { summary, calculation } (RN-89).
 ```
 
 ### 3.2 Fórmula de indemnização (igual à da API; a UI só a usa na pré-visualização)
 
 ```
-DEFICIT (seca):    pct = clamp((T − R) / (T − E), 0, 1)      com E < T
-EXCESS (excesso):  pct = clamp((R − T) / (E − T), 0, 1)      com E > T
-indemnização = floor(capital × pct)                          (Kz, por defeito)
-prémio = capital × rate · patrocinador = round(prémio × sponsorShare) · agricultor = prémio − patrocinador
+R = Σ chuva diária válida (0 ≤ v ≤ 300 mm), arredondada a 1 casa (ROUND_HALF_EVEN) só no fim     (RN-32, RN-57)
+SECA    (LINEAR):  pct = clamp((T − R) / (T − E), 0, 1)      com E < T
+EXCESSO (LINEAR):  pct = clamp((R − T) / (E − T), 0, 1)      com E > T
+ESCALOES:          pct = payoutPct do último ponto de quebra ultrapassado por R
+AMBOS:             avalia o lado da seca e o do excesso com os seus T e E
+indemnização = floor(capital × pct)                          (Kz inteiros, ROUND_DOWN)
+taxa_comercial = taxa_pura × (1 + loadingPct) · taxa_final = clamp(taxa_comercial, minRatePct, maxRatePct)
+prémio = floor(capital × taxa_final) · patrocinador = floor(prémio × subsídio) · agricultor = prémio − patrocinador
 ```
 
-Exemplo do piloto (DEFICIT, T 310, E 185, C 100 000): R 261 → 39 200 Kz na fórmula; a API devolve 38 880 Kz com R = 261,4. **Mostra sempre o valor da API**; a pré-visualização é só indicativa.
+Nível de severidade (RN-14): o do ponto de quebra da curva; na curva linear, até 25% leve, até 50% moderada, abaixo de 100% severa, 100% máxima (cortes do motor quando o produto não os define).
+
+Exemplo do piloto (SECA, T 310, E 185, C 100 000): R 261 → 39 200 Kz na fórmula; a API devolve 38 880 Kz com R = 261,4. **Mostra sempre o valor da API**; a pré-visualização é só indicativa.
 
 ### 3.3 Textos que dependem da direcção (`shared/copy/pt-AO.ts`)
 
-| Chave               | DEFICIT (seca)                                                                                                                                                                                                                            | EXCESS (excesso)                                                                                                                                                   |
+| Chave               | SECA                                                                                                                                                                                                                            | EXCESSO                                                                                                                                                            |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `trigger.short`     | «Recebe se chover menos de {T} mm»                                                                                                                                                                                                        | «Recebe se chover mais de {T} mm»                                                                                                                                  |
 | `trigger.max`       | «{E} mm ou menos: recebe tudo»                                                                                                                                                                                                            | «{E} mm ou mais: recebe tudo»                                                                                                                                      |
@@ -155,25 +198,41 @@ Exemplo do piloto (DEFICIT, T 310, E 185, C 100 000): R 261 → 39 200 Kz na fó
 | `basisRisk` (igual) | «O seguro olha para a chuva da zona, não para a sua lavra. Pode chover de forma diferente na sua lavra. O relevo também conta: a água pode escorrer ou acumular. Se perder a colheita e não receber, pode reclamar e o caso é analisado.» | igual                                                                                                                                                              |
 | `alert.midSeason`   | «Até hoje choveu {X} mm. O limite é {T} mm.»                                                                                                                                                                                              | igual                                                                                                                                                              |
 
-**Gráficos:** no DEFICIT a zona de pagamento fica **abaixo** de T, sombreada a `warning.tint`; no EXCESS fica **acima** de T. O `RainMeter` posiciona os marcadores pela escala; a etiqueta diz sempre o sentido («abaixo disto recebe» / «acima disto recebe»).
+| `advance` (RN-95)   | «Até agora choveu {X} mm. Mesmo que chova muito até ao fim, já não chega aos {T} mm. Por isso pagamos já esta parte. Se houver mais a receber, chega no fim da época.» | igual, com «já passou os {T} mm» |
+| `final.afterAdvance` | «Já recebeu {A} Kz de adiantamento; este é o restante.» | igual |
+
+**AMBOS:** junta as duas frases («Recebe se chover menos de {T_seca} mm ou mais de {T_excesso} mm») e o gráfico mostra as duas zonas.
+
+**Duas camadas (RN-89):** a frase simples (`summary` da API, quando existir) aparece sempre; «Ver cálculo» abre o `calculation` (fórmula, regras RN-xx, fonte, hash). **Nunca** usar no ecrã do cliente as palavras «limiar», «indicador», «sinistro» ou «evento» (a API recusa-as nos `summary`; o glossário do cliente diz «limite», «chuva medida», «pagamento», «seca»).
+
+**Gráficos:** na SECA a zona de pagamento fica **abaixo** de T, sombreada a `warning.tint`; no EXCESSO fica **acima** de T. O `RainMeter` posiciona os marcadores pela escala; a etiqueta diz sempre o sentido («abaixo disto recebe» / «acima disto recebe»).
 
 ### 3.4 Estados
 
-- **Apólice:** `PENDENTE_PAGAMENTO`, `ACTIVA`, `TERMINADA`.
-- **Sinistro:** `SEM_PAGAMENTO`, `APROVADO`, `EM_ANALISE`, `RECUSADO`, `DUPLICADO_REJEITADO`.
-- **Pagamento:** `PENDENTE` → `ENVIADO` → `CONFIRMADO` | `FALHADO` (máximo de 3 tentativas).
-- **Excepção:** `DADOS_INSUFICIENTES`, `FONTE_INDISPONIVEL`, `CONFLITO_FONTES`, `LIMITE_CARTEIRA`, `RECLAMACAO`.
+Nomes do backend (doc 03 §3 e doc 11 §3). Onde o mock ainda usa outro nome, está indicado.
+
+- **Apólice:** `PENDENTE_PAGAMENTO` → `ACTIVA` → `ENCERRADA`; `CANCELADA` se expirar antes do pagamento. (O mock do portal ainda tem `EM_ANALISE`: retirar ao ligar à API.)
+- **Sinistro:** `APROVADO`, `EM_ANALISE`, `REJEITADO`, `PAGO`. «Sem pagamento» é um resultado com 0 Kz; «duplicado rejeitado» é uma entrada de auditoria (RN-51), não um estado. (O mock ainda usa `SEM_PAGAMENTO`, `DUPLICADO_REJEITADO` e `DADOS_INSUFICIENTES`.)
+- **Fase da liquidação:** `ADVANCE` (adiantamento, RN-95) · `FINAL_SETTLEMENT` (fim da janela) · `MANUAL_CLAIM`.
+- **Pagamento:** `PENDENTE` → `ENVIADO` → `CONFIRMADO` | `FALHADO` (máximo de 3 tentativas). Canal: `UNITEL_MONEY`, `BANK_TRANSFER`, `SIMULATED_PAY`.
+- **Excepção (motivo):** `DADOS_INSUFICIENTES`, `FONTE_INDISPONIVEL`, `CONFLITO_FONTES`, `LIMITE_CARTEIRA`, `RECLAMACAO`, `SEGUNDA_OPINIAO`. **Estado:** `ABERTA`, `AGUARDANDO_DADOS`, `APROVADA`, `RECUSADA`.
+- **Perfis:** `CLIENT`, `MANAGER`, `OPERATOR` (na UI: C, G, O).
 
 ### 3.5 Fontes de dados (pós-workshop de 14/11)
 
-| Fonte                                    | Papel na UI                                 | Estado a mostrar                                                                                         |
-| ---------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| CHIRPS (v2 ou v3, por confirmar)         | Principal, por ponto de satélite            | Mostrar a versão que a API devolver; nunca fixar «v3» no código                                          |
-| INAMET — estações                        | Referência nacional; chuva diária 1990–2025 | «Disponível» quando houver série; indicadores P10, P30, SPI e CDD como contexto (não accionam pagamento) |
-| INAMET — agroclima.inamet.gov.ao         | Ligação externa de contexto em G7           | Ligação                                                                                                  |
-| ERA5-Land (Copernicus CDS)               | Confirmação e contingência                  | Atraso típico visível                                                                                    |
-| Copernicus Data Space (Sentinel) / GGPEN | Áreas agrícolas, uso do solo, vegetação     | Só como evidência para o Operador (reclamações)                                                          |
-| Observa+                                 | Por confirmar                               | Badge «Acesso por confirmar»                                                                             |
+Hierarquia do backend (RN-35, doc 04 §2). Código da fonte (`sourceCode`) entre parênteses.
+
+| Papel | Fonte | Na UI |
+| --- | --- | --- |
+| Âncora | Estações INAMET (`INAMET_STATION`), diária 1990–2025 | Referência nacional; P10, P30, SPI-3 e CDD como contexto. **Nunca** mostrar séries brutas do INAMET em sítios públicos (licença só para o desafio) |
+| **Decide** | Fonte combinada nacional (`FONTE_COMBINADA_NACIONAL`): estação a ≤ 15 km com ≥ 90% de dias válidos, ou CHIRPS v3 corrigido | É «a chuva que decide». A versão do conjunto de dados vem da API (`datasetVersion`) |
+| Substituição | `CHIRPS_V3_FINAL` → `CHIRPS_V3_PRELIM` → `ERA5_LAND` corrigido | G7 mostra qual está em uso; se cair na confirmação, vai para o Operador (`DADOS_INSUFICIENTES`) |
+| Confirmação | ERA5-Land (Copernicus CDS) corrigido por mapeamento de quantis; IMERG | Atraso típico visível (~5 dias) |
+| Evidência | GGPEN Tech-Agro (`GGPEN_TECH_AGRO`) + Sentinel/Landsat/MODIS + relevo (SRTM) | NDVI com a escala Tech-Agro (≥ 0,66 muito saudável · 0,33–0,66 moderado · < 0,33 alguma deficiência · < 0 sem actividade); só para o Operador e o perfil do campo. Nunca acciona pagamento |
+| Ligação | agroclima.inamet.gov.ao | Ligação externa em G7 |
+| Por confirmar | Observa+ | Badge «Acesso por confirmar» |
+
+**Prazo de decisão (RN-34):** no fim da janela calcula-se com o CHIRPS preliminar. Fora de T ± 10% decide logo (~5 dias); dentro, espera o final (~3–4 semanas) e o cliente vê «Os dados da sua zona estão a ser confirmados».
 
 ### 3.6 Risco de base: quatro quadrantes
 
@@ -194,17 +253,27 @@ Desenho primeiro a 360–390 px. No desktop, coluna central de 560 px com o resu
 | ------ | ------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | C1     | `/entrar`           | P0   | Nome, telefone (+244), n.º de documento fictício → OTP de 6 dígitos (o código aparece na caixa de SMS simulada)                                                                                                     | `/auth/register`, `/auth/otp/*`                                           | OTP errado (tentativas restantes), expirado, reenviar após 60 s              |
 | C2     | `/lavra`            | P0   | Mapa Leaflet com o pino e o polígono das regiões cobertas por **produtos publicados**; área (ha); município; **cultura** (lista das culturas com produto; as outras com «Em breve», desactivadas)                   | `/farms`, `/products/active`                                              | Fora da região («Região ainda não coberta»), área < 0,25 ha, sem localização |
-| C3     | `/simular`          | P0   | `ProductChip` com a protecção disponível; `CapitalPicker`; prémio (agricultor/patrocinador/total); `PayoutTable`; slider de chuva com pré-visualização; `HistoryStrip`; `explain` e `basisRisk`; validade de 7 dias | `/products/active?farm_id=`, `/quotes`                                    | Sem produto para a lavra, janela fechada, simulação expirada                 |
+| C3     | `/simular`          | P0   | `ProductChip` com a protecção disponível; `CapitalPicker`; prémio (agricultor/patrocinador/total); `PayoutTable` com o **nível de severidade com nome** em cada linha (RN-14); slider de chuva com pré-visualização; `HistoryStrip`; `explain` e `basisRisk`; validade de 7 dias | `/products/active?farm_id=`, `/quotes`                                    | Sem produto para a lavra, janela fechada, simulação expirada                 |
 | C4     | `/adesao/[quoteId]` | P0   | Barra de passo 2/3; o que paga, como se mede, quando recebe, **quando não recebe**, risco de base; resumo do valor; checkbox «Li e aceito»; meio de pagamento; «Pagar X Kz e aderir»                                | `/terms/current`, `/quotes/{id}/accept`, `/policies/{id}/premium-payment` | Pagamento falhado («nada foi descontado»), pendente, duplicado               |
 | C4b    | (após pagamento)    | P0   | Confirmação com o número da apólice, «Activa», janela; botões «Ver a minha apólice» e «Descarregar PDF»                                                                                                             | —                                                                         | —                                                                            |
 | C5     | `/apolices/[id]`    | P0   | `PolicyCard` em azul; `RainMeter` resumido (liga a C6); `StatusTracker`; PDF                                                                                                                                        | `/policies/{id}`, `/policies/{id}/pdf`                                    | Sem ligação (dados guardados com data/hora)                                  |
 | C6     | `/chuva/[policyId]` | P1   | Total desde o início da janela, desvio face ao normal, `RainChart` por década, «ainda não há decisão», fonte principal e de confirmação, última actualização                                                        | `/policies/{id}/index`                                                    | Dados atrasados, em confirmação                                              |
-| C7     | `/notificacoes`     | P0   | Cartão da indemnização (valor, chuva, estados do pagamento, referência); lista de mensagens com não lidas                                                                                                           | `/notifications`, `/policies/{id}/claims`                                 | Sem mensagens, em análise, pagamento falhado                                 |
+| C7     | `/notificacoes`     | P0   | Cartão da indemnização (valor, chuva, estados do pagamento, referência), ou do **adiantamento** (`phase = ADVANCE`, texto `advance`); na liquidação final mostra o adiantamento já pago; lista de mensagens com não lidas                                                                                                           | `/notifications`, `/policies/{id}/claims`                                 | Sem mensagens, em análise, pagamento falhado                                 |
 | C8     | `/reclamacao`       | P2   | Motivo (radio), texto, prazo de resposta                                                                                                                                                                            | `/complaints`                                                             | Enviado, erro                                                                |
 
 **App Expo:** pilha de entrada `Entrar → Otp → Lavra`; separadores **Início** (Simular → Condições → Pagamento → Apólice emitida), **Apólice** (Apólice · Chuva), **Avisos** (Notificações · Pagamentos).
 
 **Offline (P1):** guarda a última apólice, o índice e as notificações (web: cache do service worker; app: AsyncStorage) e mostra «Sem ligação. Mostramos os dados de dd/mm às hh:mm».
+
+### 4.1 Verificador público (`/verificar`, P1 · novo, RN-96)
+
+Página pública, sem login. Qualquer pessoa (agricultor, cooperativa, patrocinador, júri) cola o recibo de um pagamento, ou abre a ligação do SMS/PDF, e vê:
+
+- **Recibo autêntico?** (`hashValid`): o hash SHA-256 da serialização canónica bate certo.
+- **Conta certa?** (`mathValid`): o valor refeito a partir da chuva, da curva e do capital é igual ao do recibo; mostra `recomputedIndemnityKz` e a diferença (`discrepancyKz`).
+- O resumo do recibo: apólice, produto e versão, fase (adiantamento/final), fonte e versão do conjunto de dados, dias válidos/total, chuva medida, regras RN-xx aplicadas.
+
+API: `POST /api/v1/public/verify-receipt` com o `VerificationReceipt` (doc 11 §2.2.4). Enquanto a rota não existir, mock com o mesmo formato. Estados: recibo válido (ícone + «Autêntico»), adulterado (ícone + «Este recibo foi alterado»), JSON inválido (diz como corrigir). Ligações: G5 (botão «Copiar recibo»), C5/C7 («Verificar este pagamento») e landing §05.
 
 ### USSD (`/ussd`, P1)
 
@@ -213,6 +282,8 @@ Telefone no ecrã com teclado, contador de 180 s e caixa de SMS ao lado. Ecrãs 
 ---
 
 ## 5. Landing page (`/`, P1 para a demonstração · nova)
+
+> **Revisto a 21/11 (D-020 e D-030).** Onde esta secção e as decisões discordarem, mandam as decisões: hero com fotografia e véu de cor única (sem escudo nem gradientes), CTA «Simular quanto paga», lojas só como «Em breve» (sem ligação), sem faixa em movimento nem contadores animados, botões com `rounded-control`, e rodapé com as páginas legais (`/privacidade`, `/termos`, `/reembolso`, `/cookies`, `/acessibilidade`) e o aviso de cookies.
 
 ### 5.1 Secções (por esta ordem)
 
@@ -224,10 +295,10 @@ Telefone no ecrã com teclado, contador de 180 s e caixa de SMS ao lado. Ecrãs 
 | 02     | `#como`      | 4 passos numerados (Registe a lavra · Escolha a protecção · Medimos a chuva · Recebe no telemóvel) + `StatusTracker`                                                                                                                                                                                                                                                | `surface`                                           |
 | 03     | `#protecoes` | 3 cartões de produto, **gerados a partir dos produtos da API**: publicado = «Piloto activo» (cartão azul); rascunho = «Em preparação»; mais um cartão fixo «Outras culturas e regiões · Configurável»                                                                                                                                                               | `bg`                                                |
 | 04     | `#simular`   | Cartão branco com `CapitalPicker`, «Você paga», slider e resultado; nota «Valores de demonstração»                                                                                                                                                                                                                                                                  | `primary.deep`                                      |
-| 05     | `#confianca` | 4 blocos (Duas fontes · Sem pagamento às cegas · Cada decisão tem rasto · Dizemos quando não paga) + `HistoryStrip` («8 de 44 épocas») + matriz simples de risco de base                                                                                                                                                                                            | `bg`                                                |
+| 05     | `#confianca` | 4 blocos (Duas fontes: estação INAMET + satélite e confirmação independente · Sem pagamento às cegas · Cada decisão tem rasto: recibo que qualquer pessoa verifica em `/verificar` · Dizemos quando não paga) + `HistoryStrip` («8 de 44 épocas») + matriz simples de risco de base                                                                                                                                                                                            | `bg`                                                |
 | 06     | `#parceiros` | Agricultores · Cooperativas · Patrocinadores                                                                                                                                                                                                                                                                                                                        | `surface`                                           |
 | 07     | —            | Canais: texto + telefone USSD + mini-app                                                                                                                                                                                                                                                                                                                            | `bg`                                                |
-| 08     | `#perguntas` | FAQ em `<details>` (6 perguntas do canvas; a do custo usa valores da API)                                                                                                                                                                                                                                                                                           | `surface`                                           |
+| 08     | `#perguntas` | FAQ em `<details>` (6 perguntas do canvas; a do custo usa valores da API; «Quando recebo?» diz «até 10 dias depois do fim da época» (RN-72) e menciona o adiantamento quando a seca já é certa (RN-95))                                                                                                                                                                                                                                                                                           | `surface`                                           |
 | CTA    | `#contacto`  | «Proteja a próxima colheita antes de {fecho da subscrição}» + WhatsApp                                                                                                                                                                                                                                                                                              | `primary.deep`                                      |
 | Rodapé | —            | 4 colunas + aviso «Protótipo do Hackathon NOSSA Seguros · ITEL 2026. Não é um site oficial da NOSSA Seguros»                                                                                                                                                                                                                                                        | `primary.ink`                                       |
 
@@ -266,9 +337,9 @@ Usa o `PortalShell`. O menu tem: Painel · **Produtos** · Carteira · Sinistros
 | ------ | ------------------------ | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | G1     | `/gestor/entrar`         | P0   | Email e palavra-passe; erro com o aviso de bloqueio após 5 tentativas; sessão de 30 min; encaminha para o Painel (G) ou para a Fila (O)                                                                                                                                                                                                                                                                                                                                                             |
 | G2     | `/gestor`                | P0   | KPIs: apólices activas, capital exposto, prémios (agricultor vs patrocinador), indemnizações. Gráfico da chuva acumulada da carteira **com a zona de pagamento conforme a direcção**. «Precisa de atenção» (casos em análise, fonte atrasada, pagamentos falhados). Pagamentos por estado. Eventos recentes com a regra RN-xx                                                                                                                                                                       |
-| G3     | `/gestor/produto`        | P1   | **Catálogo** de cartões de produto (estado e versão) + «Novo produto». Formulário: **cultura, região/municípios, direcção do risco (Seca ↓ / Excesso ↑)**, janela, fontes, T, E (validar: E < T na seca e E > T no excesso), curva com pré-visualização, capital mín./máx., taxa (máx. 20%; acima disso vai para revisão em vez de limitar), subsídio, janela de subscrição. Versões: rascunho / em vigor / arquivada; «Publicar» com modal de confirmação; as apólices mantêm a sua versão (RN-23) |
+| G3     | `/gestor/produto`        | P1   | **Catálogo** de cartões de produto (estado e versão) + «Novo produto». Formulário: **os 8 parâmetros do INAMET** (região, cultura, calendário agrícola, duração do ciclo, fases fenológicas, risco climático, índice, fase mais sensível) e a **zona climática R1–R7**; **direcção do risco (Seca ↓ / Excesso ↑ / Ambos)**; modelo de liquidação (só `PARAMETRIC_AUTOMATIC` activo no piloto); adiantamento garantido (ligado/desligado); janela, fontes, T, E (validar: E < T na seca e E > T no excesso), curva com pré-visualização, capital mín./máx., taxa (máx. 20%; acima disso vai para revisão em vez de limitar), subsídio, janela de subscrição. Versões: rascunho / em vigor / arquivada; «Publicar» com modal de confirmação; as apólices mantêm a sua versão (RN-23) |
 | G4     | `/gestor/carteira`       | P0   | Filtros (texto, estado, município, **produto**); tabela; drawer de detalhe com cliente, lavra, píxel, capital, prémio, versão do produto e histórico de estados; PDF; ligação à auditoria                                                                                                                                                                                                                                                                                                           |
-| G5     | `/gestor/sinistros/[id]` | P0   | Badges (decisão + regra, apólice, versão, SIMULADO). `EvidenceCard` por fonte + concordância (diferença em pontos, RN-36; cobertura ≥ 90%, RN-33; limite de carteira, RN-54). **Indicadores INAMET como contexto** (SPI, CDD) quando existirem. Cálculo passo a passo com a fórmula da direcção. **Quadrante de risco de base** (se houver evidência de perda). Linha temporal, incluindo «duplicado rejeitado»                                                                                     |
+| G5     | `/gestor/sinistros/[id]` | P0   | Badges (decisão + regra, apólice, versão, **fase: adiantamento/final**, SIMULADO). Adiantamentos já pagos e valor líquido. **Recibo verificável** (hash + «Copiar recibo» + ligação a `/verificar`). `EvidenceCard` por fonte + concordância (a confirmação cruza T além de δ em mm, RN-36/D-023; cobertura ≥ 90%, RN-33; limite de carteira, RN-54). **Indicadores INAMET como contexto** (SPI, CDD) quando existirem. Cálculo passo a passo com a fórmula da direcção. **Quadrante de risco de base** (se houver evidência de perda). Linha temporal, incluindo «duplicado rejeitado»                                                                                     |
 | G6     | `/gestor/pagamentos`     | P0   | KPIs por estado; alerta de falhados; tabela com tentativas e referência; «Tentar de novo» (mesma chave de idempotência)                                                                                                                                                                                                                                                                                                                                                                             |
 | G7     | `/gestor/fontes`         | P0   | Cartões por fonte (§3.5) com o papel, a última recolha, o atraso, os dias válidos e uma nota; **versão do CHIRPS vinda da API**; comparação principal vs confirmação por época, com conflitos marcados; observações gravadas com versão, hash e validação; «Forçar recolha»; ligação ao agroclima do INAMET                                                                                                                                                                                         |
 | G8     | `/gestor/auditoria`      | P0   | Filtros por entidade e datas; «Verificar cadeia de hash» com resultado; tabela com data, actor, operação, entidade, regra, hash e hash anterior                                                                                                                                                                                                                                                                                                                                                     |
@@ -278,7 +349,7 @@ Usa o `PortalShell`. O menu tem: Painel · **Produtos** · Carteira · Sinistros
 
 | Código | Rota                   | Pri. | Conteúdo                                                                                                                                                                                                                                                                                                                                                                       |
 | ------ | ---------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| O1     | `/operador`            | P0   | Separadores por motivo com contagem; tabela com caso, motivo, apólice, **produto**, evidência, idade e prazo; «Analisar». O limite de carteira aparece só para leitura (decide o Gestor)                                                                                                                                                                                       |
+| O1     | `/operador`            | P0   | Separadores por motivo com contagem (incluindo **segunda opinião**, RN-85); tabela com caso, motivo, apólice, **produto**, evidência, idade e prazo; «Analisar». O limite de carteira aparece só para leitura (decide o Gestor)                                                                                                                                                                                       |
 | O2     | `/operador/casos/[id]` | P0   | Evidências lado a lado + verificação extra (vegetação/Sentinel do GGPEN, indicadores INAMET) marcada como «apoio, não acciona pagamento». **Quadrante de risco de base proposto.** Decisão: Aprovar (escolhe a fonte) / Recusar / Aguardar (prazo). Justificação obrigatória (≥ 20 caracteres, RN-81). Regras e valores só de leitura (RN-82). Confirmação «Decisão registada» |
 
 ---
@@ -303,7 +374,8 @@ Usa o `PortalShell`. O menu tem: Painel · **Produtos** · Carteira · Sinistros
 ## 9. Critérios de aceitação (por PR de ecrã)
 
 - [ ] Nenhum valor do produto fixo no código; tudo vem da API ou de um mock tipado com o mesmo formato.
-- [ ] Os textos e gráficos funcionam com `riskDirection = 'DEFICIT'` **e** `'EXCESS'` (há um teste ou uma story para cada).
+- [ ] Os textos e gráficos funcionam com `direction = 'SECA'` **e** `'EXCESSO'` (há um teste ou uma story para cada); `AMBOS` pelo menos não parte.
+- [ ] Nenhum texto do cliente usa «limiar», «indicador», «sinistro» ou «evento» (RN-89).
 - [ ] Todos os estados da tabela do ecrã estão implementados, incluindo o vazio, o de carregamento (skeleton) e o de erro.
 - [ ] Contraste AA, foco visível, labels reais, estados com texto, `prefers-reduced-motion` respeitado.
 - [ ] Funciona a 360 px (cliente e landing) e a 1024 px (portal).

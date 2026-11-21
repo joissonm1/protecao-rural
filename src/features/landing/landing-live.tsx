@@ -42,7 +42,7 @@ export function LandingSimulator() {
             <label
               key={c}
               className={cn(
-                "flex min-h-12 cursor-pointer items-center justify-center rounded-control border px-3 text-center font-display text-lg font-extrabold tabular-nums transition-all duration-300 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-info",
+                "flex min-h-12 cursor-pointer items-center justify-center rounded-control border px-3 text-center font-display text-lg font-extrabold tabular-nums transition-colors duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-info",
                 c === cap ? "border-primary bg-primary-tint text-primary" : "border-border hover:border-primary",
               )}
             >
@@ -98,12 +98,12 @@ export function LandingSimulator() {
       </div>
 
       <p className="mt-4 text-caption text-text-2">
-        Valores de demonstração. Subscrição até {formatDate(p.subscriptionClose)}. Fonte principal: {p.primarySource}; confirmação:{" "}
+        Valores de demonstração. Subscrição até {formatDate(p.subscriptionClose)}. Chuva que decide: {p.primarySource}; confirmação:{" "}
         {p.confirmationSource}.
       </p>
       <a
         href="#app"
-        className="group mt-5 flex min-h-12 items-center justify-center gap-2 rounded-control bg-primary px-5 font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary-hover"
+        className="group mt-5 flex min-h-12 items-center justify-center gap-2 rounded-control bg-primary px-5 font-semibold text-white transition-colors duration-200 hover:bg-primary-hover hover:text-white"
       >
         Gostou? Descarregue a app
         <ArrowDown className="size-4 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
@@ -125,13 +125,13 @@ export function LandingProducts() {
             <article
               key={p.id}
               className={cn(
-                "flex flex-col rounded-[20px] p-7 transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-card-hover",
+                "flex flex-col rounded-[20px] p-7",
                 p.pilot ? "bg-primary-deep text-white ring-1 ring-primary" : "border border-border bg-surface text-text",
               )}
             >
               <span
                 className={cn(
-                  "inline-flex w-fit items-center gap-1.5 rounded-chip px-3 py-1 text-caption font-semibold uppercase tracking-[.06em]",
+                  "inline-flex w-fit items-center gap-1.5 rounded-control px-3 py-1 text-caption font-semibold uppercase tracking-[.06em]",
                   p.pilot ? "bg-accent/15 text-accent" : "bg-primary-tint text-primary",
                 )}
               >
@@ -148,8 +148,8 @@ export function LandingProducts() {
               <p className={cn("mt-auto pt-4 text-caption", p.pilot ? "text-text-on-dark" : "text-text-2")}>{p.note}</p>
             </article>
           ))}
-      <article className="flex flex-col rounded-[20px] border border-dashed border-border bg-bg p-7 text-text transition-colors duration-500 hover:border-primary">
-        <span className="inline-flex w-fit rounded-chip bg-surface px-3 py-1 text-caption font-semibold uppercase tracking-[.06em] text-primary ring-1 ring-border">
+      <article className="flex flex-col rounded-[20px] border border-dashed border-border bg-bg p-7 text-text">
+        <span className="inline-flex w-fit rounded-control bg-surface px-3 py-1 text-caption font-semibold uppercase tracking-[.06em] text-primary ring-1 ring-border">
           Configurável
         </span>
         <span className="mt-6 flex size-12 items-center justify-center rounded-tile bg-surface ring-1 ring-border">

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, Printer } from "lucide-react";
 import { useClientPolicy } from "@/lib/api";
 import { formatDate, formatDateTime, formatKz, formatNumber } from "@/lib/format";
+import { productHeading, triggerMax, triggerShort } from "@/lib/copy/direction";
 import { useSession } from "@/stores/session";
 import { BrandMark } from "@/components/shared/brand";
 import { Button } from "@/components/ui/button";
@@ -18,22 +19,22 @@ export function PrintScreen({ id }: { id: string }) {
   const p = policy.data;
   const rows: [string, string][] = p
     ? [
-        ["Titular", farmer?.name ?? "—"],
-        ["Documento", farmer?.documentMasked ?? "—"],
-        ["Telefone", farmer ? `+244 ${formatPhone(farmer.phone)}` : "—"],
-        ["Estado", p.status === "ACTIVA" ? "Activa" : p.status === "PENDENTE_PAGAMENTO" ? "Pendente pagamento" : p.status === "EM_ANALISE" ? "Em análise" : "Terminada"],
+        ["Titular", farmer?.name ?? "n/d"],
+        ["Documento", farmer?.documentMasked ?? "n/d"],
+        ["Telefone", farmer ? `+244 ${formatPhone(farmer.phone)}` : "n/d"],
+        ["Estado", p.status === "ACTIVA" ? "Activa" : p.status === "PENDENTE_PAGAMENTO" ? "Pendente pagamento" : p.status === "EM_ANALISE" ? "Em análise" : p.status === "CANCELADA" ? "Cancelada" : "Encerrada"],
         ["Campanha", seasonOf(p.windowStart)],
-        ["Produto", `Seguro de seca · massango · versão ${p.productVersion}`],
+        ["Produto", `${productHeading(p.direction, p.crop)} · versão ${p.productVersion}`],
         ["Lavra", `${p.farm.municipio}, Cunene · ${formatNumber(p.farm.areaHa, 2)} ha · ${formatNumber(p.farm.lat, 4)}, ${formatNumber(p.farm.lon, 4)} · píxel ${p.farm.pixel}`],
         ["Capital seguro", formatKz(p.capital)],
         ["Prémio total", formatKz(p.premium.total)],
         ["Parte do agricultor", `${formatKz(p.premium.farmer)} · ${p.premium.farmerPaid ? "paga" : "por pagar"}`],
         ["Parte do patrocinador", `${formatKz(p.premium.sponsor)} · ${p.premium.sponsorPaid ? "paga" : "a receber"}`],
         ["Cobertura", `${formatDate(p.windowStart)} a ${formatDate(p.windowEnd)}`],
-        ["Limite", `Recebe se chover menos de ${p.triggerMm} mm; recebe o capital todo com ${p.exitMm} mm ou menos.`],
+        ["Limite", `${triggerShort(p.direction, p.triggerMm)}; ${triggerMax(p.direction, p.exitMm)}.`],
         ["Fontes de dados", `${p.primarySource}, confirmado com ${p.confirmationSource}`],
-        ["Emitida em", p.issuedAt ? formatDateTime(p.issuedAt) : "—"],
-        ["Condições aceites", p.acceptance ? `${formatDateTime(p.acceptance.at)} · versão ${p.acceptance.termsVersion}` : "—"],
+        ["Emitida em", p.issuedAt ? formatDateTime(p.issuedAt) : "n/d"],
+        ["Condições aceites", p.acceptance ? `${formatDateTime(p.acceptance.at)} · versão ${p.acceptance.termsVersion}` : "n/d"],
       ]
     : [];
   return (

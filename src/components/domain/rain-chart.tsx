@@ -27,12 +27,12 @@ const tickLabel = (d: string) => {
 
 const tickStyle = { fontSize: 11, fill: c.tick, fontFamily: "var(--font-sans)" };
 
-/** Tooltip em pílula do aspecto `soft`: data e valor da chuva medida no ponto activo. */
+/** Tooltip do aspecto `soft`: data e valor da chuva medida no ponto activo. */
 function PillTooltip({ active, payload, tickFormatter }: TooltipProps<number, string> & { tickFormatter: (d: string) => string }) {
   const p = active ? payload?.find((x) => x.dataKey === "measured") : undefined;
   if (!p || p.value == null) return null;
   return (
-    <div className="rounded-chip bg-text px-3 py-1.5 text-caption font-semibold whitespace-nowrap text-white shadow-overlay">
+    <div className="rounded-control bg-text px-3 py-1.5 text-caption font-semibold whitespace-nowrap text-white shadow-overlay">
       {formatMm(p.value)} · {tickFormatter(String(p.payload?.date))}
     </div>
   );
@@ -76,7 +76,7 @@ export function RainChart({
   /** Pontos (`date`) a assinalar com um anel vermelho, ex.: épocas em conflito (RN-36). */
   markers?: string[];
   markerLabel?: string;
-  /** Decisão 59: área com gradiente suave sob a linha e tooltip em pílula (`false` = linha simples). */
+  /** Decisão 59 (revista na 117): área de cor única e translúcida sob a linha, sem gradiente (`false` = linha simples). */
   soft?: boolean;
 }) {
   const hasLimits = triggerMm != null && exitMm != null;
@@ -96,14 +96,6 @@ export function RainChart({
       <div role="img" aria-label={label} style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 20, right: allTicks ? 28 : 16, bottom: 0, left: -12 }}>
-            {soft ? (
-              <defs>
-                <linearGradient id="rain-fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={c.rain} stopOpacity={0.22} />
-                  <stop offset="100%" stopColor={c.rain} stopOpacity={0} />
-                </linearGradient>
-              </defs>
-            ) : null}
             <CartesianGrid vertical={false} stroke={c.grid} strokeDasharray={soft ? "3 5" : undefined} />
             <XAxis
               dataKey="date"
@@ -154,7 +146,8 @@ export function RainChart({
                 type="linear"
                 dataKey="measured"
                 stroke="none"
-                fill="url(#rain-fill)"
+                fill={c.rain}
+                fillOpacity={0.1}
                 connectNulls={false}
                 isAnimationActive={false}
                 activeDot={false}

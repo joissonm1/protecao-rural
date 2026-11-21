@@ -25,6 +25,9 @@ export function RegisterForm() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [doc, setDoc] = useState("");
+  /** Consentimento informado (Lei n.º 22/11, art. sobre consentimento): obrigatório só para criar conta. */
+  const [consent, setConsent] = useState(false);
+  const [consentError, setConsentError] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
   // Já com sessão de cliente: vai para o início.
@@ -53,6 +56,11 @@ export function RegisterForm() {
     e.preventDefault();
     setError(null);
     if (mode === "entrar") return sendCode();
+    if (!consent) {
+      setConsentError(true);
+      document.getElementById("consentimento")?.focus();
+      return;
+    }
     register.mutate(
       { name, phone: tel, documentId: doc },
       {
@@ -76,7 +84,7 @@ export function RegisterForm() {
     <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col gap-6">
       <BrandMark />
       <div className="mt-2 flex flex-col gap-2">
-        <h1 className="text-[28px] leading-[1.2] font-extrabold">Proteja o seu massango contra a seca</h1>
+        <h1 className="text-[28px] leading-[1.2] font-extrabold">Proteja a colheita da sua lavra</h1>
         <p className="text-base leading-normal text-text-2">
           {mode === "registo"
             ? "Crie a sua conta com o número de telefone. Vai receber um código por SMS."
@@ -119,12 +127,42 @@ export function RegisterForm() {
             <Input value={doc} onChange={(e) => setDoc(e.target.value)} aria-invalid={bad.doc} required />
           </Field>
         ) : null}
+        {mode === "registo" ? (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="consentimento" className="flex min-h-12 cursor-pointer items-start gap-3 text-sm leading-normal">
+              <input
+                id="consentimento"
+                type="checkbox"
+                checked={consent}
+                onChange={(e) => {
+                  setConsent(e.target.checked);
+                  if (e.target.checked) setConsentError(false);
+                }}
+                aria-invalid={consentError}
+                aria-describedby={consentError ? "consentimento-erro" : undefined}
+                className="mt-0.5 size-6 shrink-0 accent-primary"
+              />
+              <span>
+                Li a{" "}
+                <Link href="/privacidade" target="_blank" className="font-semibold underline underline-offset-2">
+                  Política de Privacidade
+                </Link>{" "}
+                e aceito que os meus dados (nome, telefone e documento) sejam usados só para simular, aderir e receber o seguro.
+              </span>
+            </label>
+            {consentError ? (
+              <p id="consentimento-erro" className="text-sm text-error">
+                Para criar a conta, marque esta caixa. Pode retirar o consentimento depois, pedindo a eliminação da conta.
+              </p>
+            ) : null}
+          </div>
+        ) : null}
       </form>
       <div aria-live="assertive">
         <ErrorAlert error={error} />
       </div>
       <Alert tone="info" className="text-sm">
-        Os seus dados ficam protegidos e só são usados para o seguro.
+        Pedimos só o necessário: nome, telefone e documento. Nesta demonstração use dados fictícios.
       </Alert>
       <div className="mt-auto flex flex-col gap-3">
         <Button type="submit" form="c1" disabled={busy} className="w-full">
@@ -133,7 +171,7 @@ export function RegisterForm() {
         {mode === "registo" ? (
           <Button asChild variant="tertiary" className="w-full">
             <Link href={switchTo("entrar")} replace>
-              Já tenho conta — entrar
+              Já tenho conta? Entrar
             </Link>
           </Button>
         ) : (

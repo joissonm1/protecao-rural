@@ -31,7 +31,7 @@ export function SourceEvidenceCard({
           <Icon className="size-[18px] text-info" aria-hidden />
           {e.sourceName}
         </span>
-        <Badge tone={e.role === "PRINCIPAL" ? "neu" : "gray"}>{e.role === "PRINCIPAL" ? "Principal" : "Confirmação"}</Badge>
+        <Badge tone={e.role === "PRINCIPAL" ? "neu" : "gray"}>{e.role === "PRINCIPAL" ? "Decide" : "Confirmação"}</Badge>
       </div>
       <div className="tabular">
         {e.rainMm != null ? (
@@ -41,7 +41,7 @@ export function SourceEvidenceCard({
           </>
         ) : (
           <span className="font-display text-number font-extrabold text-text-3" aria-label="Sem valor">
-            —
+            n/d
           </span>
         )}
       </div>

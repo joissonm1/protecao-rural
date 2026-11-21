@@ -6,6 +6,7 @@ import { FileText, MessageSquareText } from "lucide-react";
 import type { ComplaintReason } from "@/types";
 import { useCreateComplaint } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { lossCause } from "@/lib/copy/direction";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -69,7 +70,7 @@ export function ReclamacaoScreen() {
     <ClientPage title="Fazer uma reclamação" back="/notificacoes">
       <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
         <p className="text-base leading-normal">
-          Se perdeu a colheita por falta de chuva e o seguro não pagou, conte-nos. Um técnico vai ver outras fontes de dados.
+          Se perdeu a colheita {policy ? lossCause(policy.direction) : "por causa da chuva"} e o seguro não pagou, conte-nos. Um técnico vai ver outras fontes de dados.
         </p>
         {policy && policies.length > 1 ? <p className="text-small text-text-2 tabular">Apólice {policy.id}</p> : null}
         <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">

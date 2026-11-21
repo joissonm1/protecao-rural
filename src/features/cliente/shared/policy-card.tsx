@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { paySide, productHeading } from "@/lib/copy/direction";
 import { CircleCheck, Download, Hourglass, Lock, Clock } from "lucide-react";
 import type { ClientPolicy } from "@/types";
 import { formatKz } from "@/lib/format";
@@ -10,7 +11,8 @@ const STATUS = {
   ACTIVA: { label: "Activa", icon: CircleCheck, cls: "bg-accent text-primary-hover" },
   PENDENTE_PAGAMENTO: { label: "Pendente pagamento", icon: Hourglass, cls: "bg-warning-bg text-warning-fg" },
   EM_ANALISE: { label: "Em análise", icon: Clock, cls: "bg-info-bg text-info-fg" },
-  TERMINADA: { label: "Terminada", icon: Lock, cls: "bg-neutral-bg text-text-2" },
+  ENCERRADA: { label: "Encerrada", icon: Lock, cls: "bg-neutral-bg text-text-2" },
+  CANCELADA: { label: "Cancelada", icon: Lock, cls: "bg-neutral-bg text-text-2" },
 } as const;
 
 /** Selo do estado da apólice sobre o cartão azul (ícone + palavra; verde só sobre azul). */
@@ -28,7 +30,8 @@ export function PolicyStatusOnBlue({ status }: { status: ClientPolicy["status"] 
 export const farmLabel = (p: ClientPolicy) => `${p.farm.municipio} · ${formatNumber(p.farm.areaHa, p.farm.areaHa % 1 ? 1 : 0)} ha`;
 
 /** Cartão azul da apólice (C5) com capital, cobertura, lavra e limite. */
-export function PolicyCard({ policy, heading = "Seguro de seca · massango" }: { policy: ClientPolicy; heading?: string }) {
+export function PolicyCard({ policy, heading }: { policy: ClientPolicy; heading?: string }) {
+  heading ??= productHeading(policy.direction, policy.crop);
   return (
     <section aria-label="Apólice" className="flex flex-col gap-4 rounded-2xl bg-primary p-5 text-white">
       <div className="flex items-center justify-between gap-2">
@@ -52,7 +55,7 @@ export function PolicyCard({ policy, heading = "Seguro de seca · massango" }: {
           <dd className="text-base font-bold">{farmLabel(policy)}</dd>
         </div>
         <div>
-          <dt className="text-primary-tint">Recebe abaixo de</dt>
+          <dt className="text-primary-tint">Recebe {paySide(policy.direction)} de</dt>
           <dd className="text-base font-bold tabular">{policy.triggerMm} mm</dd>
         </div>
       </dl>
@@ -74,7 +77,7 @@ export function PolicyAside({ policy }: { policy: ClientPolicy }) {
         <dd className="m-0 font-bold">{formatKz(policy.capital)}</dd>
         <dt className="text-primary-tint">Pagou</dt>
         <dd className="m-0">
-          {policy.premium.farmerPaid ? formatKz(policy.premium.farmer) : "—"} · patrocinador {formatKz(policy.premium.sponsor)}
+          {policy.premium.farmerPaid ? formatKz(policy.premium.farmer) : "n/d"} · patrocinador {formatKz(policy.premium.sponsor)}
         </dd>
         <dt className="text-primary-tint">Cobertura</dt>
         <dd className="m-0">

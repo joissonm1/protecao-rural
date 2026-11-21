@@ -52,7 +52,7 @@ export function PaymentsScreen() {
                 label={c.label}
                 icon={c.icon}
                 iconClassName={c.color}
-                value={row ? formatInt(row.count) : "—"}
+                value={row ? formatInt(row.count) : "n/d"}
                 detail={s === "CONFIRMADO" ? (row ? formatKzMillions(row.amount) : "") : c.detail}
               />
             );
@@ -137,7 +137,7 @@ export function PaymentsScreen() {
                   <TD>
                     {p.attempts}/{p.maxAttempts}
                   </TD>
-                  <TD className="font-mono">{p.reference ?? "—"}</TD>
+                  <TD className="font-mono">{p.reference ?? "n/d"}</TD>
                   <TD>
                     {p.status === "FALHADO" ? (
                       <Button

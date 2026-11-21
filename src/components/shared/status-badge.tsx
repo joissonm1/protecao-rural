@@ -34,7 +34,8 @@ const STATUS = {
     ACTIVA: { label: "Activa", tone: "ok", icon: CircleCheck },
     PENDENTE_PAGAMENTO: { label: "Pendente pagamento", tone: "warn", icon: Hourglass },
     EM_ANALISE: { label: "Em análise", tone: "info", icon: Clock },
-    TERMINADA: { label: "Terminada", tone: "gray", icon: Lock },
+    ENCERRADA: { label: "Encerrada", tone: "gray", icon: Lock },
+    CANCELADA: { label: "Cancelada", tone: "gray", icon: Lock },
   } satisfies Record<PolicyStatus, Entry>,
   claim: {
     APROVADO: { label: "Aprovado", tone: "ok", icon: CircleCheck },

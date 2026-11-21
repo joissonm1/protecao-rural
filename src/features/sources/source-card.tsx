@@ -27,12 +27,12 @@ export function SourceCard({ s }: { s: DataSource }) {
       </div>
       <dl className="tabular m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
         <dt className="text-text-2">Última recolha</dt>
-        <dd className="m-0">{s.lastIngestAt ? formatDateTime(s.lastIngestAt) : "—"}</dd>
+        <dd className="m-0">{s.lastIngestAt ? formatDateTime(s.lastIngestAt) : "n/d"}</dd>
         <dt className="text-text-2">Atraso</dt>
-        <dd className="m-0">{s.delayDays != null ? `${s.delayDays} ${s.delayDays === 1 ? "dia" : "dias"}` : "—"}</dd>
+        <dd className="m-0">{s.delayDays != null ? `${s.delayDays} ${s.delayDays === 1 ? "dia" : "dias"}` : "n/d"}</dd>
         <dt className="text-text-2">Dias válidos</dt>
         <dd className="m-0">
-          {s.validDays && coverage != null ? `${coverage}% (${formatInt(s.validDays.valid)}/${formatInt(s.validDays.total)})` : "—"}
+          {s.validDays && coverage != null ? `${coverage}% (${formatInt(s.validDays.valid)}/${formatInt(s.validDays.total)})` : "n/d"}
         </dd>
       </dl>
       <p className="text-small text-text-2">{s.note}</p>

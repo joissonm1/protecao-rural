@@ -55,6 +55,7 @@ export function RainSummary({ policy, large = false }: { policy: ClientPolicy; l
         normalMm={large && !before ? r.normalToDateMm : undefined}
         large={large}
         exitLabel={large ? "recebe tudo" : "paga tudo"}
+        direction={policy.direction}
       />
       {!large ? (
         <p className="text-caption text-text-2">

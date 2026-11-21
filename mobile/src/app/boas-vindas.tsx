@@ -40,7 +40,7 @@ export default function BoasVindas() {
   const pop = useState(() => slides.map(() => new Animated.Value(0)))[0];
 
   useEffect(() => {
-    Animated.spring(pop[page], { toValue: 1, friction: 6, tension: 80, useNativeDriver: true }).start();
+    Animated.timing(pop[page], { toValue: 1, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, [page, pop]);
 
   async function finish() {

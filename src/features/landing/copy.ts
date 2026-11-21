@@ -15,10 +15,10 @@ export const nav = [
 export const ticker = [
   "Sem peritagem",
   "Paga no telemóvel",
-  "Dados independentes",
+  "Estação do INAMET e satélite",
   "Regras públicas",
-  "Duas fontes de chuva",
-  "Auditoria de cada decisão",
+  "Adiantamento quando a seca é certa",
+  "Recibo que qualquer pessoa pode verificar",
 ];
 
 /** Secção 01 · O problema. `source` aparece em legenda por baixo de cada número. */
@@ -43,14 +43,14 @@ export const problem = [
 export const steps = [
   { title: "Registe a lavra", text: "Marque o sítio no mapa e diga a área. Leva dois minutos, no telemóvel ou por USSD." },
   { title: "Escolha a protecção", text: "Escolha o capital. Vê logo quanto paga, quanto paga o patrocinador e quando recebe." },
-  { title: "Medimos a chuva", text: "Satélite todos os dias, confirmado por outra fonte. Pode acompanhar a chuva da sua zona." },
+  { title: "Medimos a chuva", text: "Estação do INAMET e satélite, confirmados por outra fonte independente. Pode acompanhar a chuva da sua zona." },
   { title: "Recebe no telemóvel", text: "Se a chuva passar o limite, o pagamento sai sozinho para a sua carteira móvel." },
 ];
 
 export const trust = [
-  { title: "Duas fontes", text: "Uma fonte principal de satélite e uma fonte independente de confirmação. Cada valor mostra de onde vem." },
+  { title: "Duas fontes", text: "A chuva que decide junta a estação do INAMET mais próxima e o satélite. Uma fonte independente confirma. Cada valor mostra de onde vem." },
   { title: "Sem pagamento às cegas", text: "Se as fontes discordarem ou faltarem dados, ninguém paga nem recusa sozinho: o caso vai para uma pessoa." },
-  { title: "Cada decisão tem rasto", text: "Cada cálculo, decisão e pagamento fica numa cadeia de auditoria que se pode verificar." },
+  { title: "Cada decisão tem rasto", text: "Cada pagamento traz um recibo com a chuva, a regra e o valor. Qualquer pessoa pode refazer a conta e confirmar que não foi alterado." },
   { title: "Dizemos quando não paga", text: "As condições explicam também quando não há pagamento. O risco de base é dito, não escondido." },
 ];
 
@@ -83,14 +83,14 @@ export const faq = [
   },
   {
     q: "Quando recebo?",
-    a: "Depois do fim da época, quando a chuva é avaliada e confirmada. O pagamento vai para a sua carteira móvel e recebe um SMS.",
+    a: "Depois do fim da época, quando a chuva é avaliada e confirmada: o objectivo é pagar até 10 dias depois. Se a meio da época já for certo que a chuva não chega ao mínimo, pode receber uma parte antes, como adiantamento. O dinheiro vai para a sua carteira móvel e recebe um SMS.",
   },
 ];
 
 /** Manifesto (linhas alternadas, ao estilo editorial). */
 export const manifesto = [
   "Não mandamos peritos à lavra.",
-  "Medimos a chuva, com duas fontes.",
+  "Medimos a chuva, com a estação e o satélite.",
   "Escrevemos as regras antes da época.",
   "E quando a chuva falha, pagamos sem pedir papéis.",
 ];
@@ -103,7 +103,7 @@ export const institutions = [
   { short: "ITEL", name: "Organização do hackathon" },
   { short: "INAMET", name: "Meteorologia de Angola" },
   { short: "GGPEN", name: "Observação da Terra" },
-  { short: "CHIRPS", name: "Chuva por satélite · UCSB" },
-  { short: "ERA5", name: "Copernicus · confirmação" },
+  { short: "CHIRPS", name: "Chuva por satélite (v3) · UCSB" },
+  { short: "ERA5", name: "Copernicus · confirmação independente" },
   { short: "COOP", name: "Cooperativas do Cunene" },
 ];

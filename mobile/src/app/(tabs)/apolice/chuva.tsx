@@ -6,6 +6,7 @@ import { RainChart } from "@/components/domain/RainChart";
 import { Alert, ApiErrorAlert, Badge, Card, EmptyState, ScreenHeader, Skeleton, StateView } from "@/components/ui";
 import { formatDateTimeWat, formatDateWat, formatDayMonthLong } from "@/lib/dates";
 import { formatKzApp } from "@/lib/money";
+import { resultNone, resultRain } from "@shared/lib/copy/direction";
 import { colors, fonts } from "@/theme";
 
 const WEEK_MS = 7 * 86_400_000;
@@ -18,6 +19,7 @@ export default function Chuva() {
   const params = useLocalSearchParams<{ policyId?: string }>();
   const policies = usePolicies();
   const policyId = params.policyId ?? policies.data?.[0]?.id;
+  const direction = policies.data?.find((x) => x.id === policyId)?.direction ?? "SECA";
   const rain = useRainIndex(policyId);
   const claims = useClaims(rain.data?.phase === "AVALIADA" ? policyId : undefined);
   const r = rain.data;
@@ -85,9 +87,9 @@ export default function Chuva() {
             <DuringAlert updatedAt={r.updatedAt} windowEnd={r.dekads.at(-1)?.start} />
           ) : claim ? (
             claim.status === "APROVADO" && claim.amount ? (
-              <Alert tone="success">{`Choveu ${Math.round(claim.rainMm ?? r.accumulatedMm)} mm, abaixo do limite. Vai receber ${formatKzApp(claim.amount)}.`}</Alert>
+              <Alert tone="success">{`${resultRain(direction, Math.round(claim.rainMm ?? r.accumulatedMm))}. Vai receber ${formatKzApp(claim.amount)}.`}</Alert>
             ) : claim.status === "SEM_PAGAMENTO" ? (
-              <Alert tone="info">{`Choveu ${Math.round(claim.rainMm ?? r.accumulatedMm)} mm, acima do limite. Não há pagamento.`}</Alert>
+              <Alert tone="info">{resultNone(direction, Math.round(claim.rainMm ?? r.accumulatedMm))}</Alert>
             ) : (
               <Alert tone="info">O resultado da sua zona está em análise. Avisamos por SMS.</Alert>
             )

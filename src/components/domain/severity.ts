@@ -3,7 +3,7 @@ import { payoutPct } from "./payout";
 
 /** Nomes simples dos níveis de severidade (RN-14). Para quem não é técnico: evitar "limiar" e "sinistro". */
 export const SEVERITY_LABEL: Record<SeverityLevel, string> = {
-  NENHUMA: "Sem pagamento",
+  SEM_EVENTO: "Sem pagamento",
   LEVE: "Leve",
   MODERADA: "Moderada",
   SEVERA: "Severa",
@@ -12,14 +12,15 @@ export const SEVERITY_LABEL: Record<SeverityLevel, string> = {
 
 /**
  * Nível a partir da percentagem do capital que a curva paga (0–1).
- * Cortes ILUSTRATIVOS (a confirmar com a NOSSA): até 1/3 leve, até 2/3 moderada, abaixo de 100% severa, 100% máxima.
+ * Cortes iguais aos do motor do backend (`deriveLinearSeverity`, seed do produto A): até 25% leve,
+ * até 50% moderada, abaixo de 100% severa, 100% máxima. Quando a API devolver `severity`, usar o dela.
  * O nível só descreve; quem calcula o pagamento é a curva (RN-56).
  */
 export function severityOfPct(pct: number): SeverityLevel {
-  if (pct <= 0) return "NENHUMA";
+  if (pct <= 0) return "SEM_EVENTO";
   if (pct >= 1) return "MAXIMA";
-  if (pct <= 1 / 3) return "LEVE";
-  if (pct <= 2 / 3) return "MODERADA";
+  if (pct <= 0.25) return "LEVE";
+  if (pct <= 0.5) return "MODERADA";
   return "SEVERA";
 }
 

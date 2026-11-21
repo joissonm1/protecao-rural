@@ -1,15 +1,16 @@
 import { useRef, useState } from "react";
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextInputInstance } from "react-native";
+import { Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextInputInstance } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { ChevronRight, Lock, MessageSquareText } from "lucide-react-native";
+import { Check, ChevronRight, Lock, MessageSquareText } from "lucide-react-native";
 import type { OtpRequestResponse } from "@shared/types";
 import { DEMO_ACCOUNTS } from "@shared/lib/cliente-constants";
 import { API_MOCKING, hasCode, sessionEndReason, useRegister, useRequestOtp } from "@/api";
+import { SITE_URL } from "@/api/config";
 import { Alert, ApiErrorAlert, Button, TextField } from "@/components/ui";
 import { formatAoPhone, isValidAoPhone, onlyDigits } from "@/lib/phone";
 import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
 
-type Errors = Partial<Record<"name" | "phone" | "documentId", string>>;
+type Errors = Partial<Record<"name" | "phone" | "documentId" | "consent", string>>;
 
 /** Marca: símbolo da NOSSA (decisão 114; antes o escudo com espiga do C1-Entrar.dc.html). */
 function Brand() {
@@ -32,6 +33,8 @@ export default function Entrar() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [documentId, setDocumentId] = useState("");
+  /** Consentimento informado (Lei n.º 22/11): obrigatório para criar conta. */
+  const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const phoneRef = useRef<TextInputInstance>(null);
   const docRef = useRef<TextInputInstance>(null);
@@ -48,6 +51,7 @@ export default function Entrar() {
     if (mode === "registar" && name.trim().split(/\s+/).length < 2) e.name = "Escreva o nome e o apelido.";
     if (!isValidAoPhone(digits)) e.phone = "Escreva os 9 números do telefone, começando por 9.";
     if (mode === "registar" && documentId.trim().length < 6) e.documentId = "Escreva o número do documento (pelo menos 6 caracteres).";
+    if (mode === "registar" && !consent) e.consent = "Para criar a conta, aceite a Política de Privacidade.";
     return e;
   }
 
@@ -98,7 +102,7 @@ export default function Entrar() {
 
         <View style={styles.intro}>
           <Text style={styles.h1} accessibilityRole="header">
-            Proteja o seu massango contra a seca
+            Proteja a colheita da sua lavra
           </Text>
           <Text style={styles.lead}>
             {mode === "registar"
@@ -152,6 +156,37 @@ export default function Entrar() {
           ) : null}
         </View>
 
+        {mode === "registar" ? (
+          <View style={styles.consentWrap}>
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: consent }}
+              accessibilityLabel="Li a Política de Privacidade e aceito que os meus dados sejam usados só para o seguro"
+              onPress={() => {
+                setConsent((v) => !v);
+                setErrors((e) => ({ ...e, consent: undefined }));
+              }}
+              style={styles.consentRow}
+            >
+              <View style={[styles.box, consent && styles.boxOn, errors.consent ? styles.boxErr : null]}>
+                {consent ? <Check size={18} color={colors.surface} strokeWidth={2.5} /> : null}
+              </View>
+              <Text style={styles.consentText}>
+                Li a Política de Privacidade e aceito que os meus dados (nome, telefone e documento) sejam usados só para simular, aderir e
+                receber o seguro.
+              </Text>
+            </Pressable>
+            <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(`${SITE_URL}/privacidade`)} style={styles.consentLink}>
+              <Text style={styles.consentLinkText}>Ler a Política de Privacidade</Text>
+            </Pressable>
+            {errors.consent ? (
+              <Text style={styles.consentError} accessibilityLiveRegion="polite">
+                {errors.consent}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
+
         {expired ? <Alert tone="info">A sua sessão terminou por estar 30 minutos sem actividade. Entre de novo.</Alert> : null}
 
         {apiError ? <ApiErrorAlert error={apiError} tone={alreadyRegistered ? "info" : "error"} /> : null}
@@ -189,14 +224,14 @@ export default function Entrar() {
         ) : null}
 
         <Alert tone="info" icon={<Lock size={20} color={colors.infoFg} strokeWidth={1.75} />}>
-          Os seus dados ficam protegidos e só são usados para o seguro.
+          Pedimos só o necessário: nome, telefone e documento. Nesta demonstração use dados fictícios.
         </Alert>
 
         <View style={styles.actions}>
           <Button label="Receber código por SMS" loadingLabel="A enviar o código…" loading={pending} onPress={submit} />
           <Button
             variant="tertiary"
-            label={mode === "registar" ? "Já tenho conta — entrar" : "Ainda não tenho conta — registar"}
+            label={mode === "registar" ? "Já tenho conta? Entrar" : "Ainda não tenho conta? Registar"}
             onPress={toggleMode}
             disabled={pending}
           />
@@ -247,4 +282,13 @@ const styles = StyleSheet.create({
   lead: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.text2 },
   form: { gap: 18 },
   actions: { marginTop: "auto", gap: 12 },
+  consentWrap: { gap: 6 },
+  consentRow: { flexDirection: "row", alignItems: "flex-start", gap: 12, minHeight: TOUCH_MIN, paddingVertical: 4 },
+  box: { width: 26, height: 26, borderRadius: 6, borderWidth: 2, borderColor: colors.text2, alignItems: "center", justifyContent: "center", marginTop: 1 },
+  boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  boxErr: { borderColor: colors.error },
+  consentText: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.text },
+  consentLink: { minHeight: TOUCH_MIN, justifyContent: "center", paddingLeft: 38 },
+  consentLinkText: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.primary, textDecorationLine: "underline" },
+  consentError: { fontFamily: fonts.body, fontSize: 14, color: colors.error, paddingLeft: 38 },
 });

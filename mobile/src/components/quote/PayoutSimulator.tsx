@@ -4,7 +4,11 @@ import { Minus, Plus } from "lucide-react-native";
 import type { ActiveProduct, Kz, PayoutRow } from "@shared/types";
 import { payoutKz, payoutPct } from "@shared/components/domain/payout";
 import { formatKzApp } from "@/lib/money";
+import { moreLess, previewMax, previewNoPay } from "@shared/lib/copy/direction";
 import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
+
+/** Nomes simples dos níveis (RN-14). */
+const SEVERITY = { LEVE: "leve", MODERADA: "moderada", SEVERA: "severa", MAXIMA: "máxima" } as const;
 
 const MIN = 100;
 const MAX = 450;
@@ -31,7 +35,8 @@ export function PayoutSimulator({ product, capital, table }: { product: ActivePr
   const [rain, setRain] = useState(() => Math.round((T + E) / 2 / STEP) * STEP);
   const pay = payoutKz(capital, rain, T, E, product.curve, product.curveSteps);
   const pct = payoutPct(rain, T, E, product.curve, product.curveSteps);
-  const text = pay === 0 ? "Choveu acima do limite: não há pagamento." : pct >= 1 ? "Chuva muito baixa: recebe o capital todo." : "Quanto menos chover, mais recebe.";
+  const d = product.direction;
+  const text = pay === 0 ? previewNoPay(d) : pct >= 1 ? previewMax(d) : moreLess(d);
   const highlight = rowFor(table, rain, T, E);
   const set = (v: number) => setRain(Math.min(MAX, Math.max(MIN, v)));
 
@@ -80,7 +85,10 @@ export function PayoutSimulator({ product, capital, table }: { product: ActivePr
         </View>
         {table.map((r, i) => (
           <View key={r.label} style={[styles.tr, i === highlight && styles.trOn]} accessible accessibilityLabel={`Se chover ${r.label}, recebe ${formatKzApp(r.payout)}`}>
-            <Text style={styles.td}>{r.label}</Text>
+            <View style={styles.tdCol}>
+              <Text style={styles.td}>{r.label}</Text>
+              {r.severity && r.severity !== "SEM_EVENTO" ? <Text style={styles.sev}>Severidade {SEVERITY[r.severity]}</Text> : null}
+            </View>
             <Text style={[styles.td, styles.right, styles.strong]}>{formatKzApp(r.payout)}</Text>
           </View>
         ))}
@@ -91,6 +99,8 @@ export function PayoutSimulator({ product, capital, table }: { product: ActivePr
 
 const styles = StyleSheet.create({
   wrap: { gap: 10 },
+  tdCol: { flex: 1 },
+  sev: { fontFamily: fonts.body, fontSize: 12, color: colors.text2 },
   labelRow: { flexDirection: "row", justifyContent: "space-between" },
   fl: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.text },
   rain: { color: colors.chartRain, fontVariant: ["tabular-nums"] },

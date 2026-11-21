@@ -6,6 +6,7 @@ import type { ComplaintReason } from "@shared/types";
 import { hasCode, isApiClientError, useCreateComplaint, usePolicies } from "@/api";
 import { Alert, ApiErrorAlert, Button, EmptyState, RadioCard, ScreenHeader, Skeleton, StateView, TextField } from "@/components/ui";
 import { formatDateWat } from "@/lib/dates";
+import { lossCause } from "@shared/lib/copy/direction";
 import { colors, fonts } from "@/theme";
 
 const REASONS: { id: ComplaintReason; label: string }[] = [
@@ -49,7 +50,7 @@ export default function Reclamacao() {
         <EmptyState icon={ShieldOff} title="Ainda não tem apólice" text="Só pode reclamar sobre uma apólice que já tem." />
       ) : (
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-          <Text style={styles.lead}>Se perdeu a colheita por falta de chuva e o seguro não pagou, conte-nos. Um técnico vai ver outras fontes de dados.</Text>
+          <Text style={styles.lead}>{`Se perdeu a colheita ${lossCause(policy.direction)} e o seguro não pagou, conte-nos.`} Um técnico vai ver outras fontes de dados.</Text>
 
           <View accessibilityRole="radiogroup" accessibilityLabel="O que aconteceu?" style={styles.group}>
             <Text style={styles.fl}>O que aconteceu?</Text>

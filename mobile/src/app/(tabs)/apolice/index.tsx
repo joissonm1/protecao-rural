@@ -10,6 +10,7 @@ import { Timeline } from "@/components/domain/Timeline";
 import { ApiErrorAlert, Card, EmptyState, ScreenHeader, Skeleton, StatusBadge } from "@/components/ui";
 import { formatDateWat, formatDayMonthLong, formatDayMonthShort } from "@/lib/dates";
 import { formatDecimal, formatKzApp } from "@/lib/money";
+import { paySide, productHeading } from "@shared/lib/copy/direction";
 import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
 
 /** C5 · A minha apólice + PDF. Textos de C5-Apolice.dc.html. */
@@ -88,7 +89,7 @@ function PolicyHero({ policy: p }: { policy: ClientPolicy }) {
   return (
     <View style={styles.hero} accessible accessibilityLabel={`Apólice ${p.id}`}>
       <View style={styles.heroTop}>
-        <Text style={styles.heroKicker}>Seguro de seca · massango</Text>
+        <Text style={styles.heroKicker}>{productHeading(p.direction, p.crop)}</Text>
         {p.status === "ACTIVA" ? (
           <View style={styles.activeBadge}>
             <CircleCheck size={14} color={colors.primaryHover} strokeWidth={2} />
@@ -105,7 +106,7 @@ function PolicyHero({ policy: p }: { policy: ClientPolicy }) {
         <Cell k="Capital" v={formatKzApp(p.capital)} />
         <Cell k="Cobertura" v={`${formatDayMonthShort(p.windowStart)} – ${formatDayMonthShort(p.windowEnd)}`} />
         <Cell k="Lavra" v={`${p.farm.municipio} · ${formatDecimal(p.farm.areaHa)} ha`} />
-        <Cell k="Recebe abaixo de" v={`${p.triggerMm} mm`} />
+        <Cell k={`Recebe ${paySide(p.direction)} de`} v={`${p.triggerMm} mm`} />
       </View>
     </View>
   );
@@ -159,7 +160,7 @@ const styles = StyleSheet.create({
     minHeight: TOUCH_MIN,
     justifyContent: "center",
     paddingHorizontal: 16,
-    borderRadius: radius.chip,
+    borderRadius: radius.control,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,

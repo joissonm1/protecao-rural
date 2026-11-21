@@ -8,14 +8,14 @@ import { SecondOpinionPanel } from "@/components/domain/second-opinion-panel";
 import { SEVERITY_LABEL, severityOf } from "@/components/domain/severity";
 import { SourceEvidenceCard } from "@/components/domain/source-evidence-card";
 import { Timeline } from "@/components/domain/timeline";
-import { RuleTag, StatusBadge } from "@/components/shared";
+import { HashText, RuleTag, StatusBadge } from "@/components/shared";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useClaim } from "@/lib/api";
 import { formatKz, formatMm, formatNumber } from "@/lib/format";
-import { AGREEMENT_LIMIT_PTS, SEASON, SEASON_START_YEAR } from "@/mocks/constants";
+import { CONFLICT_DELTA_MM, SEASON, SEASON_START_YEAR } from "@/mocks/constants";
 import { cn } from "@/lib/utils";
 import type { Claim, SeverityLevel } from "@/types";
 
@@ -68,6 +68,20 @@ function ClaimBody({ c, variant, readOnly }: { c: Claim; variant: "panel" | "pag
         <Badge tone="gray" size="lg">
           Produto {c.productVersion}
         </Badge>
+        {c.settlementPhase === "ADVANCE" ? (
+          <Badge tone="info" size="lg">
+            Adiantamento garantido <RuleTag rule="RN-95" className="text-inherit" />
+          </Badge>
+        ) : c.settlementPhase === "FINAL_SETTLEMENT" ? (
+          <Badge tone="gray" size="lg">
+            Liquidação final{c.alreadyPaidAdvanceKz ? ` · adiantado ${formatKz(c.alreadyPaidAdvanceKz)}` : ""}
+          </Badge>
+        ) : null}
+        {c.receiptHash ? (
+          <Badge tone="gray" size="lg" title="Recibo verificável (RN-96): qualquer pessoa pode refazer a conta em /verificar">
+            Recibo <HashText value={`${c.receiptHash.slice(0, 8)}…`} />
+          </Badge>
+        ) : null}
         {c.replay ? (
           <Badge tone="warn" size="lg">
             <TriangleAlert aria-hidden /> Dados de repetição {SEASON} · SIMULADO <RuleTag rule="RN-37" className="text-inherit" />
@@ -119,7 +133,7 @@ function ClaimBody({ c, variant, readOnly }: { c: Claim; variant: "panel" | "pag
 }
 
 const SEVERITY_TONE: Record<SeverityLevel, "gray" | "info" | "warn" | "err"> = {
-  NENHUMA: "gray",
+  SEM_EVENTO: "gray",
   LEVE: "info",
   MODERADA: "warn",
   SEVERA: "err",
@@ -138,7 +152,7 @@ function SimpleSummary({ c, page, href }: { c: Claim; page: boolean; href: strin
       <span className="label-caps">Em palavras simples</span>
       <p className="text-body leading-normal font-semibold">{plainSummary(c)}</p>
       <p className="flex flex-wrap items-center gap-2 text-small text-text-2">
-        {level && level !== "NENHUMA" ? (
+        {level && level !== "SEM_EVENTO" ? (
           <>
             Nível <Badge tone={SEVERITY_TONE[level]}>{SEVERITY_LABEL[level]}</Badge>
           </>
@@ -183,42 +197,45 @@ function ClaimStatusBadge({ c }: { c: Claim }) {
   );
 }
 
-/** Cartão "Concordância das fontes" (RN-36) com as verificações do caso. */
+/**
+ * Cartão "Concordância das fontes" (RN-36, D-023). A confirmação (já corrigida pela API para a climatologia da
+ * fonte que decide) só gera conflito quando cruza o limite T além da tolerância δ, em mm.
+ */
 function Agreement({ c, className }: { c: Claim; className?: string }) {
-  const [a, b] = c.evidence;
-  const both = a && b && a.rainMm != null && b.rainMm != null;
-  const gap = both ? Math.abs(a.payoutPct - b.payoutPct) : null;
+  const a = c.evidence.find((e) => e.role === "PRINCIPAL") ?? c.evidence[0];
+  const b = c.evidence.find((e) => e !== a);
+  const delta = c.conflictDeltaMm ?? CONFLICT_DELTA_MM;
+  const T = c.triggerMm;
   let text: React.ReactNode;
   let ok = true;
-  if (!b) {
+  if (!a || a.rainMm == null) {
+    text = "A fonte que decide não tem dados suficientes: o caso vai para o Operador (RN-33).";
+    ok = false;
+  } else if (!b || b.rainMm == null) {
     text = "Só há uma fonte com dados: não há como comparar.";
     ok = false;
-  } else if (a.activates !== b.activates) {
-    ok = false;
-    const on = a.activates ? a : b;
-    const off = a.activates ? b : a;
-    text = (
-      <>
-        {on.sourceName} activa e {off.sourceName} não (RN-36). Caso enviado ao Operador.
-      </>
-    );
-  } else if (gap != null && gap > AGREEMENT_LIMIT_PTS) {
-    ok = false;
-    text = (
-      <>
-        A diferença é de <strong className="tabular">{formatNumber(gap)} pontos</strong>, acima do limite de {AGREEMENT_LIMIT_PTS} pontos
-        (RN-36).
-      </>
-    );
-  } else if (!a.activates) {
-    text = "Nenhuma fonte activa: não há indemnização.";
   } else {
-    text = (
-      <>
-        As duas fontes activam e a diferença é de <strong className="tabular">{formatNumber(gap ?? 0)} pontos</strong>, abaixo do limite de{" "}
-        {AGREEMENT_LIMIT_PTS} pontos (RN-36).
-      </>
-    );
+    const diff = Math.abs(a.rainMm - b.rainMm);
+    const conflict = a.activates ? b.rainMm >= T + delta : b.rainMm <= T - delta;
+    if (conflict) {
+      ok = false;
+      text = (
+        <>
+          {a.sourceName} {a.activates ? "activa" : "não activa"}, mas {b.sourceName} tem{" "}
+          <strong className="tabular">{formatNumber(b.rainMm)} mm</strong>, além do limite de {formatNumber(T)} mm ± δ{" "}
+          {formatNumber(delta)} mm (RN-36). Caso enviado ao Operador.
+        </>
+      );
+    } else if (!a.activates) {
+      text = "Nenhuma fonte activa: não há indemnização.";
+    } else {
+      text = (
+        <>
+          As fontes concordam: diferença de <strong className="tabular">{formatNumber(diff)} mm</strong>; a confirmação não passa{" "}
+          {formatNumber(T)} mm ± δ {formatNumber(delta)} mm (RN-36).
+        </>
+      );
+    }
   }
   const Icon = ok ? CircleCheck : CircleX;
 
@@ -265,7 +282,7 @@ function Calculation({ c, rainMm }: { c: Claim; rainMm: number }) {
 
   return (
     <Card className="flex flex-col gap-3.5 p-[22px]" aria-label="Cálculo passo a passo">
-      <h2 className="text-section font-bold">Cálculo passo a passo · fonte principal</h2>
+      <h2 className="text-section font-bold">Cálculo passo a passo · fonte que decide</h2>
       {!linear && c.calculationDetail?.length ? (
         <ol className="tabular m-0 flex list-decimal flex-col gap-2.5 pl-5 text-body leading-normal">
           {c.calculationDetail.map((step, i) => (
@@ -309,7 +326,7 @@ function Calculation({ c, rainMm }: { c: Claim; rainMm: number }) {
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-control bg-primary px-4 py-3.5 text-white">
         <span className="font-semibold">
-          {c.status === "APROVADO" ? "Indemnização aprovada" : "Indemnização calculada (fonte principal)"}
+          {c.status === "APROVADO" ? "Indemnização aprovada" : "Indemnização calculada (fonte que decide)"}
         </span>
         <span className="tabular font-display text-[26px] font-extrabold">{formatKz(c.amount ?? (linear ? paid : principal.payout))}</span>
       </div>

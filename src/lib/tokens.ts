@@ -28,7 +28,7 @@ export const colors = {
   /* Texto */
   text: "#1f3047",
   text2: "#5b6676",
-  text3: "#7a8594",
+  text3: "#646f7d",
   textNav: "#3a4a5e",
 
   /* Semânticas: base · fundo · texto sobre fundo */

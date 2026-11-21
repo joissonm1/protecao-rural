@@ -25,7 +25,7 @@ export function HistoryGrid({ history, source }: { history: ActiveProduct["histo
       </View>
       {examples.length ? (
         <Text style={styles.note}>
-          {`Exemplos: ${examples.map((s) => `${s.season} (${fmt(s.rainMm)})`).join(" e ")}. Dados de satélite ${source.split(" ")[0]}${first ? ` desde ${first}` : ""}.`}
+          {`Exemplos: ${examples.map((s) => `${s.season} (${fmt(s.rainMm)})`).join(" e ")}. Chuva medida${first ? ` desde ${first}` : ""} (${source}).`}
         </Text>
       ) : null}
     </View>

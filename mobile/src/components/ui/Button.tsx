@@ -49,7 +49,7 @@ export function Button({
   const reduced = useReducedMotion();
   const animateTo = (toValue: number) => {
     if (reduced) return;
-    Animated.spring(scale, { toValue, speed: 40, bounciness: toValue === 1 ? 6 : 0, useNativeDriver: true }).start();
+    Animated.spring(scale, { toValue, speed: 40, bounciness: 0, useNativeDriver: true }).start();
   };
   const inactive = Boolean(disabled) || loading;
   const p = palette[variant];

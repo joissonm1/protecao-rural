@@ -5,6 +5,29 @@ import { curvePoints, payoutFormula, payoutKz, payoutPct } from "./payout";
 
 afterEach(cleanup);
 
+describe("excesso de chuva (E > T, SPEC §3.2)", () => {
+  // Produto B do seed do backend: T 600, E 800.
+  it("paga 0% até T e 100% a partir de E", () => {
+    expect(payoutPct(600, 600, 800)).toBe(0);
+    expect(payoutPct(500, 600, 800)).toBe(0);
+    expect(payoutPct(800, 600, 800)).toBe(1);
+    expect(payoutPct(900, 600, 800)).toBe(1);
+  });
+  it("linear: (R − T) / (E − T), ao kwanza por defeito", () => {
+    expect(payoutKz(100_000, 700, 600, 800)).toBe(50_000);
+    expect(payoutKz(100_000, 650.1, 600, 800)).toBe(25_050);
+  });
+  it("curva espelhada e fórmula com (chuva − T)", () => {
+    expect(curvePoints(600, 800, "LINEAR", 1000)).toEqual([
+      { mm: 0, pct: 0 },
+      { mm: 600, pct: 0 },
+      { mm: 800, pct: 1 },
+      { mm: 1000, pct: 1 },
+    ]);
+    expect(payoutFormula(600, 800)).toContain("(chuva − 600) / 200");
+  });
+});
+
 describe("cálculo da indemnização a partir de T e E", () => {
   it("paga 0% em T ou acima e 100% em E ou abaixo", () => {
     expect(payoutPct(310, 310, 185)).toBe(0);

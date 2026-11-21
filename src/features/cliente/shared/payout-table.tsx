@@ -1,8 +1,12 @@
 import type { PayoutRow } from "@/types";
 import { formatKz } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { SEVERITY_LABEL } from "@/components/domain/severity";
 
-/** Tabela de indemnização "Se chover → Recebe", com a linha do cenário actual destacada. */
+/**
+ * Tabela de indemnização "Se chover → Recebe", com a linha do cenário actual destacada.
+ * Quando a API devolve o nível (RN-14), mostra-o com nome simples por baixo do valor da chuva.
+ */
 export function PayoutTable({
   rows,
   highlight,
@@ -32,7 +36,14 @@ export function PayoutTable({
           const on = i === highlight;
           return (
             <tr key={r.label} aria-current={on ? "true" : undefined} className={cn(on && "bg-primary-tint font-bold text-primary")}>
-              <td className="border-b border-border-subtle px-2.5 py-2.5">{r.label}</td>
+              <td className="border-b border-border-subtle px-2.5 py-2.5">
+                {r.label}
+                {r.severity && r.severity !== "SEM_EVENTO" ? (
+                  <span className={cn("block text-caption font-normal", on ? "text-primary" : "text-text-2")}>
+                    Severidade {SEVERITY_LABEL[r.severity].toLowerCase()}
+                  </span>
+                ) : null}
+              </td>
               <td className="border-b border-border-subtle px-2.5 py-2.5 text-right font-semibold">{formatKz(r.payout)}</td>
             </tr>
           );

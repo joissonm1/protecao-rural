@@ -1,6 +1,6 @@
 # DECISIONS — Registo de decisões da Protecção Rural
 
-Uma entrada por decisão. **Estado:** Decidida · Proposta · Aberta · Substituída. Quando uma decisão muda, não se apaga: marca-se como «Substituída por D-xxx» e acrescenta-se a nova. Fontes: documentos 00 (v0.2, 19/11), 01, 02, 09 e 10, o workshop de 14/11 e o canvas de design.
+Uma entrada por decisão. **Estado:** Decidida · Proposta · Aberta · Substituída. Quando uma decisão muda, não se apaga: marca-se como «Substituída por D-xxx» e acrescenta-se a nova. Fontes: documentos 00 (v0.2, 19/11), 01, 02, 09 e 10, o workshop de 14/11 e o canvas de design. Desde 21/11, também os documentos do repositório do backend (`../protecao-rural-backend/docs/` 03–08, 11, 12 e `AGENTS.md`), ver D-021.
 
 ---
 
@@ -39,7 +39,7 @@ Uma entrada por decisão. **Estado:** Decidida · Proposta · Aberta · Substitu
 
 ### D-005 · Direcção do risco como parâmetro; o excesso de chuva é o produto B
 
-- **Estado:** Decidida.
+- **Estado:** Decidida. Valores actualizados por D-027 (`SECA | EXCESSO | AMBOS`).
 - **Contexto:** a cultura define o risco: a que morre de seca pode não ser a que morre de excesso de água (doc. 00 v0.2, §2).
 - **Decisão:** `riskDirection ∈ {DEFICIT, EXCESS}`. A fórmula inverte-se: no EXCESS, E > T e `pct = (R − T) / (E − T)`. O excesso de chuva é configurado como produto B e só aparece activo quando a API o publicar.
 - **Impacto na UI:** todos os textos, tabelas e gráficos usam helpers por direcção (SPEC §3.3). Nenhum componente escreve «menos de» directamente.
@@ -71,7 +71,7 @@ Uma entrada por decisão. **Estado:** Decidida · Proposta · Aberta · Substitu
 
 ### D-010 · Fontes: CHIRPS como principal por ponto; INAMET como referência nacional; ERA5-Land como confirmação
 
-- **Estado:** Decidida, com pontos em aberto.
+- **Estado:** Substituída por D-022 (fonte combinada nacional e CHIRPS v3).
 - **Novo depois de 14/11:**
   - o INAMET tem estações com chuva diária de 1990 a 2025, os indicadores P10, P30, SPI e CDD, uma tabela de início e fim da época por região e a plataforma agroclima.inamet.gov.ao;
   - o GGPEN fornece áreas agrícolas, uso do solo e vegetação.
@@ -81,7 +81,7 @@ Uma entrada por decisão. **Estado:** Decidida · Proposta · Aberta · Substitu
 
 ### D-011 · Conflito entre fontes → sem pagamento automático
 
-- **Estado:** Decidida (RN-36).
+- **Estado:** Decidida (RN-36). A regra dos «25 pontos percentuais» foi substituída por D-023.
 - **Regra:** há conflito quando uma fonte activa e a outra não, ou quando a diferença passa 25 pontos percentuais. Nesse caso o sinistro vai para o Operador, que escolhe entre as evidências e não pode alterar valores (RN-82).
 
 ### D-012 · Risco de base mostrado nos quatro quadrantes
@@ -113,7 +113,7 @@ Uma entrada por decisão. **Estado:** Decidida · Proposta · Aberta · Substitu
 
 ### D-016 · Indicador ≠ decisão
 
-- **Estado:** Decidida.
+- **Estado:** Decidida. Completada por D-024: o adiantamento garantido também é uma decisão da API.
 - **Regra:** durante a época, a UI mostra só o acumulado e o limite. «Vai receber» aparece apenas depois da avaliação da janela pela API.
 
 ### D-017 · Valores do produto nunca escritos na UI
@@ -126,7 +126,7 @@ Uma entrada por decisão. **Estado:** Decidida · Proposta · Aberta · Substitu
 
 ### D-019 · Taxa acima do máximo vai para revisão, em vez de ser limitada
 
-- **Estado:** Proposta.
+- **Estado:** Proposta, **em conflito com o backend** (ver D-028).
 - **Razão:** limitar a taxa a 20% esconde prejuízo numa zona mais seca (a lição da Viva Seguros, com rácio de ~192%, a verificar).
 - **Impacto na UI:** em G3, a validação mostra a mensagem e bloqueia a publicação.
 
@@ -139,15 +139,86 @@ Uma entrada por decisão. **Estado:** Decidida · Proposta · Aberta · Substitu
 - **Decisão:** o hero usa uma fotografia (gerada por IA) com véu azul, sem escudo 3D. A acção principal são os botões Google Play e App Store ("Em breve" até a app estar publicada) e "Ou simule primeiro"; a landing não leva ao login web do cliente (que continua em `/cliente/entrar`). A faixa em movimento mostra o logótipo da NOSSA e emblemas próprios das instituições do hackathon e das fontes de dados (não os logótipos oficiais). Ícone do site = símbolo da NOSSA.
 - **Impacto na UI:** detalhe em `docs/decisoes.md`, decisões 109 e 111–113. Na app: abertura animada, introdução, Início simples e perfil (decisão 114).
 
+---
+
+## Alinhamento com o backend (21/11)
+
+### D-021 · O repositório do backend é a fonte das regras de negócio
+
+- **Estado:** Decidida a 21/11.
+- **Contexto:** o Paulo publicou `protecao-rural-backend` (NestJS + motor puro `shared/engine` + pipeline Python) com documentação mais recente: docs 03 (arquitectura), 04 (dados e calibração), 05 (continuidade), 06 (testes e risco de base), 07 (fontes e licenças), 08 (evolução), 11 (arquitectura técnica) e `AGENTS.md`.
+- **Decisão:** as regras (RN-xx), fórmulas, enums e nomes de campos seguem o backend. Este repositório guarda só como a UI os mostra (SPEC) e as decisões de interface.
+- **Impacto:** SPEC v0.4; CLAUDE.md actualizado; os tipos manuais em `src/types/` passam a usar os nomes do motor até haver `openapi.json` para gerar.
+
+### D-022 · A chuva que decide é a fonte combinada nacional (INAMET + CHIRPS v3)
+
+- **Estado:** Decidida (RN-35, doc 04 §2). Substitui D-010 e fecha A-2.
+- **Decisão:** decide a estação do INAMET a ≤ 15 km com ≥ 90% de dias válidos; senão, o CHIRPS **v3** corrigido pelas estações (o v2 termina depois de Dezembro de 2026). Substituição: CHIRPS v3 final → preliminar → ERA5-Land corrigido. A confirmação (ERA5-Land, corrigido por mapeamento de quantis, e/ou IMERG) nunca é a fonte que decidiu. GGPEN Tech-Agro, Sentinel, Landsat e relevo são só evidência.
+- **Impacto na UI:** landing e passos dizem «estação do INAMET e satélite»; G7 mostra a hierarquia e a fonte em uso; NDVI com a escala Tech-Agro em O2 e no perfil do campo. Séries brutas do INAMET nunca em páginas públicas (licença só para o desafio).
+
+### D-023 · Conflito com tolerância δ calibrada
+
+- **Estado:** Decidida (RN-36). Substitui a regra de 25 p.p. de D-011.
+- **Decisão:** a confirmação é primeiro corrigida para a climatologia da fonte que decide. Só há conflito quando a confirmação cruza T além de δ (`R_conf ≥ T + δ` se a decisão activa; `R_conf ≤ T − δ` se não activa). δ é calibrado no backtest para levar ao Operador ≤ 10% das avaliações (exemplo do doc 02: δ = 25 mm).
+- **Impacto na UI:** G5 e O2 mostram a diferença em mm e o δ usado (vindo da API), não em pontos percentuais.
+
+### D-024 · Pagamento antecipado garantido (RN-95)
+
+- **Estado:** Decidida no backend (doc 11 §2.2.3). Activo no produto A; desligado no produto B.
+- **Regra:** a cada fecho de década (depois de um mínimo de décadas), se o acumulado mais o P95 histórico da chuva que falta continuar abaixo de T, a API paga já a parte garantida (`settlementPhase = ADVANCE`). No fim da janela, a liquidação final paga só o restante.
+- **Impacto na UI:** continua a valer D-016: o ecrã nunca prevê. Mas «vai receber» pode aparecer a meio da época **se** a API tiver registado um adiantamento. C7 mostra o cartão «Adiantamento» (feito); G5 mostra a fase e o valor líquido; a landing menciona-o no FAQ.
+
+### D-025 · Recibo verificável e página pública `/verificar` (RN-96)
+
+- **Estado:** Decidida no backend; a página web está por fazer (P1).
+- **Regra:** cada pagamento emite um recibo JSON com hash SHA-256 da serialização canónica. Qualquer pessoa pode refazer a conta e confirmar o hash (`POST /public/verify-receipt` ou no browser).
+- **Impacto na UI:** nova página pública `/verificar` (SPEC §4.1); ligações em G5, C5/C7 e landing §05 (o texto da landing já fala do recibo).
+
+### D-026 · Linguagem simples em duas camadas e palavras proibidas (RN-89)
+
+- **Estado:** Decidida.
+- **Regra:** cada decisão traz `summary` (frase simples) e `calculation` (fórmula, RN-xx, fontes, hash). No ecrã do cliente são proibidas «limiar», «indicador», «sinistro» e «evento» (o motor recusa-as). Usar «limite», «chuva medida», «pagamento», «seca».
+- **Estado do código (21/11):** nenhum texto visível do cliente (web, app, USSD) usa estas palavras; só comentários de código.
+
+### D-027 · Enums com os nomes do backend
+
+- **Estado:** Decidida.
+- **Decisão:** direcção `SECA | EXCESSO | AMBOS` (AMBOS = seca e excesso na mesma apólice, com dois pares T/E); curva `LINEAR | ESCALOES`; níveis `SEM_EVENTO | LEVE | MODERADA | SEVERA | MAXIMA`; apólice `PENDENTE_PAGAMENTO | ACTIVA | ENCERRADA | CANCELADA`; sinistro `APROVADO | EM_ANALISE | REJEITADO | PAGO`; perfis `CLIENT | MANAGER | OPERATOR`.
+- **Feito a 21/11:** `TERMINADA` → `ENCERRADA` (+ `CANCELADA`) na web e na app; `NENHUMA` → `SEM_EVENTO`; cortes dos níveis iguais aos do motor (25% / 50%); níveis com nome na tabela do C3.
+- **Feito na revisão de 21/11 (decisão 116):** textos do cliente por direcção em `src/lib/copy/direction.ts` (web, app, USSD, SMS); pré-visualização da curva para o excesso; G3 com direcção e 8 parâmetros; G5 com δ em mm, fase e recibo.
+- **Por fazer ao ligar à API:** retirar `EM_ANALISE` da apólice e `SEM_PAGAMENTO`/`DUPLICADO_REJEITADO`/`DADOS_INSUFICIENTES` do sinistro (no backend são resultado, auditoria e motivo de excepção); `AMBOS` completo (dois pares T/E no G3 e nos textos do cliente).
+
+### D-028 · Taxa: o motor limita entre o mínimo e o máximo
+
+- **Estado:** Aberta (conflito com D-019).
+- **Contexto:** o motor faz `taxa_final = clamp(taxa_pura × 1,30; 5%; 20%)`. D-019 propunha bloquear a publicação acima de 20% em vez de limitar, para não esconder prejuízo.
+- **Proposta:** manter o clamp do motor no cálculo, mas G3 avisar (e pedir confirmação) quando a taxa comercial calculada passa o máximo. Decidir com o Joisson e o Paulo.
+
+### D-029 · App Expo congelada (decisão A9 do doc 09) vs. landing com as lojas
+
+- **Estado:** Aberta.
+- **Contexto:** o doc 09 v0.3 (A9) e o doc 10 (FE-C-15) congelam a app Expo e põem uma PWA responsiva a servir o cliente. A landing (D-020) tem como acção principal os botões Google Play/App Store.
+- **Opções:** (a) manter a landing com as lojas «Em breve» e a app tal como está; (b) trocar a acção principal para «Abrir no telemóvel» (PWA) e USSD. Decisão do Victor com o Joisson.
+
+### D-030 · Conformidade legal e regras de UI do site e da app
+
+- **Estado:** Decidida a 21/11 (pedido da equipa). Detalhe na decisão 117 de `docs/decisoes.md`.
+- **Legal:** páginas de privacidade, termos, reembolso, cookies e acessibilidade; Lei n.º 22/11 (Angola) e APD; consentimento no registo; só armazenamento necessário e sem tracking; o site e a app dizem sempre que são um protótipo e não um serviço oficial da NOSSA; não se inventam dados da empresa.
+- **UI:** sem gradientes, sem botões pílula, sem avaliações, métricas ou contadores falsos, sem emojis como ícones, sem travessões no texto, movimento curto e desligável, sem selo «feito com IA», favicon próprio, título concreto no topo.
+- **Pendente da equipa:** contacto real da equipa para os pedidos de privacidade; validar a regra de reembolso antes da cobertura (não está escrita no doc 02, que só fixa a RN-24); confirmar com a organização a cedência de PI e o uso do logótipo.
+
 ## Em aberto
 
 | #   | Questão                                                                                                          | Dono               | Prazo            |
 | --- | ---------------------------------------------------------------------------------------------------------------- | ------------------ | ---------------- |
 | A-1 | Cunene ou Huíla, conforme a regra de D-001 (notas do workshop, DOC-01)                                           | Carlos / Joisson   | Antes de 21/11   |
-| A-2 | CHIRPS v2 ou v3                                                                                                  | Paulo              | Antes de 21/11   |
+| A-2 | ~~CHIRPS v2 ou v3~~ Fechada: v3 (D-022)                                                                          | Paulo              | —                |
 | A-3 | Observa+: acesso, formato e licença                                                                              | Paulo              | 22–26/11         |
-| A-4 | Cultura e zona do produto B (excesso de chuva) e os seus T e E                                                   | Joisson            | Hackathon        |
+| A-4 | Produto B: o seed do backend usa Benguela e Huíla (Matala), milho e feijão, excesso, escalões 600/700/800 mm (25/50/100%). Confirmar com o backtest | Joisson            | Hackathon        |
 | A-5 | Limites de capital e fórmula de prémio da NOSSA                                                                  | Equipa com a NOSSA | Hackathon (H+18) |
 | A-6 | Cores oficiais da NOSSA (D-002)                                                                                  | Victor             | 22–26/11         |
 | A-7 | Verificar os números citados na landing e nos slides (73,9%, 5%, rácio de ~192%, FEWS NET, IPC) — REV-07, DOC-13 | Carlos             | Antes do pitch   |
 | A-8 | Código pré-existente aceite pela organização? (tag `pre-hackathon`)                                              | Joisson            | Antes de 27/11   |
+| A-9 | Taxa limitada ou bloqueada acima do máximo (D-028)                                                               | Joisson / Paulo    | 22–26/11         |
+| A-10 | App Expo congelada ou landing com as lojas (D-029)                                                              | Victor / Joisson   | 22–26/11         |
+| A-11 | Página `/verificar` e geração dos tipos a partir do `openapi.json` do backend                                   | Victor             | 22–26/11         |

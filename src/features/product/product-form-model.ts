@@ -1,6 +1,6 @@
 import { DEFAULT_STEPS, MAX_STEPS, MIN_STEPS } from "@/components/domain/payout";
 import { RATE_CAP_PCT } from "@/mocks/constants";
-import type { ProductParams } from "@/types";
+import type { InametParams, ProductParams } from "@/types";
 
 /** Valores dos campos do G3 como texto, tal como o Gestor os escreve ("01/12", "50 000", "12,9"). */
 export type FormValues = {
@@ -19,6 +19,20 @@ export type FormValues = {
   subscriptionOpen: string;
   subscriptionClose: string;
   maxRatePct: string;
+  /** Direcção do risco. AMBOS (dois pares T/E) ainda não tem formulário: fica para quando a API o publicar. */
+  direction: "SECA" | "EXCESSO";
+  /** Os 8 parâmetros do INAMET e a zona climática (RN-86). */
+  regionName: string;
+  climateZoneCode: InametParams["climateZoneCode"];
+  crop: string;
+  agriculturalCalendar: string;
+  cycleDurationDays: string;
+  phenologicalPhases: string;
+  climateRisk: string;
+  relevantIndex: string;
+  mostSensitivePhase: string;
+  settlementModel: NonNullable<ProductParams["settlementModel"]>;
+  earlyPayout: "SIM" | "NAO";
 };
 
 export type FormErrors = Partial<Record<keyof FormValues, string>>;
@@ -47,6 +61,18 @@ export function toForm(p: ProductParams): FormValues {
     subscriptionOpen: dateOut(p.subscriptionOpen),
     subscriptionClose: dateOut(p.subscriptionClose),
     maxRatePct: decimals.format(p.maxRatePct),
+    direction: p.direction === "EXCESSO" ? "EXCESSO" : "SECA",
+    regionName: p.inamet?.regionName ?? "",
+    climateZoneCode: p.inamet?.climateZoneCode ?? "R5",
+    crop: p.inamet?.crop ?? "",
+    agriculturalCalendar: p.inamet?.agriculturalCalendar ?? "",
+    cycleDurationDays: p.inamet ? String(p.inamet.cycleDurationDays) : "",
+    phenologicalPhases: p.inamet?.phenologicalPhases.join(", ") ?? "",
+    climateRisk: p.inamet?.climateRisk ?? "",
+    relevantIndex: p.inamet?.relevantIndex ?? "Precipitação acumulada",
+    mostSensitivePhase: p.inamet?.mostSensitivePhase ?? "",
+    settlementModel: p.settlementModel ?? "PARAMETRIC_AUTOMATIC",
+    earlyPayout: p.earlyPayout ? "SIM" : "NAO",
   };
 }
 
@@ -83,9 +109,15 @@ export function parseForm(v: FormValues): { params?: ProductParams; errors: Form
   for (const k of ["primarySource", "confirmationSource"] as const)
     if (!v[k].trim()) errors[k] = "Indique a fonte.";
 
+  for (const k of ["regionName", "crop", "agriculturalCalendar", "phenologicalPhases", "climateRisk", "relevantIndex", "mostSensitivePhase"] as const)
+    if (!v[k].trim()) errors[k] = "Preencha este parâmetro do INAMET.";
+  const cycle = parseNumber(v.cycleDurationDays);
+  if (!(Number.isInteger(cycle) && cycle > 0)) errors.cycleDurationDays = "Indique o ciclo em dias (número inteiro).";
+
   if (!(n.t > 0)) errors.triggerMm = "Indique um valor em mm maior que 0.";
   if (!(n.e >= 0)) errors.exitMm = "Indique um valor em mm (0 ou mais).";
-  else if (n.t > 0 && n.e >= n.t) errors.exitMm = "O limiar de saída (E) tem de ser menor que o de activação (T).";
+  else if (n.t > 0 && v.direction === "SECA" && n.e >= n.t) errors.exitMm = "Na seca, o limiar de saída (E) tem de ser menor que o de activação (T).";
+  else if (n.t > 0 && v.direction === "EXCESSO" && n.e <= n.t) errors.exitMm = "No excesso, o limiar de saída (E) tem de ser maior que o de activação (T).";
 
   if (v.curve === "ESCALOES" && !(Number.isInteger(n.steps) && n.steps >= MIN_STEPS && n.steps <= MAX_STEPS))
     errors.curveSteps = `Indique um número inteiro de escalões entre ${MIN_STEPS} e ${MAX_STEPS}.`;
@@ -125,6 +157,20 @@ export function parseForm(v: FormValues): { params?: ProductParams; errors: Form
       subscriptionOpen: dateIn(v.subscriptionOpen),
       subscriptionClose: dateIn(v.subscriptionClose),
       maxRatePct: n.maxRate,
+      direction: v.direction,
+      inamet: {
+        regionName: v.regionName.trim(),
+        climateZoneCode: v.climateZoneCode,
+        crop: v.crop.trim(),
+        agriculturalCalendar: v.agriculturalCalendar.trim(),
+        cycleDurationDays: cycle,
+        phenologicalPhases: v.phenologicalPhases.split(",").map((x) => x.trim()).filter(Boolean),
+        climateRisk: v.climateRisk.trim(),
+        relevantIndex: v.relevantIndex.trim(),
+        mostSensitivePhase: v.mostSensitivePhase.trim(),
+      },
+      settlementModel: v.settlementModel,
+      earlyPayout: v.earlyPayout === "SIM",
     },
   };
 }
