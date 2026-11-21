@@ -114,7 +114,7 @@ O cálculo está em `src/components/domain/payout.ts` (testado em `npm test`) e 
 │                         Browser / Telemóvel                            │
 │                                                                        │
 │  ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────────┐  │
-│  │ Portal Gestor e  │  │  Cliente web     │  │  App Expo (mobile/)  │  │
+│  │ Portal Gestor e  │  │  Cliente web     │  │  App Expo (mobile)  │  │
 │  │ Operador (Next)  │  │  + USSD (Next)   │  │  iOS · Android       │  │
 │  └────────┬─────────┘  └────────┬─────────┘  └──────────┬───────────┘  │
 │           │  hooks TanStack Query + openapi-fetch       │              │
