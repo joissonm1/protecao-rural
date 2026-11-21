@@ -2,7 +2,7 @@
 
 <div align="center">
 
-# 🌾 Protecção Rural
+# Protecção Rural
 
 ### Seguro paramétrico de seca para o massango do Cunene · Portal web, app do agricultor e USSD
 

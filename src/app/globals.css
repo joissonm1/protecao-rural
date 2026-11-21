@@ -190,9 +190,18 @@
   );
 }
 
+/* Portal do Gestor e do Operador: cantos moderados (o cliente mantém os raios do DS). */
+.portal-staff {
+  --radius-panel: 14px;
+  --radius-card: 12px;
+  --radius-control: 10px;
+  --radius-tile: 10px;
+  --radius-nav: 10px;
+}
+
 /* ---------- Landing (SPEC §5, decisões 109, 111 e 117) ----------
-   Movimento contido (decisão 117): só um fade curto ao entrar, sem desfoque, sem zoom, sem faixas a correr nem
-   animações em ciclo. Tudo desligado com prefers-reduced-motion. */
+   Movimento contido (decisão 117): só um fade curto ao entrar, sem desfoque, sem zoom nem
+   animações em ciclo, excepto o carrossel lento das instituições (118). Tudo desligado com prefers-reduced-motion. */
 @keyframes landing-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .landing-rise { animation: landing-rise .45s ease-out both; animation-delay: var(--d, 0ms); }
 
