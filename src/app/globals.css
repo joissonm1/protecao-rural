@@ -196,6 +196,11 @@
 @keyframes landing-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .landing-rise { animation: landing-rise .45s ease-out both; animation-delay: var(--d, 0ms); }
 
+/* Carrossel das instituições (decisão 118): lento, pára ao passar o rato, sem gradiente nas pontas. */
+@keyframes landing-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.landing-marquee { animation: landing-marquee 60s linear infinite; }
+.landing-marquee-wrap:hover .landing-marquee, .landing-marquee-wrap:focus-within .landing-marquee { animation-play-state: paused; }
+
 /* Revelar ao entrar no ecrã (Reveal em landing-motion.tsx) */
 .reveal { opacity: 0; transform: translateY(8px); transition: opacity .45s ease-out, transform .45s ease-out; }
 .reveal[data-in="true"] { opacity: 1; transform: none; }
@@ -204,6 +209,9 @@
 .landing-outline { color: transparent; -webkit-text-stroke: 1px rgba(201, 216, 238, .28); }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing-rise { animation: none; }
+  .landing-rise, .landing-marquee { animation: none; }
+  .landing-marquee { flex-wrap: wrap; width: auto; row-gap: 20px; }
+  .landing-marquee > div + div { display: none; }
+  .landing-marquee > div { flex-wrap: wrap; row-gap: 20px; padding-inline: 20px; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }

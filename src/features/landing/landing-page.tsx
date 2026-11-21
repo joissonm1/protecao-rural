@@ -123,20 +123,25 @@ export function LandingPage() {
           </div>
 
           <div className="border-t border-white/10 bg-primary-deep py-6">
-            <div className={container}>
-              <p className="mb-4 text-caption font-semibold uppercase tracking-[.14em] text-text-on-dark">
-                Hackathon NOSSA Seguros · ITEL 2026 e fontes de dados (não implica parceria comercial)
-              </p>
-              <ul className="flex flex-wrap items-center gap-x-10 gap-y-5">
-                <li className="flex items-center rounded-control bg-white px-4 py-2">
-                  <Image src="/assets/logo_nossa_corte.webp" alt="NOSSA Seguros, organizadora do hackathon" width={766} height={185} className="h-7 w-auto" />
-                </li>
-                {institutions.map((i) => (
-                  <li key={i.short}>
-                    <InstitutionShield short={i.short} name={i.name} />
-                  </li>
+            <p className="sr-only">
+              Hackathon NOSSA Seguros · ITEL 2026 e fontes de dados (não implica parceria comercial): NOSSA Seguros,{" "}
+              {institutions.map((i) => i.short).join(", ")}.
+            </p>
+            {/* Carrossel das instituições (decisão 118): lento (60 s por volta), pára ao passar o rato ou com foco,
+                e fica parado com movimento reduzido. A segunda cópia só existe para o ciclo não ter salto. */}
+            <div className="landing-marquee-wrap overflow-hidden" aria-hidden>
+              <div className="landing-marquee flex w-max items-center gap-14">
+                {[0, 1].map((k) => (
+                  <div key={k} className="flex items-center gap-14 pr-14">
+                    <span className="flex items-center rounded-control bg-white px-4 py-2">
+                      <Image src="/assets/logo_nossa_corte.webp" alt="" width={766} height={185} className="h-7 w-auto" />
+                    </span>
+                    {institutions.map((i) => (
+                      <InstitutionShield key={i.short} short={i.short} name={i.name} />
+                    ))}
+                  </div>
                 ))}
-              </ul>
+              </div>
             </div>
           </div>
         </section>
