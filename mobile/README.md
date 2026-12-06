@@ -30,6 +30,20 @@ npm run doctor      # expo-doctor
 npm run smoke       # percorre o mock de ponta a ponta (registo → OTP → lavra → simulação → adesão → pagamento → resultado → reclamação → USSD)
 ```
 
+## Gerar o APK (Android)
+
+```bash
+npm run apk
+# → android/app/build/outputs/apk/release/app-release.apk
+```
+
+- Precisa do Android SDK (`ANDROID_HOME`) e de um JDK 17 ou 21. A pasta `android/` é gerada pelo `expo prebuild` e não vai para o git.
+- As definições do build vivem no plugin `plugins/with-android-release.js` (decisão 120): **sem minificação R8** (com ela a app fechava ao abrir: `Failed to create an instance of class androidx.work.impl.WorkDatabase`) e código nativo para **armeabi-v7a** (telemóveis de 32 bits), **arm64-v8a** e **x86_64** (emulador).
+- O script passa `-PreactNativeArchitectures=...` porque um `~/.gradle/gradle.properties` global pode forçar só `arm64-v8a`, e esse APK não abre nos telemóveis de 32 bits.
+- Se o NDK por defeito estiver incompleto na máquina, defina `ANDROID_NDK_VERSION` (ex.: `28.2.13676358`) antes do `npm run apk`.
+- O APK vai assinado com a chave de debug: serve para instalar e testar, não para a Play Store.
+- As ligações legais do Perfil abrem `EXPO_PUBLIC_SITE_URL`; defina-a para o endereço do site publicado antes de gerar.
+
 ## Variáveis de ambiente
 
 Ficam em `mobile/.env` (não versionado; modelo em `.env.example`). São públicas: vão dentro da app, por isso **nunca** levam segredos.

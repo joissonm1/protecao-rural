@@ -50,7 +50,8 @@
         {
           "androidGoogleMapsApiKey": "sem-chave-google-usa-osm"
         }
-      ]
+      ],
+      "./plugins/with-android-release"
     ]
   }
 }
