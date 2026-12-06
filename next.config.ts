@@ -21,6 +21,12 @@ const nextConfig: NextConfig = {
   // Sem o indicador "N" do Next em desenvolvimento (identidade NOSSA; decisão 112).
   devIndicators: false,
   poweredByHeader: false,
+  // Backend real (../protecao-rural-backend) na mesma origem: o browser (computador ou telemóvel na rede)
+  // pede /backend/api/v1/... e o Next encaminha para BACKEND_URL. Sem CORS e sem IP escrito no código.
+  async rewrites() {
+    const backend = (process.env.BACKEND_URL ?? "http://localhost:4000").replace(/\/$/, "");
+    return [{ source: "/backend/:path*", destination: `${backend}/:path*` }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

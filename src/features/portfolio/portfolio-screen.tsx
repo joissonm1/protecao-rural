@@ -13,7 +13,7 @@ import { downloadCsv } from "@/lib/csv";
 import { formatDate, formatKz } from "@/lib/format";
 import { oneOf, useListParams } from "@/lib/use-list-params";
 import { cn } from "@/lib/utils";
-import { SEASON } from "@/mocks/constants";
+import { currentSeason } from "@/lib/season";
 import type { Municipio, PolicyStatus } from "@/types";
 import { PolicyDetail } from "./policy-detail";
 
@@ -34,7 +34,7 @@ export function PortfolioScreen() {
 
   const exportPage = () =>
     downloadCsv(
-      `carteira-${SEASON.replace("/", "-")}-pagina-${params.page}.csv`,
+      `carteira-${currentSeason().replace("/", "-")}-pagina-${params.page}.csv`,
       [
         ["Apólice", "Cliente", "Município", "Capital (Kz)", "Estado", "Emitida", "Versão"],
         ...items.map((p) => [p.id, p.clientName, p.municipio, p.capital, statusLabel("policy", p.status), formatDate(p.issuedAt), p.productVersion]),
@@ -45,7 +45,7 @@ export function PortfolioScreen() {
     <>
       <PageHeader
         title="Carteira"
-        crumbs={[{ label: "Carteira" }, { label: `Campanha ${SEASON}` }]}
+        crumbs={[{ label: "Carteira" }, { label: `Campanha ${currentSeason()}` }]}
         actions={
           <Button asChild variant="secondary" size="sm">
             <Link href="/gestor/carteira/stress">

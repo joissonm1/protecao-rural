@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { TBody, TD, TH, THead, TR, Table } from "@/components/ui/table";
 import { usePortfolioStress } from "@/lib/api";
 import { formatKz, formatKzMillions, formatMillions, formatMm, formatNumber } from "@/lib/format";
-import { SEASON } from "@/mocks/constants";
+import { currentSeason } from "@/lib/season";
 import type { PortfolioStress, StressScenario } from "@/types";
 
 /** Semáforo do cenário: dentro do prémio, acima do prémio mas dentro da retenção, ou precisa de resseguro. */
@@ -80,7 +80,7 @@ export function StressScreen() {
           </Alert>
 
           <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
-            <StatCard label="Capital exposto" value={formatMillions(q.data.exposedCapital)} unit="M Kz" icon={<Banknote />} detail={`Campanha ${SEASON}`} />
+            <StatCard label="Capital exposto" value={formatMillions(q.data.exposedCapital)} unit="M Kz" icon={<Banknote />} detail={`Campanha ${currentSeason()}`} />
             <StatCard
               label="Prémio total"
               value={formatMillions(q.data.premiums.total)}

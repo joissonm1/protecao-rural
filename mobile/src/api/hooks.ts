@@ -93,7 +93,7 @@ export function useCreateFarm() {
 
 /* ---------- C3 · Produto e simulação ---------- */
 
-export const useActiveProduct = () => useQuery({ queryKey: qk.product, queryFn: () => get<ActiveProduct>("/products/active", { auth: false }) });
+export const useActiveProduct = () => useQuery({ queryKey: qk.product, queryFn: () => get<ActiveProduct>("/products/active") });
 
 export function useCreateQuote() {
   const qc = useQueryClient();

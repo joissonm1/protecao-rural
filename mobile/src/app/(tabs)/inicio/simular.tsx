@@ -96,7 +96,7 @@ export default function Simular() {
               </View>
               <Text style={styles.small}>
                 Prémio total {formatKzApp(q.premium.total)}
-                {p ? ` (${formatPct(p.ratePct)}% do capital)` : ""}.
+                {` (${formatPct((q.premium.total / q.capital) * 100)}% do capital)`}.
               </Text>
             </>
           ) : quote.error ? (
@@ -122,7 +122,7 @@ export default function Simular() {
 
         <Card style={styles.section} accessibilityLabel="Histórico">
           <Text style={styles.caps}>Nos anos passados</Text>
-          {p ? <HistoryGrid history={(q ?? p).history} source={p.primarySource} /> : <Skeleton height={80} />}
+          {p && (q ?? p).history.totalYears > 0 ? <HistoryGrid history={(q ?? p).history} source={p.primarySource} /> : <Skeleton height={80} />}
         </Card>
 
         <Alert tone="warn" title="Atenção:" icon={<TriangleAlert size={20} color={colors.warningFg} strokeWidth={1.75} />}>

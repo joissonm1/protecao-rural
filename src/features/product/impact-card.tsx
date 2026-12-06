@@ -19,7 +19,7 @@ export function ImpactCard({
 }) {
   const total = backtest.seasonRainMm.length;
   const hits = backtest.seasonRainMm.filter((mm) => mm < triggerMm).length;
-  const freq = triggerMm > 0 ? `${hits} / ${total} anos (${Math.round((hits / total) * 100)}%)` : "n/d";
+  const freq = triggerMm > 0 && total > 0 ? `${hits} / ${total} anos (${Math.round((hits / total) * 100)}%)` : "n/d";
   const premium = capital > 0 && ratePct > 0 ? formatKz(Math.floor((capital * ratePct) / 100)) : "n/d";
 
   return (
@@ -34,7 +34,7 @@ export function ImpactCard({
         Prémio para {capital > 0 ? formatKz(capital) : "n/d"}: <strong>{premium}</strong>
       </p>
       <p className="text-caption text-text-2">
-        Calculado no píxel de {backtest.pixelName}. Ver backtest por píxel (RN-60).
+        {total > 0 ? `Calculado no píxel de ${backtest.pixelName}. ` : "O backtest por época vem com cada simulação na API. "}Ver backtest por píxel (RN-60).
       </p>
     </Card>
   );

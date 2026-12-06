@@ -31,7 +31,8 @@ export function LandingSimulator() {
   const max = Math.round(p.triggerMm * 1.4);
   const r = rain ?? Math.round((p.triggerMm + p.exitMm) / 2);
   const pay = payoutKz(cap, r, p.triggerMm, p.exitMm, p.curve, p.curveSteps);
-  const prem = premium(cap, p.ratePct, p.subsidyPct);
+  // A taxa só é conhecida numa simulação (POST /quotes); sem ela a landing não adivinha o prémio.
+  const prem = p.ratePct !== null ? premium(cap, p.ratePct, p.subsidyPct) : null;
 
   return (
     <div className="rounded-[24px] bg-surface p-6 text-text shadow-[0_40px_80px_-30px_rgba(0,0,0,.55)] ring-1 ring-white/10 sm:p-8">
@@ -54,11 +55,23 @@ export function LandingSimulator() {
       </fieldset>
 
       <div className="mt-6 rounded-card bg-bg p-4">
-        <div className="text-small text-text-2">Você paga</div>
-        <div className="font-display text-[32px] font-extrabold tabular-nums text-primary">{formatKz(prem.farmer)}</div>
-        <div className="text-small tabular-nums text-text-2">
-          Prémio {formatKz(prem.total)} · o patrocinador paga {formatKz(prem.sponsor)}
-        </div>
+        {prem ? (
+          <>
+            <div className="text-small text-text-2">Você paga</div>
+            <div className="font-display text-[32px] font-extrabold tabular-nums text-primary">{formatKz(prem.farmer)}</div>
+            <div className="text-small tabular-nums text-text-2">
+              Prémio {formatKz(prem.total)} · o patrocinador paga {formatKz(prem.sponsor)}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="text-small text-text-2">Você paga</div>
+            <div className="text-body font-semibold text-primary">
+              {formatInt(100 - p.subsidyPct)}% do prémio. O patrocinador paga {formatInt(p.subsidyPct)}%.
+            </div>
+            <div className="text-small text-text-2">O valor exacto aparece quando simular com a sua lavra.</div>
+          </>
+        )}
       </div>
 
       <div className="mt-6">
@@ -169,6 +182,8 @@ export function LandingHistory() {
   const product = useActiveProduct();
   const h = product.data?.history;
   if (!h) return <div className="h-28 animate-pulse rounded-card bg-surface" />;
+  // Sem o histórico por época na API (só vem numa simulação), a faixa não aparece.
+  if (!h.totalYears || !h.seasons.length) return null;
   const top = Math.max(...h.seasons.map((s) => s.rainMm));
   return (
     <figure className="rounded-card border border-border bg-surface p-6">

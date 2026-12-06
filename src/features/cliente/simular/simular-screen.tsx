@@ -73,7 +73,9 @@ export function SimularScreen() {
   const payout = p && capital && rain !== null ? payoutKz(capital, rain, p.triggerMm, p.exitMm, p.curve, p.curveSteps) : 0;
   const full = p && rain !== null && rain <= p.exitMm;
   const farmerPct = p ? 100 - p.subsidyPct : 0;
-  const examples = p ? historyExamples(p.history, seasonOf(p.windowStart)) : [];
+  // O histórico (contagens de épocas) vem da simulação; o produto só o traz quando a API o tiver.
+  const history = quote?.history ?? p?.history ?? null;
+  const examples = p && history ? historyExamples(history, seasonOf(p.windowStart)) : [];
 
   return (
     <ClientPage
@@ -130,7 +132,7 @@ export function SimularScreen() {
               </span>
             </div>
             <p className="text-small text-text-2 tabular">
-              Prémio total {formatInt(quote.premium.total)} Kz ({formatNumber(p.ratePct, 1)}% do capital).
+              Prémio total {formatInt(quote.premium.total)} Kz ({formatNumber((quote.premium.total / quote.capital) * 100, 1)}% do capital).
             </p>
           </>
         ) : (
@@ -182,20 +184,20 @@ export function SimularScreen() {
         </section>
       ) : null}
 
-      {p ? (
+      {p && history && history.totalYears > 0 ? (
         <section aria-label="Histórico" className="flex flex-col gap-3 rounded-card border border-border bg-surface p-[18px]">
           <div className="label-caps">Nos anos passados</div>
           <p className="text-base leading-[1.45]">
             Em{" "}
             <strong>
-              {p.history.paidYears} dos últimos {p.history.totalYears} anos
+              {history.paidYears} dos últimos {history.totalYears} anos
             </strong>{" "}
             este seguro teria pago.
           </p>
-          <HistoryGrid history={p.history} examples={examples} />
+          {history.seasons.length ? <HistoryGrid history={history} examples={examples} /> : null}
           <p className="text-small text-text-2">
             {examples.length ? `Exemplos: ${examples.map((e) => `${e.season} (${mmValue(Math.round(e.rainMm))} mm)`).join(" e ")}. ` : ""}
-            Chuva medida desde {p.history.seasons[0]?.season.slice(0, 4)} ({p.primarySource}).
+            {history.seasons.length ? `Chuva medida desde ${history.seasons[0].season.slice(0, 4)}` : "Teste com a chuva histórica da sua zona"} ({p.primarySource}).
           </p>
         </section>
       ) : null}

@@ -1,11 +1,17 @@
-/** Base da API. Com MSW, os handlers respondem neste mesmo prefixo. */
+/** Base do contrato da API no front (as rotas de `schema.d.ts`). */
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
 
 /**
- * MSW ligado por defeito (dev e deploys), até haver API real: só `NEXT_PUBLIC_API_MOCKING=disabled`
- * o desliga. Não depende de variáveis no Vercel (decisão 39).
+ * Backend real (../protecao-rural-backend), na mesma origem através do rewrite `/backend` do Next
+ * (next.config.ts → BACKEND_URL). Assim funciona também noutro aparelho da rede, sem CORS.
  */
-export const MOCKING_ENABLED = process.env.NEXT_PUBLIC_API_MOCKING !== "disabled";
+export const BACKEND_BASE = process.env.NEXT_PUBLIC_BACKEND_BASE ?? "/backend/api/v1";
+
+/**
+ * MSW (dados fictícios) só com `NEXT_PUBLIC_API_MOCKING=enabled`. Por defeito a web fala com o backend real
+ * (fim do protótipo com mocks, 06/12; revê a decisão 39).
+ */
+export const MOCKING_ENABLED = process.env.NEXT_PUBLIC_API_MOCKING === "enabled";
 
 /**
  * Promessa resolvida quando o MSW está pronto (providers.tsx). O cliente da API espera por ela antes de

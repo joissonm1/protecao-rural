@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useDashboard, useDemoProduct } from "@/lib/api";
 import { DEMO_MODE } from "@/lib/demo-mode";
-import { SEASON_LABEL } from "@/mocks/constants";
+import { currentSeason } from "@/lib/season";
 import { AttentionCard } from "./attention-card";
 import { KpiRow } from "./kpi-row";
 import { PaymentsCard } from "./payments-card";
@@ -25,7 +25,7 @@ export function DashboardScreen() {
     <>
       <PageHeader
         title="Painel da carteira"
-        crumbs={[{ label: SEASON_LABEL }]}
+        crumbs={[{ label: `Campanha ${d?.season && d.season !== "n/d" ? d.season : currentSeason()}` }]}
         actions={
           <>
             {d ? (

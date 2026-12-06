@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ApiRequestError, useLogin } from "@/lib/api";
-import { DEMO_MODE } from "@/lib/demo-mode";
 import { homeFor } from "@/stores/session";
 import type { Role } from "@/types";
 
@@ -23,7 +22,7 @@ export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const login = useLogin();
-  const [email, setEmail] = useState(DEMO_MODE ? "marta.ngola@nossa.demo" : "");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
 
@@ -86,17 +85,6 @@ export function LoginForm() {
         <p className="text-small text-primary-tint">
           Entra no Painel (Gestor) ou na Fila de excepções (Operador), conforme o perfil.
         </p>
-        {DEMO_MODE ? (
-          <div className="flex flex-col gap-0.5 text-small text-primary-tint">
-            <p>Demonstração (dados fictícios), palavra-passe «demo»:</p>
-            <p>
-              Gestor: <span className="font-semibold text-white">marta.ngola@nossa.demo</span>
-            </p>
-            <p>
-              Operador: <span className="font-semibold text-white">paulo.kiala@nossa.demo</span>
-            </p>
-          </div>
-        ) : null}
       </form>
     </div>
   );

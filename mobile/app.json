@@ -11,13 +11,14 @@
       "supportsTablet": false,
       "bundleIdentifier": "ao.nossa.protecaorural.demo",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Usamos a sua localização só para marcar a lavra no mapa."
+        "NSLocationWhenInUseUsageDescription": "Usamos a sua localização só para marcar a lavra no mapa.",
+        "NSLocalNetworkUsageDescription": "Usamos a rede local só para ligar a app ao servidor de demonstração."
       }
     },
     "android": {
       "package": "ao.nossa.protecaorural.demo",
       "adaptiveIcon": {
-        "backgroundColor": "#003573",
+        "backgroundColor": "#143156",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -44,7 +45,15 @@
           "locationWhenInUsePermission": "Usamos a sua localização só para marcar a lavra no mapa."
         }
       ],
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 88,
+          "resizeMode": "contain",
+          "backgroundColor": "#00183A"
+        }
+      ],
       [
         "react-native-maps",
         {

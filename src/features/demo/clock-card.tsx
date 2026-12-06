@@ -8,7 +8,12 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useSetDemoClock } from "@/lib/api";
 import { formatDate } from "@/lib/format";
-import { DEMO_EVAL_DATE, DEMO_START_DATE } from "@/mocks/constants";
+import { currentSeason, seasonStartYear } from "@/lib/season";
+
+/** Datas da campanha corrente: início da subscrição e o dia a seguir ao fim da janela. */
+const START_YEAR = seasonStartYear(currentSeason());
+const DEMO_START_DATE = `${START_YEAR}-10-01T09:30:00Z`;
+const DEMO_EVAL_DATE = `${START_YEAR + 1}-04-01T09:30:00Z`;
 import { useDemoClockStore } from "@/stores/demo-clock";
 import { parseDayMonthYear } from "./parse-date";
 

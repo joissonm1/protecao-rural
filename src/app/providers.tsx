@@ -10,7 +10,14 @@ import { MOCKING_ENABLED, markMocksReady } from "@/lib/api/config";
 function useMocks() {
   const [ready, setReady] = useState(!MOCKING_ENABLED);
   useEffect(() => {
-    if (!MOCKING_ENABLED) return;
+    if (!MOCKING_ENABLED) {
+      // Backend real: remove o service worker do MSW que tenha ficado de uma sessão com mocks.
+      navigator.serviceWorker
+        ?.getRegistrations()
+        .then((regs) => regs.filter((r) => r.active?.scriptURL.endsWith("/mockServiceWorker.js")).forEach((r) => r.unregister()))
+        .catch(() => undefined);
+      return;
+    }
     import("@/mocks/browser")
       .then(({ worker }) => worker.start({ onUnhandledRequest: "bypass", quiet: true }))
       .then(() => {

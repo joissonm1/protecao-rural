@@ -6,7 +6,7 @@ import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/input";
 import { useClaims } from "@/lib/api";
 import { oneOf, useListParams } from "@/lib/use-list-params";
-import { SEASON } from "@/mocks/constants";
+import { currentSeason } from "@/lib/season";
 import type { ClaimStatus } from "@/types";
 import { ClaimDetail } from "./claim-detail";
 import { QuadrantsCard } from "./quadrants-card";
@@ -36,7 +36,7 @@ export function ClaimsScreen({ readOnly = false }: { readOnly?: boolean }) {
 
   return (
     <>
-      <PageHeader title={title} crumbs={[{ label: title }, { label: `Campanha ${SEASON}` }]} />
+      <PageHeader title={title} crumbs={[{ label: title }, { label: `Campanha ${currentSeason()}` }]} />
 
       {!readOnly ? <QuadrantsCard /> : null}
 

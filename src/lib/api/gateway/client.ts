@@ -1,0 +1,500 @@
+/**
+ * Cliente (agricultor) C1–C8, USSD e SMS: rotas do contrato do front → backend real.
+ * Cada função recebe o corpo/params do front e devolve exactamente o tipo de `src/types/cliente.ts`,
+ * para os ecrãs (web e app) não mudarem.
+ */
+import type {
+  AcceptQuoteRequest,
+  ActiveProduct,
+  ClaimStatus,
+  ClientClaim,
+  ClientNotification,
+  ClientPolicy,
+  Complaint,
+  ComplaintRequest,
+  Farm,
+  Farmer,
+  FarmerSession,
+  FarmInput,
+  NotificationKind,
+  OtpRequest,
+  OtpRequestResponse,
+  OtpVerifyRequest,
+  PayoutRow,
+  PremiumPayment,
+  PremiumPaymentRequest,
+  Quote,
+  QuoteRequest,
+  RainDekad,
+  RainIndex,
+  RegisterRequest,
+  SeverityLevel,
+  SmsMessage,
+  Terms,
+  UssdRequest,
+} from "../../../types";
+import { COVERAGE_REGIONS, municipioAt } from "../../geo/coverage";
+import { GatewayError, type Backend } from "./http";
+import { parseConfig, versionLabel, type ParsedConfig, type Raw } from "./product";
+import {
+  CONFIRMATION_SOURCE,
+  DECISION_SOURCE,
+  IdMap,
+  campaignDates,
+  jwtExpiry,
+  kz,
+  maskDocument,
+  mm1,
+  municipio,
+  num,
+  seasonDates,
+  sourceName,
+  toE164,
+  toLocal,
+} from "./util";
+
+export interface Ctx {
+  be: Backend;
+  ids: IdMap;
+  token: string | null;
+  catalog: () => Promise<Raw[]>;
+  /** Avisos já lidos (o backend ainda não guarda o «lido»): só neste aparelho. */
+  readNotices: Set<string>;
+}
+
+const DAY = 24 * 3600 * 1000;
+
+/* ---------- Catálogo e configuração ---------- */
+
+/** Configuração por id da versão do produto (do catálogo público). */
+export async function versionConfig(ctx: Ctx, productVersionId: string): Promise<{ cfg: ParsedConfig; product: Raw; version: Raw } | null> {
+  for (const product of await ctx.catalog()) {
+    for (const version of (product.versions as Raw[]) ?? []) {
+      if (version.id === productVersionId) return { cfg: parseConfig(version.configJson), product, version };
+    }
+  }
+  return null;
+}
+
+/* ---------- C1 · Registo e OTP ---------- */
+
+export function toFarmer(u: Raw): Farmer {
+  return { id: u.id, name: u.name, phone: toLocal(u.phone), documentMasked: maskDocument(u.documentId), createdAt: u.createdAt };
+}
+
+export async function register(ctx: Ctx, b: RegisterRequest): Promise<Farmer> {
+  const r = await ctx.be.post<Raw>("/auth/register", { name: b.name, phone: toE164(b.phone), documentId: b.documentId });
+  return toFarmer(r.user);
+}
+
+/** O backend não devolve um id de pedido: o telefone serve de chave da verificação. */
+export async function requestOtp(ctx: Ctx, b: OtpRequest): Promise<OtpRequestResponse> {
+  const r = await ctx.be.post<Raw>("/auth/otp/request", { phone: toE164(b.phone) });
+  return { requestId: toE164(b.phone), expiresAt: r.expiresAt, resendInSec: 60, attemptsLeft: 3 };
+}
+
+export async function verifyOtp(ctx: Ctx, b: OtpVerifyRequest): Promise<FarmerSession> {
+  const r = await ctx.be.post<Raw>("/auth/otp/verify", { phone: toE164(b.requestId), code: b.code.trim() });
+  if (r.user?.role !== "CLIENT") throw new GatewayError(403, { code: "PERFIL_ERRADO", message: "Este número não é de um agricultor." });
+  return { token: r.accessToken, expiresAt: jwtExpiry(r.accessToken), farmer: toFarmer(r.user) };
+}
+
+/* ---------- C2 · Lavra ---------- */
+
+export function toFarm(f: Raw): Farm {
+  return {
+    id: f.id,
+    lat: num(f.lat) ?? 0,
+    lon: num(f.lon) ?? 0,
+    areaHa: num(f.declaredAreaHa) ?? 0,
+    crop: "MASSANGO",
+    municipio: municipio(f.municipality),
+    pixel: f.pixelId ?? "n/d",
+    createdAt: f.createdAt,
+  };
+}
+
+export const regions = () => COVERAGE_REGIONS;
+
+export async function farms(ctx: Ctx): Promise<Farm[]> {
+  return (await ctx.be.get<Raw[]>("/farms", ctx.token)).map(toFarm);
+}
+
+export async function createFarm(ctx: Ctx, b: FarmInput): Promise<Farm> {
+  const m = municipioAt(b.lat, b.lon);
+  if (!m) throw new GatewayError(422, { code: "FORA_DA_REGIAO", message: "Esta lavra fica fora da região coberta (Ombadja e Cuanhama).", rule: "RN-02" });
+  const count = (await ctx.be.get<Raw[]>("/farms", ctx.token)).length;
+  const f = await ctx.be.post<Raw>(
+    "/farms",
+    { name: `Lavra ${count + 1}`, province: "Cunene", municipality: m, lat: b.lat, lon: b.lon, declaredAreaHa: b.areaHa, declaredCrop: b.crop },
+    ctx.token,
+  );
+  return toFarm(f);
+}
+
+/* ---------- C3 · Produto e simulação ---------- */
+
+function capitalOptions(cfg: ParsedConfig): number[] {
+  const { capitalMin: a, capitalMax: b } = cfg;
+  if (!a || !b || a >= b) return [b || a].filter(Boolean);
+  const mid = Math.round((a + b) / 2 / 5000) * 5000;
+  return [...new Set([a, mid, b])].filter((v) => v >= a && v <= b);
+}
+
+export async function activeProduct(ctx: Ctx): Promise<ActiveProduct> {
+  // Com sessão: os produtos activos para o agricultor. Sem sessão: o catálogo público (versão mais recente).
+  const list: Raw[] = ctx.token
+    ? await ctx.be.get<Raw[]>("/products/active", ctx.token)
+    : (await ctx.catalog()).map((c) => {
+        const v = ((c.versions as Raw[]) ?? []).find((x) => x.id === c.latestVersionId) ?? (c.versions as Raw[])?.[0] ?? {};
+        return { productId: c.id, isPilot: c.isPilot, version: v.version, configJson: v.configJson };
+      });
+  const p = list.find((x) => x.isPilot) ?? list[0];
+  if (!p) throw new GatewayError(404, { code: "SEM_PRODUTO", message: "Ainda não há um seguro publicado para a sua zona." });
+  const cfg = parseConfig(p.configJson);
+  const dates = campaignDates(new Date(), cfg);
+  return {
+    id: p.productId,
+    version: versionLabel(p.version),
+    crop: "MASSANGO",
+    direction: cfg.direction,
+    capitalOptions: capitalOptions(cfg),
+    triggerMm: cfg.triggerMm,
+    exitMm: cfg.exitMm,
+    curve: cfg.curve,
+    curveSteps: cfg.curveSteps,
+    // A taxa final sai de cada simulação (POST /quotes).
+    ratePct: null,
+    subsidyPct: cfg.subsidyPct,
+    ...dates,
+    primarySource: sourceName(DECISION_SOURCE),
+    confirmationSource: sourceName(CONFIRMATION_SOURCE),
+    history: { paidYears: 0, totalYears: 0, seasons: [] },
+    demo: false,
+  };
+}
+
+function payoutTable(q: Raw, T: number, E: number): PayoutRow[] {
+  const rows = ((q.severityTable as Raw[]) ?? []).map((r) => ({
+    rainMm: mm1(r.rainfallMm),
+    payout: kz(r.indemnityKz ?? r.payoutKz),
+    severity: r.severity as SeverityLevel,
+  }));
+  const dry = E < T;
+  const label = (mm: number, edge: "T" | "E" | null) =>
+    edge === "T" ? `${mm} mm ou ${dry ? "mais" : "menos"}` : edge === "E" ? `${mm} mm ou ${dry ? "menos" : "mais"}` : `${mm} mm`;
+  return [
+    { rainMm: T, label: label(T, "T"), payout: 0, severity: "SEM_EVENTO" },
+    ...rows.map((r) => ({ ...r, label: label(r.rainMm, r.rainMm === E ? "E" : null) })),
+  ];
+}
+
+export function toQuote(ctx: Ctx, q: Raw, version?: number): Quote {
+  const T = mm1(q.triggerT);
+  const E = mm1(q.exitE);
+  return {
+    id: q.id,
+    farmId: q.farmId,
+    productVersion: version ? versionLabel(version) : "v1",
+    capital: kz(q.capitalKz),
+    premium: { total: kz(q.totalPremiumKz), farmer: kz(q.farmerShareKz), sponsor: kz(q.sponsorShareKz), sponsorName: "Patrocinador" },
+    triggerMm: T,
+    exitMm: E,
+    table: payoutTable(q, T, E),
+    history: { paidYears: num(q.historicalTriggerCount) ?? 0, totalYears: num(q.historicalTotalYears) ?? 0, seasons: [] },
+    validUntil: q.expiresAt,
+    createdAt: q.createdAt,
+  };
+}
+
+export async function createQuote(ctx: Ctx, b: QuoteRequest): Promise<Quote> {
+  const q = await ctx.be.post<Raw>("/quotes", { farmId: b.farmId, capitalKz: b.capital }, ctx.token);
+  const v = await versionConfig(ctx, q.productVersionId);
+  return toQuote(ctx, q, v?.version.version);
+}
+
+export async function quote(ctx: Ctx, id: string): Promise<Quote> {
+  const q = await ctx.be.get<Raw>(`/quotes/${encodeURIComponent(id)}`, ctx.token);
+  const v = await versionConfig(ctx, q.productVersionId);
+  return toQuote(ctx, q, v?.version.version);
+}
+
+/* ---------- C4 · Condições, aceitação e pagamento ---------- */
+
+export async function terms(ctx: Ctx): Promise<Terms> {
+  const t = await ctx.be.get<Raw>("/terms/current");
+  // O texto das condições vem inteiro do backend; parte-se por frases para ler melhor no telemóvel.
+  // Sem lookbehind (o Hermes da app pode não o suportar): marca o fim de cada frase e parte aí.
+  const parts = String(t.termsText ?? "")
+    .replace(/\.\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ])/g, ".\u0000")
+    .split("\u0000")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const [title, ...body] = parts;
+  return {
+    version: t.version ?? versionLabel(t.versionNumber),
+    sections: [{ id: "condicoes", title: title ?? "Condições gerais", body: body.join(" ") || title || "" }],
+  };
+}
+
+async function policyContext(ctx: Ctx) {
+  const farmsById = new Map<string, Raw>();
+  for (const f of await ctx.be.get<Raw[]>("/farms", ctx.token)) farmsById.set(f.id, f);
+  return farmsById;
+}
+
+function timeline(p: Raw, windowEnd: string, windowStart: string, claims: Raw[]): ClientPolicy["timeline"] {
+  const active = p.status !== "PENDENTE_PAGAMENTO" && p.status !== "CANCELADA";
+  const final = claims.find((c) => c.settlementPhase === "FINAL_SETTLEMENT");
+  const closed = p.status === "ENCERRADA" || Boolean(final);
+  const now = Date.now();
+  const inWindow = now >= Date.parse(windowStart) && now <= Date.parse(windowEnd);
+  const afterWindow = closed || now > Date.parse(windowEnd);
+  const paid = final?.paymentOrder?.status === "CONFIRMADO" || (final && !kz(final.netPayableKz));
+  return [
+    active
+      ? { step: "APOLICE", state: "FEITO", at: p.issuedAt ?? undefined, label: "Apólice emitida" }
+      : { step: "APOLICE", state: "ACTUAL", label: "Falta pagar o prémio" },
+    { step: "MONITORIZACAO", state: !active ? "POR_FAZER" : afterWindow ? "FEITO" : inWindow ? "ACTUAL" : "POR_FAZER", at: windowEnd, label: "A medir a chuva" },
+    { step: "AVALIACAO", state: !active ? "POR_FAZER" : final ? "FEITO" : afterWindow ? "ACTUAL" : "POR_FAZER", at: final?.evaluatedAt, label: "Resultado" },
+    { step: "PAGAMENTO", state: !final ? "POR_FAZER" : paid ? "FEITO" : "ACTUAL", at: final?.paymentOrder?.updatedAt, label: "Pagamento, se houver" },
+  ];
+}
+
+export async function toClientPolicy(ctx: Ctx, p: Raw, farmsById: Map<string, Raw>, claims: Raw[] = []): Promise<ClientPolicy> {
+  const v = await versionConfig(ctx, p.productVersionId);
+  const cfg = v?.cfg ?? parseConfig(null);
+  const dates = seasonDates(p.season, cfg.windowStart, cfg.windowEnd);
+  const farm = farmsById.get(p.farmId) ?? { ...p.farm, id: p.farmId };
+  return {
+    id: ctx.ids.label(p.id, p.policyNumber),
+    status: p.status,
+    productVersion: versionLabel(v?.version.version ?? p.product?.version ?? 1),
+    crop: cfg.inamet?.crop ?? "Massango",
+    direction: cfg.direction,
+    capital: kz(p.capitalKz),
+    premium: {
+      total: kz(p.farmerShareKz) + kz(p.sponsorShareKz),
+      farmer: kz(p.farmerShareKz),
+      farmerPaid: p.status !== "PENDENTE_PAGAMENTO",
+      sponsor: kz(p.sponsorShareKz),
+      sponsorPaid: p.sponsorReceivableStatus === "RECEBIDO",
+    },
+    farm: toFarm(farm),
+    ...dates,
+    triggerMm: cfg.triggerMm,
+    exitMm: cfg.exitMm,
+    primarySource: sourceName(DECISION_SOURCE),
+    confirmationSource: sourceName(CONFIRMATION_SOURCE),
+    issuedAt: p.issuedAt ?? null,
+    acceptance: p.acceptedAt ? { at: p.acceptedAt, termsVersion: p.acceptedTermsVersion } : null,
+    timeline: timeline(p, dates.windowEnd, dates.windowStart, claims),
+  };
+}
+
+/** Id do front (número da apólice) → UUID do backend; recarrega a lista se ainda não for conhecido. */
+export async function policyUuid(ctx: Ctx, id: string): Promise<string> {
+  const known = ctx.ids.uuid(id);
+  if (known) return known;
+  for (const p of await ctx.be.get<Raw[]>("/policies", ctx.token)) ctx.ids.label(p.id, p.policyNumber);
+  const again = ctx.ids.uuid(id);
+  if (!again) throw new GatewayError(404, { code: "APOLICE_NAO_ENCONTRADA", message: "Não encontrámos esta apólice." });
+  return again;
+}
+
+export async function acceptQuote(ctx: Ctx, quoteId: string, b: AcceptQuoteRequest): Promise<ClientPolicy> {
+  const p = await ctx.be.post<Raw>(
+    `/quotes/${encodeURIComponent(quoteId)}/accept`,
+    { acceptedTermsVersion: b.termsVersion, acceptBasisRisk: true },
+    ctx.token,
+  );
+  return policy(ctx, p.id);
+}
+
+export async function payPremium(ctx: Ctx, id: string, b: PremiumPaymentRequest): Promise<PremiumPayment> {
+  const uuid = await policyUuid(ctx, id);
+  const p = await ctx.be.post<Raw>(`/policies/${uuid}/premium-payment`, { channel: b.method ?? "UNITEL_MONEY" }, ctx.token);
+  const ok = p.status === "ACTIVA";
+  return {
+    policyId: ctx.ids.label(p.id, p.policyNumber),
+    status: ok ? "CONFIRMADO" : "PENDENTE",
+    amount: kz(p.farmerShareKz),
+    reference: p.externalIssuanceRef ?? null,
+  };
+}
+
+/* ---------- C5 · Apólices ---------- */
+
+export async function policies(ctx: Ctx): Promise<ClientPolicy[]> {
+  const [list, farmsById] = await Promise.all([ctx.be.get<Raw[]>("/policies", ctx.token), policyContext(ctx)]);
+  const withClaims = await Promise.all(
+    list.map(async (p) => {
+      const claims = p.status === "ACTIVA" || p.status === "ENCERRADA" ? await ctx.be.get<Raw[]>(`/policies/${p.id}/claims`, ctx.token).catch(() => []) : [];
+      return toClientPolicy(ctx, p, farmsById, claims);
+    }),
+  );
+  // Mais recente primeiro.
+  return withClaims.reverse();
+}
+
+export async function policy(ctx: Ctx, id: string): Promise<ClientPolicy> {
+  const uuid = await policyUuid(ctx, id);
+  const [p, farmsById, claims] = await Promise.all([
+    ctx.be.get<Raw>(`/policies/${uuid}`, ctx.token),
+    policyContext(ctx),
+    ctx.be.get<Raw[]>(`/policies/${uuid}/claims`, ctx.token).catch(() => []),
+  ]);
+  return toClientPolicy(ctx, p, farmsById, claims);
+}
+
+/* ---------- C6 · Chuva ---------- */
+
+const MONTHS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+
+export async function rainIndex(ctx: Ctx, id: string): Promise<RainIndex> {
+  const uuid = await policyUuid(ctx, id);
+  const [ix, claims] = await Promise.all([
+    ctx.be.get<Raw>(`/policies/${uuid}/index`, ctx.token),
+    ctx.be.get<Raw[]>(`/policies/${uuid}/claims`, ctx.token).catch(() => [] as Raw[]),
+  ]);
+  const readings = ((ix.readings as Raw[]) ?? []).slice().sort((a, b) => num(a.dekadIndex)! - num(b.dekadIndex)!);
+  let prevAcc = 0;
+  let prevNorm = 0;
+  const dekads: RainDekad[] = readings.map((r) => {
+    const end = new Date(r.asOfDate);
+    const day = end.getUTCDate();
+    const part = day <= 10 ? 1 : day <= 20 ? 2 : 3;
+    const start = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), part === 1 ? 1 : part === 2 ? 11 : 21));
+    const acc = mm1(r.accumulatedMm);
+    const norm = mm1(r.normalToDateMm);
+    const d: RainDekad = {
+      start: start.toISOString(),
+      label: `${part}.ª ${MONTHS[end.getUTCMonth()]}`,
+      rainMm: Math.max(0, Math.round((acc - prevAcc) * 10) / 10),
+      normalMm: Math.max(0, Math.round((norm - prevNorm) * 10) / 10),
+    };
+    prevAcc = acc;
+    prevNorm = norm;
+    return d;
+  });
+  const final = claims.some((c) => c.settlementPhase === "FINAL_SETTLEMENT");
+  const review = claims.find((c) => c.status === "EM_ANALISE");
+  return {
+    policyId: ctx.ids.label(uuid, ix.policyNumber),
+    accumulatedMm: mm1(ix.accumulatedMm),
+    normalToDateMm: mm1(ix.normalToDateMm),
+    triggerMm: mm1(ix.triggerT),
+    exitMm: mm1(ix.exitE),
+    dekads,
+    source: sourceName(ix.sourceCode),
+    confirmationSource: sourceName(CONFIRMATION_SOURCE),
+    updatedAt: ix.lastUpdatedAt ?? new Date().toISOString(),
+    phase: final ? "AVALIADA" : readings.length ? "DURANTE" : "ANTES_DA_EPOCA",
+    pendingConfirmation: review ? { reason: "CONFLITO_FONTES", answerBy: new Date(Date.parse(review.evaluatedAt ?? review.createdAt) + 10 * DAY).toISOString() } : null,
+    simulated: ix.campaignMode === "REPLAY",
+  };
+}
+
+/* ---------- C7 · Sinistros e avisos ---------- */
+
+/** Estado do sinistro do backend → estado mostrado ao cliente. */
+export function claimStatus(c: Raw): ClaimStatus {
+  if (c.status === "EM_ANALISE") return "EM_ANALISE";
+  if (c.status === "REJEITADO") return "SEM_PAGAMENTO";
+  if (!kz(c.indemnityKz) && !kz(c.netPayableKz)) return "SEM_PAGAMENTO";
+  return "APROVADO";
+}
+
+export async function policyClaims(ctx: Ctx, id: string): Promise<ClientClaim[]> {
+  const uuid = await policyUuid(ctx, id);
+  const list = await ctx.be.get<Raw[]>(`/policies/${uuid}/claims`, ctx.token);
+  return list.map((c) => ({
+    id: ctx.ids.label(c.id, null, "SN-"),
+    policyId: ctx.ids.label(uuid),
+    phase: c.settlementPhase === "ADVANCE" ? "ADVANCE" : "FINAL_SETTLEMENT",
+    alreadyPaidAdvance: kz(c.alreadyPaidAdvanceKz) || undefined,
+    status: claimStatus(c),
+    rainMm: num(c.decisionRainfallMm),
+    amount: c.netPayableKz === null || c.netPayableKz === undefined ? null : kz(c.netPayableKz),
+    rule: c.ruleCode ?? "RN-50",
+    payment: c.paymentOrder
+      ? { id: ctx.ids.label(c.paymentOrder.id, null, "PG-"), status: c.paymentOrder.status, reference: c.paymentOrder.referenceCode ?? null, at: c.paymentOrder.updatedAt ?? null }
+      : null,
+  }));
+}
+
+const NOTICE: Record<string, { kind: NotificationKind; title: string }> = {
+  POLICY_ISSUED: { kind: "APOLICE_EMITIDA", title: "Apólice emitida" },
+  USSD_ENROLLMENT_REQUEST: { kind: "APOLICE_EMITIDA", title: "Pedido de adesão" },
+  PAYOUT_CONFIRMED: { kind: "PAGAMENTO", title: "Pagamento enviado" },
+  PAYMENT_RETRY_EXHAUSTED: { kind: "PAGAMENTO", title: "Pagamento por confirmar" },
+  SEASON_COMPLETED_NO_PAYOUT: { kind: "RESULTADO", title: "Resultado da época" },
+  COMPLAINT_OPENED: { kind: "RECLAMACAO", title: "Reclamação recebida" },
+  COMPLAINT_RESOLVED: { kind: "RECLAMACAO", title: "Reclamação respondida" },
+};
+
+export async function notifications(ctx: Ctx): Promise<ClientNotification[]> {
+  const [list, pols] = await Promise.all([ctx.be.get<Raw[]>("/notifications", ctx.token), ctx.be.get<Raw[]>("/policies", ctx.token).catch(() => [])]);
+  for (const p of pols) ctx.ids.label(p.id, p.policyNumber);
+  return list
+    .filter((n) => NOTICE[n.messageType])
+    .map((n) => ({
+      id: n.id,
+      kind: NOTICE[n.messageType].kind,
+      title: NOTICE[n.messageType].title,
+      text: n.summaryText,
+      at: n.createdAt,
+      read: ctx.readNotices.has(n.id),
+      policyId: n.policyId ? ctx.ids.label(n.policyId) : undefined,
+    }))
+    .sort((a, b) => b.at.localeCompare(a.at));
+}
+
+export async function markRead(ctx: Ctx, ids?: string[]): Promise<{ updated: number; unread: number }> {
+  const all = await notifications(ctx);
+  const target = ids ?? all.map((n) => n.id);
+  let updated = 0;
+  for (const id of target) {
+    if (!ctx.readNotices.has(id)) {
+      ctx.readNotices.add(id);
+      updated++;
+    }
+  }
+  return { updated, unread: all.filter((n) => !ctx.readNotices.has(n.id)).length };
+}
+
+/* ---------- C8 · Reclamação ---------- */
+
+const REASONS: Record<string, string> = { PERDI_COLHEITA: "Perdi a colheita", RECEBI_MENOS: "Recebi menos do que esperava", OUTRO: "Outro motivo" };
+
+export async function complaint(ctx: Ctx, b: ComplaintRequest): Promise<Complaint> {
+  const uuid = await policyUuid(ctx, b.policyId);
+  const description = b.reason ? `${REASONS[b.reason] ?? b.reason}. ${b.text}` : b.text;
+  const c = await ctx.be.post<Raw>("/complaints", { policyId: uuid, description }, ctx.token);
+  return {
+    id: ctx.ids.label(c.id, null, "RC-"),
+    policyId: ctx.ids.label(uuid),
+    status: c.status === "ABERTA" || c.status === "AGUARDANDO_DADOS" ? "EM_ANALISE" : "RESPONDIDA",
+    createdAt: c.createdAt,
+    answerBy: new Date(Date.parse(c.createdAt) + 10 * DAY).toISOString(),
+  };
+}
+
+/* ---------- USSD e SMS ---------- */
+
+export function ussd(ctx: Ctx, b: UssdRequest): Promise<string> {
+  return ctx.be.postText("/ussd", { ...b, phoneNumber: toE164(b.phoneNumber) });
+}
+
+/**
+ * Caixa de SMS simulada de um telefone (o OTP só chega por aqui na demonstração). Usa a rota de
+ * demonstração do backend quando existir; sem ela, devolve vazio.
+ */
+export async function smsInbox(ctx: Ctx, phone: string): Promise<SmsMessage[]> {
+  try {
+    const list = await ctx.be.get<Raw[]>(`/demo/sms-inbox?phone=${encodeURIComponent(toE164(phone))}`);
+    return list.map((m) => ({ id: m.id, to: toLocal(m.phoneNumber), text: m.summaryText, at: m.createdAt, simulated: true as const }));
+  } catch {
+    return [];
+  }
+}

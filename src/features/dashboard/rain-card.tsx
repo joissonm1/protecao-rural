@@ -13,14 +13,20 @@ export function RainCard({ d }: { d: Dashboard }) {
             <h2 id="rain-title" className="text-section font-semibold">
               Chuva acumulada · píxeis da carteira
             </h2>
-            <p className="text-small text-text-2">Época {d.season} repetida · média CHIRPS dos 9 píxeis activos</p>
+            <p className="text-small text-text-2">Época {d.season} · fonte de decisão e confirmação</p>
           </div>
           <div className="flex gap-1.5">
             <Badge tone="neu">CHIRPS v3</Badge>
             <Badge tone="gray">ERA5-Land</Badge>
           </div>
         </div>
-        <RainChart data={d.rainSeries} triggerMm={d.triggerMm} exitMm={d.exitMm} height={260} />
+        {d.rainSeries.length ? (
+          <RainChart data={d.rainSeries} triggerMm={d.triggerMm} exitMm={d.exitMm} height={260} />
+        ) : (
+          <p className="flex h-[260px] items-center justify-center rounded-control bg-bg px-6 text-center text-small text-text-2">
+            Ainda não há leituras de chuva nesta época. Aparecem aqui quando a janela começar.
+          </p>
+        )}
       </Card>
     </section>
   );

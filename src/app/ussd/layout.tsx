@@ -1,8 +1,7 @@
-import { FlaskConical } from "lucide-react";
 import type * as React from "react";
 import { BrandMark } from "@/components/shared";
 
-/** Layout próprio e público do simulador USSD: marca e faixa SIMULADO (decisão 51). */
+/** Layout próprio e público do simulador USSD: marca (a faixa SIMULADO saiu com o backend real, decisão 121). */
 export default function UssdLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-bg">
@@ -11,14 +10,6 @@ export default function UssdLayout({ children }: { children: React.ReactNode }) 
           <BrandMark />
         </div>
       </header>
-      <div
-        role="note"
-        className="demo-stripes flex min-h-7 flex-wrap items-center justify-center gap-x-2 px-4 py-1 text-center text-caption font-bold tracking-[.08em] text-warning-fg uppercase"
-      >
-        <FlaskConical className="size-3.5" aria-hidden />
-        <span>Simulado</span>
-        <span className="font-semibold tracking-normal normal-case">Simulador USSD · código e nome do serviço ilustrativos</span>
-      </div>
       <main className="flex-1">{children}</main>
     </div>
   );

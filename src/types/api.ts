@@ -236,6 +236,8 @@ export interface ClaimSummary {
 
 export interface Claim extends ClaimSummary {
   productVersion: string;
+  /** Época da apólice do sinistro ("2018/19"). */
+  season?: string;
   replay: boolean;
   pixel: string;
   triggerMm: Mm;

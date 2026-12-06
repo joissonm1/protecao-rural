@@ -101,7 +101,11 @@ export interface ActiveProduct {
   exitMm: Mm;
   curve: "LINEAR" | "ESCALOES";
   curveSteps: number;
-  ratePct: number;
+  /**
+   * Taxa comercial (%). O backend só a calcula em cada simulação (POST /quotes): `null` até lá.
+   * Os ecrãs mostram o prémio da simulação, nunca uma taxa adivinhada.
+   */
+  ratePct: number | null;
   subsidyPct: number;
   windowStart: IsoDate;
   windowEnd: IsoDate;
@@ -109,7 +113,7 @@ export interface ActiveProduct {
   subscriptionClose: IsoDate;
   primarySource: string;
   confirmationSource: string;
-  /** "Em 8 dos últimos 44 anos este seguro teria pago". */
+  /** "Em 8 dos últimos 44 anos este seguro teria pago". Com o backend real vem na simulação (só contagens; `seasons` pode vir vazio). */
   history: { paidYears: number; totalYears: number; seasons: { season: string; rainMm: Mm; wouldPay: boolean }[] };
   /** Indica valores de demonstração (mostrar "Valores de demonstração"). */
   demo: boolean;
