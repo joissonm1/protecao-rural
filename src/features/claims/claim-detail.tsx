@@ -3,6 +3,7 @@ import type * as React from "react";
 import Link from "next/link";
 import { CircleCheck, CircleX, Link2, TriangleAlert, Wallet } from "lucide-react";
 import { payoutKz } from "@/components/domain/payout";
+import { ReceiptActions } from "@/components/domain/receipt-actions";
 import { plainSummary } from "@/components/domain/plain-summary";
 import { SecondOpinionPanel } from "@/components/domain/second-opinion-panel";
 import { SEVERITY_LABEL, severityOf } from "@/components/domain/severity";
@@ -96,6 +97,8 @@ function ClaimBody({ c, variant, readOnly }: { c: Claim; variant: "panel" | "pag
       </div>
 
       <SimpleSummary c={c} page={page} href={`${base}/${c.id}`} />
+
+      {c.receipt ? <ReceiptActions receipt={c.receipt} /> : null}
 
       {page && !readOnly && c.paymentId ? (
         <div className="flex">

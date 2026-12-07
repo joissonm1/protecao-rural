@@ -31,7 +31,7 @@ export const qk = {
     list: (f: object) => ["exceptions", "list", f] as const,
     one: (id: string) => ["exceptions", id] as const,
   },
-  demo: { clock: ["demo", "clock"] as const, replay: ["demo", "replay"] as const, product: ["demo", "product"] as const },
+  demo: { clock: ["demo", "clock"] as const, replay: ["demo", "replay"] as const, product: ["demo", "product"] as const, sms: ["demo", "sms"] as const },
   /** Cliente (agricultor). Tudo debaixo de "cliente" para não colidir com as chaves do Gestor. */
   cliente: {
     all: ["cliente"] as const,

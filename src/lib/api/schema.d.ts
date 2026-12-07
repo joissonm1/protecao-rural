@@ -71,8 +71,13 @@ export interface paths {
   "/demo/replay/status": Get<T.ReplayStatus>;
   "/demo/failures": Post<{ caseId: string }, { kind: T.FailureKind }>;
   "/demo/reset": Post<{ ok: true; clock: T.DemoClock }>;
+  /** SMS simulados enviados pelo backend (códigos de acesso incluídos). Só Gestor. */
+  "/demo/sms-outbox": Get<T.DemoSms[]>;
   /** Só mock: trocar o produto da demonstração (A piloto / B). Pedir ao Paulo. */
   "/demo/product": Get<T.DemoProduct> & Post<T.DemoProduct, { productId: string }>;
+
+  /** Público, sem sessão: refaz o hash e a conta de um recibo (RN-96). Página /verificar. */
+  "/public/verify-receipt": Post<T.ReceiptCheck, T.VerificationReceipt>;
 
   /* Cliente (agricultor) · C1–C8. Erros: C.ClientApiError. */
   "/auth/register": Post<C.Farmer, C.RegisterRequest>;

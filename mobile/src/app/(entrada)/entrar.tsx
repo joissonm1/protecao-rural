@@ -7,7 +7,8 @@ import { DEMO_ACCOUNTS } from "@shared/lib/cliente-constants";
 import { API_MOCKING, hasCode, sessionEndReason, useRegister, useRequestOtp } from "@/api";
 import { SITE_URL } from "@/api/config";
 import { Alert, ApiErrorAlert, Button, TextField } from "@/components/ui";
-import { formatAoPhone, isValidAoPhone, onlyDigits } from "@/lib/phone";
+import { formatAoPhone, isValidAoPhone, normalizeAoPhone, onlyDigits } from "@/lib/phone";
+import { savePendingOtp } from "@/lib/pending-otp";
 import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
 
 type Errors = Partial<Record<"name" | "phone" | "documentId" | "consent", string>>;
@@ -56,6 +57,7 @@ export default function Entrar() {
   }
 
   function goToCode(res: OtpRequestResponse, digits: string) {
+    void savePendingOtp({ phone: digits, requestId: res.requestId, attemptsLeft: res.attemptsLeft });
     router.push({
       pathname: "/codigo",
       params: {
@@ -130,12 +132,11 @@ export default function Entrar() {
             label="Número de telefone"
             prefix="+244"
             value={formatAoPhone(phone)}
-            onChangeText={(t) => setPhone(onlyDigits(t).slice(0, 9))}
+            onChangeText={(t) => setPhone(normalizeAoPhone(t))}
             error={errors.phone}
             keyboardType="phone-pad"
             autoComplete="tel"
             textContentType="telephoneNumber"
-            maxLength={11}
             style={{ fontVariant: ["tabular-nums"] }}
             returnKeyType={mode === "registar" ? "next" : "done"}
             onSubmitEditing={() => (mode === "registar" ? docRef.current?.focus() : submit())}

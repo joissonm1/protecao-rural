@@ -8,6 +8,7 @@ import { Alert, ApiErrorAlert, Button, ScreenHeader, Sheet } from "@/components/
 import { formatCountdown } from "@/lib/dates";
 import { homeAfterLogin } from "@/lib/navigation";
 import { formatAoPhone } from "@/lib/phone";
+import { clearPendingOtp, savePendingOtp } from "@/lib/pending-otp";
 import { colors, fonts, motion, radius, useReducedMotion } from "@/theme";
 
 const LENGTH = 6;
@@ -79,6 +80,7 @@ export default function Codigo() {
       {
         onSuccess: async () => {
           setLeaving(true);
+          await clearPendingOtp();
           const home = await homeAfterLogin().catch(() => "/lavra" as const);
           router.replace(home);
         },
@@ -102,6 +104,7 @@ export default function Codigo() {
       { phone },
       {
         onSuccess: (res) => {
+          void savePendingOtp({ phone, requestId: res.requestId, attemptsLeft: res.attemptsLeft });
           setRequestId(res.requestId);
           setResendAt(Date.now() + res.resendInSec * 1000);
           setExpired(false);

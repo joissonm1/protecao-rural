@@ -11,7 +11,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { ClientPage, ClosedState, ErrorAlert, ErrorDetails, StateScreen, apiError, digits, formatPhone, useClientNow } from "../shared";
+import { ClientPage, ClosedState, ErrorAlert, ErrorDetails, StateScreen, apiError, digits, formatPhone, normalizePhone, useClientNow } from "../shared";
 
 const ICONS: Record<string, typeof Info> = {
   "o-que-paga": Banknote,
@@ -286,7 +286,7 @@ export function AdesaoScreen({ quoteId }: { quoteId: string }) {
         </label>
         {editWallet || walletErr ? (
           <Field id="carteira" label="Número da carteira Unitel Money" help="9 algarismos, começa por 9." error={walletErr}>
-            <Input inputMode="tel" className="tabular" maxLength={11} value={wallet} onChange={(e) => setWallet(e.target.value)} />
+            <Input inputMode="tel" className="tabular" value={wallet} onChange={(e) => setWallet(normalizePhone(e.target.value))} />
           </Field>
         ) : null}
       </fieldset>

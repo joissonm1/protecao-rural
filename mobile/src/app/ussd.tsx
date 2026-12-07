@@ -5,7 +5,7 @@ import { DEMO_CLIENT_PHONE as SEED_PHONE } from "@shared/lib/cliente-constants";
 import { useSession, useUssd } from "@/api";
 import { SmsInbox } from "@/components/domain/SmsInbox";
 import { Badge, Button, Card, ScreenHeader, TextField } from "@/components/ui";
-import { formatAoPhone, isValidAoPhone, onlyDigits } from "@/lib/phone";
+import { formatAoPhone, isValidAoPhone, normalizeAoPhone } from "@/lib/phone";
 import { USSD_KEYS, USSD_SERVICE_CODE, USSD_SESSION_SEC, isServiceCode, newSessionId, nextText, parseUssd, secondsLeft } from "@/lib/ussd";
 import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
 
@@ -140,7 +140,7 @@ export default function Ussd() {
           label="Telefone simulado"
           prefix="+244"
           value={formatAoPhone(phone)}
-          onChangeText={(t) => setPhone(onlyDigits(t).slice(0, 9))}
+          onChangeText={(t) => setPhone(normalizeAoPhone(t))}
           keyboardType="phone-pad"
           editable={!inSession}
           error={phoneOk ? null : "Escreva os 9 números do telefone, começando por 9."}

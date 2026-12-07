@@ -7,7 +7,7 @@ import { get, hasCode, isApiClientError, qk, queryClient, useAcceptQuote, usePay
 import { DuplicatePolicyState, QuoteExpiredState, WindowClosedState } from "@/components/states/FlowStates";
 import { Alert, ApiErrorAlert, Button, Card, Checkbox, ErrorState, RadioCard, ScreenHeader, Sheet, Skeleton, TextField } from "@/components/ui";
 import { formatKzApp } from "@/lib/money";
-import { formatAoPhone, isValidAoPhone, onlyDigits } from "@/lib/phone";
+import { formatAoPhone, isValidAoPhone, normalizeAoPhone, onlyDigits } from "@/lib/phone";
 import { colors, fonts } from "@/theme";
 
 const ICONS: Record<string, ComponentType<LucideProps>> = {
@@ -184,7 +184,7 @@ export default function Adesao() {
               prefix="+244"
               value={formatAoPhone(wallet)}
               onChangeText={(t) => {
-                setWallet(onlyDigits(t).slice(0, 9));
+                setWallet(normalizeAoPhone(t));
                 setWalletError(null);
               }}
               keyboardType="phone-pad"

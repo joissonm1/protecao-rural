@@ -4,6 +4,7 @@
  * (lista vazia, "n/d") e nunca é inventado (regra 11 do CLAUDE.md).
  */
 import type {
+  DemoSms,
   AuditEntity,
   AuditEntry,
   AuditVerifyResult,
@@ -49,8 +50,28 @@ import type {
 } from "../../../types";
 import { claimStatus as clientClaimStatus } from "./client";
 import { GatewayError, type Backend } from "./http";
-import { parseConfig, toConfigJson, toProductParams, versionLabel, versionNumber, type Raw } from "./product";
-import { CONFIRMATION_SOURCE, DECISION_SOURCE, IdMap, isUuid, jwtExpiry, kz, mm1, municipio, num, num0, sourceName, toLocal } from "./util";
+import {
+  parseConfig,
+  toConfigJson,
+  toProductParams,
+  versionLabel,
+  versionNumber,
+  type Raw,
+} from "./product";
+import {
+  CONFIRMATION_SOURCE,
+  DECISION_SOURCE,
+  IdMap,
+  isUuid,
+  jwtExpiry,
+  kz,
+  mm1,
+  municipio,
+  num,
+  num0,
+  sourceName,
+  toLocal,
+} from "./util";
 
 export interface PortalCtx {
   be: Backend;
@@ -62,7 +83,8 @@ export interface PortalCtx {
 const DAY = 24 * 3600 * 1000;
 const q = (o: Record<string, unknown>) => {
   const s = new URLSearchParams();
-  for (const [k, v] of Object.entries(o)) if (v !== undefined && v !== null && v !== "") s.set(k, String(v));
+  for (const [k, v] of Object.entries(o))
+    if (v !== undefined && v !== null && v !== "") s.set(k, String(v));
   const t = s.toString();
   return t ? `?${t}` : "";
 };
@@ -70,13 +92,33 @@ const q = (o: Record<string, unknown>) => {
 /* ---------- Sessão (G1) ---------- */
 
 const ROLE: Record<string, Role> = { MANAGER: "G", OPERATOR: "O", CLIENT: "C" };
-const TITLE: Record<string, string> = { MANAGER: "Gestor NOSSA", OPERATOR: "Operador", CLIENT: "Agricultor" };
+const TITLE: Record<string, string> = {
+  MANAGER: "Gestor NOSSA",
+  OPERATOR: "Operador",
+  CLIENT: "Agricultor",
+};
 
-export const toMe = (u: Raw): Me => ({ id: u.id, name: u.name, email: u.email ?? "", role: ROLE[u.role] ?? "C", title: TITLE[u.role] ?? "" });
+export const toMe = (u: Raw): Me => ({
+  id: u.id,
+  name: u.name,
+  email: u.email ?? "",
+  role: ROLE[u.role] ?? "C",
+  title: TITLE[u.role] ?? "",
+});
 
-export async function login(ctx: PortalCtx, b: LoginRequest): Promise<LoginResponse> {
-  const r = await ctx.be.post<Raw>("/auth/login", { email: b.email.trim(), password: b.password });
-  return { token: r.accessToken, expiresAt: jwtExpiry(r.accessToken), user: toMe(r.user) };
+export async function login(
+  ctx: PortalCtx,
+  b: LoginRequest,
+): Promise<LoginResponse> {
+  const r = await ctx.be.post<Raw>("/auth/login", {
+    email: b.email.trim(),
+    password: b.password,
+  });
+  return {
+    token: r.accessToken,
+    expiresAt: jwtExpiry(r.accessToken),
+    user: toMe(r.user),
+  };
 }
 
 export async function me(ctx: PortalCtx): Promise<Me> {
@@ -85,55 +127,108 @@ export async function me(ctx: PortalCtx): Promise<Me> {
 
 /* ---------- Ids ---------- */
 
-async function resolve(ctx: PortalCtx, id: string, reload: () => Promise<void>, what: string): Promise<string> {
+async function resolve(
+  ctx: PortalCtx,
+  id: string,
+  reload: () => Promise<void>,
+  what: string,
+): Promise<string> {
   const known = ctx.ids.uuid(id);
   if (known) return known;
   await reload();
   const again = ctx.ids.uuid(id);
-  if (!again) throw new GatewayError(404, { code: "NAO_ENCONTRADO", message: `Não encontrámos ${what}.` });
+  if (!again)
+    throw new GatewayError(404, {
+      code: "NAO_ENCONTRADO",
+      message: `Não encontrámos ${what}.`,
+    });
   return again;
 }
 
 const policyId = (ctx: PortalCtx, id: string) =>
-  resolve(ctx, id, async () => void (await ctx.be.get<Raw[]>("/admin/policies", ctx.token)).forEach((p) => ctx.ids.label(p.id, p.policyNumber)), "esta apólice");
+  resolve(
+    ctx,
+    id,
+    async () =>
+      void (await ctx.be.get<Raw[]>("/admin/policies", ctx.token)).forEach(
+        (p) => ctx.ids.label(p.id, p.policyNumber),
+      ),
+    "esta apólice",
+  );
 const claimId = (ctx: PortalCtx, id: string) =>
-  resolve(ctx, id, async () => void (await ctx.be.get<Raw[]>("/admin/claims", ctx.token)).forEach((c) => ctx.ids.label(c.id, null, "SN-")), "este sinistro");
+  resolve(
+    ctx,
+    id,
+    async () =>
+      void (await ctx.be.get<Raw[]>("/admin/claims", ctx.token)).forEach((c) =>
+        ctx.ids.label(c.id, null, "SN-"),
+      ),
+    "este sinistro",
+  );
 const paymentId = (ctx: PortalCtx, id: string) =>
-  resolve(ctx, id, async () => void (await ctx.be.get<Raw[]>("/admin/payments", ctx.token)).forEach((p) => ctx.ids.label(p.id, null, "PG-")), "este pagamento");
+  resolve(
+    ctx,
+    id,
+    async () =>
+      void (await ctx.be.get<Raw[]>("/admin/payments", ctx.token)).forEach(
+        (p) => ctx.ids.label(p.id, null, "PG-"),
+      ),
+    "este pagamento",
+  );
 const exceptionId = (ctx: PortalCtx, id: string) =>
-  resolve(ctx, id, async () => void (await ctx.be.get<Raw[]>("/ops/exceptions", ctx.token)).forEach((e) => ctx.ids.label(e.id, null, "EX-")), "este caso");
+  resolve(
+    ctx,
+    id,
+    async () =>
+      void (await ctx.be.get<Raw[]>("/ops/exceptions", ctx.token)).forEach(
+        (e) => ctx.ids.label(e.id, null, "EX-"),
+      ),
+    "este caso",
+  );
 
 /* ---------- Produto (G3) ---------- */
 
-const VERSION_STATUS: Record<string, ProductVersion["status"]> = { DRAFT: "RASCUNHO", PUBLISHED: "PUBLICADA", ARCHIVED: "ARQUIVADA" };
+const VERSION_STATUS: Record<string, ProductVersion["status"]> = {
+  DRAFT: "RASCUNHO",
+  PUBLISHED: "PUBLICADA",
+  ARCHIVED: "ARQUIVADA",
+};
 
 function toProduct(p: Raw, policiesByVersion: Map<string, number>): Product {
   const versions = ((p.versions as Raw[]) ?? [])
     .slice()
     .sort((a, b) => num0(a.version) - num0(b.version))
-    .map(
-      (v): ProductVersion => ({
-        version: versionLabel(v.version),
-        status: VERSION_STATUS[v.status] ?? "RASCUNHO",
-        label: (v.configJson?.windows?.[0]?.label as string) ?? p.name,
-        publishedAt: v.publishedAt ?? undefined,
-        policyCount: policiesByVersion.get(v.id) ?? 0,
-        params: toProductParams(parseConfig(v.configJson)),
-      }),
-    );
-  return { id: p.id, name: p.name, versions, backtest: { pixelName: "n/d", seasonRainMm: [] } };
+    .map((v): ProductVersion => ({
+      version: versionLabel(v.version),
+      status: VERSION_STATUS[v.status] ?? "RASCUNHO",
+      label: (v.configJson?.windows?.[0]?.label as string) ?? p.name,
+      publishedAt: v.publishedAt ?? undefined,
+      policyCount: policiesByVersion.get(v.id) ?? 0,
+      params: toProductParams(parseConfig(v.configJson)),
+    }));
+  return {
+    id: p.id,
+    name: p.name,
+    versions,
+    backtest: { pixelName: "n/d", seasonRainMm: [] },
+  };
 }
 
 async function policiesByVersion(ctx: PortalCtx) {
   const m = new Map<string, number>();
-  for (const p of await ctx.be.get<Raw[]>("/admin/policies", ctx.token).catch(() => [] as Raw[])) {
+  for (const p of await ctx.be
+    .get<Raw[]>("/admin/policies", ctx.token)
+    .catch(() => [] as Raw[])) {
     m.set(p.productVersionId, (m.get(p.productVersionId) ?? 0) + 1);
   }
   return m;
 }
 
 export async function products(ctx: PortalCtx): Promise<Product[]> {
-  const [list, counts] = await Promise.all([ctx.be.get<Raw[]>("/admin/products", ctx.token), policiesByVersion(ctx)]);
+  const [list, counts] = await Promise.all([
+    ctx.be.get<Raw[]>("/admin/products", ctx.token),
+    policiesByVersion(ctx),
+  ]);
   return list.map((p) => toProduct(p, counts));
 }
 
@@ -141,41 +236,74 @@ export async function products(ctx: PortalCtx): Promise<Product[]> {
 async function productUuid(ctx: PortalCtx, id: string): Promise<string> {
   if (isUuid(id)) return id;
   const list = await ctx.be.get<Raw[]>("/admin/products", ctx.token);
-  const p = list.find((x) => x.code === id) ?? list.find((x) => x.isPilot) ?? list[0];
-  if (!p) throw new GatewayError(404, { code: "NAO_ENCONTRADO", message: "Não há produtos." });
+  const p =
+    list.find((x) => x.code === id) ?? list.find((x) => x.isPilot) ?? list[0];
+  if (!p)
+    throw new GatewayError(404, {
+      code: "NAO_ENCONTRADO",
+      message: "Não há produtos.",
+    });
   return p.id;
 }
 
 export async function product(ctx: PortalCtx, id: string): Promise<Product> {
   const uuid = await productUuid(ctx, id);
-  const [p, counts] = await Promise.all([ctx.be.get<Raw>(`/admin/products/${uuid}`, ctx.token), policiesByVersion(ctx)]);
+  const [p, counts] = await Promise.all([
+    ctx.be.get<Raw>(`/admin/products/${uuid}`, ctx.token),
+    policiesByVersion(ctx),
+  ]);
   return toProduct(p, counts);
 }
 
 /** Guardar um rascunho cria uma versão nova no backend (as versões são imutáveis, RN-23). */
-export async function createVersion(ctx: PortalCtx, id: string, params: ProductParams): Promise<ProductVersion> {
+export async function createVersion(
+  ctx: PortalCtx,
+  id: string,
+  params: ProductParams,
+): Promise<ProductVersion> {
   const uuid = await productUuid(ctx, id);
   const p = await ctx.be.get<Raw>(`/admin/products/${uuid}`, ctx.token);
-  const versions = ((p.versions as Raw[]) ?? []).slice().sort((a, b) => num0(b.version) - num0(a.version));
+  const versions = ((p.versions as Raw[]) ?? [])
+    .slice()
+    .sort((a, b) => num0(b.version) - num0(a.version));
   const base = versions.find((v) => v.status === "PUBLISHED") ?? versions[0];
   const created = await ctx.be.post<Raw>(
     `/admin/products/${uuid}/versions`,
-    { settlementModel: params.settlementModel ?? base?.settlementModel, configJson: toConfigJson(base?.configJson ?? {}, params), termsText: base?.termsText ?? "" },
+    {
+      settlementModel: params.settlementModel ?? base?.settlementModel,
+      configJson: toConfigJson(base?.configJson ?? {}, params),
+      termsText: base?.termsText ?? "",
+    },
     ctx.token,
   );
   return toProduct({ ...p, versions: [created] }, new Map()).versions[0];
 }
 
-export async function publishVersion(ctx: PortalCtx, id: string, v: string): Promise<ProductVersion> {
+export async function publishVersion(
+  ctx: PortalCtx,
+  id: string,
+  v: string,
+): Promise<ProductVersion> {
   const uuid = await productUuid(ctx, id);
-  await ctx.be.post<Raw>(`/admin/products/${uuid}/versions/${versionNumber(v)}/publish`, {}, ctx.token);
+  await ctx.be.post<Raw>(
+    `/admin/products/${uuid}/versions/${versionNumber(v)}/publish`,
+    {},
+    ctx.token,
+  );
   const prod = await product(ctx, uuid);
-  return prod.versions.find((x) => x.version === versionLabel(versionNumber(v))) ?? prod.versions[prod.versions.length - 1];
+  return (
+    prod.versions.find((x) => x.version === versionLabel(versionNumber(v))) ??
+    prod.versions[prod.versions.length - 1]
+  );
 }
 
-export async function catalogItems(ctx: PortalCtx): Promise<ProductCatalogItem[]> {
+export async function catalogItems(
+  ctx: PortalCtx,
+): Promise<ProductCatalogItem[]> {
   return (await ctx.catalog()).map((p) => {
-    const latest = ((p.versions as Raw[]) ?? []).find((v) => v.id === p.latestVersionId) ?? (p.versions as Raw[])?.[0];
+    const latest =
+      ((p.versions as Raw[]) ?? []).find((v) => v.id === p.latestVersionId) ??
+      (p.versions as Raw[])?.[0];
     const cfg = parseConfig(latest?.configJson);
     const fmt = (md: string) => md.split("-").reverse().join("/");
     return {
@@ -195,7 +323,11 @@ export async function catalogItems(ctx: PortalCtx): Promise<ProductCatalogItem[]
 export async function demoProduct(ctx: PortalCtx): Promise<DemoProduct> {
   const items = await catalogItems(ctx);
   const active = items.find((i) => i.pilot) ?? items[0];
-  if (!active) throw new GatewayError(404, { code: "NAO_ENCONTRADO", message: "Não há produtos publicados." });
+  if (!active)
+    throw new GatewayError(404, {
+      code: "NAO_ENCONTRADO",
+      message: "Não há produtos publicados.",
+    });
   return { active, available: items };
 }
 
@@ -213,27 +345,62 @@ function toPolicySummary(ctx: PortalCtx, p: Raw): PolicySummary {
   };
 }
 
-export async function policies(ctx: PortalCtx, f: { status?: string; municipio?: string; q?: string; page?: number }): Promise<Page<PolicySummary>> {
-  const all = (await ctx.be.get<Raw[]>("/admin/policies", ctx.token)).map((p) => toPolicySummary(ctx, p));
+export async function policies(
+  ctx: PortalCtx,
+  f: { status?: string; municipio?: string; q?: string; page?: number },
+): Promise<Page<PolicySummary>> {
+  const all = (await ctx.be.get<Raw[]>("/admin/policies", ctx.token)).map((p) =>
+    toPolicySummary(ctx, p),
+  );
   const needle = (f.q ?? "").trim().toLowerCase();
   const items = all.filter(
-    (p) => (!f.status || p.status === f.status) && (!f.municipio || p.municipio === f.municipio) && (!needle || `${p.id} ${p.clientName}`.toLowerCase().includes(needle)),
+    (p) =>
+      (!f.status || p.status === f.status) &&
+      (!f.municipio || p.municipio === f.municipio) &&
+      (!needle || `${p.id} ${p.clientName}`.toLowerCase().includes(needle)),
   );
   const pageSize = 20;
   const page = Math.max(1, Number(f.page ?? 1));
-  return { items: items.slice((page - 1) * pageSize, page * pageSize), total: items.length, page, pageSize };
+  return {
+    items: items.slice((page - 1) * pageSize, page * pageSize),
+    total: items.length,
+    page,
+    pageSize,
+  };
 }
 
 export async function policy(ctx: PortalCtx, id: string): Promise<Policy> {
   const uuid = await policyId(ctx, id);
   const p = await ctx.be.get<Raw>(`/admin/policies/${uuid}`, ctx.token);
-  const history: Policy["history"] = [{ status: "PENDENTE_PAGAMENTO", at: p.createdAt, note: "Simulação aceite", rule: "RN-20" }];
-  if (p.issuedAt) history.push({ status: "ACTIVA", at: p.issuedAt, note: "Prémio pago e apólice emitida", rule: "RN-22" });
-  if (p.status === "ENCERRADA" || p.status === "CANCELADA") history.push({ status: p.status, at: p.updatedAt ?? p.issuedAt ?? p.createdAt, note: "Apólice fechada" });
+  const history: Policy["history"] = [
+    {
+      status: "PENDENTE_PAGAMENTO",
+      at: p.createdAt,
+      note: "Simulação aceite",
+      rule: "RN-20",
+    },
+  ];
+  if (p.issuedAt)
+    history.push({
+      status: "ACTIVA",
+      at: p.issuedAt,
+      note: "Prémio pago e apólice emitida",
+      rule: "RN-22",
+    });
+  if (p.status === "ENCERRADA" || p.status === "CANCELADA")
+    history.push({
+      status: p.status,
+      at: p.updatedAt ?? p.issuedAt ?? p.createdAt,
+      note: "Apólice fechada",
+    });
   return {
     ...toPolicySummary(ctx, p),
     clientPhone: toLocal(p.user?.phone),
-    farm: { areaHa: num0(p.farm?.declaredAreaHa), lat: num0(p.farm?.lat), lon: num0(p.farm?.lon) },
+    farm: {
+      areaHa: num0(p.farm?.declaredAreaHa),
+      lat: num0(p.farm?.lat),
+      lon: num0(p.farm?.lon),
+    },
     pixel: p.farm?.pixelId ?? "n/d",
     premium: {
       total: kz(p.farmerShareKz) + kz(p.sponsorShareKz),
@@ -247,9 +414,14 @@ export async function policy(ctx: PortalCtx, id: string): Promise<Policy> {
 }
 
 /** Lavra da apólice (o G4 e o O2 passam o id da apólice). */
-async function farmOf(ctx: PortalCtx, id: string): Promise<{ farmId: string; policy: Raw | null }> {
+async function farmOf(
+  ctx: PortalCtx,
+  id: string,
+): Promise<{ farmId: string; policy: Raw | null }> {
   if (isUuid(id)) {
-    const p = await ctx.be.get<Raw>(`/admin/policies/${id}`, ctx.token).catch(() => null);
+    const p = await ctx.be
+      .get<Raw>(`/admin/policies/${id}`, ctx.token)
+      .catch(() => null);
     return { farmId: p?.farm?.id ?? id, policy: p };
   }
   const uuid = await policyId(ctx, id);
@@ -259,7 +431,10 @@ async function farmOf(ctx: PortalCtx, id: string): Promise<{ farmId: string; pol
 
 export async function landUse(ctx: PortalCtx, id: string): Promise<LandUse> {
   const { farmId, policy: p } = await farmOf(ctx, id);
-  const l = await ctx.be.get<Raw>(`/admin/land-use${q({ farm_id: farmId })}`, ctx.token);
+  const l = await ctx.be.get<Raw>(
+    `/admin/land-use${q({ farm_id: farmId })}`,
+    ctx.token,
+  );
   const div = num(l.areaDivergencePct);
   return {
     policyId: p ? ctx.ids.label(p.id, p.policyNumber) : id,
@@ -273,13 +448,21 @@ export async function landUse(ctx: PortalCtx, id: string): Promise<LandUse> {
   };
 }
 
-export async function farmProfile(ctx: PortalCtx, id: string): Promise<FarmProfile> {
+export async function farmProfile(
+  ctx: PortalCtx,
+  id: string,
+): Promise<FarmProfile> {
   const { farmId, policy: p } = await farmOf(ctx, id);
-  const [f, lu] = await Promise.all([ctx.be.get<Raw>(`/admin/farm-profile${q({ farm_id: farmId })}`, ctx.token), landUse(ctx, id)]);
+  const [f, lu] = await Promise.all([
+    ctx.be.get<Raw>(`/admin/farm-profile${q({ farm_id: farmId })}`, ctx.token),
+    landUse(ctx, id),
+  ]);
   const baseline = num(f.ggpenNdviBaseline) ?? 0;
   const veg = ((f.vegetationHistory as Raw[]) ?? []).map((v) => ({
     season: v.season,
-    ndviPeakAnomalyPct: baseline ? Math.round(((num0(v.ndvi) - baseline) / baseline) * 100) : 0,
+    ndviPeakAnomalyPct: baseline
+      ? Math.round(((num0(v.ndvi) - baseline) / baseline) * 100)
+      : 0,
   }));
   const cfg = p ? parseConfig(p.productVersion?.configJson) : null;
   const T = cfg?.triggerMm || null;
@@ -289,7 +472,11 @@ export async function farmProfile(ctx: PortalCtx, id: string): Promise<FarmProfi
   return {
     policyId: lu.policyId,
     riskLevel: ratio >= 0.4 ? "ALTO" : ratio >= 0.2 ? "MEDIO" : "BAIXO",
-    summary: `${f.municipality ?? ""} (${f.climateZone ?? "n/d"}), declive ${f.slopePct ?? "n/d"}%, vegetação ${String(f.ggpenNdviTier ?? "n/d").toLowerCase().replace(/_/g, " ")}.`,
+    summary: `${f.municipality ?? ""} (${f.climateZone ?? "n/d"}), declive ${f.slopePct ?? "n/d"}%, vegetação ${String(
+      f.ggpenNdviTier ?? "n/d",
+    )
+      .toLowerCase()
+      .replace(/_/g, " ")}.`,
     vegetation: veg,
     seasonsBelowTrigger: { below, total: T ? rain.length : 0 },
     landUse: lu,
@@ -320,32 +507,57 @@ function rainLabel(c: Raw): string {
   const b = num(c.confirmationRainfallMm);
   const f = (v: number) => v.toFixed(1).replace(".", ",");
   if (a === null) return "n/d";
-  return b !== null && Math.abs(a - b) >= 0.05 ? `${f(a)} / ${f(b)}` : `${f(a)} mm`;
+  return b !== null && Math.abs(a - b) >= 0.05
+    ? `${f(a)} / ${f(b)}`
+    : `${f(a)} mm`;
 }
 
 function toClaimSummary(ctx: PortalCtx, c: Raw): ClaimSummary {
   return {
     id: ctx.ids.label(c.id, null, "SN-"),
-    policyId: c.policy ? ctx.ids.label(c.policy.id, c.policy.policyNumber) : ctx.ids.label(c.policyId),
+    policyId: c.policy
+      ? ctx.ids.label(c.policy.id, c.policy.policyNumber)
+      : ctx.ids.label(c.policyId),
     rainLabel: rainLabel(c),
     rule: (c.ruleCode ?? "RN-50") as RuleCode,
-    amount: c.netPayableKz === null || c.netPayableKz === undefined ? null : kz(c.netPayableKz),
+    amount:
+      c.netPayableKz === null || c.netPayableKz === undefined
+        ? null
+        : kz(c.netPayableKz),
     status: claimStatus(c),
   };
 }
 
-export async function claims(ctx: PortalCtx, f: { status?: string; q?: string; page?: number }): Promise<Page<ClaimSummary>> {
-  const all = (await ctx.be.get<Raw[]>("/admin/claims", ctx.token)).map((c) => toClaimSummary(ctx, c));
+export async function claims(
+  ctx: PortalCtx,
+  f: { status?: string; q?: string; page?: number },
+): Promise<Page<ClaimSummary>> {
+  const all = (await ctx.be.get<Raw[]>("/admin/claims", ctx.token)).map((c) =>
+    toClaimSummary(ctx, c),
+  );
   const needle = (f.q ?? "").trim().toLowerCase();
-  const items = all.filter((c) => (!f.status || c.status === f.status) && (!needle || `${c.id} ${c.policyId}`.toLowerCase().includes(needle)));
+  const items = all.filter(
+    (c) =>
+      (!f.status || c.status === f.status) &&
+      (!needle || `${c.id} ${c.policyId}`.toLowerCase().includes(needle)),
+  );
   const pageSize = 20;
   const page = Math.max(1, Number(f.page ?? 1));
-  return { items: items.slice((page - 1) * pageSize, page * pageSize), total: items.length, page, pageSize };
+  return {
+    items: items.slice((page - 1) * pageSize, page * pageSize),
+    total: items.length,
+    page,
+    pageSize,
+  };
 }
 
 /** Sinistro completo a partir da linha do backend (com `policy` incluída). */
 export function toClaim(ctx: PortalCtx, c: Raw, policyRow: Raw | null): Claim {
-  const cfg = parseConfig(c.receiptJson?.windowConfig ? { windows: [c.receiptJson.windowConfig] } : policyRow?.productVersion?.configJson);
+  const cfg = parseConfig(
+    c.receiptJson?.windowConfig
+      ? { windows: [c.receiptJson.windowConfig] }
+      : policyRow?.productVersion?.configJson,
+  );
   const calc: Raw = c.explanationJson?.calculation ?? c.calculation ?? {};
   const summary: string | undefined = c.explanationJson?.summary ?? c.summary;
   const obs: Raw = c.receiptJson?.observationsSummary ?? {};
@@ -354,7 +566,11 @@ export function toClaim(ctx: PortalCtx, c: Raw, policyRow: Raw | null): Claim {
   const fmtMd = (md: string) => md.split("-").reverse().map(Number).join("/");
   const period = `${fmtMd(cfg.windowStart)}–${fmtMd(cfg.windowEnd)}`;
   const dry = cfg.exitMm < T;
-  const ev = (code: string | null, rain: unknown, role: "PRINCIPAL" | "CONFIRMACAO") => {
+  const ev = (
+    code: string | null,
+    rain: unknown,
+    role: "PRINCIPAL" | "CONFIRMACAO",
+  ) => {
     const r = num(rain);
     const activates = r !== null && (dry ? r < T : r > T);
     return {
@@ -365,16 +581,31 @@ export function toClaim(ctx: PortalCtx, c: Raw, policyRow: Raw | null): Claim {
       period,
       validDays: { valid: num0(obs.validDays), total: num0(obs.totalDays) },
       version: obs.datasetVersion ?? "n/d",
-      hash: role === "PRINCIPAL" ? obs.rawFileSha256 ?? calc.datasetHash ?? "" : "",
+      hash:
+        role === "PRINCIPAL"
+          ? (obs.rawFileSha256 ?? calc.datasetHash ?? "")
+          : "",
       activates,
       payoutPct: role === "PRINCIPAL" ? num0(c.payoutPct) : 0,
       payout: role === "PRINCIPAL" ? kz(c.indemnityKz) : 0,
     };
   };
-  const evidence = [ev(c.decisionSourceCode, c.decisionRainfallMm, "PRINCIPAL")];
-  if (c.confirmationSourceCode) evidence.push(ev(c.confirmationSourceCode, c.confirmationRainfallMm, "CONFIRMACAO"));
+  const evidence = [
+    ev(c.decisionSourceCode, c.decisionRainfallMm, "PRINCIPAL"),
+  ];
+  if (c.confirmationSourceCode)
+    evidence.push(
+      ev(c.confirmationSourceCode, c.confirmationRainfallMm, "CONFIRMACAO"),
+    );
   const rules: string[] = calc.rules ?? c.receiptJson?.ruleCodesApplied ?? [];
-  const timeline: TimelineEvent[] = [{ at: c.evaluatedAt ?? c.createdAt, text: `Avaliação da janela: {status}`, rules: [c.ruleCode], status: claimStatus(c) }];
+  const timeline: TimelineEvent[] = [
+    {
+      at: c.evaluatedAt ?? c.createdAt,
+      text: `Avaliação da janela: {status}`,
+      rules: [c.ruleCode],
+      status: claimStatus(c),
+    },
+  ];
   if (c.paymentOrder) {
     timeline.push({
       at: c.paymentOrder.updatedAt ?? c.paymentOrder.createdAt,
@@ -385,7 +616,9 @@ export function toClaim(ctx: PortalCtx, c: Raw, policyRow: Raw | null): Claim {
   const pol = policyRow ?? c.policy;
   return {
     ...toClaimSummary(ctx, { ...c, policy: pol }),
-    productVersion: versionLabel(c.receiptJson?.productVersion ?? pol?.productVersion?.version ?? 1),
+    productVersion: versionLabel(
+      c.receiptJson?.productVersion ?? pol?.productVersion?.version ?? 1,
+    ),
     season: pol?.season,
     replay: c.campaignMode === "REPLAY",
     pixel: pol?.farm?.pixelId ?? "n/d",
@@ -399,9 +632,16 @@ export function toClaim(ctx: PortalCtx, c: Raw, policyRow: Raw | null): Claim {
     settlementPhase: c.settlementPhase,
     alreadyPaidAdvanceKz: kz(c.alreadyPaidAdvanceKz),
     receiptHash: c.receiptHash ?? undefined,
-    paymentId: c.paymentOrder ? ctx.ids.label(c.paymentOrder.id, null, "PG-") : undefined,
+    receipt: c.receiptJson ?? undefined,
+    paymentId: c.paymentOrder
+      ? ctx.ids.label(c.paymentOrder.id, null, "PG-")
+      : undefined,
     evidence,
-    checks: rules.map((r) => ({ label: RULE_LABEL[r] ?? r, rule: r as RuleCode, ok: true })),
+    checks: rules.map((r) => ({
+      label: RULE_LABEL[r] ?? r,
+      rule: r as RuleCode,
+      ok: true,
+    })),
     timeline,
   };
 }
@@ -412,17 +652,36 @@ export async function claim(ctx: PortalCtx, id: string): Promise<Claim> {
     ctx.be.get<Raw>(`/admin/claims/${uuid}`, ctx.token),
     ctx.be.get<Raw>("/admin/sources/comparison", ctx.token).catch(() => null),
   ]);
-  return { ...toClaim(ctx, c, c.policy ?? null), conflictDeltaMm: num(cmp?.toleranceDeltaMm) ?? undefined };
+  return {
+    ...toClaim(ctx, c, c.policy ?? null),
+    conflictDeltaMm: num(cmp?.toleranceDeltaMm) ?? undefined,
+  };
 }
 
-export async function runEvaluation(ctx: PortalCtx, b: { season: string }): Promise<{ claimId: string; duplicate: boolean }> {
-  const r = await ctx.be.post<Raw>("/admin/evaluations/run", { season: b.season }, ctx.token);
+export async function runEvaluation(
+  ctx: PortalCtx,
+  b: { season: string },
+): Promise<{ claimId: string; duplicate: boolean }> {
+  const r = await ctx.be.post<Raw>(
+    "/admin/evaluations/run",
+    { season: b.season },
+    ctx.token,
+  );
   const first = ((r.claims as Raw[]) ?? [])[0];
-  return { claimId: first?.id ? ctx.ids.label(first.id, null, "SN-") : "", duplicate: num0(r.duplicatesRejected) > 0 && !first };
+  return {
+    claimId: first?.id ? ctx.ids.label(first.id, null, "SN-") : "",
+    duplicate: num0(r.duplicatesRejected) > 0 && !first,
+  };
 }
 
-export async function quadrants(ctx: PortalCtx, f: { product_id?: string; season?: string }): Promise<QuadrantsReport> {
-  const r = await ctx.be.get<Raw>(`/admin/quadrants${q({ product_id: f.product_id && isUuid(f.product_id) ? f.product_id : undefined, season: f.season })}`, ctx.token);
+export async function quadrants(
+  ctx: PortalCtx,
+  f: { product_id?: string; season?: string },
+): Promise<QuadrantsReport> {
+  const r = await ctx.be.get<Raw>(
+    `/admin/quadrants${q({ product_id: f.product_id && isUuid(f.product_id) ? f.product_id : undefined, season: f.season })}`,
+    ctx.token,
+  );
   return {
     productId: r.productId ?? "",
     pixelName: "n/d",
@@ -438,10 +697,18 @@ export async function quadrants(ctx: PortalCtx, f: { product_id?: string; season
   };
 }
 
-export async function secondOpinion(ctx: PortalCtx, f: { claim_id?: string }): Promise<SecondOpinionFlag[]> {
-  const cid = f.claim_id ? await claimId(ctx, f.claim_id).catch(() => null) : null;
+export async function secondOpinion(
+  ctx: PortalCtx,
+  f: { claim_id?: string },
+): Promise<SecondOpinionFlag[]> {
+  const cid = f.claim_id
+    ? await claimId(ctx, f.claim_id).catch(() => null)
+    : null;
   if (f.claim_id && !cid) return [];
-  const list = await ctx.be.get<Raw[]>(`/admin/second-opinion/flags${q({ claim_id: cid ?? undefined })}`, ctx.token);
+  const list = await ctx.be.get<Raw[]>(
+    `/admin/second-opinion/flags${q({ claim_id: cid ?? undefined })}`,
+    ctx.token,
+  );
   return list.map((x) => {
     const unc = num0(x.uncertaintyPct);
     return {
@@ -449,8 +716,13 @@ export async function secondOpinion(ctx: PortalCtx, f: { claim_id?: string }): P
       rule: (x.ruleCode ?? "RN-85") as RuleCode,
       k: num0(x.thresholdK),
       n: num0(x.totalIndicators),
-      contributing: ((x.triggeredIndicators as Raw[]) ?? []).map((t) => String(t.id ?? t.key ?? t).replace(/^GGPEN_/, "")) as SecondOpinionFlag["contributing"],
-      uncertainty: { level: unc >= 30 ? "ALTA" : unc >= 15 ? "MEDIA" : "BAIXA", text: `Incerteza de ${String(x.uncertaintyPct ?? "0").replace(".", ",")}%.` },
+      contributing: ((x.triggeredIndicators as Raw[]) ?? []).map((t) =>
+        String(t.id ?? t.key ?? t).replace(/^GGPEN_/, ""),
+      ) as SecondOpinionFlag["contributing"],
+      uncertainty: {
+        level: unc >= 30 ? "ALTA" : unc >= 15 ? "MEDIA" : "BAIXA",
+        text: `Incerteza de ${String(x.uncertaintyPct ?? "0").replace(".", ",")}%.`,
+      },
       suggestion: `${num0(x.stressCount)} de ${num0(x.totalIndicators)} indicadores em stress: rever as evidências. A IA nunca altera o valor.`,
     };
   });
@@ -459,10 +731,13 @@ export async function secondOpinion(ctx: PortalCtx, f: { claim_id?: string }): P
 export async function indicators(ctx: PortalCtx): Promise<EvidenceIndicator[]> {
   const r = await ctx.be.get<Raw>("/admin/indicators", ctx.token);
   return ((r.indicators as Raw[]) ?? []).map((i) => ({
-    key: String(i.id ?? "").replace(/^GGPEN_/, "").replace(/_/g, "") as EvidenceIndicator["key"],
+    key: String(i.id ?? "")
+      .replace(/^GGPEN_/, "")
+      .replace(/_/g, "") as EvidenceIndicator["key"],
     label: i.name ?? i.id,
     value: "n/d",
-    normal: `${i.operator ?? ""} ${i.threshold ?? ""} ${i.unit === "index" ? "" : i.unit ?? ""}`.trim(),
+    normal:
+      `${i.operator ?? ""} ${i.threshold ?? ""} ${i.unit === "index" ? "" : (i.unit ?? "")}`.trim(),
     stress: false,
     hint: `Fonte: ${sourceName(i.source)}. Só evidência, nunca é gatilho.`,
   }));
@@ -470,7 +745,11 @@ export async function indicators(ctx: PortalCtx): Promise<EvidenceIndicator[]> {
 
 /* ---------- Pagamentos (G6) ---------- */
 
-function toPayment(ctx: PortalCtx, p: Raw, names: Map<string, string>): Payment {
+function toPayment(
+  ctx: PortalCtx,
+  p: Raw,
+  names: Map<string, string>,
+): Payment {
   return {
     id: ctx.ids.label(p.id, null, "PG-"),
     claimId: ctx.ids.label(p.claimId, null, "SN-"),
@@ -486,7 +765,9 @@ function toPayment(ctx: PortalCtx, p: Raw, names: Map<string, string>): Payment 
 
 async function clientNames(ctx: PortalCtx) {
   const m = new Map<string, string>();
-  for (const p of await ctx.be.get<Raw[]>("/admin/policies", ctx.token).catch(() => [] as Raw[])) {
+  for (const p of await ctx.be
+    .get<Raw[]>("/admin/policies", ctx.token)
+    .catch(() => [] as Raw[])) {
     if (p.user?.name) {
       m.set(p.id, p.user.name);
       m.set(p.user.id, p.user.name);
@@ -495,33 +776,73 @@ async function clientNames(ctx: PortalCtx) {
   return m;
 }
 
-export async function payments(ctx: PortalCtx, f: { status?: string; q?: string }): Promise<Payment[]> {
-  const [list, names] = await Promise.all([ctx.be.get<Raw[]>("/admin/payments", ctx.token), clientNames(ctx)]);
+export async function payments(
+  ctx: PortalCtx,
+  f: { status?: string; q?: string },
+): Promise<Payment[]> {
+  const [list, names] = await Promise.all([
+    ctx.be.get<Raw[]>("/admin/payments", ctx.token),
+    clientNames(ctx),
+  ]);
   // Apólices de repetição (REPLAY) não vêm na carteira: o nome vem do detalhe da apólice.
-  const missing = [...new Set(list.map((p) => p.policyId as string).filter((id) => !names.has(id)))];
+  const missing = [
+    ...new Set(
+      list.map((p) => p.policyId as string).filter((id) => !names.has(id)),
+    ),
+  ];
   await Promise.all(
     missing.map(async (id) => {
-      const p = await ctx.be.get<Raw>(`/admin/policies/${id}`, ctx.token).catch(() => null);
+      const p = await ctx.be
+        .get<Raw>(`/admin/policies/${id}`, ctx.token)
+        .catch(() => null);
       if (p?.user?.name) names.set(id, p.user.name);
     }),
   );
   const needle = (f.q ?? "").trim().toLowerCase();
   return list
     .map((p) => toPayment(ctx, p, names))
-    .filter((p) => (!f.status || p.status === f.status) && (!needle || `${p.id} ${p.claimId} ${p.clientName}`.toLowerCase().includes(needle)));
+    .filter(
+      (p) =>
+        (!f.status || p.status === f.status) &&
+        (!needle ||
+          `${p.id} ${p.claimId} ${p.clientName}`
+            .toLowerCase()
+            .includes(needle)),
+    );
 }
 
-export async function retryPayment(ctx: PortalCtx, id: string): Promise<Payment> {
+export async function retryPayment(
+  ctx: PortalCtx,
+  id: string,
+): Promise<Payment> {
   const uuid = await paymentId(ctx, id);
-  const [p, names] = await Promise.all([ctx.be.post<Raw>(`/admin/payments/${uuid}/retry`, {}, ctx.token), clientNames(ctx)]);
+  const [p, names] = await Promise.all([
+    ctx.be.post<Raw>(`/admin/payments/${uuid}/retry`, {}, ctx.token),
+    clientNames(ctx),
+  ]);
   return toPayment(ctx, p, names);
 }
 
 /* ---------- Fontes (G7) ---------- */
 
-const SOURCE_ROLE: Record<string, DataSource["role"]> = { ANCHOR: "PRINCIPAL", DECISION: "PRINCIPAL", CONFIRMATION: "CONFIRMACAO", EVIDENCE: "REFERENCIA" };
-const TIER: Record<string, SourceTier> = { ANCHOR: "ANCORA", DECISION: "COMBINADA", CONFIRMATION: "CONFIRMACAO", EVIDENCE: "EVIDENCIA" };
-const sourceStatus = (s: Raw): SourceStatus => (!s.available || !s.isActive ? "INDISPONIVEL" : s.degraded ? "ATRASADO" : "EM_DIA");
+const SOURCE_ROLE: Record<string, DataSource["role"]> = {
+  ANCHOR: "PRINCIPAL",
+  DECISION: "PRINCIPAL",
+  CONFIRMATION: "CONFIRMACAO",
+  EVIDENCE: "REFERENCIA",
+};
+const TIER: Record<string, SourceTier> = {
+  ANCHOR: "ANCORA",
+  DECISION: "COMBINADA",
+  CONFIRMATION: "CONFIRMACAO",
+  EVIDENCE: "EVIDENCIA",
+};
+const sourceStatus = (s: Raw): SourceStatus =>
+  !s.available || !s.isActive
+    ? "INDISPONIVEL"
+    : s.degraded
+      ? "ATRASADO"
+      : "EM_DIA";
 
 export async function sources(ctx: PortalCtx): Promise<DataSource[]> {
   return (await ctx.be.get<Raw[]>("/admin/sources", ctx.token)).map((s) => ({
@@ -538,18 +859,24 @@ export async function sources(ctx: PortalCtx): Promise<DataSource[]> {
 
 export async function hierarchy(ctx: PortalCtx): Promise<SourceHierarchy> {
   const list = await ctx.be.get<Raw[]>("/admin/sources/hierarchy", ctx.token);
-  const decision = list.find((s) => s.code === DECISION_SOURCE) ?? list.find((s) => s.role === "DECISION");
+  const decision =
+    list.find((s) => s.code === DECISION_SOURCE) ??
+    list.find((s) => s.role === "DECISION");
   return {
     decision: {
       decided: Boolean(decision?.available),
       sourceName: sourceName(decision?.code),
-      note: decision?.available ? "A fonte combinada nacional decide; a confirmação vem do ERA5-Land." : "A fonte de decisão não está disponível.",
+      note: decision?.available
+        ? "A fonte combinada nacional decide; a confirmação vem do ERA5-Land."
+        : "A fonte de decisão não está disponível.",
     },
     tiers: list.map((s) => ({
       tier: TIER[s.role] ?? "EVIDENCIA",
       sourceId: s.code,
       name: s.name,
-      what: s.ruleCode ? `${s.ruleCode} · prioridade ${s.rank ?? s.priority}` : `Prioridade ${s.rank ?? s.priority}`,
+      what: s.ruleCode
+        ? `${s.ruleCode} · prioridade ${s.rank ?? s.priority}`
+        : `Prioridade ${s.rank ?? s.priority}`,
       status: sourceStatus(s),
       note: s.licenseNote ?? "",
     })),
@@ -557,7 +884,9 @@ export async function hierarchy(ctx: PortalCtx): Promise<SourceHierarchy> {
   };
 }
 
-export async function comparison(ctx: PortalCtx): Promise<SourceComparisonPoint[]> {
+export async function comparison(
+  ctx: PortalCtx,
+): Promise<SourceComparisonPoint[]> {
   const r = await ctx.be.get<Raw>("/admin/sources/comparison", ctx.token);
   return ((r.conflicts as Raw[]) ?? []).map((c) => ({
     season: c.season,
@@ -567,13 +896,27 @@ export async function comparison(ctx: PortalCtx): Promise<SourceComparisonPoint[
   }));
 }
 
-export async function observations(ctx: PortalCtx, f: { source?: string; from?: string; to?: string; pixel?: string }): Promise<Observation[]> {
-  const list = await ctx.be.get<Raw[]>(`/admin/observations${q({ sourceCode: f.source, from: f.from, to: f.to, pixelId: f.pixel })}`, ctx.token);
+export async function observations(
+  ctx: PortalCtx,
+  f: { source?: string; from?: string; to?: string; pixel?: string },
+): Promise<Observation[]> {
+  const list = await ctx.be.get<Raw[]>(
+    `/admin/observations${q({ sourceCode: f.source, from: f.from, to: f.to, pixelId: f.pixel })}`,
+    ctx.token,
+  );
   // Uma leitura por dia, fonte e píxel: a repetição pode gravar a mesma leitura mais de uma vez (fica a última).
   const unique = new Map<string, Raw>();
-  for (const o of list) unique.set(`${o.observedDate}|${o.sourceCode}|${o.pixelId ?? o.stationId}`, o);
+  for (const o of list)
+    unique.set(
+      `${o.observedDate}|${o.sourceCode}|${o.pixelId ?? o.stationId}`,
+      o,
+    );
   return [...unique.values()]
-    .filter((o) => (!f.source || o.sourceCode === f.source) && (!f.pixel || o.pixelId === f.pixel))
+    .filter(
+      (o) =>
+        (!f.source || o.sourceCode === f.source) &&
+        (!f.pixel || o.pixelId === f.pixel),
+    )
     .map((o) => ({
       date: o.observedDate,
       sourceId: o.sourceCode,
@@ -586,8 +929,15 @@ export async function observations(ctx: PortalCtx, f: { source?: string; from?: 
     }));
 }
 
-export async function ingest(ctx: PortalCtx, b: { sourceId: string; from: string; to: string }): Promise<{ accepted: boolean }> {
-  await ctx.be.post<Raw>("/admin/observations/ingest", { sourceCode: b.sourceId }, ctx.token);
+export async function ingest(
+  ctx: PortalCtx,
+  b: { sourceId: string; from: string; to: string },
+): Promise<{ accepted: boolean }> {
+  await ctx.be.post<Raw>(
+    "/admin/observations/ingest",
+    { sourceCode: b.sourceId },
+    ctx.token,
+  );
   return { accepted: true };
 }
 
@@ -605,17 +955,37 @@ export async function dashboard(ctx: PortalCtx): Promise<Dashboard> {
   const byMunicipio: Record<Municipio, number> = { Ombadja: 0, Cuanhama: 0 };
   for (const p of active) byMunicipio[municipio(p.farm?.municipality)]++;
   const pilot = cat.find((p) => p.isPilot) ?? cat[0];
-  const latest = ((pilot?.versions as Raw[]) ?? []).find((v) => v.id === pilot?.latestVersionId) ?? (pilot?.versions as Raw[])?.[0];
+  const latest =
+    ((pilot?.versions as Raw[]) ?? []).find(
+      (v) => v.id === pilot?.latestVersionId,
+    ) ?? (pilot?.versions as Raw[])?.[0];
   const cfg = parseConfig(latest?.configJson);
   const premiums = num0(d.totalPremiumsKz);
   const paid = num0(d.totalIndemnityKz);
-  const statuses: PaymentStatus[] = ["CONFIRMADO", "ENVIADO", "PENDENTE", "FALHADO"];
+  const statuses: PaymentStatus[] = [
+    "CONFIRMADO",
+    "ENVIADO",
+    "PENDENTE",
+    "FALHADO",
+  ];
   const failed = pays.filter((p) => p.status === "FALHADO");
   const attention: DashboardAlert[] = [];
   if (num0(d.openExceptionsCount) > 0)
-    attention.push({ kind: "EXCEPCOES", title: `${d.openExceptionsCount} casos por decidir`, detail: "Na fila do Operador.", rule: "RN-80", href: "/operador" });
+    attention.push({
+      kind: "EXCEPCOES",
+      title: `${d.openExceptionsCount} casos por decidir`,
+      detail: "Na fila do Operador.",
+      rule: "RN-80",
+      href: "/operador",
+    });
   if (failed.length)
-    attention.push({ kind: "PAGAMENTOS", title: `${failed.length} pagamentos falhados`, detail: "Ver e repetir em Pagamentos.", rule: "RN-71", href: "/gestor/pagamentos" });
+    attention.push({
+      kind: "PAGAMENTOS",
+      title: `${failed.length} pagamentos falhados`,
+      detail: "Ver e repetir em Pagamentos.",
+      rule: "RN-71",
+      href: "/gestor/pagamentos",
+    });
   const seasons = [...new Set(pols.map((p) => p.season as string))].sort();
   return {
     headline: `${d.activePoliciesCount ?? 0} apólices activas, ${num0(d.claimsCount)} sinistros avaliados.`,
@@ -624,8 +994,16 @@ export async function dashboard(ctx: PortalCtx): Promise<Dashboard> {
     activePolicies: { total: num0(d.activePoliciesCount), byMunicipio },
     exposedCapital: kz(d.exposedCapitalKz),
     maxPerEvent: kz(d.exposedCapitalKz),
-    premiums: { total: kz(premiums), farmers: kz(d.farmerPremiumsKz), sponsorReceivable: kz(d.sponsorReceivablesKz) },
-    payouts: { total: kz(paid), approved: num0(d.approvedClaimsCount), lossRatioPct: premiums ? Math.round((paid / premiums) * 1000) / 10 : 0 },
+    premiums: {
+      total: kz(premiums),
+      farmers: kz(d.farmerPremiumsKz),
+      sponsorReceivable: kz(d.sponsorReceivablesKz),
+    },
+    payouts: {
+      total: kz(paid),
+      approved: num0(d.approvedClaimsCount),
+      lossRatioPct: premiums ? Math.round((paid / premiums) * 1000) / 10 : 0,
+    },
     triggerMm: cfg.triggerMm,
     exitMm: cfg.exitMm,
     rainSeries: [],
@@ -633,7 +1011,9 @@ export async function dashboard(ctx: PortalCtx): Promise<Dashboard> {
     paymentsByStatus: statuses.map((s) => ({
       status: s,
       count: pays.filter((p) => p.status === s).length,
-      amount: pays.filter((p) => p.status === s).reduce((a, p) => a + kz(p.amountKz), 0),
+      amount: pays
+        .filter((p) => p.status === s)
+        .reduce((a, p) => a + kz(p.amountKz), 0),
     })),
     recentClaims: claimsRaw.slice(0, 5).map((c) => toClaimSummary(ctx, c)),
   };
@@ -641,8 +1021,14 @@ export async function dashboard(ctx: PortalCtx): Promise<Dashboard> {
 
 /* ---------- Carteira em stress (G10) ---------- */
 
-export async function stress(ctx: PortalCtx, f: { product_id?: string }): Promise<PortfolioStress> {
-  const r = await ctx.be.get<Raw>(`/admin/portfolio/stress${q({ product_id: f.product_id && isUuid(f.product_id) ? f.product_id : undefined })}`, ctx.token);
+export async function stress(
+  ctx: PortalCtx,
+  f: { product_id?: string },
+): Promise<PortfolioStress> {
+  const r = await ctx.be.get<Raw>(
+    `/admin/portfolio/stress${q({ product_id: f.product_id && isUuid(f.product_id) ? f.product_id : undefined })}`,
+    ctx.token,
+  );
   const total = kz(r.totalPremiumsKz);
   const farmers = kz(r.farmerPremiumsKz);
   return {
@@ -677,12 +1063,18 @@ const ENTITY: Record<string, AuditEntity> = {
   ExceptionCase: "DECISAO_OPERADOR",
 };
 
-export async function audit(ctx: PortalCtx, f: { entity?: string; id?: string; from?: string; to?: string }): Promise<AuditEntry[]> {
+export async function audit(
+  ctx: PortalCtx,
+  f: { entity?: string; id?: string; from?: string; to?: string },
+): Promise<AuditEntry[]> {
   const list = await ctx.be.get<Raw[]>("/admin/audit", ctx.token);
   return list
     .map((a) => ({
       at: a.createdAt,
-      actor: a.actorRole === "SYSTEM" ? "sistema" : String(a.actorRole ?? "").toLowerCase(),
+      actor:
+        a.actorRole === "SYSTEM"
+          ? "sistema"
+          : String(a.actorRole ?? "").toLowerCase(),
       operation: a.action,
       entity: (ENTITY[a.entityType] ?? a.entityType) as AuditEntity,
       entityId: ctx.ids.label(a.entityId, null),
@@ -702,7 +1094,11 @@ export async function audit(ctx: PortalCtx, f: { entity?: string; id?: string; f
 
 export async function auditVerify(ctx: PortalCtx): Promise<AuditVerifyResult> {
   const r = await ctx.be.get<Raw>("/admin/audit/verify", ctx.token);
-  return { ok: Boolean(r.valid), checked: num0(r.totalEntries), since: r.since ?? new Date().toISOString() };
+  return {
+    ok: Boolean(r.valid),
+    checked: num0(r.totalEntries),
+    since: r.since ?? new Date().toISOString(),
+  };
 }
 
 /* ---------- Operador (O1–O2) ---------- */
@@ -716,7 +1112,8 @@ function evidenceText(e: Raw): string {
   if (c) {
     const a = num(c.decisionRainfallMm);
     const b = num(c.confirmationRainfallMm);
-    if (a !== null) return `${sourceName(c.decisionSourceCode)} ${a} mm${b !== null ? ` · ${sourceName(c.confirmationSourceCode)} ${b} mm` : ""}`;
+    if (a !== null)
+      return `${sourceName(c.decisionSourceCode)} ${a} mm${b !== null ? ` · ${sourceName(c.confirmationSourceCode)} ${b} mm` : ""}`;
   }
   return "Ver evidências do caso.";
 }
@@ -725,22 +1122,34 @@ function toCase(ctx: PortalCtx, e: Raw): ExceptionCase {
   return {
     id: ctx.ids.label(e.id, null, "EX-"),
     reason: e.reason,
-    policyLabel: e.policy?.policyNumber ? ctx.ids.label(e.policy.id, e.policy.policyNumber) : "n/d",
+    policyLabel: e.policy?.policyNumber
+      ? ctx.ids.label(e.policy.id, e.policy.policyNumber)
+      : "n/d",
     evidence: evidenceText(e),
     openedAt: e.createdAt,
-    dueAt: e.deadlineAt ?? new Date(Date.parse(e.createdAt) + 5 * DAY).toISOString(),
+    dueAt:
+      e.deadlineAt ?? new Date(Date.parse(e.createdAt) + 5 * DAY).toISOString(),
     readOnly: e.reason === "LIMITE_CARTEIRA",
   };
 }
 
 const OPEN = new Set(["ABERTA", "AGUARDANDO_DADOS"]);
 
-export async function exceptions(ctx: PortalCtx, f: { reason?: string }): Promise<ExceptionCase[]> {
-  const list = await ctx.be.get<Raw[]>(`/ops/exceptions${q({ reason: f.reason })}`, ctx.token);
+export async function exceptions(
+  ctx: PortalCtx,
+  f: { reason?: string },
+): Promise<ExceptionCase[]> {
+  const list = await ctx.be.get<Raw[]>(
+    `/ops/exceptions${q({ reason: f.reason })}`,
+    ctx.token,
+  );
   return list.filter((e) => OPEN.has(e.status)).map((e) => toCase(ctx, e));
 }
 
-export async function exception(ctx: PortalCtx, id: string): Promise<ExceptionDetail> {
+export async function exception(
+  ctx: PortalCtx,
+  id: string,
+): Promise<ExceptionDetail> {
   const uuid = await exceptionId(ctx, id);
   const e = await ctx.be.get<Raw>(`/ops/exceptions/${uuid}`, ctx.token);
   const claimRow: Raw = e.claim ?? {
@@ -754,11 +1163,20 @@ export async function exception(ctx: PortalCtx, id: string): Promise<ExceptionDe
   return { ...toCase(ctx, e), claim: toClaim(ctx, claimRow, e.policy ?? null) };
 }
 
-export async function decide(ctx: PortalCtx, id: string, b: DecisionRequest): Promise<{ ok: true }> {
+export async function decide(
+  ctx: PortalCtx,
+  id: string,
+  b: DecisionRequest,
+): Promise<{ ok: true }> {
   const uuid = await exceptionId(ctx, id);
   await ctx.be.post<Raw>(
     `/ops/exceptions/${uuid}/decision`,
-    { decision: b.decision, chosenSourceCode: b.sourceId, justification: b.justification, deadlineAt: b.waitUntil },
+    {
+      decision: b.decision,
+      chosenSourceCode: b.sourceId,
+      justification: b.justification,
+      deadlineAt: b.waitUntil,
+    },
     ctx.token,
   );
   return { ok: true };
@@ -766,41 +1184,82 @@ export async function decide(ctx: PortalCtx, id: string, b: DecisionRequest): Pr
 
 /* ---------- Demonstração (G9) ---------- */
 
-const toClock = (c: Raw): DemoClock => ({ simulated: c.now, real: new Date().toISOString() });
+const toClock = (c: Raw): DemoClock => ({
+  simulated: c.now,
+  real: new Date().toISOString(),
+});
 
 export async function clock(ctx: PortalCtx): Promise<DemoClock> {
   return toClock(await ctx.be.get<Raw>("/demo/clock", ctx.token));
 }
 
-export async function setClock(ctx: PortalCtx, b: { date?: string; advance?: "DECADA" | "MES" }): Promise<DemoClock> {
+export async function setClock(
+  ctx: PortalCtx,
+  b: { date?: string; advance?: "DECADA" | "MES" },
+): Promise<DemoClock> {
   const body: Raw = { mode: "SIMULATED" };
-  if (b.date) body.isoDate = b.date.length === 10 ? `${b.date}T10:00:00Z` : b.date;
+  if (b.date)
+    body.isoDate = b.date.length === 10 ? `${b.date}T10:00:00Z` : b.date;
   if (b.advance) body.advanceDays = b.advance === "DECADA" ? 10 : 30;
   return toClock(await ctx.be.post<Raw>("/demo/clock", body, ctx.token));
 }
 
 function toReplay(r: Raw): ReplayStatus {
   const dek = num(r.dekadIndex) ?? num(r.currentDekad) ?? 0;
-  return { season: r.replaySeason ?? r.season ?? null, decade: dek, totalDecades: 12, rainMm: mm1(r.accumulatedMm) };
+  return {
+    season: r.replaySeason ?? r.season ?? null,
+    decade: dek,
+    totalDecades: 12,
+    rainMm: mm1(r.accumulatedMm),
+  };
 }
 
 export async function replayStatus(ctx: PortalCtx): Promise<ReplayStatus> {
   const r = await ctx.be.get<Raw>("/demo/replay/status", ctx.token);
   // A repetição corre de uma vez no backend: sem repetição activa mostra a época vazia.
-  return r.replayActive || r.replaySeason ? toReplay(r) : { season: null, decade: 0, totalDecades: 12, rainMm: 0 };
+  return r.replayActive || r.replaySeason
+    ? toReplay(r)
+    : { season: null, decade: 0, totalDecades: 12, rainMm: 0 };
 }
 
-export async function startReplay(ctx: PortalCtx, b: { season: string }): Promise<ReplayStatus> {
-  return toReplay(await ctx.be.post<Raw>("/demo/replay", { season: b.season }, ctx.token));
+export async function startReplay(
+  ctx: PortalCtx,
+  b: { season: string },
+): Promise<ReplayStatus> {
+  return toReplay(
+    await ctx.be.post<Raw>("/demo/replay", { season: b.season }, ctx.token),
+  );
 }
 
-export async function injectFailure(ctx: PortalCtx, b: { kind: FailureKind }): Promise<{ caseId: string }> {
+export async function injectFailure(
+  ctx: PortalCtx,
+  b: { kind: FailureKind },
+): Promise<{ caseId: string }> {
   const type = b.kind === "CONFLITO" ? "CONFLITO_FONTES" : b.kind;
   await ctx.be.post<Raw>("/demo/failures", { type }, ctx.token);
   return { caseId: "" };
 }
 
-export async function reset(ctx: PortalCtx): Promise<{ ok: true; clock: DemoClock }> {
+/** G9 · SMS simulados, do mais recente para o mais antigo (só os 20 últimos). */
+export async function smsOutbox(ctx: PortalCtx): Promise<DemoSms[]> {
+  const list = await ctx.be.get<Raw[]>("/demo/sms-outbox", ctx.token);
+  return list
+    .filter((m) => m.channel === "SMS")
+    .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
+    .slice(0, 20)
+    .map((m) => ({
+      id: m.id,
+      phone: toLocal(m.phoneNumber),
+      kind: m.messageType ?? "SMS",
+      text: m.summaryText ?? "",
+      code: m.payloadJson?.code ?? m.payloadJson?.otp ?? undefined,
+      createdAt: m.createdAt,
+    }));
+}
+
+export async function reset(
+  ctx: PortalCtx,
+): Promise<{ ok: true; clock: DemoClock }> {
   await ctx.be.post<Raw>("/demo/reset", {}, ctx.token);
   return { ok: true, clock: await clock(ctx) };
 }

@@ -27,6 +27,7 @@ import type {
   QuoteRequest,
   RainDekad,
   RainIndex,
+  ReceiptCheck,
   RegisterRequest,
   SeverityLevel,
   SmsMessage,
@@ -420,7 +421,19 @@ export async function policyClaims(ctx: Ctx, id: string): Promise<ClientClaim[]>
     payment: c.paymentOrder
       ? { id: ctx.ids.label(c.paymentOrder.id, null, "PG-"), status: c.paymentOrder.status, reference: c.paymentOrder.referenceCode ?? null, at: c.paymentOrder.updatedAt ?? null }
       : null,
+    receipt: c.receiptJson ?? undefined,
   }));
+}
+
+/** RN-96 · verificador público: o recibo segue tal como está (o backend refaz o hash e a conta). */
+export async function verifyReceipt(ctx: Ctx, receipt: Raw): Promise<ReceiptCheck> {
+  const r = await ctx.be.post<Raw>("/public/verify-receipt", receipt);
+  return {
+    hashValid: r.hashValid === true,
+    mathValid: r.mathValid === true,
+    recomputedIndemnityKz: kz(r.recomputedIndemnityKz),
+    discrepancyKz: kz(r.discrepancyKz),
+  };
 }
 
 const NOTICE: Record<string, { kind: NotificationKind; title: string }> = {

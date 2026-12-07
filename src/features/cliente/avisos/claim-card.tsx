@@ -5,6 +5,7 @@ import { usePolicyClaims } from "@/lib/api";
 import { formatDate, formatKz } from "@/lib/format";
 import { advanceText, resultNone, resultRain } from "@/lib/copy/direction";
 import { Badge } from "@/components/ui/badge";
+import { ReceiptActions } from "@/components/domain/receipt-actions";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { cn } from "@/lib/utils";
 import { KzAmount, seasonOf } from "../shared";
@@ -89,6 +90,12 @@ export function ClaimCard({ policy }: { policy: ClientPolicy }) {
           Unitel Money{pay.reference ? ` · Ref. ${pay.reference}` : ""}
           {pay.at ? ` · ${formatDate(pay.at)}` : ""}
         </p>
+      ) : null}
+      {c.receipt ? (
+        <div className="flex flex-col gap-1.5 border-t border-border pt-2.5">
+          <p className="text-caption text-text-2">Este pagamento tem um recibo. Qualquer pessoa pode confirmar que a conta está certa.</p>
+          <ReceiptActions receipt={c.receipt} size="client" />
+        </div>
       ) : null}
     </section>
   );

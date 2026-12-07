@@ -9,7 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { ErrorAlert, apiError, digits } from "../shared";
+import { ErrorAlert, apiError, digits, normalizePhone } from "../shared";
 import { safeNext } from "./safe-next";
 
 type Mode = "registo" | "entrar";
@@ -110,9 +110,8 @@ export function RegisterForm() {
               inputMode="tel"
               autoComplete="tel-national"
               className="tabular"
-              maxLength={11}
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => setPhone(normalizePhone(e.target.value))}
               aria-invalid={bad.phone}
               aria-describedby="tel-help"
               required

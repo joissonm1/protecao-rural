@@ -25,6 +25,10 @@ export function useSetDemoClock() {
   });
 }
 
+/** SMS simulados (G9): actualiza a cada 5 s, para o código de acesso aparecer logo depois de o pedir na app. */
+export const useDemoSms = () =>
+  useQuery({ queryKey: qk.demo.sms, queryFn: () => unwrap(api.GET("/demo/sms-outbox")), refetchInterval: 5000 });
+
 /** Progresso da repetição; volta a perguntar enquanto a época não chegar à última década. */
 export const useReplayStatus = () =>
   useQuery({

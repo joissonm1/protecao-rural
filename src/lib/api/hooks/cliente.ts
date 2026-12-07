@@ -10,6 +10,7 @@ import type {
   OtpVerifyRequest,
   PremiumPaymentRequest,
   QuoteRequest,
+  VerificationReceipt,
   RegisterRequest,
 } from "@/types";
 import { useSession } from "@/stores/session";
@@ -185,3 +186,9 @@ export function useSetClientClock() {
     },
   });
 }
+
+/** RN-96 · página pública /verificar: o servidor refaz o hash e a conta do recibo. Sem sessão. */
+export const useVerifyReceipt = () =>
+  useMutation({
+    mutationFn: (receipt: VerificationReceipt) => unwrap(api.POST("/public/verify-receipt", { body: receipt })),
+  });

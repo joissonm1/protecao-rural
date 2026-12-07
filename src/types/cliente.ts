@@ -5,7 +5,7 @@
  * Regras: dinheiro em Kz inteiros (RN-57); datas ISO em UTC; erros no formato ApiError { code, message, rule }.
  * Este ficheiro não pode importar nada de Next, React, MSW ou DOM (a app Expo também o lê).
  */
-import type { ApiError, IsoDate, Kz, Mm, Municipio, PolicyStatus, ClaimStatus, PaymentStatus, ProductDirection, RuleCode, SeverityLevel } from "./api";
+import type { ApiError, IsoDate, Kz, Mm, Municipio, PolicyStatus, ClaimStatus, PaymentStatus, ProductDirection, RuleCode, SeverityLevel, VerificationReceipt } from "./api";
 
 /**
  * Erro da API do cliente: ApiError com campos extra opcionais.
@@ -256,6 +256,8 @@ export interface ClientClaim {
   amount: Kz | null;
   rule: RuleCode;
   payment: { id: string; status: PaymentStatus; reference: string | null; at: IsoDate | null } | null;
+  /** Recibo verificável do pagamento (RN-96), para o agricultor descarregar ou verificar em /verificar. */
+  receipt?: VerificationReceipt;
 }
 
 /* ---------- C8 · Reclamação (RN-84) ---------- */

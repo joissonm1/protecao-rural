@@ -6,8 +6,9 @@ import { FailureCard } from "./failure-card";
 import { ProductCard } from "./product-card";
 import { ReplayCard } from "./replay-card";
 import { ResetCard } from "./reset-card";
+import { SmsCard } from "./sms-card";
 
-/** G9 Modo demonstração: relógio, repetição de época, falhas injectadas e reposição. Só com DEMO_MODE. */
+/** G9 Modo demonstração: relógio, repetição de época, SMS enviados, falhas injectadas e reposição. Só com DEMO_MODE. */
 export function DemoScreen() {
   return (
     <>
@@ -19,6 +20,9 @@ export function DemoScreen() {
       <div className="flex flex-wrap items-stretch gap-4">
         <ClockCard />
         <ReplayCard />
+      </div>
+      <div className="flex flex-wrap gap-4">
+        <SmsCard />
       </div>
       <div className="flex flex-wrap gap-4">
         <FailureCard />

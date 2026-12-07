@@ -52,6 +52,7 @@ const ROUTES: Route[] = [
   ["POST", r("/notifications/read"), (c, m) => C.markRead(c, (m.body as { ids?: string[] }).ids)],
   ["POST", r("/complaints"), (c, m) => C.complaint(c, m.body as never)],
   ["POST", r("/ussd/session"), (c, m) => C.ussd(c, m.body as never), "text"],
+  ["POST", r("/public/verify-receipt"), (c, m) => C.verifyReceipt(c, m.body)],
   ["GET", r("/sms/inbox"), (c, m) => C.smsInbox(c, m.query.get("phone") ?? "")],
 
   /* Gestor G2–G10 */
@@ -95,6 +96,7 @@ const ROUTES: Route[] = [
   ["GET", r("/demo/replay/status"), (c) => P.replayStatus(c)],
   ["POST", r("/demo/failures"), (c, m) => P.injectFailure(c, m.body as { kind: FailureKind })],
   ["POST", r("/demo/reset"), (c) => P.reset(c)],
+  ["GET", r("/demo/sms-outbox"), (c) => P.smsOutbox(c)],
   ["GET", r("/demo/product"), (c) => P.demoProduct(c)],
 ];
 

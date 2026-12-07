@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 const ROWS = [
   { name: "pr_role", kind: "Cookie", what: "Perfil da sessão (agricultor, gestor ou operador) para mostrar só as páginas certas.", time: "30 minutos sem actividade, ou até sair" },
   { name: "pr-session", kind: "Armazenamento de sessão", what: "Sessão iniciada (código de acesso temporário).", time: "Até fechar o separador" },
+  { name: "pr-verify-receipt", kind: "Armazenamento de sessão", what: "Leva o recibo de um pagamento até à página Verificar um recibo. Apagado logo que a página o lê.", time: "Segundos (até abrir a página)" },
   { name: "pr-cookie-notice", kind: "Armazenamento local", what: "Lembra que já leu o aviso de cookies.", time: "Até limpar os dados do site" },
   { name: "pr_sidebar_collapsed", kind: "Armazenamento local", what: "Preferência do menu lateral do portal.", time: "Até limpar os dados do site" },
 ];
