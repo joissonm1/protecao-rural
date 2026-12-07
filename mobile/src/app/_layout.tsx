@@ -14,6 +14,7 @@ import { PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans/70
 import { PlusJakartaSans_800ExtraBold } from "@expo-google-fonts/plus-jakarta-sans/800ExtraBold";
 import { loadSession, queryClient } from "@/api";
 import { AppChrome } from "@/components/shell/AppChrome";
+import { BiometricLock } from "@/components/shell/BiometricLock";
 import { BrandIntro } from "@/components/shell/BrandIntro";
 import { SessionGate } from "@/components/shell/SessionGate";
 import { loadPrefs } from "@/lib/prefs";
@@ -65,6 +66,7 @@ export default function RootLayout() {
           </Stack>
           </SessionGate>
         </AppChrome>
+        <BiometricLock />
         <BrandIntro />
       </QueryClientProvider>
     </SafeAreaProvider>

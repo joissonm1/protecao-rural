@@ -4,6 +4,7 @@ import { CloudRain, Hourglass, RadioTower, Satellite, TrendingDown, TrendingUp }
 import { useClaims, usePolicies, useRainIndex } from "@/api";
 import { RainChart } from "@/components/domain/RainChart";
 import { Alert, ApiErrorAlert, Badge, Card, EmptyState, ScreenHeader, Skeleton, StateView } from "@/components/ui";
+import { ArtMeasureRain } from "@/components/art";
 import { formatDateTimeWat, formatDateWat, formatDayMonthLong } from "@/lib/dates";
 import { formatKzApp } from "@/lib/money";
 import { resultNone, resultRain } from "@shared/lib/copy/direction";
@@ -28,7 +29,7 @@ export default function Chuva() {
     return (
       <View style={styles.root}>
         <ScreenHeader title="Chuva na minha zona" back />
-        <EmptyState icon={CloudRain} title="Ainda não tem apólice" text="A chuva da sua zona aparece aqui depois de aderir ao seguro." />
+        <EmptyState icon={CloudRain} art={<ArtMeasureRain width={240} />} title="Ainda não tem apólice" text="A chuva da sua zona aparece aqui depois de aderir ao seguro." />
       </View>
     );
   }

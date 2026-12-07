@@ -14,6 +14,7 @@ import {
   MessageSquareText,
   Phone,
   PlayCircle,
+  ScanFace,
   ShieldCheck,
   Wallet,
   Wheat,
@@ -26,6 +27,7 @@ import { formatAoPhone } from "@/lib/phone";
 import { setPref, usePrefs, type Prefs } from "@/lib/prefs";
 import { colors, fonts, radius, contentColumn } from "@/theme";
 import { openSitePage } from "@/lib/open-site";
+import { authenticate, biometricAvailable, biometricKind, type BiometricKind } from "@/lib/biometric";
 
 /** Perfil e definições (decisão 114): poucos itens, palavras simples, um toque para cada coisa. */
 export default function Perfil() {
@@ -82,6 +84,8 @@ export default function Perfil() {
           <Row icon={Wheat} label="As minhas lavras" onPress={() => router.push("/inicio/lavras")} />
           <Row icon={Wallet} label="Pagamentos" onPress={() => router.navigate("/avisos/pagamentos")} />
         </Group>
+
+        <BiometricGroup />
 
         <Group title="Avisos">
           <Toggle icon={MessageSquareText} label="Receber avisos por SMS" pref="smsAlerts" value={prefs.smsAlerts} />
@@ -162,6 +166,38 @@ function PhoneNotifications() {
   );
 }
 
+/** Face ID / impressão digital (decisão 131). Só aparece se o telemóvel tiver o rosto ou o dedo registado. */
+function BiometricGroup() {
+  const prefs = usePrefs();
+  const [kind, setKind] = useState<BiometricKind | null>(null);
+  useEffect(() => {
+    void biometricAvailable().then(async (ok) => setKind(ok ? await biometricKind() : null));
+  }, []);
+  if (!kind) return null;
+  const label = `Entrar com o ${kind}`;
+  return (
+    <Group title="Segurança">
+      <View style={styles.row}>
+        <View style={styles.rowIcon}>
+          <ScanFace size={20} color={colors.primary} strokeWidth={1.75} />
+        </View>
+        <Text style={styles.rowLabel}>{label}</Text>
+        <Switch
+          value={prefs.biometricLock}
+          onValueChange={async (v) => {
+            // Ligar só depois de a pessoa se identificar uma vez; desligar não pede nada.
+            if (v && !(await authenticate(`Ligar o ${kind}`))) return;
+            await setPref("biometricLock", v);
+          }}
+          accessibilityLabel={label}
+          trackColor={{ true: colors.primary, false: colors.border }}
+          thumbColor={colors.surface}
+        />
+      </View>
+    </Group>
+  );
+}
+
 function Toggle({ icon: Icon, label, pref, value }: { icon: LucideIcon; label: string; pref: keyof Prefs; value: boolean }) {
   return (
     <View style={styles.row}>
@@ -184,7 +220,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   body: { padding: 20, gap: 24, paddingBottom: 40 },
   flex: { flex: 1 },
-  profile: { flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: colors.surface, borderRadius: 16, padding: 16 },
+  profile: { flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, padding: 14 },
   avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
   avatarText: { fontFamily: fonts.displayBold, fontSize: 20, color: colors.surface },
   name: { fontFamily: fonts.display, fontSize: 18, color: colors.text },
@@ -193,11 +229,11 @@ const styles = StyleSheet.create({
   verifiedText: { fontFamily: fonts.bodySemibold, fontSize: 13, color: colors.successFg },
   group: { gap: 8 },
   groupTitle: { fontFamily: fonts.bodySemibold, fontSize: 13, color: colors.text2, textTransform: "uppercase", letterSpacing: 0.8, marginLeft: 4 },
-  card: { backgroundColor: colors.surface, borderRadius: 16, overflow: "hidden" },
-  row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 60, paddingHorizontal: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  card: { backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, overflow: "hidden" },
+  row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 56, paddingHorizontal: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   rowIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.primaryTint, alignItems: "center", justifyContent: "center" },
   rowLabel: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.text },
-  logout: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 56, borderRadius: 16, backgroundColor: colors.surface },
+  logout: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 52, borderRadius: radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.surface },
   logoutText: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.error },
   version: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.text3, textAlign: "center" },
 });

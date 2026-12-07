@@ -1,5 +1,7 @@
+import { Platform } from "react-native";
 import { Tabs } from "expo-router";
 import { useNotifications } from "@/api";
+import { BiometricOffer } from "@/components/shell/BiometricOffer";
 import { LocalNotices } from "@/components/shell/LocalNotices";
 import { TabBar } from "@/components/shell/TabBar";
 
@@ -9,7 +11,9 @@ export default function TabsLayout() {
   const unread = notes.data?.filter((n) => !n.read).length ?? 0;
   return (
     <>
-      <LocalNotices />
+      {/* Notificações do sistema só existem no telemóvel (o módulo não tem versão web). */}
+      {Platform.OS !== "web" ? <LocalNotices /> : null}
+      <BiometricOffer />
       <Tabs
         tabBar={(props) => <TabBar {...props} />}
         screenOptions={{ headerShown: false, animation: "fade" }}

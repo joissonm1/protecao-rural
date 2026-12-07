@@ -49,7 +49,7 @@ export function PlainExplanation({ explanation, title = "Em resumo", bare = fals
 
 const styles = StyleSheet.create({
   root: { gap: 10 },
-  card: { padding: 18, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  card: { padding: 16, borderRadius: radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.surface },
   caps: { fontFamily: fonts.bodySemibold, fontSize: 12, letterSpacing: 0.72, textTransform: "uppercase", color: colors.text2 },
   summary: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.text },
   box: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.control },

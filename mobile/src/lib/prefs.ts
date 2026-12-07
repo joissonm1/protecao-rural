@@ -12,10 +12,22 @@ export type Prefs = {
   paymentAlerts: boolean;
   /** Já entrou numa conta neste telemóvel: o Entrar abre no modo «Entrar» e não no registo. */
   hasAccount: boolean;
+  /** Pedir o Face ID / impressão digital ao abrir a app (decisão 131). */
+  biometricLock: boolean;
+  /** Já perguntámos, depois de entrar, se quer usar o Face ID (pergunta só uma vez). */
+  biometricAsked: boolean;
 };
 
 const KEY = "pr.prefs.v1";
-const defaults: Prefs = { onboardingDone: false, smsAlerts: true, rainAlerts: true, paymentAlerts: true, hasAccount: false };
+const defaults: Prefs = {
+  onboardingDone: false,
+  smsAlerts: true,
+  rainAlerts: true,
+  paymentAlerts: true,
+  hasAccount: false,
+  biometricLock: false,
+  biometricAsked: false,
+};
 
 let state: Prefs = defaults;
 let loaded = false;

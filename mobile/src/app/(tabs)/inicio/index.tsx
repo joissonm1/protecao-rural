@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { ChevronRight, CloudRain, FileText, ShieldCheck, ShieldPlus, Wallet, Wheat, type LucideIcon } from "lucide-react-native";
+import { ChevronRight, ShieldCheck } from "lucide-react-native";
+import { ArtHeroSavanna, Glyph, type GlyphName } from "@/components/art";
 import { usePolicies, useSession } from "@/api";
 import { Skeleton } from "@/components/ui";
 import { formatDayMonthLong } from "@/lib/dates";
@@ -65,12 +66,15 @@ export default function Inicio() {
               accessibilityRole="button"
               style={({ pressed }) => [styles.hero, styles.heroOn, pressed && styles.pressed]}
             >
+              <View style={styles.heroArt} pointerEvents="none">
+                <ArtHeroSavanna width={146} />
+              </View>
               <View style={styles.heroBadge}>
                 <ShieldCheck size={16} color={colors.accent} strokeWidth={2} />
                 <Text style={styles.heroBadgeText}>Protegida</Text>
               </View>
-              <Text style={styles.heroTitle}>A sua lavra em {active.farm.municipio} está protegida</Text>
-              <Text style={styles.heroText}>Estamos a medir a chuva até {formatDayMonthLong(active.windowEnd)}. Avisamos se houver novidades.</Text>
+              <Text style={[styles.heroTitle, styles.heroNarrow]}>A sua lavra em {active.farm.municipio} está protegida</Text>
+              <Text style={[styles.heroText, styles.heroNarrow]}>Estamos a medir a chuva até {formatDayMonthLong(active.windowEnd)}. Avisamos se houver novidades.</Text>
               <View style={styles.heroLink}>
                 <Text style={styles.heroLinkText}>Ver a minha apólice</Text>
                 <ChevronRight size={18} color={colors.surface} strokeWidth={2} />
@@ -95,9 +99,11 @@ export default function Inicio() {
               accessibilityRole="button"
               style={({ pressed }) => [styles.hero, styles.heroOn, pressed && styles.pressed]}
             >
-              <ShieldPlus size={32} color={colors.accent} strokeWidth={1.75} />
-              <Text style={styles.heroTitle}>Proteja a colheita da sua lavra</Text>
-              <Text style={styles.heroText}>Veja quanto custa e quanto pode receber. Leva dois minutos.</Text>
+              <View style={styles.heroArt} pointerEvents="none">
+                <ArtHeroSavanna width={146} />
+              </View>
+              <Text style={[styles.heroTitle, styles.heroNarrow]}>Proteja a colheita da sua lavra</Text>
+              <Text style={[styles.heroText, styles.heroNarrow]}>Veja quanto custa e quanto pode receber. Leva dois minutos.</Text>
               <View style={styles.heroCta}>
                 <Text style={styles.heroCtaText}>Começar</Text>
               </View>
@@ -108,18 +114,17 @@ export default function Inicio() {
         <Animated.View style={rise(1)}>
           <Text style={styles.section}>O que quer fazer?</Text>
           <View style={styles.grid}>
-            <Tile icon={ShieldPlus} label="Simular" tint={colors.successBg} color={colors.secondary} onPress={() => router.push("/inicio/simular")} />
-            <Tile icon={Wheat} label="As minhas lavras" tint={colors.successBg} color={colors.secondary} onPress={() => router.push("/inicio/lavras")} />
+            <Tile glyph="simular" label="Simular" tint={colors.successBg} onPress={() => router.push("/inicio/simular")} />
+            <Tile glyph="lavras" label="As minhas lavras" tint={colors.successBg} onPress={() => router.push("/inicio/lavras")} />
             <Tile
-              icon={CloudRain}
+              glyph="chuva"
               label="Chuva na zona"
               tint={colors.infoBg}
-              color={colors.info}
               onPress={() => router.navigate(active ? { pathname: "/apolice/chuva", params: { policyId: active.id } } : "/apolice")}
             />
-            <Tile icon={Wallet} label="Pagamentos" tint={colors.primaryTint} color={colors.primary} onPress={() => router.navigate("/avisos/pagamentos")} />
-            <Tile icon={FileText} label="Apólice" tint={colors.primaryTint} color={colors.primary} onPress={() => router.navigate("/apolice")} />
-            <Tile icon={Wheat} label="Nova lavra" tint={colors.warningBg} color={colors.warning} onPress={() => router.push({ pathname: "/lavra", params: { from: "inicio" } })} />
+            <Tile glyph="pagamentos" label="Pagamentos" tint={colors.primaryTint} onPress={() => router.navigate("/avisos/pagamentos")} />
+            <Tile glyph="apolice" label="Apólice" tint={colors.primaryTint} onPress={() => router.navigate("/apolice")} />
+            <Tile glyph="novaLavra" label="Nova lavra" tint={colors.warningBg} onPress={() => router.push({ pathname: "/lavra", params: { from: "inicio" } })} />
           </View>
         </Animated.View>
 
@@ -132,7 +137,7 @@ export default function Inicio() {
   );
 }
 
-function Tile({ icon: Icon, label, tint, color, onPress }: { icon: LucideIcon; label: string; tint: string; color: string; onPress: () => void }) {
+function Tile({ glyph, label, tint, onPress }: { glyph: GlyphName; label: string; tint: string; onPress: () => void }) {
   const s = useState(() => new Animated.Value(1))[0];
   return (
     <Pressable
@@ -145,7 +150,7 @@ function Tile({ icon: Icon, label, tint, color, onPress }: { icon: LucideIcon; l
     >
       <Animated.View style={[styles.tile, { transform: [{ scale: s }] }]}>
         <View style={[styles.tileIcon, { backgroundColor: tint }]}>
-          <Icon size={26} color={color} strokeWidth={1.75} />
+          <Glyph name={glyph} size={34} />
         </View>
         <Text style={styles.tileLabel} numberOfLines={2}>
           {label}
@@ -164,7 +169,9 @@ const styles = StyleSheet.create({
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
   avatarText: { fontFamily: fonts.displayBold, fontSize: 17, color: colors.surface },
   body: { padding: 20, paddingTop: 8, gap: 24, paddingBottom: 32 },
-  hero: { borderRadius: 20, padding: 22, gap: 10 },
+  hero: { borderRadius: 16, padding: 20, gap: 10, overflow: "hidden", minHeight: 168 },
+  heroArt: { position: "absolute", right: -6, bottom: -4 },
+  heroNarrow: { maxWidth: "68%" },
   heroOn: { backgroundColor: colors.primary },
   heroWarn: { backgroundColor: colors.warningBg, borderWidth: 1, borderColor: colors.warning },
   pressed: { opacity: 0.92, transform: [{ scale: 0.99 }] },
@@ -179,12 +186,12 @@ const styles = StyleSheet.create({
   heroCta: { alignSelf: "flex-start", backgroundColor: colors.accent, borderRadius: radius.control, paddingHorizontal: 22, paddingVertical: 12, marginTop: 6 },
   heroCtaText: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.primaryHover },
   section: { fontFamily: fonts.display, fontSize: 18, color: colors.text, marginBottom: 12 },
-  grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -6 },
-  tileWrap: { width: "33.333%", padding: 6 },
-  tile: { backgroundColor: colors.surface, borderRadius: 16, paddingVertical: 16, paddingHorizontal: 8, alignItems: "center", gap: 10, minHeight: 116 },
-  tileIcon: { width: 52, height: 52, borderRadius: 16, alignItems: "center", justifyContent: "center" },
-  tileLabel: { fontFamily: fonts.bodySemibold, fontSize: 14, lineHeight: 18, color: colors.text, textAlign: "center" },
-  tip: { backgroundColor: colors.surface, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: colors.border },
+  grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -5 },
+  tileWrap: { width: "33.333%", padding: 5 },
+  tile: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, paddingVertical: 14, paddingHorizontal: 6, alignItems: "center", gap: 8, minHeight: 104 },
+  tileIcon: { width: 52, height: 52, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  tileLabel: { fontFamily: fonts.bodySemibold, fontSize: 13.5, lineHeight: 17, color: colors.text, textAlign: "center" },
+  tip: { backgroundColor: colors.surface, borderRadius: 14, padding: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   tipTitle: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.text },
   tipText: { fontFamily: fonts.body, fontSize: 15, color: colors.text2, marginTop: 2 },
 });

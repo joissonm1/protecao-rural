@@ -9,6 +9,7 @@ import { PolicyPdfButton } from "@/components/domain/PolicyPdfButton";
 import { RainGauge } from "@/components/domain/RainGauge";
 import { Timeline } from "@/components/domain/Timeline";
 import { ApiErrorAlert, Card, EmptyState, ScreenHeader, Skeleton, StatusBadge } from "@/components/ui";
+import { ArtProtectField } from "@/components/art";
 import { formatDateWat, formatDayMonthLong, formatDayMonthShort } from "@/lib/dates";
 import { formatDecimal, formatKzApp } from "@/lib/money";
 import { paySide, productHeading } from "@shared/lib/copy/direction";
@@ -46,6 +47,7 @@ export default function Apolice() {
         ) : (
           <EmptyState
             icon={ShieldOff}
+            art={<ArtProtectField width={260} />}
             title="Ainda não tem apólice"
             text="Simule o seguro para saber quanto paga e quanto pode receber."
             primary={{ label: "Simular o seguro", onPress: () => router.navigate("/inicio/simular") }}
@@ -186,7 +188,7 @@ const styles = StyleSheet.create({
   cellV: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.surface, fontVariant: ["tabular-nums"] },
   section: { padding: 16, gap: 12 },
   caps: { fontFamily: fonts.bodySemibold, fontSize: 12, letterSpacing: 0.72, textTransform: "uppercase", color: colors.text2 },
-  rainCard: { padding: 16, gap: 12, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  rainCard: { padding: 16, gap: 12, borderRadius: radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.surface },
   rainHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: colors.text },
   strong: { fontFamily: fonts.bodyBold, fontVariant: ["tabular-nums"] },
