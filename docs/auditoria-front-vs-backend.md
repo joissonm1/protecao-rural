@@ -57,6 +57,7 @@ Data: 07/12/2026. Fontes lidas: `../protecao-rural-backend/docs/02-regras-de-neg
 3. ~~Área segura na app~~: feita (decisão 125).
 4. Ensaio completo das 10 demonstrações, duas vezes, com o relógio fixado (como pede a secção 9 do TAREFAS).
 5. Gráfico de chuva do G2 com a série combinada; criar produto no G3; `AMBOS`.
-6. Limpezas: `/demo/sms-inbox`, fontes fixas, avisos lidos.
+6. Notificações: locais na app feitas (decisão 126); push real (Expo) precisa de conta Apple paga ou Firebase, e de rota de token e envio no backend.
+7. Limpezas: `/demo/sms-inbox`, fontes fixas, avisos lidos.
 
 Fora do âmbito desta auditoria: os 12 entregáveis documentais do caderno (docs 00–08, inventário, testes de risco de base, plano de evolução) e o motor de cálculo do backend, que não revi.

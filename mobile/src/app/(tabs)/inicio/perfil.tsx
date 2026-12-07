@@ -1,10 +1,12 @@
-import { Alert as RNAlert, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Alert as RNAlert, AppState, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { router } from "expo-router";
 import Constants from "expo-constants";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   FileText,
   BellRing,
+  BellOff,
   ChevronRight,
   CloudRain,
   HelpCircle,
@@ -20,6 +22,7 @@ import {
 import { logout, useSession } from "@/api";
 import { SITE_URL } from "@/api/config";
 import { ScreenHeader } from "@/components/ui";
+import { ensureNotificationPermission, notificationPermission } from "@/lib/local-notify";
 import { formatAoPhone } from "@/lib/phone";
 import { setPref, usePrefs, type Prefs } from "@/lib/prefs";
 import { colors, fonts, radius } from "@/theme";
@@ -79,6 +82,7 @@ export default function Perfil() {
           <Toggle icon={MessageSquareText} label="Receber avisos por SMS" pref="smsAlerts" value={prefs.smsAlerts} />
           <Toggle icon={CloudRain} label="Avisos da chuva na minha zona" pref="rainAlerts" value={prefs.rainAlerts} />
           <Toggle icon={BellRing} label="Avisos de pagamento" pref="paymentAlerts" value={prefs.paymentAlerts} />
+          <PhoneNotifications />
         </Group>
 
         <Group title="Ajuda">
@@ -130,6 +134,26 @@ function Row({ icon: Icon, label, onPress }: { icon: LucideIcon; label: string; 
       <Text style={styles.rowLabel}>{label}</Text>
       <ChevronRight size={20} color={colors.text3} strokeWidth={1.75} />
     </Pressable>
+  );
+}
+
+/**
+ * Notificações locais no telemóvel (decisão 126). Ligadas: nada a fazer. Por perguntar: pede autorização.
+ * Recusadas: só o próprio agricultor as volta a ligar, nas Definições do telemóvel.
+ */
+function PhoneNotifications() {
+  const [state, setState] = useState<"granted" | "denied" | "undetermined" | null>(null);
+  useEffect(() => {
+    const read = () => void notificationPermission().then(setState);
+    read();
+    const sub = AppState.addEventListener("change", (st) => st === "active" && read());
+    return () => sub.remove();
+  }, []);
+  if (state === null || state === "granted") return null;
+  return state === "denied" ? (
+    <Row icon={BellOff} label="Notificações desligadas: abrir as Definições" onPress={() => void Linking.openSettings()} />
+  ) : (
+    <Row icon={BellRing} label="Mostrar os avisos como notificações" onPress={() => void ensureNotificationPermission().then(() => notificationPermission().then(setState))} />
   );
 }
 

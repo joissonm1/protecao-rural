@@ -167,6 +167,8 @@ export function useNotifications() {
     queryKey: qk.notifications,
     queryFn: () => withOfflineCopy("notifications", s!.farmer.id, () => get<ClientNotification[]>("/notifications")),
     enabled: Boolean(s),
+    // Com a app aberta, volta a ler a cada 30 s: um aviso novo vira notificação local (decisão 126).
+    refetchInterval: 30_000,
   });
 }
 
