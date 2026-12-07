@@ -12,7 +12,6 @@ import { colors, fonts, radius, TOUCH_MIN, contentColumn } from "@/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTopInset } from "@/components/shell/insets";
 import { usePrefs } from "@/lib/prefs";
-import { openSitePage } from "@/lib/open-site";
 
 type Errors = Partial<Record<"name" | "phone" | "documentId" | "consent", string>>;
 
@@ -184,7 +183,7 @@ export default function Entrar() {
                 receber o seguro.
               </Text>
             </Pressable>
-            <Pressable accessibilityRole="link" onPress={() => openSitePage("/privacidade")} style={styles.consentLink}>
+            <Pressable accessibilityRole="link" onPress={() => router.push({ pathname: "/legal/[slug]", params: { slug: "privacidade" } })} style={styles.consentLink}>
               <Text style={styles.consentLinkText}>Ler a Política de Privacidade</Text>
             </Pressable>
             {errors.consent ? (

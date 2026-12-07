@@ -46,6 +46,18 @@ export default function Codigo() {
   const [smsOpen, setSmsOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const input = useRef<TextInputInstance>(null);
+  /**
+   * No iPad, a tecla «esconder teclado» tira o teclado mas o campo continua activo, e focus() não faz nada.
+   * Se o campo ainda estiver activo, larga-o e volta a pegá-lo para o teclado aparecer outra vez.
+   */
+  const reopenKeyboard = () => {
+    const el = input.current;
+    if (!el) return;
+    if (el.isFocused()) {
+      el.blur();
+      setTimeout(() => input.current?.focus(), 60);
+    } else el.focus();
+  };
   const [shakeX] = useState(() => new Animated.Value(0));
   const reduced = useReducedMotion();
 
@@ -153,7 +165,7 @@ export default function Codigo() {
         <View style={styles.field}>
           <Text style={styles.label}>Código de 6 números</Text>
           <Animated.View style={{ transform: [{ translateX: shakeX }] }}>
-          <Pressable onPress={() => input.current?.focus()} accessible={false} style={styles.boxes}>
+          <Pressable onPress={reopenKeyboard} accessible={false} style={styles.boxes}>
             {Array.from({ length: LENGTH }, (_, i) => (
               <View
                 key={i}

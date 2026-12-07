@@ -15,3 +15,4 @@ export { Checkbox, RadioCard } from "./Choice";
 export { Sheet } from "./Sheet";
 export { FadeIn } from "./FadeIn";
 export { OfflineState } from "./OfflineState";
+export { Switch } from "./Switch";

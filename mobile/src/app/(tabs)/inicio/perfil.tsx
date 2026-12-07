@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert as RNAlert, AppState, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { Alert as RNAlert, AppState, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import Constants from "expo-constants";
 import { useQueryClient } from "@tanstack/react-query";
@@ -9,6 +9,7 @@ import {
   BellOff,
   ChevronRight,
   CloudRain,
+  Headset,
   HelpCircle,
   LogOut,
   MessageSquareText,
@@ -21,12 +22,11 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 import { logout, useSession } from "@/api";
-import { ScreenHeader } from "@/components/ui";
+import { ScreenHeader, Switch } from "@/components/ui";
 import { ensureNotificationPermission, notificationPermission } from "@/lib/local-notify";
 import { formatAoPhone } from "@/lib/phone";
 import { setPref, usePrefs, type Prefs } from "@/lib/prefs";
 import { colors, fonts, radius, contentColumn } from "@/theme";
-import { openSitePage } from "@/lib/open-site";
 import { authenticate, biometricAvailable, biometricKind, type BiometricKind } from "@/lib/biometric";
 
 /** Perfil e definições (decisão 114): poucos itens, palavras simples, um toque para cada coisa. */
@@ -97,14 +97,15 @@ export default function Perfil() {
         <Group title="Ajuda">
           <Row icon={PlayCircle} label="Ver a introdução outra vez" onPress={() => router.push("/boas-vindas")} />
           <Row icon={Phone} label="Sem Internet? Use *123#" onPress={() => router.push("/ussd")} />
+          <Row icon={Headset} label="Contactar" onPress={() => router.push("/inicio/contactar")} />
           <Row icon={HelpCircle} label="Fazer uma reclamação" onPress={() => router.navigate("/avisos/reclamacao")} />
         </Group>
 
         <Group title="Informação legal">
-          <Row icon={FileText} label="Política de Privacidade" onPress={() => openSitePage("/privacidade")} />
-          <Row icon={FileText} label="Termos e condições" onPress={() => openSitePage("/termos")} />
-          <Row icon={FileText} label="Reembolso" onPress={() => openSitePage("/reembolso")} />
-          <Row icon={FileText} label="Acessibilidade" onPress={() => openSitePage("/acessibilidade")} />
+          <Row icon={FileText} label="Política de Privacidade" onPress={() => openLegal("privacidade")} />
+          <Row icon={FileText} label="Termos e condições" onPress={() => openLegal("termos")} />
+          <Row icon={FileText} label="Reembolso" onPress={() => openLegal("reembolso")} />
+          <Row icon={FileText} label="Acessibilidade" onPress={() => openLegal("acessibilidade")} />
         </Group>
 
         <Pressable
@@ -124,6 +125,9 @@ export default function Perfil() {
     </View>
   );
 }
+
+/** Texto legal dentro da app (decisão 132): o mesmo da web, sem precisar do site. */
+const openLegal = (slug: string) => router.push({ pathname: "/legal/[slug]", params: { slug } });
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -190,8 +194,6 @@ function BiometricGroup() {
             await setPref("biometricLock", v);
           }}
           accessibilityLabel={label}
-          trackColor={{ true: colors.primary, false: colors.border }}
-          thumbColor={colors.surface}
         />
       </View>
     </Group>
@@ -209,8 +211,6 @@ function Toggle({ icon: Icon, label, pref, value }: { icon: LucideIcon; label: s
         value={value}
         onValueChange={(v) => void setPref(pref, v)}
         accessibilityLabel={label}
-        trackColor={{ true: colors.primary, false: colors.border }}
-        thumbColor={colors.surface}
       />
     </View>
   );

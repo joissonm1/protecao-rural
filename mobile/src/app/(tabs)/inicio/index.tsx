@@ -5,6 +5,7 @@ import { ChevronRight, ShieldCheck } from "lucide-react-native";
 import { ArtHeroSavanna, Glyph, type GlyphName } from "@/components/art";
 import { usePolicies, useSession } from "@/api";
 import { Skeleton } from "@/components/ui";
+import { TipsCarousel } from "@/components/domain/TipsCarousel";
 import { formatDayMonthLong } from "@/lib/dates";
 import { colors, fonts, radius, contentColumn, useSideGutter } from "@/theme";
 import { useTopInset } from "@/components/shell/insets";
@@ -128,9 +129,8 @@ export default function Inicio() {
           </View>
         </Animated.View>
 
-        <Animated.View style={[styles.tip, rise(2)]}>
-          <Text style={styles.tipTitle}>Sem Internet?</Text>
-          <Text style={styles.tipText}>Marque *123# em qualquer telemóvel para ver a sua protecção.</Text>
+        <Animated.View style={[styles.bleed, rise(2)]}>
+          <TipsCarousel />
         </Animated.View>
       </ScrollView>
     </View>
@@ -191,7 +191,5 @@ const styles = StyleSheet.create({
   tile: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, paddingVertical: 14, paddingHorizontal: 6, alignItems: "center", gap: 8, minHeight: 104 },
   tileIcon: { width: 52, height: 52, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   tileLabel: { fontFamily: fonts.bodySemibold, fontSize: 13.5, lineHeight: 17, color: colors.text, textAlign: "center" },
-  tip: { backgroundColor: colors.surface, borderRadius: 14, padding: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  tipTitle: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.text },
-  tipText: { fontFamily: fonts.body, fontSize: 15, color: colors.text2, marginTop: 2 },
+  bleed: { marginHorizontal: -20 },
 });

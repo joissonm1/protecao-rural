@@ -3,13 +3,9 @@ import { ArrowLeft } from "lucide-react";
 import { NossaBrand } from "./landing-brand";
 import { LegalLinks } from "./legal-links";
 
-/** Data da última revisão dos textos legais (mostrada em cada página). */
-export const LEGAL_UPDATED = "21/11/2026";
-
-/** Quem responde pelo protótipo. Não é a NOSSA Seguros: não inventar NIF, morada nem contactos da empresa. */
-export const RESPONSIBLE =
-  "a equipa participante no Hackathon NOSSA Seguros · ITEL 2026 (3.ª edição), no desafio «Protecção Rural: Seguro Paramétrico Agrícola»";
-export const CONTACT = "o canal oficial do Hackathon NOSSA Seguros · ITEL 2026, indicando «Protecção Rural» no assunto";
+// Constantes dos textos legais: agora em src/lib/legal (partilhadas com a app, decisão 132).
+export { CONTACT, LEGAL_UPDATED, RESPONSIBLE } from "@/lib/legal/docs";
+import { LEGAL_UPDATED, RESPONSIBLE } from "@/lib/legal/docs";
 
 /**
  * Página legal (decisão 117): texto simples, uma coluna legível (máx. 720 px), sem animações, títulos reais

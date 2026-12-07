@@ -7,7 +7,7 @@ import { art } from "./palette";
  * activa, numa grelha de 24. Decorativos: o rótulo ao lado diz o que são.
  */
 
-export type GlyphName = "simular" | "lavras" | "chuva" | "pagamentos" | "apolice" | "novaLavra";
+export type GlyphName = "simular" | "lavras" | "chuva" | "pagamentos" | "apolice" | "novaLavra" | "ussd" | "conversa" | "avisos";
 
 export function Glyph({ name, size = 30 }: { name: GlyphName; size?: number }) {
   return (
@@ -78,6 +78,37 @@ const GLYPHS: Record<GlyphName, React.ReactNode> = {
       <Path d="M24 42 C20.5 36.5 11 29.5 11 19.5 A13 13 0 1 1 37 19.5 C37 29.5 27.5 36.5 24 42 Z" fill={art.cloth} />
       <Path d="M24 42 C20.5 36.5 11 29.5 11 19.5 A13 13 0 0 1 24 6.5 Z" fill={art.clothDeep} />
       <Path d="M24 13.5 V25.5 M18 19.5 H30" stroke={art.white} strokeWidth={3.4} strokeLinecap="round" />
+    </>
+  ),
+  ussd: (
+    <>
+      <Rect x={13} y={4} width={22} height={40} rx={5} fill={art.navy} />
+      <Rect x={16} y={8} width={16} height={13} rx={2.5} fill={art.rainSoft} />
+      <Path d="M19 14.5 H29" stroke={art.white} strokeWidth={2} strokeLinecap="round" />
+      {[0, 1, 2].map((r) =>
+        [0, 1, 2].map((c) => <Circle key={`${r}${c}`} cx={18.5 + c * 5.5} cy={26 + r * 5} r={1.7} fill={r === 2 && c === 1 ? art.accent : art.white} />),
+      )}
+      <Rect x={13} y={4} width={7} height={40} rx={4} fill={art.navySoft} opacity={0.35} />
+    </>
+  ),
+  conversa: (
+    <>
+      <Path d="M8 10 H32 A5 5 0 0 1 37 15 V27 A5 5 0 0 1 32 32 H18 L11 38 V32 H8 A5 5 0 0 1 3 27 V15 A5 5 0 0 1 8 10 Z" fill={art.navy} />
+      <Path d="M20 21 H36 A4 4 0 0 1 40 25 V33 A4 4 0 0 1 36 37 H34 V42 L28 37 H20 A4 4 0 0 1 16 33 V25 A4 4 0 0 1 20 21 Z" fill={art.leafMid} />
+      <Circle cx={12} cy={21} r={2} fill={art.white} />
+      <Circle cx={18} cy={21} r={2} fill={art.white} />
+      <Circle cx={24} cy={29} r={1.8} fill={art.white} />
+      <Circle cx={29} cy={29} r={1.8} fill={art.white} />
+      <Circle cx={34} cy={29} r={1.8} fill={art.white} />
+    </>
+  ),
+  avisos: (
+    <>
+      <Circle cx={24} cy={7} r={3} fill={art.navy} />
+      <Path d="M24 8 C16 8 11 14 11 22 V29 L7.5 34.5 A1.5 1.5 0 0 0 8.8 37 H39.2 A1.5 1.5 0 0 0 40.5 34.5 L37 29 V22 C37 14 32 8 24 8 Z" fill={art.navy} />
+      <Path d="M24 8 C16 8 11 14 11 22 V29 L7.5 34.5 A1.5 1.5 0 0 0 8.8 37 H18 L17 29 V22 C17 15 19.5 9.5 24 8 Z" fill={art.navySoft} />
+      <Path d="M19 39 A5 5 0 0 0 29 39 Z" fill={art.sun} />
+      <Circle cx={37} cy={10} r={6} fill={art.cloth} />
     </>
   ),
 };
