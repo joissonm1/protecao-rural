@@ -9,7 +9,7 @@ import { formatCountdown } from "@/lib/dates";
 import { homeAfterLogin } from "@/lib/navigation";
 import { formatAoPhone } from "@/lib/phone";
 import { clearPendingOtp, savePendingOtp } from "@/lib/pending-otp";
-import { colors, fonts, motion, radius, useReducedMotion } from "@/theme";
+import { colors, fonts, motion, radius, useReducedMotion, contentColumn } from "@/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const LENGTH = 6;
@@ -136,7 +136,7 @@ export default function Codigo() {
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScreenHeader title="Confirmar telefone" back />
-      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: 24 + insets.bottom }]} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: 24 + insets.bottom }, contentColumn]} keyboardShouldPersistTaps="handled">
         <View style={styles.intro}>
           <Text style={styles.h2} accessibilityRole="header">
             {wrongCode ? "Confirme o código" : "Escreva o código"}

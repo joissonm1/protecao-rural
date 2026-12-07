@@ -6,7 +6,7 @@ import { PolicyPdfButton } from "@/components/domain/PolicyPdfButton";
 import { ApiErrorAlert, Badge, Button, Card, FadeIn, Skeleton, StatusBadge } from "@/components/ui";
 import { formatDayMonthLong, formatDayMonthShort } from "@/lib/dates";
 import { formatKzApp } from "@/lib/money";
-import { colors, fonts, motion } from "@/theme";
+import { colors, fonts, motion, contentColumn } from "@/theme";
 import { useTopInset } from "@/components/shell/insets";
 
 /** C4b · O seu massango está protegido. Textos de C4b-ApoliceEmitida.dc.html. */
@@ -19,7 +19,7 @@ export default function Emitida() {
 
   return (
     <View style={styles.root}>
-      <ScrollView contentContainerStyle={[styles.body, { paddingTop: 28 + top }]}>
+      <ScrollView contentContainerStyle={[styles.body, { paddingTop: 28 + top }, contentColumn]}>
         {/* Momento de sucesso: o escudo aparece a crescer e o resto entra em sequência. */}
         <FadeIn variant="pop">
           <View style={styles.circle}>
@@ -56,7 +56,7 @@ export default function Emitida() {
           <Text style={styles.small}>A {formatDayMonthLong(p.windowStart)} começamos a medir a chuva da sua zona e avisamos por SMS.</Text>
         ) : null}
       </ScrollView>
-      <FadeIn delay={motion.stagger * 4} style={styles.footer}>
+      <FadeIn delay={motion.stagger * 4} style={[styles.footer, contentColumn]}>
         <Button label="Ver a minha apólice" onPress={() => router.navigate("/apolice")} />
         {p ? <PolicyPdfButton policy={p} label="Descarregar PDF" variant="tertiary" /> : null}
       </FadeIn>

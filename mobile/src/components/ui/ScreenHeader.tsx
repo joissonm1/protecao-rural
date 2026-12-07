@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 import { useTopInset } from "@/components/shell/insets";
-import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
+import { colors, fonts, radius, TOUCH_MIN, useSideGutter } from "@/theme";
 
 /**
  * Cabeçalho branco de 60 px com "Voltar" opcional e acção à direita (C1b, C2, C3…).
@@ -26,8 +26,9 @@ export function ScreenHeader({
 }) {
   const top = useTopInset();
   const pad = inset ? top : 0;
+  const gutter = useSideGutter(); // iPad: título alinhado com a coluna do conteúdo
   return (
-    <View style={[styles.header, pad ? { paddingTop: pad, minHeight: 60 + pad } : null]}>
+    <View style={[styles.header, pad ? { paddingTop: pad, minHeight: 60 + pad } : null, gutter ? { paddingHorizontal: 20 + gutter } : null]}>
       {back ? (
         <Pressable
           accessibilityRole="button"

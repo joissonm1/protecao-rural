@@ -3,7 +3,7 @@ import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import type { BottomTabBarProps } from "expo-router/tabs";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Bell, House, Shield } from "lucide-react-native";
-import { colors, fonts, useReducedMotion } from "@/theme";
+import { colors, fonts, useReducedMotion, useSideGutter } from "@/theme";
 
 const ICONS = { inicio: House, apolice: Shield, avisos: Bell } as const;
 
@@ -14,7 +14,9 @@ const ICONS = { inicio: House, apolice: Shield, avisos: Bell } as const;
 export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
-  const [width, setWidth] = useState(0);
+  const gutter = useSideGutter(); // iPad: os 3 separadores ficam juntos ao centro, alinhados com a coluna
+  const [outer, setOuter] = useState(0);
+  const width = Math.max(0, outer - 2 * gutter);
   const [slide] = useState(() => new Animated.Value(state.index));
 
   useEffect(() => {
@@ -29,9 +31,9 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
 
   return (
     <View
-      style={[styles.bar, { paddingBottom: insets.bottom }]}
+      style={[styles.bar, { paddingBottom: insets.bottom, paddingHorizontal: gutter }]}
       accessibilityRole="tablist"
-      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      onLayout={(e) => setOuter(e.nativeEvent.layout.width)}
     >
       {tabWidth > 0 ? (
         <Animated.View
@@ -39,7 +41,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
           style={[
             styles.indicator,
             {
-              left: tabWidth * 0.3,
+              left: gutter + tabWidth * 0.3,
               width: tabWidth * 0.4,
               transform: [{ translateX: Animated.multiply(slide, tabWidth) }],
             },

@@ -11,10 +11,11 @@ import { WindowClosedState } from "@/components/states/FlowStates";
 import { Alert, ApiErrorAlert, Badge, Button, CapitalSelector, Card, ScreenHeader, Skeleton } from "@/components/ui";
 import { formatDateWat, formatDayMonthLong } from "@/lib/dates";
 import { formatDecimal, formatKzNumber, formatKzApp, formatPct } from "@/lib/money";
-import { colors, fonts } from "@/theme";
+import { colors, fonts, contentColumn, useSideGutter } from "@/theme";
 
 /** C3 · Simular o seguro (RN-10 a RN-13). Textos de design/screens/C3-Simular.dc.html. */
 export default function Simular() {
+  const gutter = useSideGutter(); // iPad: botões do rodapé alinhados com a coluna
   const { farmId } = useLocalSearchParams<{ farmId?: string }>();
   const product = useActiveProduct();
   const farms = useFarms();
@@ -53,7 +54,7 @@ export default function Simular() {
   return (
     <View style={styles.root}>
       <ScreenHeader title="Simular o seguro" right={p?.demo ? <Badge label="Valores de demonstração" tone="gray" /> : null} />
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView contentContainerStyle={[styles.body, contentColumn]}>
         {farm ? (
           <Card style={styles.farm}>
             <Wheat size={22} color={colors.secondary} strokeWidth={1.75} />
@@ -134,7 +135,7 @@ export default function Simular() {
         {q ? <Text style={styles.small}>Simulação válida 7 dias, até {formatDateWat(q.validUntil)}.</Text> : null}
       </ScrollView>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, gutter ? { paddingHorizontal: 20 + gutter } : null]}>
         <Button
           label="Continuar para aderir"
           disabled={!q}

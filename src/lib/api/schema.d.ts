@@ -79,6 +79,8 @@ export interface paths {
   /** Público, sem sessão: refaz o hash e a conta de um recibo (RN-96). Página /verificar. */
   /** Duas camadas da apólice (RN-89): a frase simples e o «Ver cálculo» da simulação que a originou. */
   "/policies/{id}/explanation": Get<C.PlainExplanation | null, never, { id: string }>;
+  /** Onde está o PDF oficial (gerado pelo backend); o ficheiro descarrega-se com `downloadOfficialPdf`. */
+  "/policies/{id}/pdf-link": Get<T.OfficialPdfLink, never, { id: string }>;
   "/public/verify-receipt": Post<T.ReceiptCheck, T.VerificationReceipt>;
 
   /* Cliente (agricultor) · C1–C8. Erros: C.ClientApiError. */

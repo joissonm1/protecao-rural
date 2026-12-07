@@ -3,6 +3,7 @@ import { API_MOCKING, API_URL } from "./config";
 import { toApiError } from "./errors";
 import type { TransportRequest, TransportResponse } from "./mock-transport";
 import { clearSession, getToken, touch } from "./session";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 /**
  * Único ponto de I/O da app. Os ecrãs nunca chamam `fetch`: usam os hooks de `@/api`.
@@ -30,7 +31,14 @@ const mockTransport: Transport | null =
  * Backend real (EXPO_PUBLIC_API_URL): o gateway partilhado com a web traduz o contrato do front para as
  * rotas reais (../src/lib/api/gateway) e devolve os mesmos tipos. Um só gateway (guarda o mapa de ids).
  */
-const gateway = createGateway(API_URL);
+// Avisos lidos guardados no telemóvel (o backend não tem rota para os marcar): só ids, em AsyncStorage.
+const READ_KEY = "pr.readNotices.v1";
+const gateway = createGateway(API_URL, undefined, {
+  readStore: {
+    load: async () => JSON.parse((await AsyncStorage.getItem(READ_KEY)) ?? "[]") as string[],
+    save: (ids) => AsyncStorage.setItem(READ_KEY, JSON.stringify(ids)),
+  },
+});
 const httpTransport: Transport = (req) => gateway.handle(req);
 
 export async function api<T>(method: Method, path: string, body?: unknown, opts: { auth?: boolean } = {}): Promise<T> {

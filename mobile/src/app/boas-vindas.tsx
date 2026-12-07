@@ -5,8 +5,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CloudRain, MapPin, Smartphone, type LucideIcon } from "lucide-react-native";
 import { Button } from "@/components/ui";
 import { setPref } from "@/lib/prefs";
-import { colors, fonts, radius } from "@/theme";
+import { colors, fonts, radius, contentColumn } from "@/theme";
 import { useTopInset } from "@/components/shell/insets";
+import { useSession } from "@/api";
+import { homeAfterLogin } from "@/lib/navigation";
 
 type Slide = { icon: LucideIcon; tint: string; title: string; text: string };
 
@@ -34,6 +36,7 @@ const slides: Slide[] = [
 
 /** Introdução no primeiro arranque. Volta a abrir em Perfil → "Ver a introdução outra vez". */
 export default function BoasVindas() {
+  const session = useSession();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const top = useTopInset();
@@ -47,7 +50,13 @@ export default function BoasVindas() {
 
   async function finish() {
     await setPref("onboardingDone", true);
-    router.replace("/entrar");
+    // Aberta outra vez a partir do Perfil (com sessão): volta para trás, não para o registo.
+    if (session) {
+      if (router.canGoBack()) router.back();
+      else router.replace(await homeAfterLogin());
+      return;
+    }
+    router.replace("/entrar"); // o Entrar escolhe o modo (registo só para quem nunca entrou neste telemóvel)
   }
 
   function next() {
@@ -58,7 +67,7 @@ export default function BoasVindas() {
 
   return (
     <View style={[styles.root, { paddingTop: top + 8, paddingBottom: insets.bottom + 20 }]}>
-      <View style={styles.top}>
+      <View style={[styles.top, contentColumn]}>
         <Text style={styles.brand}>
           NOSSA <Text style={styles.brandSoft}>Protecção Rural</Text>
         </Text>
@@ -110,7 +119,7 @@ export default function BoasVindas() {
         })}
       </ScrollView>
 
-      <View style={styles.bottom}>
+      <View style={[styles.bottom, contentColumn]}>
         <View style={styles.dots} accessibilityLabel={`Passo ${page + 1} de ${slides.length}`}>
           {slides.map((_, i) => (
             <Dot key={i} active={i === page} />

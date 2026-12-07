@@ -68,6 +68,8 @@ export interface Backend {
   post<T>(path: string, body?: unknown, token?: string | null): Promise<T>;
   /** Texto simples (USSD responde "CON …" / "END …"). */
   postText(path: string, body: unknown, token?: string | null): Promise<string>;
+  /** Endereço completo de uma rota (para ficheiros que o front descarrega directamente, como o PDF). */
+  url(path: string): string;
 }
 
 export function createBackend(baseUrl: string, fetchImpl: typeof fetch = (...a) => fetch(...a)): Backend {
@@ -105,5 +107,6 @@ export function createBackend(baseUrl: string, fetchImpl: typeof fetch = (...a) 
     get: (path, token) => call("GET", path, undefined, token, false) as Promise<never>,
     post: (path, body, token) => call("POST", path, body ?? {}, token, false) as Promise<never>,
     postText: (path, body, token) => call("POST", path, body, token, true) as Promise<string>,
+    url: (path) => `${base}${path}`,
   };
 }

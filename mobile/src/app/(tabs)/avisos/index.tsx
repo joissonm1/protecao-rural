@@ -21,7 +21,7 @@ import { ApiErrorAlert, Badge, Button, Card, EmptyState, ScreenHeader, Skeleton,
 import { PlainExplanation } from "@/components/domain/PlainExplanation";
 import { formatDateTimeWat, formatDateWat, seasonLabel } from "@/lib/dates";
 import { formatKzNumber } from "@/lib/money";
-import { colors, fonts, radius } from "@/theme";
+import { colors, fonts, radius, contentColumn } from "@/theme";
 import { advanceText, resultNone, resultRain } from "@shared/lib/copy/direction";
 
 const ICONS: Record<NotificationKind, ComponentType<LucideProps>> = {
@@ -66,7 +66,7 @@ export default function Avisos() {
     <View style={styles.root}>
       <ScreenHeader title="Avisos" />
       <ScrollView
-        contentContainerStyle={styles.body}
+        contentContainerStyle={[styles.body, contentColumn]}
         refreshControl={
           <RefreshControl
             refreshing={notes.isRefetching}
@@ -127,7 +127,7 @@ export default function Avisos() {
           icon={<LogOut size={18} color={colors.primary} strokeWidth={1.75} />}
           onPress={async () => {
             await logout(qc);
-            router.replace("/entrar");
+            router.replace({ pathname: "/entrar", params: { fim: "1" } });
           }}
         />
       </ScrollView>

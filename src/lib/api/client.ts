@@ -23,8 +23,20 @@ const auth: Middleware = {
  * os tipos de `src/types` (src/lib/api/gateway). Um só gateway por separador (guarda o mapa de ids).
  */
 let gateway: ReturnType<typeof createGateway> | null = null;
+/** Avisos lidos neste browser (o backend não os guarda). Só ids. Listado em /cookies. */
+const READ_KEY = "pr-read-notices";
+const webReadStore = {
+  load: async () => {
+    try {
+      return JSON.parse(localStorage.getItem(READ_KEY) ?? "[]") as string[];
+    } catch {
+      return [];
+    }
+  },
+  save: async (ids: string[]) => localStorage.setItem(READ_KEY, JSON.stringify(ids)),
+};
 async function gatewayFetch(request: Request): Promise<Response> {
-  gateway ??= createGateway(BACKEND_BASE, (...a) => globalThis.fetch(...a));
+  gateway ??= createGateway(BACKEND_BASE, (...a) => globalThis.fetch(...a), { readStore: webReadStore });
   const url = new URL(request.url);
   const base = new URL(API_BASE, url.origin).pathname.replace(/\/$/, "");
   const path = url.pathname.startsWith(base) ? url.pathname.slice(base.length) : url.pathname;
@@ -66,4 +78,32 @@ export async function unwrap<D>(
     throw new ApiRequestError(body, response.status);
   }
   return data;
+}
+
+/**
+ * PDF oficial da apólice (certificado emitido pelo backend). O gateway diz onde está; aqui descarrega-se
+ * com o token da sessão (cliente ou gestor) e guarda-se com o número da apólice como nome.
+ */
+export async function downloadOfficialPdf(policyId: string): Promise<void> {
+  const link = await unwrap(api.GET("/policies/{id}/pdf-link", { params: { path: { id: policyId } } }));
+  const token = useSession.getState().token;
+  let res: Response;
+  try {
+    res = await globalThis.fetch(link.url, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  } catch {
+    throw new ApiRequestError({ code: "SEM_LIGACAO", message: "Sem ligação ao servidor. Verifique a Internet e tente de novo." }, 0);
+  }
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as ApiError | null;
+    if (res.status === 401) useSession.getState().clear();
+    throw new ApiRequestError(body?.message ? body : { code: `HTTP_${res.status}`, message: "Não foi possível obter o PDF. Tente de novo." }, res.status);
+  }
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = link.filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

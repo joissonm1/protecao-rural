@@ -8,7 +8,8 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": false,
+      "supportsTablet": true,
+      "requireFullScreen": true,
       "bundleIdentifier": "ao.nossa.protecaorural.demo",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Usamos a sua localização só para marcar a lavra no mapa.",
@@ -60,7 +61,8 @@
           "androidGoogleMapsApiKey": "sem-chave-google-usa-osm"
         }
       ],
-      "./plugins/with-android-release"
+      "./plugins/with-android-release",
+      "expo-web-browser"
     ]
   }
 }

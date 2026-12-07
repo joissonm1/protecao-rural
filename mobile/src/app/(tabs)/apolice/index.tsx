@@ -12,7 +12,7 @@ import { ApiErrorAlert, Card, EmptyState, ScreenHeader, Skeleton, StatusBadge } 
 import { formatDateWat, formatDayMonthLong, formatDayMonthShort } from "@/lib/dates";
 import { formatDecimal, formatKzApp } from "@/lib/money";
 import { paySide, productHeading } from "@shared/lib/copy/direction";
-import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
+import { colors, fonts, radius, TOUCH_MIN, contentColumn } from "@/theme";
 
 /** C5 · A minha apólice + PDF. Textos de C5-Apolice.dc.html. */
 export default function Apolice() {
@@ -53,7 +53,7 @@ export default function Apolice() {
         )
       ) : (
         <ScrollView
-          contentContainerStyle={styles.body}
+          contentContainerStyle={[styles.body, contentColumn]}
           refreshControl={<RefreshControl refreshing={policies.isRefetching} onRefresh={() => void policies.refetch()} />}
         >
           {list.length > 1 ? (

@@ -8,7 +8,7 @@ import { FarmMap } from "@/components/farm/FarmMap";
 import { Alert, ApiErrorAlert, Button, ErrorState, ScreenHeader, Skeleton, TextField } from "@/components/ui";
 import { centroid, formatCoord, regionAt } from "@/lib/geo";
 import { formatDecimal, parseDecimal } from "@/lib/money";
-import { colors, fonts, radius } from "@/theme";
+import { colors, fonts, radius, contentColumn } from "@/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Point = { lat: number; lon: number };
@@ -135,7 +135,7 @@ export default function Lavra() {
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScreenHeader title="A minha lavra" back={from === "simular" || from === "inicio"} />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.scroll, contentColumn]}>
         <View>
           {regions.isLoading ? (
             <Skeleton height={300} rounded={0} />
@@ -156,7 +156,7 @@ export default function Lavra() {
           </View>
         </View>
 
-        <View style={[styles.sheet, { paddingBottom: 24 + insets.bottom }]}>
+        <View style={[styles.sheet, contentColumn, { paddingBottom: 24 + insets.bottom }]}>
           {locError ? <Alert tone="warn">{locError}</Alert> : null}
           {regions.error ? <ApiErrorAlert error={regions.error} /> : null}
           {shownPoint ? (

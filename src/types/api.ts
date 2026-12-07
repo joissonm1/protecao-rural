@@ -357,6 +357,15 @@ export interface AuditVerifyResult {
 export type VerificationReceipt = Record<string, unknown>;
 
 /** Resposta do verificador (RN-96). `discrepancyKz`: diferença entre o valor do recibo e o recalculado. */
+/**
+ * PDF oficial da apólice (certificado emitido pelo backend, com a referência de emissão).
+ * O gateway só diz onde está; o ficheiro é descarregado directamente, com o token da sessão.
+ */
+export interface OfficialPdfLink {
+  url: string;
+  filename: string;
+}
+
 export interface ReceiptCheck {
   /** O selo (SHA-256 do conteúdo) confere: o recibo não foi alterado depois de emitido. */
   hashValid: boolean;

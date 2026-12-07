@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
-import { Bell, ChevronRight, Download, FileQuestion } from "lucide-react";
+import { Bell, ChevronRight, FileQuestion } from "lucide-react";
 import { useClientPolicy, usePolicyExplanation } from "@/lib/api";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ClientPage, ErrorAlert, PlainExplanationBlock, PolicyCard, RainSummary, StateScreen, apiError } from "../shared";
 import { ProcessTimeline } from "./process-timeline";
+import { OfficialPdfButton } from "@/components/domain/official-pdf-button";
 
 /** C5: cartão da apólice, duas camadas da API (RN-89), chuva da zona, linha temporal e PDF. */
 export function ApoliceScreen({ id }: { id: string }) {
@@ -48,12 +49,7 @@ export function ApoliceScreen({ id }: { id: string }) {
             </Link>
           )}
           <ProcessTimeline policy={p} />
-          <Button asChild variant="secondary" className="w-full">
-            <Link href={`/apolices/${p.id}/imprimir`}>
-              <Download aria-hidden />
-              Descarregar apólice (PDF)
-            </Link>
-          </Button>
+          <OfficialPdfButton policyId={p.id} className="w-full" />
         </>
       ) : (
         <div className="h-72 animate-pulse rounded-2xl bg-primary-tint" />

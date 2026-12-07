@@ -1,17 +1,18 @@
 import { useRef, useState } from "react";
-import { Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextInputInstance } from "react-native";
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextInputInstance } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Check, ChevronRight, Lock, MessageSquareText } from "lucide-react-native";
 import type { OtpRequestResponse } from "@shared/types";
 import { DEMO_ACCOUNTS } from "@shared/lib/cliente-constants";
 import { API_MOCKING, hasCode, sessionEndReason, useRegister, useRequestOtp } from "@/api";
-import { SITE_URL } from "@/api/config";
 import { Alert, ApiErrorAlert, Button, TextField } from "@/components/ui";
 import { formatAoPhone, isValidAoPhone, normalizeAoPhone, onlyDigits } from "@/lib/phone";
 import { savePendingOtp } from "@/lib/pending-otp";
-import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
+import { colors, fonts, radius, TOUCH_MIN, contentColumn } from "@/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTopInset } from "@/components/shell/insets";
+import { usePrefs } from "@/lib/prefs";
+import { openSitePage } from "@/lib/open-site";
 
 type Errors = Partial<Record<"name" | "phone" | "documentId" | "consent", string>>;
 
@@ -34,7 +35,9 @@ export default function Entrar() {
   const top = useTopInset();
   const { fim } = useLocalSearchParams<{ fim?: string }>();
   const expired = fim === "1" && sessionEndReason() === "EXPIROU";
-  const [mode, setMode] = useState<"registar" | "entrar">(fim === "1" ? "entrar" : "registar");
+  // Quem já entrou neste telemóvel (ou vem de sair/sessão expirada) começa em «Entrar»; o registo fica a um toque.
+  const prefs = usePrefs();
+  const [mode, setMode] = useState<"registar" | "entrar">(fim === "1" || prefs.hasAccount ? "entrar" : "registar");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [documentId, setDocumentId] = useState("");
@@ -103,7 +106,7 @@ export default function Entrar() {
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={[styles.body, { paddingTop: 28 + top, paddingBottom: 24 + insets.bottom }]} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.body, { paddingTop: 28 + top, paddingBottom: 24 + insets.bottom }, contentColumn]} keyboardShouldPersistTaps="handled">
         <Brand />
 
         <View style={styles.intro}>
@@ -181,7 +184,7 @@ export default function Entrar() {
                 receber o seguro.
               </Text>
             </Pressable>
-            <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(`${SITE_URL}/privacidade`)} style={styles.consentLink}>
+            <Pressable accessibilityRole="link" onPress={() => openSitePage("/privacidade")} style={styles.consentLink}>
               <Text style={styles.consentLinkText}>Ler a Política de Privacidade</Text>
             </Pressable>
             {errors.consent ? (

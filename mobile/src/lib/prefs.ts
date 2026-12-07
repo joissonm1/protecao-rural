@@ -10,10 +10,12 @@ export type Prefs = {
   smsAlerts: boolean;
   rainAlerts: boolean;
   paymentAlerts: boolean;
+  /** Já entrou numa conta neste telemóvel: o Entrar abre no modo «Entrar» e não no registo. */
+  hasAccount: boolean;
 };
 
 const KEY = "pr.prefs.v1";
-const defaults: Prefs = { onboardingDone: false, smsAlerts: true, rainAlerts: true, paymentAlerts: true };
+const defaults: Prefs = { onboardingDone: false, smsAlerts: true, rainAlerts: true, paymentAlerts: true, hasAccount: false };
 
 let state: Prefs = defaults;
 let loaded = false;

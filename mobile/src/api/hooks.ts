@@ -33,6 +33,7 @@ import { get, post } from "./client";
 import { API_MOCKING } from "./config";
 import { clearOffline, withOfflineCopy } from "./offline";
 import { clearSession, saveSession, useSession } from "./session";
+import { setPref } from "@/lib/prefs";
 
 /** Chaves das queries (uma por recurso). */
 export const qk = {
@@ -68,6 +69,7 @@ export function useVerifyOtp() {
     onSuccess: async (s) => {
       qc.clear();
       await saveSession(s);
+      await setPref("hasAccount", true);
     },
   });
 }

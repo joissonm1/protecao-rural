@@ -20,12 +20,12 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 import { logout, useSession } from "@/api";
-import { SITE_URL } from "@/api/config";
 import { ScreenHeader } from "@/components/ui";
 import { ensureNotificationPermission, notificationPermission } from "@/lib/local-notify";
 import { formatAoPhone } from "@/lib/phone";
 import { setPref, usePrefs, type Prefs } from "@/lib/prefs";
-import { colors, fonts, radius } from "@/theme";
+import { colors, fonts, radius, contentColumn } from "@/theme";
+import { openSitePage } from "@/lib/open-site";
 
 /** Perfil e definições (decisão 114): poucos itens, palavras simples, um toque para cada coisa. */
 export default function Perfil() {
@@ -49,7 +49,7 @@ export default function Perfil() {
         style: "destructive",
         onPress: async () => {
           await logout(qc);
-          router.replace("/entrar");
+          router.replace({ pathname: "/entrar", params: { fim: "1" } });
         },
       },
     ]);
@@ -58,18 +58,23 @@ export default function Perfil() {
   return (
     <View style={styles.root}>
       <ScreenHeader title="Perfil" back />
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView contentContainerStyle={[styles.body, contentColumn]}>
         <View style={styles.profile}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{initials ?? "?"}</Text>
           </View>
+          {/* Nome e telefone com a largura toda; o selo vai por baixo (lado a lado partia o nome em várias linhas). */}
           <View style={styles.flex}>
-            <Text style={styles.name}>{farmer?.name ?? "n/d"}</Text>
-            <Text style={styles.muted}>{farmer ? formatAoPhone(farmer.phone) : ""}</Text>
-          </View>
-          <View style={styles.verified}>
-            <ShieldCheck size={16} color={colors.success} strokeWidth={2} />
-            <Text style={styles.verifiedText}>Telefone confirmado</Text>
+            <Text style={styles.name} numberOfLines={2}>
+              {farmer?.name ?? "n/d"}
+            </Text>
+            <Text style={styles.muted} numberOfLines={1}>
+              {farmer ? formatAoPhone(farmer.phone) : ""}
+            </Text>
+            <View style={styles.verified}>
+              <ShieldCheck size={16} color={colors.success} strokeWidth={2} />
+              <Text style={styles.verifiedText}>Telefone confirmado</Text>
+            </View>
           </View>
         </View>
 
@@ -92,10 +97,10 @@ export default function Perfil() {
         </Group>
 
         <Group title="Informação legal">
-          <Row icon={FileText} label="Política de Privacidade" onPress={() => void Linking.openURL(`${SITE_URL}/privacidade`)} />
-          <Row icon={FileText} label="Termos e condições" onPress={() => void Linking.openURL(`${SITE_URL}/termos`)} />
-          <Row icon={FileText} label="Reembolso" onPress={() => void Linking.openURL(`${SITE_URL}/reembolso`)} />
-          <Row icon={FileText} label="Acessibilidade" onPress={() => void Linking.openURL(`${SITE_URL}/acessibilidade`)} />
+          <Row icon={FileText} label="Política de Privacidade" onPress={() => openSitePage("/privacidade")} />
+          <Row icon={FileText} label="Termos e condições" onPress={() => openSitePage("/termos")} />
+          <Row icon={FileText} label="Reembolso" onPress={() => openSitePage("/reembolso")} />
+          <Row icon={FileText} label="Acessibilidade" onPress={() => openSitePage("/acessibilidade")} />
         </Group>
 
         <Pressable
@@ -184,7 +189,7 @@ const styles = StyleSheet.create({
   avatarText: { fontFamily: fonts.displayBold, fontSize: 20, color: colors.surface },
   name: { fontFamily: fonts.display, fontSize: 18, color: colors.text },
   muted: { fontFamily: fonts.body, fontSize: 15, color: colors.text2, marginTop: 2 },
-  verified: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: colors.successBg, borderRadius: radius.chip, paddingHorizontal: 10, paddingVertical: 4 },
+  verified: { alignSelf: "flex-start", marginTop: 8, flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: colors.successBg, borderRadius: radius.chip, paddingHorizontal: 10, paddingVertical: 4 },
   verifiedText: { fontFamily: fonts.bodySemibold, fontSize: 13, color: colors.successFg },
   group: { gap: 8 },
   groupTitle: { fontFamily: fonts.bodySemibold, fontSize: 13, color: colors.text2, textTransform: "uppercase", letterSpacing: 0.8, marginLeft: 4 },

@@ -29,7 +29,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!inTabs) return;
     void getSession().then((s) => {
-      if (!s) router.replace("/entrar");
+      if (!s) router.replace({ pathname: "/entrar", params: { fim: "1" } });
     });
   }, [inTabs]);
 

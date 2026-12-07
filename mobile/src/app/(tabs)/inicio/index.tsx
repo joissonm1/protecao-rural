@@ -5,7 +5,7 @@ import { ChevronRight, CloudRain, FileText, ShieldCheck, ShieldPlus, Wallet, Whe
 import { usePolicies, useSession } from "@/api";
 import { Skeleton } from "@/components/ui";
 import { formatDayMonthLong } from "@/lib/dates";
-import { colors, fonts, radius } from "@/theme";
+import { colors, fonts, radius, contentColumn, useSideGutter } from "@/theme";
 import { useTopInset } from "@/components/shell/insets";
 
 /**
@@ -13,6 +13,7 @@ import { useTopInset } from "@/components/shell/insets";
  * e atalhos grandes. Os números ficam nos ecrãs de detalhe. Substitui o redireccionamento para o C3.
  */
 export default function Inicio() {
+  const gutter = useSideGutter(); // iPad: saudação alinhada com a coluna
   const session = useSession();
   const policies = usePolicies();
   const top = useTopInset();
@@ -39,7 +40,7 @@ export default function Inicio() {
 
   return (
     <View style={styles.root}>
-      <View style={[styles.header, { paddingTop: top + 12 }]}>
+      <View style={[styles.header, { paddingTop: top + 12 }, gutter ? { paddingHorizontal: 20 + gutter } : null]}>
         <View style={styles.flex}>
           <Text style={styles.hello}>{first ? `Olá, ${first}` : "Olá"}</Text>
           <Text style={styles.sub}>NOSSA · Protecção Rural</Text>
@@ -54,7 +55,7 @@ export default function Inicio() {
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView contentContainerStyle={[styles.body, contentColumn]}>
         <Animated.View style={rise(0)}>
           {policies.isLoading ? (
             <Skeleton height={168} rounded={20} />

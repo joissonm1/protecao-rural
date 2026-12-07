@@ -7,7 +7,7 @@ import { Alert, ApiErrorAlert, Badge, Card, EmptyState, ScreenHeader, Skeleton, 
 import { formatDateTimeWat, formatDateWat, formatDayMonthLong } from "@/lib/dates";
 import { formatKzApp } from "@/lib/money";
 import { resultNone, resultRain } from "@shared/lib/copy/direction";
-import { colors, fonts } from "@/theme";
+import { colors, fonts, contentColumn } from "@/theme";
 
 const WEEK_MS = 7 * 86_400_000;
 
@@ -60,7 +60,7 @@ export default function Chuva() {
       {!r ? (
         <View style={styles.body}>{rain.error ? <ApiErrorAlert error={rain.error} /> : <Skeleton height={320} />}</View>
       ) : (
-        <ScrollView contentContainerStyle={styles.body} refreshControl={<RefreshControl refreshing={rain.isRefetching} onRefresh={() => void rain.refetch()} />}>
+        <ScrollView contentContainerStyle={[styles.body, contentColumn]} refreshControl={<RefreshControl refreshing={rain.isRefetching} onRefresh={() => void rain.refetch()} />}>
           <View style={styles.head}>
             <Text style={styles.small}>Chuva desde {formatDayMonthLong(r.dekads[0]?.start ?? r.updatedAt)}</Text>
             <View style={styles.bigRow}>

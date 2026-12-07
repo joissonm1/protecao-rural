@@ -5,6 +5,7 @@
  */
 import type {
   AcceptQuoteRequest,
+  OfficialPdfLink,
   ActiveProduct,
   ClaimStatus,
   ClientClaim,
@@ -62,6 +63,8 @@ export interface Ctx {
   catalog: () => Promise<Raw[]>;
   /** Avisos já lidos (o backend ainda não guarda o «lido»): só neste aparelho. */
   readNotices: Set<string>;
+  /** Guarda os avisos lidos (o backend não tem rota para isso); sem armazenamento, ficam só em memória. */
+  saveRead?: () => void;
 }
 
 const DAY = 24 * 3600 * 1000;
@@ -351,6 +354,12 @@ export async function policyUuid(ctx: Ctx, id: string): Promise<string> {
   return again;
 }
 
+/** C5 e G4 · PDF oficial: o backend gera-o (`GET /policies/{uuid}/pdf`, cliente e gestor). */
+export async function policyPdfLink(ctx: Ctx, id: string): Promise<OfficialPdfLink> {
+  const uuid = await policyUuid(ctx, id);
+  return { url: ctx.be.url(`/policies/${encodeURIComponent(uuid)}/pdf`), filename: `${id}.pdf` };
+}
+
 export async function acceptQuote(ctx: Ctx, quoteId: string, b: AcceptQuoteRequest): Promise<ClientPolicy> {
   const p = await ctx.be.post<Raw>(
     `/quotes/${encodeURIComponent(quoteId)}/accept`,
@@ -522,6 +531,7 @@ export async function markRead(ctx: Ctx, ids?: string[]): Promise<{ updated: num
       updated++;
     }
   }
+  if (updated) ctx.saveRead?.();
   return { updated, unread: all.filter((n) => !ctx.readNotices.has(n.id)).length };
 }
 

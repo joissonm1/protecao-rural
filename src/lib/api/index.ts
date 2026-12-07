@@ -5,4 +5,4 @@ export * from "./hooks/ops";
 export * from "./hooks/demo";
 export * from "./hooks/cliente";
 export * from "./hooks/ussd";
-export { ApiRequestError } from "./client";
+export { ApiRequestError, downloadOfficialPdf } from "./client";

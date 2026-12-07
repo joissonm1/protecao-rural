@@ -47,6 +47,7 @@ const ROUTES: Route[] = [
   ["GET", r("/policies"), (c) => C.policies(c)],
   ["GET", r("/policies/{id}"), (c, m) => C.policy(c, m.params[0])],
   ["GET", r("/policies/{id}/index"), (c, m) => C.rainIndex(c, m.params[0])],
+  ["GET", r("/policies/{id}/pdf-link"), (c, m) => C.policyPdfLink(c, m.params[0])],
   ["GET", r("/policies/{id}/explanation"), (c, m) => C.policyExplanation(c, m.params[0])],
   ["GET", r("/policies/{id}/claims"), (c, m) => C.policyClaims(c, m.params[0])],
   ["GET", r("/notifications"), (c) => C.notifications(c)],
@@ -101,6 +102,18 @@ const ROUTES: Route[] = [
   ["GET", r("/demo/product"), (c) => P.demoProduct(c)],
 ];
 
+/**
+ * Onde guardar os avisos já lidos. O backend não tem rota para os marcar, por isso o front guarda os ids
+ * neste dispositivo (app: AsyncStorage; web: localStorage). Sem isto, voltavam a aparecer por ler ao reabrir.
+ */
+export interface ReadStore {
+  load(): Promise<string[]>;
+  save(ids: string[]): Promise<void>;
+}
+
+/** Ids de avisos guardados no máximo (os mais recentes). */
+const MAX_READ = 500;
+
 export interface Gateway {
   handle(req: GatewayRequest): Promise<GatewayResponse>;
 }
@@ -109,10 +122,16 @@ export interface Gateway {
  * @param baseUrl base do backend com /api/v1 (ex.: "http://192.168.0.117:4000/api/v1" ou "/backend/api/v1").
  * @param fetchImpl `fetch` a usar (a web passa o nativo, para não entrar em ciclo com o openapi-fetch).
  */
-export function createGateway(baseUrl: string, fetchImpl?: typeof fetch): Gateway {
+export function createGateway(baseUrl: string, fetchImpl?: typeof fetch, opts: { readStore?: ReadStore } = {}): Gateway {
   const be = createBackend(baseUrl, fetchImpl);
   const ids = new IdMap();
   const readNotices = new Set<string>();
+  let readLoaded: Promise<void> | null = null;
+  const loadRead = () =>
+    (readLoaded ??= (opts.readStore?.load() ?? Promise.resolve([]))
+      .then((list) => list.forEach((id) => readNotices.add(id)))
+      .catch(() => undefined));
+  const saveRead = () => void opts.readStore?.save([...readNotices].slice(-MAX_READ)).catch(() => undefined);
   let catalogCache: { at: number; data: Raw[] } | null = null;
   const catalog = async () => {
     if (catalogCache && Date.now() - catalogCache.at < 60_000) return catalogCache.data;
@@ -129,7 +148,8 @@ export function createGateway(baseUrl: string, fetchImpl?: typeof fetch): Gatewa
         if (method !== req.method) continue;
         const match = re.exec(path);
         if (!match) continue;
-        const ctx: Ctx = { be, ids, token: req.token ?? null, catalog, readNotices };
+        await loadRead();
+        const ctx: Ctx = { be, ids, token: req.token ?? null, catalog, readNotices, saveRead };
         try {
           const body = await fn(ctx, {
             params: match.slice(1).map(decodeURIComponent),

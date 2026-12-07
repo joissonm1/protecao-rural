@@ -1,7 +1,6 @@
 "use client";
 import type * as React from "react";
 import Link from "next/link";
-import { FileText } from "lucide-react";
 import { FarmProfileCard } from "@/components/domain/farm-profile-card";
 import { Timeline } from "@/components/domain/timeline";
 import { StatusBadge } from "@/components/shared";
@@ -11,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { usePolicy } from "@/lib/api";
 import { formatInt, formatKz, formatNumber } from "@/lib/format";
 import type { Policy } from "@/types";
+import { OfficialPdfButton } from "@/components/domain/official-pdf-button";
 
 /**
  * Detalhe da apólice (G4). Um único componente: no painel lateral da lista (`panel`)
@@ -94,10 +94,7 @@ function PolicyDetailCard({ p, variant }: { p: Policy; variant: "panel" | "page"
         }))}
       />
       <div className="flex flex-wrap gap-2">
-        {/* O PDF depende de uma rota que ainda não existe na API (doc 10). */}
-        <Button variant="secondary" size="sm" disabled title="Disponível quando a API gerar o PDF">
-          <FileText aria-hidden /> PDF da apólice
-        </Button>
+        <OfficialPdfButton policyId={p.id} label="PDF da apólice" size="sm" showRule />
         <Button asChild variant="tertiary" size="sm">
           <Link href={`/gestor/auditoria?entidade=APOLICE&id=${p.id}`}>Ver na auditoria</Link>
         </Button>

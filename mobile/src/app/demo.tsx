@@ -9,7 +9,7 @@ import { API_MOCKING, logout, useClientClock, useSession, useSetClientClock } fr
 import { SmsInbox } from "@/components/domain/SmsInbox";
 import { Alert, ApiErrorAlert, Button, Card, ScreenHeader, Sheet } from "@/components/ui";
 import { formatDateTimeWat } from "@/lib/dates";
-import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
+import { colors, fonts, radius, TOUCH_MIN, contentColumn } from "@/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const PHASES: { id: ClientDemoPhase; title: string; text: string }[] = [
@@ -35,7 +35,7 @@ export default function Demo() {
   return (
     <View style={styles.root}>
       <ScreenHeader title="Demonstração" back inset={Platform.OS !== "ios"} />
-      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: 24 + insets.bottom }]}>
+      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: 24 + insets.bottom }, contentColumn]}>
         <Alert tone="warn" title="Simulado.">
           Estes controlos só existem no modo de demonstração. Os dados mostrados são fictícios.
         </Alert>
@@ -96,7 +96,7 @@ export default function Demo() {
             icon={<LogOut size={18} color={colors.primary} strokeWidth={1.75} />}
             onPress={async () => {
               await logout(qc);
-              router.replace("/entrar");
+              router.replace({ pathname: "/entrar", params: { fim: "1" } });
             }}
           />
         ) : null}
