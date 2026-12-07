@@ -27,13 +27,12 @@ Data: 07/12/2026. Fontes lidas: `../protecao-rural-backend/docs/02-regras-de-neg
 | RN-96 Recibo verificável | Qualquer pessoa confirma o cálculo (`POST /public/verify-receipt`) | **Feito (decisão 123)**: página pública `/verificar`, botões no G5 e no C7 web. Falta na app Expo. |
 | RN-85 Segunda opinião | Sinaliza, nunca decide | Ligado (O1, O2, G5). |
 | RN-86/87 Produto configurável e produto B | 8 parâmetros, direcção, produto B por configuração | Parcial: o G3 cria versões; criar um produto novo (`POST /admin/products`) não está ligado. O produto B já existe no seed do backend. `AMBOS` só tem textos de reserva. |
-| RN-89 Duas camadas | `summary` + `calculation` da API | Parcial: o portal usa as do sinistro; o cliente usa textos próprios. |
+| RN-89 Duas camadas | `summary` + `calculation` da API | **Feito (decisão 124)**: C3, C5 e C7 na web e na app. |
 
 ## 3. Rotas do backend que o front não usa
 
 | Rota | Para quê | Prioridade sugerida |
 |---|---|---|
-| `GET /policies/{id}/explanation` | Duas camadas no C3, C5 e C7 (RN-89, BE-20 P0) | P0 |
 | `GET /policies/{id}/pdf` | PDF oficial da apólice | P1 |
 | `GET /admin/observations/combined` | Série da fonte combinada (G7, gráfico do G2) | P1 |
 | `POST /admin/products` | Criar produto novo no G3 | P1 |
@@ -54,7 +53,7 @@ Data: 07/12/2026. Fontes lidas: `../protecao-rural-backend/docs/02-regras-de-neg
 ## 5. Ordem recomendada
 
 1. ~~Página `/verificar` (RN-96)~~: feita (decisão 123).
-2. Duas camadas da API no cliente (`/policies/{id}/explanation`) e PDF oficial.
+2. ~~Duas camadas da API no cliente~~: feitas (decisão 124). Falta o PDF oficial.
 3. Área segura na app.
 4. Ensaio completo das 10 demonstrações, duas vezes, com o relógio fixado (como pede a secção 9 do TAREFAS).
 5. Gráfico de chuva do G2 com a série combinada; criar produto no G3; `AMBOS`.

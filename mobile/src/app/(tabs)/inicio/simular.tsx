@@ -5,6 +5,7 @@ import { TriangleAlert, Wheat } from "lucide-react-native";
 import type { Kz } from "@shared/types";
 import { hasCode, useActiveProduct, useCreateQuote, useFarms } from "@/api";
 import { HistoryGrid } from "@/components/quote/HistoryGrid";
+import { PlainExplanation } from "@/components/domain/PlainExplanation";
 import { PayoutSimulator } from "@/components/quote/PayoutSimulator";
 import { WindowClosedState } from "@/components/states/FlowStates";
 import { Alert, ApiErrorAlert, Badge, Button, CapitalSelector, Card, ScreenHeader, Skeleton } from "@/components/ui";
@@ -105,6 +106,8 @@ export default function Simular() {
             <Skeleton height={90} />
           )}
         </Card>
+
+        {q?.explanation ? <PlainExplanation explanation={q.explanation} /> : null}
 
         <Card style={styles.section} accessibilityLabel="Quanto pode receber">
           <Text style={styles.caps}>Quanto pode receber</Text>

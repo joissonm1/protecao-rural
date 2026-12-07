@@ -2,8 +2,9 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "r
 import { router, useLocalSearchParams } from "expo-router";
 import { Bell, ChevronRight, CircleCheck, ShieldOff } from "lucide-react-native";
 import type { ClientPolicy } from "@shared/types";
-import { usePolicies, useRainIndex } from "@/api";
+import { usePolicies, usePolicyExplanation, useRainIndex } from "@/api";
 import { PendingPremiumCard } from "@/components/domain/PendingPremiumCard";
+import { PlainExplanation } from "@/components/domain/PlainExplanation";
 import { PolicyPdfButton } from "@/components/domain/PolicyPdfButton";
 import { RainGauge } from "@/components/domain/RainGauge";
 import { Timeline } from "@/components/domain/Timeline";
@@ -20,6 +21,7 @@ export default function Apolice() {
   const { policyId } = useLocalSearchParams<{ policyId?: string }>();
   const list = policies.data ?? [];
   const p = list.find((x) => x.id === policyId) ?? list[0];
+  const explanation = usePolicyExplanation(p?.id).data;
 
   return (
     <View style={styles.root}>
@@ -73,6 +75,7 @@ export default function Apolice() {
             </View>
           ) : null}
           <PolicyHero policy={p} />
+          {explanation ? <PlainExplanation explanation={explanation} title="O que este seguro cobre" /> : null}
           {p.status === "PENDENTE_PAGAMENTO" ? <PendingPremiumCard policy={p} /> : <RainCard policy={p} />}
           <Card style={styles.section} accessibilityLabel="Estado do processo">
             <Text style={styles.caps}>Onde estamos</Text>

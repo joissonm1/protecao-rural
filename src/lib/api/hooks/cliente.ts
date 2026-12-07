@@ -135,6 +135,15 @@ export const useRainIndex = (policyId: string | undefined) =>
   });
 
 /* C7 · Avisos e indemnização */
+/** C5 · duas camadas da apólice (RN-89). `null` quando a API ainda não tem texto. */
+export const usePolicyExplanation = (policyId: string | undefined) =>
+  useQuery({
+    queryKey: qk.cliente.policies.explanation(policyId ?? ""),
+    enabled: Boolean(policyId),
+    staleTime: 5 * 60_000,
+    queryFn: () => unwrap(api.GET("/policies/{id}/explanation", { params: { path: { id: policyId! } } })),
+  });
+
 export const usePolicyClaims = (policyId: string | undefined) =>
   useQuery({
     queryKey: qk.cliente.policies.claims(policyId ?? ""),

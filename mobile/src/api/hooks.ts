@@ -3,6 +3,7 @@ import type {
   AcceptQuoteRequest,
   ActiveProduct,
   ClientClaim,
+  PlainExplanation,
   ClientDemoClock,
   ClientDemoClockRequest,
   ClientNotification,
@@ -44,6 +45,7 @@ export const qk = {
   policy: (id: string) => ["policies", id] as const,
   rain: (id: string) => ["policies", id, "index"] as const,
   claims: (id: string) => ["policies", id, "claims"] as const,
+  explanation: (id: string) => ["policies", id, "explanation"] as const,
   notifications: ["notifications"] as const,
   sms: (phone: string) => ["sms", phone] as const,
   clock: ["demo", "client-clock"] as const,
@@ -146,6 +148,15 @@ export const usePolicy = (id: string | undefined) =>
 
 export const useRainIndex = (id: string | undefined) =>
   useQuery({ queryKey: qk.rain(id ?? ""), queryFn: () => get<RainIndex>(`/policies/${enc(id!)}/index`), enabled: Boolean(id) });
+
+/** C5 · duas camadas da apólice (RN-89). `null` quando a API ainda não tem texto. */
+export const usePolicyExplanation = (id: string | undefined) =>
+  useQuery({
+    queryKey: qk.explanation(id ?? ""),
+    queryFn: () => get<PlainExplanation | null>(`/policies/${enc(id!)}/explanation`),
+    enabled: Boolean(id),
+    staleTime: 5 * 60_000,
+  });
 
 export const useClaims = (id: string | undefined) =>
   useQuery({ queryKey: qk.claims(id ?? ""), queryFn: () => get<ClientClaim[]>(`/policies/${enc(id!)}/claims`), enabled: Boolean(id) });

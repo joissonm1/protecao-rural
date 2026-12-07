@@ -18,6 +18,7 @@ import type { ClientClaim, ClientPolicy, NotificationKind, PaymentStatus } from 
 import { SEASON } from "@shared/mocks/constants";
 import { API_MOCKING, logout, useClaims, useMarkNotificationsRead, useNotifications, usePolicies } from "@/api";
 import { ApiErrorAlert, Badge, Button, Card, EmptyState, ScreenHeader, Skeleton, StatusBadge } from "@/components/ui";
+import { PlainExplanation } from "@/components/domain/PlainExplanation";
 import { formatDateTimeWat, formatDateWat, seasonLabel } from "@/lib/dates";
 import { formatKzNumber } from "@/lib/money";
 import { colors, fonts, radius } from "@/theme";
@@ -156,13 +157,19 @@ function ClaimCard({ policy, claim }: { policy: ClientPolicy; claim: ClientClaim
             <Text style={styles.amount}>{formatKzNumber(claim.amount!)}</Text>
             <Text style={styles.amountUnit}>Kz</Text>
           </View>
-          <Text style={styles.text}>
-            {claim.phase === "ADVANCE"
-              ? advanceText(policy.direction, Math.round(claim.rainMm ?? 0), policy.triggerMm)
-              : `${resultRain(policy.direction, Math.round(claim.rainMm ?? 0), policy.triggerMm)}.`}
-            {claim.phase !== "ADVANCE" && claim.alreadyPaidAdvance ? ` Já recebeu ${formatKzNumber(claim.alreadyPaidAdvance)} Kz de adiantamento; este é o restante.` : ""}
-          </Text>
+          {claim.explanation ? (
+            <PlainExplanation explanation={claim.explanation} title={null} bare />
+          ) : (
+            <Text style={styles.text}>
+              {claim.phase === "ADVANCE"
+                ? advanceText(policy.direction, Math.round(claim.rainMm ?? 0), policy.triggerMm)
+                : `${resultRain(policy.direction, Math.round(claim.rainMm ?? 0), policy.triggerMm)}.`}
+              {claim.phase !== "ADVANCE" && claim.alreadyPaidAdvance ? ` Já recebeu ${formatKzNumber(claim.alreadyPaidAdvance)} Kz de adiantamento; este é o restante.` : ""}
+            </Text>
+          )}
         </>
+      ) : claim.explanation ? (
+        <PlainExplanation explanation={claim.explanation} title={null} bare />
       ) : claim.status === "SEM_PAGAMENTO" ? (
         <Text style={styles.text}>{resultNone(policy.direction, Math.round(claim.rainMm ?? 0), policy.triggerMm)}</Text>
       ) : (

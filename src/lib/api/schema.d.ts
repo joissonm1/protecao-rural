@@ -77,6 +77,8 @@ export interface paths {
   "/demo/product": Get<T.DemoProduct> & Post<T.DemoProduct, { productId: string }>;
 
   /** Público, sem sessão: refaz o hash e a conta de um recibo (RN-96). Página /verificar. */
+  /** Duas camadas da apólice (RN-89): a frase simples e o «Ver cálculo» da simulação que a originou. */
+  "/policies/{id}/explanation": Get<C.PlainExplanation | null, never, { id: string }>;
   "/public/verify-receipt": Post<T.ReceiptCheck, T.VerificationReceipt>;
 
   /* Cliente (agricultor) · C1–C8. Erros: C.ClientApiError. */

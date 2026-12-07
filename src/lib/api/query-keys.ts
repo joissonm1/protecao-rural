@@ -46,6 +46,7 @@ export const qk = {
       one: (id: string) => ["cliente", "policies", id] as const,
       index: (id: string) => ["cliente", "policies", id, "index"] as const,
       claims: (id: string) => ["cliente", "policies", id, "claims"] as const,
+      explanation: (id: string) => ["cliente", "policies", id, "explanation"] as const,
     },
     notifications: ["cliente", "notifications"] as const,
     clock: ["cliente", "clock"] as const,

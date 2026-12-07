@@ -11,7 +11,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { ClientPage, ClosedState, ErrorAlert, ErrorDetails, StateScreen, apiError, digits, formatPhone, normalizePhone, useClientNow } from "../shared";
+import { CLIENT_DEMO, ClientPage, ClosedState, ErrorAlert, ErrorDetails, StateScreen, apiError, digits, formatPhone, normalizePhone, useClientNow } from "../shared";
 
 const ICONS: Record<string, typeof Info> = {
   "o-que-paga": Banknote,
@@ -127,7 +127,8 @@ export function AdesaoScreen({ quoteId }: { quoteId: string }) {
     );
   }
 
-  const expiredByClock = quote.data && !policyId && now > Date.parse(quote.data.validUntil);
+  // Com o backend real, a validade é decidida pela API (SIMULACAO_EXPIRADA), pelo relógio dela (pode estar simulado).
+  const expiredByClock = CLIENT_DEMO && quote.data && !policyId && now > Date.parse(quote.data.validUntil);
   if (acceptCode === "SIMULACAO_EXPIRADA" || expiredByClock) {
     return <Expired />;
   }

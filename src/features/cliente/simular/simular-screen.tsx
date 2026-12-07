@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
+  CLIENT_DEMO,
   CapitalSelector,
   ClientPage,
   ClosedState,
@@ -20,6 +21,7 @@ import {
   HistoryGrid,
   KzAmount,
   PayoutTable,
+  PlainExplanationBlock,
   dayMonthLong,
   errorCode,
   historyExamples,
@@ -32,7 +34,7 @@ import {
 } from "../shared";
 import { farmLabelOf } from "./farm-label";
 
-/** C3: escolher o capital e ver prémio, tabela "se chover → recebe", histórico e risco de base (RN-10 a RN-13). */
+/** C3: escolher o capital e ver prémio, resumo em duas camadas da API (RN-89), tabela "se chover → recebe", histórico e risco de base (RN-10 a RN-13). */
 export function SimularScreen() {
   const router = useRouter();
   const product = useActiveProduct();
@@ -54,7 +56,9 @@ export function SimularScreen() {
     setRain((r) => r ?? Math.round((p.triggerMm + p.exitMm) / 2 / 10) * 10);
   }, [p]);
 
-  const closedByClock = p ? now < Date.parse(p.subscriptionOpen) || now > Date.parse(p.subscriptionClose) : false;
+  // Com o backend real, quem decide se a subscrição está aberta é a API (JANELA_FECHADA), pelo relógio dela,
+  // que pode estar simulado (G9). O relógio do computador só serve no modo de demonstração com mocks.
+  const closedByClock = CLIENT_DEMO && p ? now < Date.parse(p.subscriptionOpen) || now > Date.parse(p.subscriptionClose) : false;
   const { mutate } = createQuote;
   useEffect(() => {
     if (farm && capital && !closedByClock) mutate({ farmId: farm.id, capital });
@@ -139,6 +143,8 @@ export function SimularScreen() {
           <div className="h-24 animate-pulse rounded-control bg-surface-muted" />
         )}
       </section>
+
+      {quote?.explanation ? <PlainExplanationBlock explanation={quote.explanation} /> : null}
 
       {p && scale && rain !== null && capital ? (
         <section aria-label="Quanto pode receber" className="flex flex-col gap-3.5 rounded-card border border-border bg-surface p-[18px]">

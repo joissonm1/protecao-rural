@@ -47,6 +47,7 @@ const ROUTES: Route[] = [
   ["GET", r("/policies"), (c) => C.policies(c)],
   ["GET", r("/policies/{id}"), (c, m) => C.policy(c, m.params[0])],
   ["GET", r("/policies/{id}/index"), (c, m) => C.rainIndex(c, m.params[0])],
+  ["GET", r("/policies/{id}/explanation"), (c, m) => C.policyExplanation(c, m.params[0])],
   ["GET", r("/policies/{id}/claims"), (c, m) => C.policyClaims(c, m.params[0])],
   ["GET", r("/notifications"), (c) => C.notifications(c)],
   ["POST", r("/notifications/read"), (c, m) => C.markRead(c, (m.body as { ids?: string[] }).ids)],

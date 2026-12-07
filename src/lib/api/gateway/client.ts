@@ -21,6 +21,7 @@ import type {
   OtpRequestResponse,
   OtpVerifyRequest,
   PayoutRow,
+  PlainExplanation,
   PremiumPayment,
   PremiumPaymentRequest,
   Quote,
@@ -190,6 +191,52 @@ function payoutTable(q: Raw, T: number, E: number): PayoutRow[] {
   ];
 }
 
+/* ---------- RN-89 · Duas camadas ---------- */
+
+const optNum = (v: unknown) => num(v) ?? undefined;
+const optKz = (v: unknown) => (num(v) === null ? undefined : kz(v));
+const SEVERITIES = new Set(["SEM_EVENTO", "LEVE", "MODERADA", "SEVERA", "MAXIMA"]);
+
+/**
+ * `{ summary, calculation }` do backend (quote, apólice ou sinistro) → `PlainExplanation`.
+ * Sem `summary` devolve `undefined`: o ecrã mantém os textos por direcção.
+ */
+export function toExplanation(raw: Raw | null | undefined): PlainExplanation | undefined {
+  if (!raw || typeof raw.summary !== "string" || !raw.summary.trim()) return undefined;
+  const c: Raw = raw.calculation ?? {};
+  const sev = typeof c.severityLabel === "string" ? c.severityLabel.toUpperCase() : undefined;
+  return {
+    summary: raw.summary,
+    calculation: {
+      mode: String(c.mode ?? "FINAL_SETTLEMENT"),
+      formula: typeof c.formula === "string" ? c.formula : undefined,
+      rules: Array.isArray(c.rules) ? c.rules.map(String).filter((r: string): r is `RN-${string}` => r.startsWith("RN-")) : [],
+      observedMm: optNum(c.observedMm),
+      accumulatedMm: optNum(c.accumulatedMm),
+      p95RemainingMm: optNum(c.p95RemainingMm),
+      maxPossibleMm: optNum(c.maxPossibleMm),
+      triggerMm: optNum(c.triggerMm),
+      exitMm: optNum(c.exitMm),
+      excessTriggerMm: optNum(c.excessTriggerMm),
+      excessExitMm: optNum(c.excessExitMm),
+      capital: optKz(c.capitalKz),
+      payoutPct: optNum(c.payoutPct),
+      indemnity: optKz(c.indemnityKz),
+      alreadyPaid: optKz(c.alreadyPaidKz),
+      netPayable: optKz(c.netPayableKz),
+      severity: sev && SEVERITIES.has(sev) ? (sev as PlainExplanation["calculation"]["severity"]) : undefined,
+      source: c.sourceCode ? sourceName(c.sourceCode) : undefined,
+      datasetHash: typeof c.datasetHash === "string" ? c.datasetHash : undefined,
+    },
+  };
+}
+
+/** C5 · explicação da apólice (a da simulação que lhe deu origem). */
+export async function policyExplanation(ctx: Ctx, id: string): Promise<PlainExplanation | null> {
+  const uuid = await policyUuid(ctx, id);
+  return toExplanation(await ctx.be.get<Raw>(`/policies/${uuid}/explanation`, ctx.token)) ?? null;
+}
+
 export function toQuote(ctx: Ctx, q: Raw, version?: number): Quote {
   const T = mm1(q.triggerT);
   const E = mm1(q.exitE);
@@ -205,6 +252,7 @@ export function toQuote(ctx: Ctx, q: Raw, version?: number): Quote {
     history: { paidYears: num(q.historicalTriggerCount) ?? 0, totalYears: num(q.historicalTotalYears) ?? 0, seasons: [] },
     validUntil: q.expiresAt,
     createdAt: q.createdAt,
+    explanation: toExplanation(q.explanation ?? q.explanationJson ?? q),
   };
 }
 
@@ -421,6 +469,7 @@ export async function policyClaims(ctx: Ctx, id: string): Promise<ClientClaim[]>
     payment: c.paymentOrder
       ? { id: ctx.ids.label(c.paymentOrder.id, null, "PG-"), status: c.paymentOrder.status, reference: c.paymentOrder.referenceCode ?? null, at: c.paymentOrder.updatedAt ?? null }
       : null,
+    explanation: toExplanation(c.explanationJson ?? c.explanation ?? c),
     receipt: c.receiptJson ?? undefined,
   }));
 }
