@@ -10,6 +10,8 @@ import { Alert, ApiErrorAlert, Button, TextField } from "@/components/ui";
 import { formatAoPhone, isValidAoPhone, normalizeAoPhone, onlyDigits } from "@/lib/phone";
 import { savePendingOtp } from "@/lib/pending-otp";
 import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTopInset } from "@/components/shell/insets";
 
 type Errors = Partial<Record<"name" | "phone" | "documentId" | "consent", string>>;
 
@@ -28,6 +30,8 @@ function Brand() {
 
 /** C1 · Entrar ou registar (RN-01). Textos de design/screens/C1-Entrar.dc.html. */
 export default function Entrar() {
+  const insets = useSafeAreaInsets();
+  const top = useTopInset();
   const { fim } = useLocalSearchParams<{ fim?: string }>();
   const expired = fim === "1" && sessionEndReason() === "EXPIROU";
   const [mode, setMode] = useState<"registar" | "entrar">(fim === "1" ? "entrar" : "registar");
@@ -99,7 +103,7 @@ export default function Entrar() {
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.body, { paddingTop: 28 + top, paddingBottom: 24 + insets.bottom }]} keyboardShouldPersistTaps="handled">
         <Brand />
 
         <View style={styles.intro}>

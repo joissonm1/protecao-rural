@@ -9,6 +9,7 @@ import { Alert, ApiErrorAlert, Button, ErrorState, ScreenHeader, Skeleton, TextF
 import { centroid, formatCoord, regionAt } from "@/lib/geo";
 import { formatDecimal, parseDecimal } from "@/lib/money";
 import { colors, fonts, radius } from "@/theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Point = { lat: number; lon: number };
 
@@ -19,6 +20,7 @@ const SOON_CROPS = ["Milho", "Feijão"];
 
 /** C2 · A minha lavra (RN-02, RN-03, RN-06). Textos de design/screens/C2-Lavra.dc.html e C-Estados. */
 export default function Lavra() {
+  const insets = useSafeAreaInsets();
   const { from } = useLocalSearchParams<{ from?: string }>();
   const regions = useRegions();
   const farms = useFarms();
@@ -113,7 +115,7 @@ export default function Lavra() {
 
   if (outside) {
     return (
-      <View style={styles.root}>
+      <View style={[styles.root, { paddingBottom: insets.bottom }]}>
         <ScreenHeader title="A minha lavra" back onBack={() => setOutside(false)} />
         <ErrorState
           icon={MapPinOff}
@@ -154,7 +156,7 @@ export default function Lavra() {
           </View>
         </View>
 
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { paddingBottom: 24 + insets.bottom }]}>
           {locError ? <Alert tone="warn">{locError}</Alert> : null}
           {regions.error ? <ApiErrorAlert error={regions.error} /> : null}
           {shownPoint ? (

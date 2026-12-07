@@ -8,6 +8,7 @@ import { Badge, Button, Card, ScreenHeader, TextField } from "@/components/ui";
 import { formatAoPhone, isValidAoPhone, normalizeAoPhone } from "@/lib/phone";
 import { USSD_KEYS, USSD_SERVICE_CODE, USSD_SESSION_SEC, isServiceCode, newSessionId, nextText, parseUssd, secondsLeft } from "@/lib/ussd";
 import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Status = "idle" | "active" | "ended" | "expired" | "cancelled" | "error";
 
@@ -36,6 +37,7 @@ const MAX_TYPED = 24;
  * Menu e respostas vêm sempre da API (`POST /ussd/session`, texto CON/END); ≤ 160 caracteres, 180 s.
  */
 export default function Ussd() {
+  const insets = useSafeAreaInsets();
   const session = useSession();
   const ussd = useUssd();
   const [phone, setPhone] = useState(session?.farmer.phone ?? SEED_PHONE);
@@ -133,7 +135,7 @@ export default function Ussd() {
   return (
     <View style={styles.root}>
       <ScreenHeader title="Simulador USSD" back right={<Badge label="Simulado" tone="warn" />} />
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: 32 + insets.bottom }]} keyboardShouldPersistTaps="handled">
         <Text style={styles.lead}>O mesmo seguro, pela mesma API, num telefone simples. Cada ecrã cabe em 160 caracteres, sem acentos; a sessão expira em 180 segundos.</Text>
 
         <TextField

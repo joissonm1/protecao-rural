@@ -7,9 +7,11 @@ import { ApiErrorAlert, Badge, Button, Card, FadeIn, Skeleton, StatusBadge } fro
 import { formatDayMonthLong, formatDayMonthShort } from "@/lib/dates";
 import { formatKzApp } from "@/lib/money";
 import { colors, fonts, motion } from "@/theme";
+import { useTopInset } from "@/components/shell/insets";
 
 /** C4b · O seu massango está protegido. Textos de C4b-ApoliceEmitida.dc.html. */
 export default function Emitida() {
+  const top = useTopInset();
   const { policyId, amount } = useLocalSearchParams<{ policyId: string; amount?: string }>();
   const policy = usePolicy(policyId);
   const p = policy.data;
@@ -17,7 +19,7 @@ export default function Emitida() {
 
   return (
     <View style={styles.root}>
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView contentContainerStyle={[styles.body, { paddingTop: 28 + top }]}>
         {/* Momento de sucesso: o escudo aparece a crescer e o resto entra em sequência. */}
         <FadeIn variant="pop">
           <View style={styles.circle}>

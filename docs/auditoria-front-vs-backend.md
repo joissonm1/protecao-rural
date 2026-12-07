@@ -41,7 +41,7 @@ Data: 07/12/2026. Fontes lidas: `../protecao-rural-backend/docs/02-regras-de-neg
 
 ## 4. Outras diferenças e riscos
 
-1. **Área segura na app (iPhone):** Entrar, Código, Lavra, USSD e Demo não usam as margens seguras (Dynamic Island e barra de gestos). Testado pela equipa no iPhone 13 Pro Max.
+1. ~~**Área segura na app (iPhone)**~~: corrigida (decisão 125).
 2. **Contrato sem tipos gerados (regra 5):** o OpenAPI do backend não descreve as respostas, por isso o gateway traduz à mão. Uma mudança de campo no backend só se nota quando o ecrã parte. Pedir ao backend `@ApiResponse` com DTOs, ou manter testes de contrato no gateway.
 3. **Fonte de decisão e de confirmação** estão fixas no gateway (`FONTE_COMBINADA_NACIONAL`, `ERA5_LAND`); deviam vir do produto ou do sinistro.
 4. **Avisos lidos** guardam-se só em memória (o backend não tem rota para marcar como lido).
@@ -54,7 +54,7 @@ Data: 07/12/2026. Fontes lidas: `../protecao-rural-backend/docs/02-regras-de-neg
 
 1. ~~Página `/verificar` (RN-96)~~: feita (decisão 123).
 2. ~~Duas camadas da API no cliente~~: feitas (decisão 124). Falta o PDF oficial.
-3. Área segura na app.
+3. ~~Área segura na app~~: feita (decisão 125).
 4. Ensaio completo das 10 demonstrações, duas vezes, com o relógio fixado (como pede a secção 9 do TAREFAS).
 5. Gráfico de chuva do G2 com a série combinada; criar produto no G3; `AMBOS`.
 6. Limpezas: `/demo/sms-inbox`, fontes fixas, avisos lidos.

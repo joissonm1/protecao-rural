@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { LogOut, MessageSquareText, Smartphone } from "lucide-react-native";
@@ -10,6 +10,7 @@ import { SmsInbox } from "@/components/domain/SmsInbox";
 import { Alert, ApiErrorAlert, Button, Card, ScreenHeader, Sheet } from "@/components/ui";
 import { formatDateTimeWat } from "@/lib/dates";
 import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const PHASES: { id: ClientDemoPhase; title: string; text: string }[] = [
   { id: "ADESAO", title: "Adesão", text: "Janela de subscrição aberta: simular, aceitar e pagar." },
@@ -22,6 +23,7 @@ const PHASES: { id: ClientDemoPhase; title: string; text: string }[] = [
  * Relógio do cliente: GET/POST /demo/client-clock (só mock). Mudar de fase refresca todas as queries.
  */
 export default function Demo() {
+  const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const session = useSession();
   const clock = useClientClock();
@@ -32,8 +34,8 @@ export default function Demo() {
 
   return (
     <View style={styles.root}>
-      <ScreenHeader title="Demonstração" back />
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScreenHeader title="Demonstração" back inset={Platform.OS !== "ios"} />
+      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: 24 + insets.bottom }]}>
         <Alert tone="warn" title="Simulado.">
           Estes controlos só existem no modo de demonstração. Os dados mostrados são fictícios.
         </Alert>

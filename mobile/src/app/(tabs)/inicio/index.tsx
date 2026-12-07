@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ChevronRight, CloudRain, FileText, ShieldCheck, ShieldPlus, Wallet, Wheat, type LucideIcon } from "lucide-react-native";
 import { usePolicies, useSession } from "@/api";
 import { Skeleton } from "@/components/ui";
 import { formatDayMonthLong } from "@/lib/dates";
 import { colors, fonts, radius } from "@/theme";
+import { useTopInset } from "@/components/shell/insets";
 
 /**
  * Início (decisão 114, estilo "super-app"): saudação, estado da protecção em palavras simples
@@ -15,7 +15,7 @@ import { colors, fonts, radius } from "@/theme";
 export default function Inicio() {
   const session = useSession();
   const policies = usePolicies();
-  const insets = useSafeAreaInsets();
+  const top = useTopInset();
   const open = policies.data?.filter((x) => x.status !== "ENCERRADA" && x.status !== "CANCELADA") ?? [];
   const active = open.find((p) => p.status === "ACTIVA");
   const pending = open.find((p) => p.status === "PENDENTE_PAGAMENTO");
@@ -39,7 +39,7 @@ export default function Inicio() {
 
   return (
     <View style={styles.root}>
-      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+      <View style={[styles.header, { paddingTop: top + 12 }]}>
         <View style={styles.flex}>
           <Text style={styles.hello}>{first ? `Olá, ${first}` : "Olá"}</Text>
           <Text style={styles.sub}>NOSSA · Protecção Rural</Text>

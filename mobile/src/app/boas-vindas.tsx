@@ -6,6 +6,7 @@ import { CloudRain, MapPin, Smartphone, type LucideIcon } from "lucide-react-nat
 import { Button } from "@/components/ui";
 import { setPref } from "@/lib/prefs";
 import { colors, fonts, radius } from "@/theme";
+import { useTopInset } from "@/components/shell/insets";
 
 type Slide = { icon: LucideIcon; tint: string; title: string; text: string };
 
@@ -35,6 +36,7 @@ const slides: Slide[] = [
 export default function BoasVindas() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const top = useTopInset();
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [page, setPage] = useState(0);
   const pop = useState(() => slides.map(() => new Animated.Value(0)))[0];
@@ -55,7 +57,7 @@ export default function BoasVindas() {
   }
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 20 }]}>
+    <View style={[styles.root, { paddingTop: top + 8, paddingBottom: insets.bottom + 20 }]}>
       <View style={styles.top}>
         <Text style={styles.brand}>
           NOSSA <Text style={styles.brandSoft}>Protecção Rural</Text>
