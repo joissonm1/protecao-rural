@@ -475,9 +475,32 @@ Mais detalhe em `mobile/README.md`.
 | `cd mobile && npm run smoke` | Percurso completo da app sobre o mock |
 | `cd mobile && npm run typecheck` · `lint` · `doctor` | Verificações da app |
 
-### Deploy de demonstração (Vercel)
+### Deploy (Vercel + VPS Contabo com Coolify)
 
-Não há API real ainda: os mocks estão ligados por defeito, também em produção. Basta fazer deploy, sem variáveis. Os dados vivem no browser e voltam ao seed ao recarregar. Com a API real: `NEXT_PUBLIC_API_MOCKING=disabled` e `NEXT_PUBLIC_API_URL`.
+| Parte | Onde | Endereço |
+|---|---|---|
+| Web (landing, cliente, portal, USSD) | Vercel | `https://protecao-rural.vercel.app` |
+| API NestJS + PostgreSQL/PostGIS | VPS Contabo, gerida pelo Coolify (`http://13.140.175.150:8000`) | `https://api.13.140.175.150.sslip.io` (Swagger em `/docs`) |
+
+**Web no Vercel** (Settings → Environment Variables, depois Redeploy):
+
+| Variável | Valor |
+|---|---|
+| `BACKEND_URL` | `https://api.13.140.175.150.sslip.io` |
+| `NEXT_PUBLIC_API_MOCKING` | `disabled` |
+| `NEXT_PUBLIC_DEMO_MODE` | `true` |
+
+O browser pede `/backend/api/v1/...` ao próprio site e o Next encaminha para `BACKEND_URL` (rewrite em `next.config.ts`), por isso não há CORS.
+
+**API no Coolify** (aplicação Docker Compose a partir do repositório do backend, ramo `master`, ficheiro `docker-compose.coolify.yml`):
+- Cada push no `master` faz deploy automático (webhook).
+- Senha do Postgres, `JWT_SECRET` e senhas das contas de demonstração são geradas pelo Coolify (`SERVICE_PASSWORD_*`, em Environment Variables). Não estão em nenhum ficheiro.
+- `CORS_ORIGINS=https://protecao-rural.vercel.app`.
+- Base de dados sem porta aberta para fora: só a API a vê, na rede interna do Docker.
+- Contas e produtos de demonstração: no Coolify, Terminal → contentor `api` → `npm run seed` (uma vez; volta a pôr os dados de demonstração).
+- `sslip.io` é um domínio grátis que aponta para o IP da VPS. Com domínio próprio: registo A para `13.140.175.150`, trocar em Domains no Coolify e actualizar `BACKEND_URL` e `EXPO_PUBLIC_API_URL`.
+
+**App iPhone/iPad:** `mobile/.env` com `EXPO_PUBLIC_API_URL=https://api.13.140.175.150.sslip.io/api/v1` e `EXPO_PUBLIC_SITE_URL=https://protecao-rural.vercel.app` antes do build de Release (as variáveis `EXPO_PUBLIC_*` ficam dentro do bundle).
 
 ---
 
@@ -490,7 +513,8 @@ Não há segredos: todas estas variáveis são públicas (vão para o browser ou
 | Variável | Por defeito | Para quê |
 |---|---|---|
 | `NEXT_PUBLIC_API_URL` | `/api/v1` | Base da API |
-| `NEXT_PUBLIC_API_MOCKING` | `enabled` | `disabled` desliga o MSW e usa a API real |
+| `BACKEND_URL` | `http://localhost:4000` | Backend real para onde o Next encaminha `/backend/*`; em produção `https://api.13.140.175.150.sslip.io` |
+| `NEXT_PUBLIC_API_MOCKING` | `disabled` | `enabled` liga o MSW (dados fictícios) |
 | `NEXT_PUBLIC_DEMO_MODE` | `true` | `false` esconde o Modo demonstração (G9) |
 | `OPENAPI_URL` | `http://localhost:3000/openapi.json` | Contrato para `npm run api:types` |
 
@@ -498,8 +522,9 @@ Não há segredos: todas estas variáveis são públicas (vão para o browser ou
 
 | Variável | Por defeito | Para quê |
 |---|---|---|
-| `EXPO_PUBLIC_API_URL` | `http://localhost:3000/api/v1` | Base da API; no telemóvel usar o IP do computador |
-| `EXPO_PUBLIC_API_MOCKING` | `enabled` | Outro valor usa a API real e tira o seed do bundle |
+| `EXPO_PUBLIC_API_URL` | `http://localhost:4000/api/v1` | Base da API; no telemóvel usar o IP do computador; em produção `https://api.13.140.175.150.sslip.io/api/v1` |
+| `EXPO_PUBLIC_API_MOCKING` | `disabled` | `enabled` liga o backend fictício |
+| `EXPO_PUBLIC_SITE_URL` | `http://localhost:3000` | Site público; em produção `https://protecao-rural.vercel.app` |
 
 ---
 
@@ -524,6 +549,9 @@ Não há segredos: todas estas variáveis são públicas (vão para o browser ou
 |---|---|---|---|---|
 | **GitHub** | Repositório, pull requests | `joissonm1/protecao-rural` | Gratuito | 0 Kz |
 | **Vercel** | Deploy de demonstração da web | Next.js | Hobby (gratuito) | 0 Kz |
+| **Contabo** (VPS) | Servidor da API NestJS e da base de dados PostgreSQL/PostGIS | `13.140.175.150` | VPS | 12 USD/mês |
+| **Coolify** | Painel de deploy na VPS: build Docker Compose, domínio, HTTPS (Let's Encrypt), variáveis e logs | `http://13.140.175.150:8000` | Self-hosted (gratuito, open source) | 0 Kz |
+| **sslip.io** | Nome do backend sem comprar domínio (`api.13.140.175.150.sslip.io`) | DNS | Gratuito | 0 Kz |
 | **OpenStreetMap** (mosaicos `tile.openstreetmap.org`) | Mapa da lavra (C2) na web e no Android | `leaflet`, `react-native-maps` `UrlTile` | Gratuito, sob a [política de uso](https://operations.osmfoundation.org/policies/tiles/) | 0 Kz |
 | **Apple Maps** | Mapa da lavra no iOS | `react-native-maps` | Incluído no iOS, sem chave | 0 Kz |
 | **Expo Go** | Correr a app sem build nativo | `mobile/` | Gratuito | 0 Kz |
@@ -534,11 +562,11 @@ Não há segredos: todas estas variáveis são públicas (vão para o browser ou
 
 **Fontes locais:** Inter e Plus Jakarta Sans vêm de `@fontsource-variable` (web) e `@expo-google-fonts` (app, empacotadas na build). O site não faz pedidos ao Google Fonts.
 
-**Custo total do protótipo: 20 USD/mês** (só a subscrição Claude Pro do Victor). Todos os outros serviços usados são gratuitos.
+**Custo total do protótipo: 32 USD/mês**: 12 USD da VPS Contabo (API e base de dados) e 20 USD da subscrição Claude Pro do Victor. Todos os outros serviços usados são gratuitos.
 
 **Para produção (estimativa, a confirmar):**
 - A política da OSM não permite uso pesado em apps: será preciso um servidor de mosaicos próprio, um fornecedor pago ou uma chave Google Maps real (decisão 96).
-- Vercel Pro ou alojamento próprio para a web, alojamento da API NestJS e da base de dados.
+- Vercel Pro ou alojamento próprio para a web. A API e a base de dados já estão na VPS Contabo (12 USD/mês); em produção a sério faltam domínio próprio, cópias de segurança da base de dados e talvez uma VPS maior.
 - Integração real com Unitel Money, operador de SMS e USSD (custos por mensagem/sessão negociados com o operador).
 - Acesso aos dados INAMET e GGPEN (a pedir; ver `docs/decisoes.md`, decisões 106–107).
 
