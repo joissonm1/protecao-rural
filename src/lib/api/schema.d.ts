@@ -71,8 +71,17 @@ export interface paths {
   "/demo/replay/status": Get<T.ReplayStatus>;
   "/demo/failures": Post<{ caseId: string }, { kind: T.FailureKind }>;
   "/demo/reset": Post<{ ok: true; clock: T.DemoClock }>;
+  /** SMS simulados enviados pelo backend (códigos de acesso incluídos). Só Gestor. */
+  "/demo/sms-outbox": Get<T.DemoSms[]>;
   /** Só mock: trocar o produto da demonstração (A piloto / B). Pedir ao Paulo. */
   "/demo/product": Get<T.DemoProduct> & Post<T.DemoProduct, { productId: string }>;
+
+  /** Público, sem sessão: refaz o hash e a conta de um recibo (RN-96). Página /verificar. */
+  /** Duas camadas da apólice (RN-89): a frase simples e o «Ver cálculo» da simulação que a originou. */
+  "/policies/{id}/explanation": Get<C.PlainExplanation | null, never, { id: string }>;
+  /** Onde está o PDF oficial (gerado pelo backend); o ficheiro descarrega-se com `downloadOfficialPdf`. */
+  "/policies/{id}/pdf-link": Get<T.OfficialPdfLink, never, { id: string }>;
+  "/public/verify-receipt": Post<T.ReceiptCheck, T.VerificationReceipt>;
 
   /* Cliente (agricultor) · C1–C8. Erros: C.ClientApiError. */
   "/auth/register": Post<C.Farmer, C.RegisterRequest>;

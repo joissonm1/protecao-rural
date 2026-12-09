@@ -3,6 +3,7 @@ import { colors } from "./colors";
 
 export { colors };
 export { motion, stackMotion, useReducedMotion } from "./motion";
+export { CONTENT_MAX, contentColumn, useSideGutter } from "./layout";
 export type { ColorToken } from "./colors";
 
 /** Nomes registados com useFonts em app/_layout.tsx. */

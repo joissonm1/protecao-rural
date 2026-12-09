@@ -415,7 +415,7 @@ export function LandingPage() {
               </span>
             </div>
             <FooterCol title="Produto" links={[["#como", "Como funciona"], ["#protecoes", "Protecções"], ["#simular", "Simular"], ["#confianca", "Confiança"]]} />
-            <FooterCol title="Acesso" links={[["#app", "App do agricultor"], ["/ussd", "Simulador USSD"], ["/entrar", "Portal da equipa (demo)"]]} />
+            <FooterCol title="Acesso" links={[["#app", "App do agricultor"], ["/ussd", "Simulador USSD"], ["/verificar", "Verificar um recibo"], ["/entrar", "Portal da equipa (demo)"]]} />
             <FooterCol
               title="Legal"
               links={[

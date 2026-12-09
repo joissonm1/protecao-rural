@@ -3,6 +3,7 @@ import type {
   AcceptQuoteRequest,
   ActiveProduct,
   ClientClaim,
+  PlainExplanation,
   ClientDemoClock,
   ClientDemoClockRequest,
   ClientNotification,
@@ -32,6 +33,7 @@ import { get, post } from "./client";
 import { API_MOCKING } from "./config";
 import { clearOffline, withOfflineCopy } from "./offline";
 import { clearSession, saveSession, useSession } from "./session";
+import { setPref } from "@/lib/prefs";
 
 /** Chaves das queries (uma por recurso). */
 export const qk = {
@@ -44,6 +46,7 @@ export const qk = {
   policy: (id: string) => ["policies", id] as const,
   rain: (id: string) => ["policies", id, "index"] as const,
   claims: (id: string) => ["policies", id, "claims"] as const,
+  explanation: (id: string) => ["policies", id, "explanation"] as const,
   notifications: ["notifications"] as const,
   sms: (phone: string) => ["sms", phone] as const,
   clock: ["demo", "client-clock"] as const,
@@ -66,6 +69,7 @@ export function useVerifyOtp() {
     onSuccess: async (s) => {
       qc.clear();
       await saveSession(s);
+      await setPref("hasAccount", true);
     },
   });
 }
@@ -93,7 +97,7 @@ export function useCreateFarm() {
 
 /* ---------- C3 · Produto e simulação ---------- */
 
-export const useActiveProduct = () => useQuery({ queryKey: qk.product, queryFn: () => get<ActiveProduct>("/products/active", { auth: false }) });
+export const useActiveProduct = () => useQuery({ queryKey: qk.product, queryFn: () => get<ActiveProduct>("/products/active") });
 
 export function useCreateQuote() {
   const qc = useQueryClient();
@@ -147,6 +151,15 @@ export const usePolicy = (id: string | undefined) =>
 export const useRainIndex = (id: string | undefined) =>
   useQuery({ queryKey: qk.rain(id ?? ""), queryFn: () => get<RainIndex>(`/policies/${enc(id!)}/index`), enabled: Boolean(id) });
 
+/** C5 · duas camadas da apólice (RN-89). `null` quando a API ainda não tem texto. */
+export const usePolicyExplanation = (id: string | undefined) =>
+  useQuery({
+    queryKey: qk.explanation(id ?? ""),
+    queryFn: () => get<PlainExplanation | null>(`/policies/${enc(id!)}/explanation`),
+    enabled: Boolean(id),
+    staleTime: 5 * 60_000,
+  });
+
 export const useClaims = (id: string | undefined) =>
   useQuery({ queryKey: qk.claims(id ?? ""), queryFn: () => get<ClientClaim[]>(`/policies/${enc(id!)}/claims`), enabled: Boolean(id) });
 
@@ -156,6 +169,8 @@ export function useNotifications() {
     queryKey: qk.notifications,
     queryFn: () => withOfflineCopy("notifications", s!.farmer.id, () => get<ClientNotification[]>("/notifications")),
     enabled: Boolean(s),
+    // Com a app aberta, volta a ler a cada 30 s: um aviso novo vira notificação local (decisão 126).
+    refetchInterval: 30_000,
   });
 }
 

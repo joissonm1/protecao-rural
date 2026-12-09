@@ -4,7 +4,6 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useResetDemo } from "@/lib/api";
-import { policyId } from "@/mocks/constants";
 
 /** G9 · Repor a demonstração: volta ao seed inicial (relógio, repetição e casos injectados). */
 export function ResetCard() {
@@ -15,7 +14,7 @@ export function ResetCard() {
         <RotateCcw className="size-5 text-primary" aria-hidden /> Repor a demonstração
       </h2>
       <p className="text-sm leading-normal text-text-2">
-        Volta ao seed inicial: cliente Ndapandula, apólice {policyId(123)}, sem sinistros. A auditoria regista a reposição.
+        Volta ao estado inicial da demonstração no backend: relógio real e sem repetições. A auditoria regista a reposição.
       </p>
       <div>
         <Button variant="secondary" onClick={() => reset.mutate()} disabled={reset.isPending}>

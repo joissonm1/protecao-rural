@@ -8,16 +8,19 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": false,
+      "supportsTablet": true,
+      "requireFullScreen": true,
       "bundleIdentifier": "ao.nossa.protecaorural.demo",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Usamos a sua localização só para marcar a lavra no mapa."
+        "NSLocationWhenInUseUsageDescription": "Usamos a sua localização só para marcar a lavra no mapa.",
+        "NSLocalNetworkUsageDescription": "Usamos a rede local só para ligar a app ao servidor de demonstração.",
+        "NSFaceIDUsageDescription": "Usamos o Face ID só para abrir a app neste telemóvel, sem esperar pelo código por SMS."
       }
     },
     "android": {
       "package": "ao.nossa.protecaorural.demo",
       "adaptiveIcon": {
-        "backgroundColor": "#003573",
+        "backgroundColor": "#143156",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -44,11 +47,27 @@
           "locationWhenInUsePermission": "Usamos a sua localização só para marcar a lavra no mapa."
         }
       ],
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 88,
+          "resizeMode": "contain",
+          "backgroundColor": "#00183A"
+        }
+      ],
       [
         "react-native-maps",
         {
           "androidGoogleMapsApiKey": "sem-chave-google-usa-osm"
+        }
+      ],
+      "./plugins/with-android-release",
+      "expo-web-browser",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Usamos o Face ID só para abrir a app neste telemóvel, sem esperar pelo código por SMS."
         }
       ]
     ]

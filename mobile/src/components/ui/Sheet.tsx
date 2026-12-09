@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { X } from "lucide-react-native";
-import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
+import { colors, contentColumn, fonts, radius, TOUCH_MIN } from "@/theme";
 
 /** Folha inferior (modal) com título e botão Fechar. Única camada com sombra. */
 export function Sheet({ visible, title, onClose, children }: { visible: boolean; title: string; onClose: () => void; children: ReactNode }) {
@@ -11,7 +11,7 @@ export function Sheet({ visible, title, onClose, children }: { visible: boolean;
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Fechar" accessibilityRole="button" />
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]} accessibilityViewIsModal>
+        <View style={[styles.sheet, contentColumn, { paddingBottom: insets.bottom + 16 }]} accessibilityViewIsModal>
           <View style={styles.head}>
             <Text style={styles.title} accessibilityRole="header">
               {title}

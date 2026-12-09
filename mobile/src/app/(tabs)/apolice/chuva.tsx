@@ -4,10 +4,11 @@ import { CloudRain, Hourglass, RadioTower, Satellite, TrendingDown, TrendingUp }
 import { useClaims, usePolicies, useRainIndex } from "@/api";
 import { RainChart } from "@/components/domain/RainChart";
 import { Alert, ApiErrorAlert, Badge, Card, EmptyState, ScreenHeader, Skeleton, StateView } from "@/components/ui";
+import { ArtMeasureRain } from "@/components/art";
 import { formatDateTimeWat, formatDateWat, formatDayMonthLong } from "@/lib/dates";
 import { formatKzApp } from "@/lib/money";
 import { resultNone, resultRain } from "@shared/lib/copy/direction";
-import { colors, fonts } from "@/theme";
+import { colors, fonts, contentColumn } from "@/theme";
 
 const WEEK_MS = 7 * 86_400_000;
 
@@ -28,7 +29,7 @@ export default function Chuva() {
     return (
       <View style={styles.root}>
         <ScreenHeader title="Chuva na minha zona" back />
-        <EmptyState icon={CloudRain} title="Ainda não tem apólice" text="A chuva da sua zona aparece aqui depois de aderir ao seguro." />
+        <EmptyState icon={CloudRain} art={<ArtMeasureRain width={240} />} title="Ainda não tem apólice" text="A chuva da sua zona aparece aqui depois de aderir ao seguro." />
       </View>
     );
   }
@@ -60,7 +61,7 @@ export default function Chuva() {
       {!r ? (
         <View style={styles.body}>{rain.error ? <ApiErrorAlert error={rain.error} /> : <Skeleton height={320} />}</View>
       ) : (
-        <ScrollView contentContainerStyle={styles.body} refreshControl={<RefreshControl refreshing={rain.isRefetching} onRefresh={() => void rain.refetch()} />}>
+        <ScrollView contentContainerStyle={[styles.body, contentColumn]} refreshControl={<RefreshControl refreshing={rain.isRefetching} onRefresh={() => void rain.refetch()} />}>
           <View style={styles.head}>
             <Text style={styles.small}>Chuva desde {formatDayMonthLong(r.dekads[0]?.start ?? r.updatedAt)}</Text>
             <View style={styles.bigRow}>

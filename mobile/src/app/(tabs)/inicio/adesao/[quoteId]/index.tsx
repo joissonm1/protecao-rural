@@ -7,8 +7,8 @@ import { get, hasCode, isApiClientError, qk, queryClient, useAcceptQuote, usePay
 import { DuplicatePolicyState, QuoteExpiredState, WindowClosedState } from "@/components/states/FlowStates";
 import { Alert, ApiErrorAlert, Button, Card, Checkbox, ErrorState, RadioCard, ScreenHeader, Sheet, Skeleton, TextField } from "@/components/ui";
 import { formatKzApp } from "@/lib/money";
-import { formatAoPhone, isValidAoPhone, onlyDigits } from "@/lib/phone";
-import { colors, fonts } from "@/theme";
+import { formatAoPhone, isValidAoPhone, normalizeAoPhone, onlyDigits } from "@/lib/phone";
+import { colors, fonts, contentColumn, useSideGutter } from "@/theme";
 
 const ICONS: Record<string, ComponentType<LucideProps>> = {
   "o-que-paga": Wallet,
@@ -20,6 +20,7 @@ const ICONS: Record<string, ComponentType<LucideProps>> = {
 
 /** C4 · Condições do seguro + pagamento simulado (RN-20 a RN-22). Textos de C4-Adesao.dc.html e C-Estados. */
 export default function Adesao() {
+  const gutter = useSideGutter(); // iPad: botões do rodapé alinhados com a coluna
   const { quoteId } = useLocalSearchParams<{ quoteId: string }>();
   const session = useSession();
   const quote = useQuote(quoteId);
@@ -115,7 +116,7 @@ export default function Adesao() {
   return (
     <View style={styles.root}>
       <ScreenHeader title="Condições do seguro" back />
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView contentContainerStyle={[styles.body, contentColumn]}>
         <View style={styles.steps} accessible accessibilityLabel="Passo 2 de 3">
           <View style={[styles.step, styles.stepOn]} />
           <View style={[styles.step, styles.stepOn]} />
@@ -184,7 +185,7 @@ export default function Adesao() {
               prefix="+244"
               value={formatAoPhone(wallet)}
               onChangeText={(t) => {
-                setWallet(onlyDigits(t).slice(0, 9));
+                setWallet(normalizeAoPhone(t));
                 setWalletError(null);
               }}
               keyboardType="phone-pad"
@@ -202,7 +203,7 @@ export default function Adesao() {
         {failure && !hasCode(failure, "CARTEIRA_INVALIDA") ? <ApiErrorAlert error={failure} /> : null}
       </ScrollView>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, gutter ? { paddingHorizontal: 20 + gutter } : null]}>
         <Button
           label={q ? `Pagar ${formatKzApp(q.premium.farmer)} e aderir` : "Pagar e aderir"}
           loadingLabel={accept.isPending ? "A registar a adesão…" : "A pagar…"}

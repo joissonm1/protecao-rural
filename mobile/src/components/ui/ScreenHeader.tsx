@@ -2,23 +2,33 @@ import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
-import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
+import { useTopInset } from "@/components/shell/insets";
+import { colors, fonts, radius, TOUCH_MIN, useSideGutter } from "@/theme";
 
-/** Cabeçalho branco de 60 px com "Voltar" opcional e acção à direita (C1b, C2, C3…). */
+/**
+ * Cabeçalho branco de 60 px com "Voltar" opcional e acção à direita (C1b, C2, C3…).
+ * Estende-se por baixo da Dynamic Island (`useTopInset`), a não ser com `inset={false}` (ecrãs em folha modal).
+ */
 export function ScreenHeader({
   title,
   back,
   onBack,
   right,
+  inset = true,
 }: {
   title: string;
   /** Mostrar o botão Voltar. */
   back?: boolean;
   onBack?: () => void;
   right?: ReactNode;
+  /** Deixar a margem do topo (Dynamic Island). `false` numa folha modal, que já começa abaixo dela. */
+  inset?: boolean;
 }) {
+  const top = useTopInset();
+  const pad = inset ? top : 0;
+  const gutter = useSideGutter(); // iPad: título alinhado com a coluna do conteúdo
   return (
-    <View style={styles.header}>
+    <View style={[styles.header, pad ? { paddingTop: pad, minHeight: 60 + pad } : null, gutter ? { paddingHorizontal: 20 + gutter } : null]}>
       {back ? (
         <Pressable
           accessibilityRole="button"

@@ -2,30 +2,30 @@ import { useEffect, useRef, useState } from "react";
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CloudRain, MapPin, Smartphone, type LucideIcon } from "lucide-react-native";
 import { Button } from "@/components/ui";
+import { ArtMeasureRain, ArtPhonePayout, ArtProtectField } from "@/components/art";
 import { setPref } from "@/lib/prefs";
-import { colors, fonts, radius } from "@/theme";
+import { colors, fonts, radius, contentColumn } from "@/theme";
+import { useTopInset } from "@/components/shell/insets";
+import { useSession } from "@/api";
+import { homeAfterLogin } from "@/lib/navigation";
 
-type Slide = { icon: LucideIcon; tint: string; title: string; text: string };
+type Slide = { art: (p: { width?: number }) => React.ReactElement; title: string; text: string };
 
 /** Três ideias, sem números nem termos técnicos (decisão 114). */
 const slides: Slide[] = [
   {
-    icon: MapPin,
-    tint: colors.successBg,
+    art: ArtProtectField,
     title: "Proteja a sua lavra",
     text: "Marque a lavra no mapa e escolha a protecção. Leva dois minutos.",
   },
   {
-    icon: CloudRain,
-    tint: colors.infoBg,
+    art: ArtMeasureRain,
     title: "Nós medimos a chuva",
     text: "Vemos a chuva da sua zona por satélite. Não precisa de chamar ninguém à lavra.",
   },
   {
-    icon: Smartphone,
-    tint: colors.primaryTint,
+    art: ArtPhonePayout,
     title: "Recebe no telemóvel",
     text: "Se a chuva faltar, o dinheiro chega à sua carteira móvel. Avisamos por SMS.",
   },
@@ -33,8 +33,10 @@ const slides: Slide[] = [
 
 /** Introdução no primeiro arranque. Volta a abrir em Perfil → "Ver a introdução outra vez". */
 export default function BoasVindas() {
+  const session = useSession();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const top = useTopInset();
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [page, setPage] = useState(0);
   const pop = useState(() => slides.map(() => new Animated.Value(0)))[0];
@@ -45,7 +47,13 @@ export default function BoasVindas() {
 
   async function finish() {
     await setPref("onboardingDone", true);
-    router.replace("/entrar");
+    // Aberta outra vez a partir do Perfil (com sessão): volta para trás, não para o registo.
+    if (session) {
+      if (router.canGoBack()) router.back();
+      else router.replace(await homeAfterLogin());
+      return;
+    }
+    router.replace("/entrar"); // o Entrar escolhe o modo (registo só para quem nunca entrou neste telemóvel)
   }
 
   function next() {
@@ -55,8 +63,8 @@ export default function BoasVindas() {
   }
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 20 }]}>
-      <View style={styles.top}>
+    <View style={[styles.root, { paddingTop: top + 8, paddingBottom: insets.bottom + 20 }]}>
+      <View style={[styles.top, contentColumn]}>
         <Text style={styles.brand}>
           NOSSA <Text style={styles.brandSoft}>Protecção Rural</Text>
         </Text>
@@ -79,20 +87,14 @@ export default function BoasVindas() {
         scrollEventThrottle={32}
       >
         {slides.map((s, i) => {
-          const Icon = s.icon;
+          const Art = s.art;
           const v = pop[i];
           return (
             <View key={s.title} style={[styles.slide, { width }]} accessible accessibilityLabel={`${s.title}. ${s.text}`}>
               <Animated.View
-                style={[
-                  styles.halo,
-                  { backgroundColor: s.tint },
-                  { opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }] },
-                ]}
+                style={[styles.art, { opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) }] }]}
               >
-                <View style={styles.iconCircle}>
-                  <Icon size={56} color={colors.primary} strokeWidth={1.5} />
-                </View>
+                <Art width={Math.min(340, width - 40)} />
               </Animated.View>
               <Animated.Text
                 style={[
@@ -108,7 +110,7 @@ export default function BoasVindas() {
         })}
       </ScrollView>
 
-      <View style={styles.bottom}>
+      <View style={[styles.bottom, contentColumn]}>
         <View style={styles.dots} accessibilityLabel={`Passo ${page + 1} de ${slides.length}`}>
           {slides.map((_, i) => (
             <Dot key={i} active={i === page} />
@@ -145,15 +147,7 @@ const styles = StyleSheet.create({
   brandSoft: { fontFamily: fonts.display, color: colors.secondary },
   skip: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.text2 },
   slide: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
-  halo: { width: 220, height: 220, borderRadius: 110, alignItems: "center", justifyContent: "center", marginBottom: 40 },
-  iconCircle: {
-    width: 124,
-    height: 124,
-    borderRadius: 62,
-    backgroundColor: colors.surface,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  art: { marginBottom: 28 },
   title: { fontFamily: fonts.displayBold, fontSize: 28, lineHeight: 34, color: colors.text, textAlign: "center" },
   text: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.text2, textAlign: "center", marginTop: 12, maxWidth: 320 },
   bottom: { paddingHorizontal: 24, gap: 24 },

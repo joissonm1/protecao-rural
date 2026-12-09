@@ -30,6 +30,20 @@ npm run doctor      # expo-doctor
 npm run smoke       # percorre o mock de ponta a ponta (registo → OTP → lavra → simulação → adesão → pagamento → resultado → reclamação → USSD)
 ```
 
+## Gerar o APK (Android)
+
+```bash
+npm run apk
+# → android/app/build/outputs/apk/release/app-release.apk
+```
+
+- Precisa do Android SDK (`ANDROID_HOME`) e de um JDK 17 ou 21. A pasta `android/` é gerada pelo `expo prebuild` e não vai para o git.
+- As definições do build vivem no plugin `plugins/with-android-release.js` (decisão 120): **sem minificação R8** (com ela a app fechava ao abrir: `Failed to create an instance of class androidx.work.impl.WorkDatabase`) e código nativo para **armeabi-v7a** (telemóveis de 32 bits), **arm64-v8a** e **x86_64** (emulador).
+- O script passa `-PreactNativeArchitectures=...` porque um `~/.gradle/gradle.properties` global pode forçar só `arm64-v8a`, e esse APK não abre nos telemóveis de 32 bits.
+- Se o NDK por defeito estiver incompleto na máquina, defina `ANDROID_NDK_VERSION` (ex.: `28.2.13676358`) antes do `npm run apk`.
+- O APK vai assinado com a chave de debug: serve para instalar e testar, não para a Play Store.
+- As ligações legais do Perfil abrem `EXPO_PUBLIC_SITE_URL`; defina-a para o endereço do site publicado antes de gerar.
+
 ## Variáveis de ambiente
 
 Ficam em `mobile/.env` (não versionado; modelo em `.env.example`). São públicas: vão dentro da app, por isso **nunca** levam segredos.
@@ -119,3 +133,20 @@ mobile/
 - Estados com ícone + palavra (`StatusBadge`). Cores só do tema, nunca hex nos ecrãs.
 - Durante a época nunca dizer "vai receber"; só depois da avaliação.
 - O agricultor vê a mensagem humana do erro; o código `RN-xx` só em "detalhes".
+
+## Instalar no iPhone (iOS)
+
+Precisa do **Xcode 26** (Swift 6.2) com a plataforma iOS descarregada (Xcode → Settings → Components) e de uma Apple ID no Xcode. Num Mac que fica no macOS 15, use o Xcode 26.1.1: as versões seguintes pedem o macOS 26.
+
+```bash
+npx expo prebuild -p ios --no-install && (cd ios && pod install)
+git apply patches/*.patch   # correcções do Expo SDK 58 para o Xcode 26.1 (ver abaixo)
+cd ios && xcodebuild -workspace ProteccaoRural.xcworkspace -scheme ProteccaoRural -configuration Release \
+  -destination "generic/platform=iOS" -derivedDataPath DerivedData DEVELOPMENT_TEAM=<a sua equipa> \
+  CODE_SIGN_STYLE=Automatic -allowProvisioningUpdates build
+xcrun devicectl device install app --device <id do iPhone> DerivedData/Build/Products/Release-iphoneos/ProteccaoRural.app
+```
+
+- `patches/expo-modules-jsi-xcode26.patch`: o Expo SDK 58 foi feito para o Xcode 27 e uma linha não compila com o Swift 6.2.1. `patches/expo-autolinking-scan-timeout.patch`: o scan dos módulos tem 5 s, pouco para um Mac Intel. Voltar a aplicar depois de cada `npm install`.
+- Não apague `ios/build`: o `pod install` gera lá ficheiros de que o build precisa (por isso o build usa `DerivedData`).
+- Com uma Apple ID gratuita a app deixa de abrir ao fim de 7 dias. No iPhone, a primeira vez: Definições → Geral → VPN e gestão de dispositivos → Confiar.

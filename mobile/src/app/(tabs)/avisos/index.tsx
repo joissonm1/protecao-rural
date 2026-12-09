@@ -1,13 +1,11 @@
-import { useCallback, useEffect, useRef, type ComponentType } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
-import { useQueryClient } from "@tanstack/react-query";
 import {
   Bell,
   ClipboardCheck,
   CloudRain,
   Hourglass,
-  LogOut,
   type LucideProps,
   MessageSquareWarning,
   Satellite,
@@ -16,11 +14,13 @@ import {
 } from "lucide-react-native";
 import type { ClientClaim, ClientPolicy, NotificationKind, PaymentStatus } from "@shared/types";
 import { SEASON } from "@shared/mocks/constants";
-import { API_MOCKING, logout, useClaims, useMarkNotificationsRead, useNotifications, usePolicies } from "@/api";
+import { API_MOCKING, useClaims, useMarkNotificationsRead, useNotifications, usePolicies } from "@/api";
 import { ApiErrorAlert, Badge, Button, Card, EmptyState, ScreenHeader, Skeleton, StatusBadge } from "@/components/ui";
+import { ArtNoNotices } from "@/components/art";
+import { PlainExplanation } from "@/components/domain/PlainExplanation";
 import { formatDateTimeWat, formatDateWat, seasonLabel } from "@/lib/dates";
 import { formatKzNumber } from "@/lib/money";
-import { colors, fonts, radius } from "@/theme";
+import { colors, fonts, radius, contentColumn } from "@/theme";
 import { advanceText, resultNone, resultRain } from "@shared/lib/copy/direction";
 
 const ICONS: Record<NotificationKind, ComponentType<LucideProps>> = {
@@ -35,28 +35,37 @@ const ICONS: Record<NotificationKind, ComponentType<LucideProps>> = {
 
 /** C7 · Avisos e indemnização. Textos de C7-Avisos.dc.html; mensagens vêm da API. */
 export default function Avisos() {
-  const qc = useQueryClient();
   const notes = useNotifications();
   const policies = usePolicies();
   const policy = policies.data?.[0];
   const claims = useClaims(policy?.status === "ACTIVA" || policy?.status === "ENCERRADA" ? policy.id : undefined);
   const markRead = useMarkNotificationsRead();
-  const hasUnread = useRef(false);
-  const anyUnread = Boolean(notes.data?.some((n) => !n.read));
-  useEffect(() => {
-    hasUnread.current = anyUnread;
-  }, [anyUnread]);
-
-  // Marca como lidas ao sair do ecrã (os pontos "não lida" ficam visíveis durante a visita).
+  // Avisos por ler quando o agricultor abriu o ecrã: guardam o ponto "não lida" durante esta visita, mesmo
+  // depois de a API os marcar como lidos. Marcar ao ENTRAR (e não ao sair) garante que fica registado
+  // também quando a sessão termina a seguir (antes, sair da conta a partir daqui deixava tudo por ler).
+  const [seenUnread, setSeenUnread] = useState<Set<string> | null>(null);
+  const focused = useRef(false);
+  const [focusTick, setFocusTick] = useState(0);
   useFocusEffect(
-    useCallback(
-      () => () => {
-        if (hasUnread.current) markRead.mutate({});
-      },
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      [],
-    ),
+    useCallback(() => {
+      focused.current = true;
+      setFocusTick((t) => t + 1);
+      return () => {
+        focused.current = false;
+        setSeenUnread(null);
+      };
+    }, []),
   );
+  const unreadIds = (notes.data ?? []).filter((n) => !n.read).map((n) => n.id);
+  const unreadKey = unreadIds.join(",");
+  useEffect(() => {
+    if (!focused.current || !unreadKey || notes.isPlaceholderData) return;
+    const ids = unreadKey.split(",");
+    setSeenUnread((prev) => new Set([...(prev ?? []), ...ids]));
+    markRead.mutate({ ids });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unreadKey, notes.isPlaceholderData, focusTick]);
+  const isUnread = (id: string, read: boolean) => !read || Boolean(seenUnread?.has(id));
 
   const list = [...(notes.data ?? [])].sort((a, b) => b.at.localeCompare(a.at));
   const claim = claims.data?.[0];
@@ -65,7 +74,7 @@ export default function Avisos() {
     <View style={styles.root}>
       <ScreenHeader title="Avisos" />
       <ScrollView
-        contentContainerStyle={styles.body}
+        contentContainerStyle={[styles.body, contentColumn]}
         refreshControl={
           <RefreshControl
             refreshing={notes.isRefetching}
@@ -87,7 +96,7 @@ export default function Avisos() {
           <ApiErrorAlert error={notes.error} />
         ) : list.length === 0 ? (
           <View style={styles.empty}>
-            <EmptyState icon={Bell} title="Ainda não há avisos" text="As mensagens sobre a sua apólice, a chuva e os pagamentos aparecem aqui." />
+            <EmptyState icon={Bell} art={<ArtNoNotices width={200} />} title="Ainda não há avisos" text="As mensagens sobre a sua apólice, a chuva e os pagamentos aparecem aqui." />
           </View>
         ) : (
           <View accessibilityRole="list" style={styles.list}>
@@ -98,7 +107,7 @@ export default function Avisos() {
                   key={n.id}
                   style={styles.note}
                   accessible
-                  accessibilityLabel={`${n.read ? "" : "Não lida. "}${n.title}. ${n.text}. ${formatDateTimeWat(n.at)}`}
+                  accessibilityLabel={`${isUnread(n.id, n.read) ? "Não lida. " : ""}${n.title}. ${n.text}. ${formatDateTimeWat(n.at)}`}
                 >
                   <View style={styles.noteIcon}>
                     <Icon size={20} color={colors.primary} strokeWidth={1.75} />
@@ -108,7 +117,7 @@ export default function Avisos() {
                     <Text style={styles.noteText}>{n.text}</Text>
                     <Text style={styles.noteAt}>{formatDateTimeWat(n.at)}</Text>
                   </View>
-                  {!n.read ? <View style={styles.unread} /> : null}
+                  {isUnread(n.id, n.read) ? <View style={styles.unread} /> : null}
                 </Card>
               );
             })}
@@ -120,15 +129,6 @@ export default function Avisos() {
           <Button variant="secondary" label="Fazer uma reclamação" onPress={() => router.push("/avisos/reclamacao")} />
         </View>
         {API_MOCKING ? <Text style={styles.footnote}>Exemplo de demonstração: época {SEASON} repetida.</Text> : null}
-        <Button
-          variant="tertiary"
-          label="Sair da conta"
-          icon={<LogOut size={18} color={colors.primary} strokeWidth={1.75} />}
-          onPress={async () => {
-            await logout(qc);
-            router.replace("/entrar");
-          }}
-        />
       </ScrollView>
     </View>
   );
@@ -156,13 +156,19 @@ function ClaimCard({ policy, claim }: { policy: ClientPolicy; claim: ClientClaim
             <Text style={styles.amount}>{formatKzNumber(claim.amount!)}</Text>
             <Text style={styles.amountUnit}>Kz</Text>
           </View>
-          <Text style={styles.text}>
-            {claim.phase === "ADVANCE"
-              ? advanceText(policy.direction, Math.round(claim.rainMm ?? 0), policy.triggerMm)
-              : `${resultRain(policy.direction, Math.round(claim.rainMm ?? 0), policy.triggerMm)}.`}
-            {claim.phase !== "ADVANCE" && claim.alreadyPaidAdvance ? ` Já recebeu ${formatKzNumber(claim.alreadyPaidAdvance)} Kz de adiantamento; este é o restante.` : ""}
-          </Text>
+          {claim.explanation ? (
+            <PlainExplanation explanation={claim.explanation} title={null} bare />
+          ) : (
+            <Text style={styles.text}>
+              {claim.phase === "ADVANCE"
+                ? advanceText(policy.direction, Math.round(claim.rainMm ?? 0), policy.triggerMm)
+                : `${resultRain(policy.direction, Math.round(claim.rainMm ?? 0), policy.triggerMm)}.`}
+              {claim.phase !== "ADVANCE" && claim.alreadyPaidAdvance ? ` Já recebeu ${formatKzNumber(claim.alreadyPaidAdvance)} Kz de adiantamento; este é o restante.` : ""}
+            </Text>
+          )}
         </>
+      ) : claim.explanation ? (
+        <PlainExplanation explanation={claim.explanation} title={null} bare />
       ) : claim.status === "SEM_PAGAMENTO" ? (
         <Text style={styles.text}>{resultNone(policy.direction, Math.round(claim.rainMm ?? 0), policy.triggerMm)}</Text>
       ) : (
@@ -208,7 +214,7 @@ const styles = StyleSheet.create({
   unread: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.info, marginTop: 6 },
   links: { gap: 10, marginTop: 6 },
   footnote: { fontFamily: fonts.body, fontSize: 12, color: colors.text2, textAlign: "center" },
-  claim: { gap: 10, padding: 18, borderRadius: radius.card, borderWidth: 1, borderColor: colors.success, backgroundColor: colors.surface },
+  claim: { gap: 10, padding: 16, borderRadius: radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.success, backgroundColor: colors.surface },
   claimHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
   amountRow: { flexDirection: "row", alignItems: "baseline", gap: 6 },
   amount: { fontFamily: fonts.displayBold, fontSize: 36, color: colors.success, fontVariant: ["tabular-nums"] },

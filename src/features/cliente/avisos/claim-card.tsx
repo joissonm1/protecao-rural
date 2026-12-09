@@ -5,9 +5,10 @@ import { usePolicyClaims } from "@/lib/api";
 import { formatDate, formatKz } from "@/lib/format";
 import { advanceText, resultNone, resultRain } from "@/lib/copy/direction";
 import { Badge } from "@/components/ui/badge";
+import { ReceiptActions } from "@/components/domain/receipt-actions";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { cn } from "@/lib/utils";
-import { KzAmount, seasonOf } from "../shared";
+import { KzAmount, PlainExplanationBlock, seasonOf } from "../shared";
 
 const STEPS: PaymentStatus[] = ["PENDENTE", "ENVIADO", "CONFIRMADO"];
 const LABEL: Record<PaymentStatus, string> = { PENDENTE: "Pendente", ENVIADO: "Enviado", CONFIRMADO: "Confirmado", FALHADO: "Falhado" };
@@ -30,7 +31,11 @@ export function ClaimCard({ policy }: { policy: ClientPolicy }) {
           <span className="label-caps">Indemnização {season}</span>
           <StatusBadge kind="claim" status={c.status} />
         </div>
-        <p className="text-base">{resultNone(policy.direction, rain)}</p>
+        {c.explanation ? (
+          <PlainExplanationBlock explanation={c.explanation} title={null} bare />
+        ) : (
+          <p className="text-base">{resultNone(policy.direction, rain)}</p>
+        )}
         <Link href={`/reclamacao?apolice=${encodeURIComponent(policy.id)}`} className="inline-flex min-h-12 items-center text-sm font-semibold">
           Perdi a colheita e não recebi
         </Link>
@@ -49,7 +54,9 @@ export function ClaimCard({ policy }: { policy: ClientPolicy }) {
         {pay ? <StatusBadge kind="payment" status={pay.status} /> : <StatusBadge kind="claim" status={c.status} />}
       </div>
       <KzAmount value={c.amount} className="text-success" />
-      {advance ? (
+      {c.explanation ? (
+        <PlainExplanationBlock explanation={c.explanation} title={null} bare />
+      ) : advance ? (
         <p className="text-sm">{advanceText(policy.direction, rain, policy.triggerMm)}</p>
       ) : (
         <p className="text-sm">
@@ -89,6 +96,12 @@ export function ClaimCard({ policy }: { policy: ClientPolicy }) {
           Unitel Money{pay.reference ? ` · Ref. ${pay.reference}` : ""}
           {pay.at ? ` · ${formatDate(pay.at)}` : ""}
         </p>
+      ) : null}
+      {c.receipt ? (
+        <div className="flex flex-col gap-1.5 border-t border-border pt-2.5">
+          <p className="text-caption text-text-2">Este pagamento tem um recibo. Qualquer pessoa pode confirmar que a conta está certa.</p>
+          <ReceiptActions receipt={c.receipt} size="client" />
+        </div>
       ) : null}
     </section>
   );

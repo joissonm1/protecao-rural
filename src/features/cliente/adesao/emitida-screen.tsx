@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CircleCheck, Download } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { useClientPolicy } from "@/lib/api";
 import { formatKz } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { ClientPage, dayMonthLong, dayMonthShort } from "../shared";
+import { OfficialPdfButton } from "@/components/domain/official-pdf-button";
 
 /** C4b: apólice emitida depois do pagamento CONFIRMADO. A apólice vem em `?apolice=`. */
 export function EmitidaScreen() {
@@ -51,12 +52,7 @@ export function EmitidaScreen() {
           <Button asChild className="w-full">
             <Link href={`/apolices/${p.id}`}>Ver a minha apólice</Link>
           </Button>
-          <Button asChild variant="tertiary" className="w-full">
-            <Link href={`/apolices/${p.id}/imprimir`}>
-              <Download aria-hidden />
-              Descarregar PDF
-            </Link>
-          </Button>
+          <OfficialPdfButton policyId={p.id} label="Descarregar PDF" variant="tertiary" className="w-full" />
         </div>
       ) : null}
     </ClientPage>

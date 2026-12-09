@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { secureStorage } from "./secure-storage";
 import type { FarmerSession } from "@shared/types";
 import { SESSION_IDLE_MS } from "./config";
+import { loadPrefs } from "@/lib/prefs";
 
 /**
  * Sessão do cliente em expo-secure-store (Keychain/Keystore). Nunca em AsyncStorage.
@@ -78,10 +79,14 @@ export async function loadSession(): Promise<FarmerSession | null> {
   return getSession();
 }
 
-/** Sessão válida ou null (limpa se passou o limite de inactividade). */
+/**
+ * Sessão válida ou null (limpa se passou o limite de inactividade). Com o Face ID ligado (decisão 131) a
+ * inactividade não termina a sessão: a app fica trancada (BiometricLock) e abre-se com o rosto ou o dedo.
+ * O prazo do token no servidor continua a valer (um 401 limpa a sessão e pede o código por SMS).
+ */
 export async function getSession(): Promise<FarmerSession | null> {
   if (!loaded) return loadSession();
-  if (cache && idle(Date.now())) {
+  if (cache && idle(Date.now()) && !(await loadPrefs()).biometricLock) {
     await clearSession("EXPIROU");
     return null;
   }

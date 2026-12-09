@@ -4,7 +4,7 @@ import { MapPin, MapPinPlus, Shield, Wheat } from "lucide-react-native";
 import { useFarms, usePolicies } from "@/api";
 import { Badge, Button, Card, ErrorState, ScreenHeader, Skeleton } from "@/components/ui";
 import { formatDecimal } from "@/lib/money";
-import { colors, fonts, radius } from "@/theme";
+import { colors, fonts, radius, contentColumn } from "@/theme";
 
 /**
  * As minhas lavras (C2, decisão 110): lista das lavras registadas, com a apólice de cada uma,
@@ -17,7 +17,7 @@ export default function Lavras() {
   return (
     <View style={styles.root}>
       <ScreenHeader title="As minhas lavras" back />
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView contentContainerStyle={[styles.body, contentColumn]}>
         {farms.isLoading ? (
           <Skeleton height={140} rounded={radius.card} />
         ) : farms.error ? (

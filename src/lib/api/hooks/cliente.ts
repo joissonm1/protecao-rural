@@ -10,6 +10,7 @@ import type {
   OtpVerifyRequest,
   PremiumPaymentRequest,
   QuoteRequest,
+  VerificationReceipt,
   RegisterRequest,
 } from "@/types";
 import { useSession } from "@/stores/session";
@@ -134,6 +135,15 @@ export const useRainIndex = (policyId: string | undefined) =>
   });
 
 /* C7 · Avisos e indemnização */
+/** C5 · duas camadas da apólice (RN-89). `null` quando a API ainda não tem texto. */
+export const usePolicyExplanation = (policyId: string | undefined) =>
+  useQuery({
+    queryKey: qk.cliente.policies.explanation(policyId ?? ""),
+    enabled: Boolean(policyId),
+    staleTime: 5 * 60_000,
+    queryFn: () => unwrap(api.GET("/policies/{id}/explanation", { params: { path: { id: policyId! } } })),
+  });
+
 export const usePolicyClaims = (policyId: string | undefined) =>
   useQuery({
     queryKey: qk.cliente.policies.claims(policyId ?? ""),
@@ -185,3 +195,9 @@ export function useSetClientClock() {
     },
   });
 }
+
+/** RN-96 · página pública /verificar: o servidor refaz o hash e a conta do recibo. Sem sessão. */
+export const useVerifyReceipt = () =>
+  useMutation({
+    mutationFn: (receipt: VerificationReceipt) => unwrap(api.POST("/public/verify-receipt", { body: receipt })),
+  });

@@ -236,6 +236,8 @@ export interface ClaimSummary {
 
 export interface Claim extends ClaimSummary {
   productVersion: string;
+  /** Época da apólice do sinistro ("2018/19"). */
+  season?: string;
   replay: boolean;
   pixel: string;
   triggerMm: Mm;
@@ -260,6 +262,8 @@ export interface Claim extends ClaimSummary {
   alreadyPaidAdvanceKz?: Kz;
   /** Hash SHA-256 do recibo verificável (RN-96). */
   receiptHash?: string;
+  /** Recibo completo, tal como o backend o emitiu (para descarregar e verificar em /verificar). */
+  receipt?: VerificationReceipt;
   /** Ordem de pagamento do sinistro, quando existe (G5 → G6). */
   paymentId?: string;
   evidence: SourceEvidence[];
@@ -344,6 +348,45 @@ export interface AuditVerifyResult {
 }
 
 /* ---------- Modo demonstração ---------- */
+
+/**
+ * Recibo verificável (RN-96): o JSON canónico que o backend grava em cada pagamento do seguro.
+ * O front não o altera nem decide nada com ele: mostra-o, deixa descarregá-lo e envia-o tal como está
+ * ao verificador público (`POST /public/verify-receipt`), que refaz o hash e a conta.
+ */
+export type VerificationReceipt = Record<string, unknown>;
+
+/** Resposta do verificador (RN-96). `discrepancyKz`: diferença entre o valor do recibo e o recalculado. */
+/**
+ * PDF oficial da apólice (certificado emitido pelo backend, com a referência de emissão).
+ * O gateway só diz onde está; o ficheiro é descarregado directamente, com o token da sessão.
+ */
+export interface OfficialPdfLink {
+  url: string;
+  filename: string;
+}
+
+export interface ReceiptCheck {
+  /** O selo (SHA-256 do conteúdo) confere: o recibo não foi alterado depois de emitido. */
+  hashValid: boolean;
+  /** A conta refeita pelo servidor dá o mesmo valor do recibo. */
+  mathValid: boolean;
+  recomputedIndemnityKz: Kz;
+  discrepancyKz: Kz;
+}
+
+/** G9 · SMS simulado que o backend «enviou» (o canal é simulado: nada chega ao telemóvel). */
+export interface DemoSms {
+  id: string;
+  /** 9 algarismos, sem +244. */
+  phone: string;
+  /** Tipo do backend: OTP, POLICY_ISSUED, PAYMENT_CONFIRMED… */
+  kind: string;
+  text: string;
+  /** Só nos SMS de código de acesso. */
+  code?: string;
+  createdAt: IsoDate;
+}
 
 export interface DemoClock {
   simulated: IsoDate;

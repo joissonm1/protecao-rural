@@ -19,6 +19,8 @@ type Action = { label: string; onPress: () => void; loading?: boolean; loadingLa
 
 type Props = {
   icon: ComponentType<LucideProps>;
+  /** Ilustração própria (components/art) no lugar do ícone redondo. */
+  art?: React.ReactNode;
   tone?: StateTone;
   title: string;
   text?: string;
@@ -31,15 +33,21 @@ type Props = {
  * Padrão de C-Estados: ícone grande redondo (80 px), título, texto e 1–2 botões em baixo.
  * Base de EmptyState e ErrorState.
  */
-export function StateView({ icon: Icon, tone = "neutral", title, text, primary, secondary, children }: Props) {
+export function StateView({ icon: Icon, art, tone = "neutral", title, text, primary, secondary, children }: Props) {
   const t = tones[tone];
   return (
     <View style={styles.root}>
       <View style={styles.body}>
         <FadeIn variant="pop">
-          <View style={[styles.circle, { backgroundColor: t.bg }]} accessible={false}>
-            <Icon size={36} color={t.fg} strokeWidth={1.75} />
-          </View>
+          {art ? (
+            <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+              {art}
+            </View>
+          ) : (
+            <View style={[styles.circle, { backgroundColor: t.bg }]} accessible={false}>
+              <Icon size={36} color={t.fg} strokeWidth={1.75} />
+            </View>
+          )}
         </FadeIn>
         <FadeIn delay={motion.stagger} style={styles.copy}>
           <Text style={styles.title} accessibilityRole="header">

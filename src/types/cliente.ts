@@ -5,7 +5,7 @@
  * Regras: dinheiro em Kz inteiros (RN-57); datas ISO em UTC; erros no formato ApiError { code, message, rule }.
  * Este ficheiro não pode importar nada de Next, React, MSW ou DOM (a app Expo também o lê).
  */
-import type { ApiError, IsoDate, Kz, Mm, Municipio, PolicyStatus, ClaimStatus, PaymentStatus, ProductDirection, RuleCode, SeverityLevel } from "./api";
+import type { ApiError, IsoDate, Kz, Mm, Municipio, PolicyStatus, ClaimStatus, PaymentStatus, ProductDirection, RuleCode, SeverityLevel, VerificationReceipt } from "./api";
 
 /**
  * Erro da API do cliente: ApiError com campos extra opcionais.
@@ -101,7 +101,11 @@ export interface ActiveProduct {
   exitMm: Mm;
   curve: "LINEAR" | "ESCALOES";
   curveSteps: number;
-  ratePct: number;
+  /**
+   * Taxa comercial (%). O backend só a calcula em cada simulação (POST /quotes): `null` até lá.
+   * Os ecrãs mostram o prémio da simulação, nunca uma taxa adivinhada.
+   */
+  ratePct: number | null;
   subsidyPct: number;
   windowStart: IsoDate;
   windowEnd: IsoDate;
@@ -109,7 +113,7 @@ export interface ActiveProduct {
   subscriptionClose: IsoDate;
   primarySource: string;
   confirmationSource: string;
-  /** "Em 8 dos últimos 44 anos este seguro teria pago". */
+  /** "Em 8 dos últimos 44 anos este seguro teria pago". Com o backend real vem na simulação (só contagens; `seasons` pode vir vazio). */
   history: { paidYears: number; totalYears: number; seasons: { season: string; rainMm: Mm; wouldPay: boolean }[] };
   /** Indica valores de demonstração (mostrar "Valores de demonstração"). */
   demo: boolean;
@@ -129,6 +133,37 @@ export interface PayoutRow {
   severity?: SeverityLevel;
 }
 
+/**
+ * Explicação em duas camadas (RN-89), escrita pelo backend: `summary` é a frase simples para o agricultor;
+ * `calculation` é o «Ver cálculo» (valores, regras, fonte e selo dos dados). O front só formata e mostra.
+ * `mode`: QUOTE (simulação/apólice), ADVANCE (adiantamento, RN-95), MONITORING, FINAL_SETTLEMENT.
+ */
+export interface PlainExplanation {
+  summary: string;
+  calculation: {
+    mode: string;
+    formula?: string;
+    rules: RuleCode[];
+    observedMm?: Mm;
+    accumulatedMm?: Mm;
+    p95RemainingMm?: Mm;
+    maxPossibleMm?: Mm;
+    triggerMm?: Mm;
+    exitMm?: Mm;
+    excessTriggerMm?: Mm;
+    excessExitMm?: Mm;
+    capital?: Kz;
+    payoutPct?: number;
+    indemnity?: Kz;
+    alreadyPaid?: Kz;
+    netPayable?: Kz;
+    severity?: SeverityLevel;
+    /** Nome legível da fonte (ex.: «Fonte combinada nacional»). */
+    source?: string;
+    datasetHash?: string;
+  };
+}
+
 export interface Quote {
   id: string;
   farmId: string;
@@ -142,6 +177,8 @@ export interface Quote {
   /** Válida 7 dias e nunca depois do fim da janela de subscrição (RN-13). */
   validUntil: IsoDate;
   createdAt: IsoDate;
+  /** Duas camadas da API (RN-89). Sem ela, o C3 mostra só os textos por direcção. */
+  explanation?: PlainExplanation;
 }
 
 /* ---------- C4 · Adesão e pagamento do prémio (RN-20 a RN-25) ---------- */
@@ -252,6 +289,10 @@ export interface ClientClaim {
   amount: Kz | null;
   rule: RuleCode;
   payment: { id: string; status: PaymentStatus; reference: string | null; at: IsoDate | null } | null;
+  /** Duas camadas da API para este pagamento (RN-89). */
+  explanation?: PlainExplanation;
+  /** Recibo verificável do pagamento (RN-96), para o agricultor descarregar ou verificar em /verificar. */
+  receipt?: VerificationReceipt;
 }
 
 /* ---------- C8 · Reclamação (RN-84) ---------- */

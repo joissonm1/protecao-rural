@@ -5,15 +5,17 @@ import { TriangleAlert, Wheat } from "lucide-react-native";
 import type { Kz } from "@shared/types";
 import { hasCode, useActiveProduct, useCreateQuote, useFarms } from "@/api";
 import { HistoryGrid } from "@/components/quote/HistoryGrid";
+import { PlainExplanation } from "@/components/domain/PlainExplanation";
 import { PayoutSimulator } from "@/components/quote/PayoutSimulator";
 import { WindowClosedState } from "@/components/states/FlowStates";
 import { Alert, ApiErrorAlert, Badge, Button, CapitalSelector, Card, ScreenHeader, Skeleton } from "@/components/ui";
 import { formatDateWat, formatDayMonthLong } from "@/lib/dates";
 import { formatDecimal, formatKzNumber, formatKzApp, formatPct } from "@/lib/money";
-import { colors, fonts } from "@/theme";
+import { colors, fonts, contentColumn, useSideGutter } from "@/theme";
 
 /** C3 · Simular o seguro (RN-10 a RN-13). Textos de design/screens/C3-Simular.dc.html. */
 export default function Simular() {
+  const gutter = useSideGutter(); // iPad: botões do rodapé alinhados com a coluna
   const { farmId } = useLocalSearchParams<{ farmId?: string }>();
   const product = useActiveProduct();
   const farms = useFarms();
@@ -52,7 +54,7 @@ export default function Simular() {
   return (
     <View style={styles.root}>
       <ScreenHeader title="Simular o seguro" right={p?.demo ? <Badge label="Valores de demonstração" tone="gray" /> : null} />
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView contentContainerStyle={[styles.body, contentColumn]}>
         {farm ? (
           <Card style={styles.farm}>
             <Wheat size={22} color={colors.secondary} strokeWidth={1.75} />
@@ -96,7 +98,7 @@ export default function Simular() {
               </View>
               <Text style={styles.small}>
                 Prémio total {formatKzApp(q.premium.total)}
-                {p ? ` (${formatPct(p.ratePct)}% do capital)` : ""}.
+                {` (${formatPct((q.premium.total / q.capital) * 100)}% do capital)`}.
               </Text>
             </>
           ) : quote.error ? (
@@ -105,6 +107,8 @@ export default function Simular() {
             <Skeleton height={90} />
           )}
         </Card>
+
+        {q?.explanation ? <PlainExplanation explanation={q.explanation} /> : null}
 
         <Card style={styles.section} accessibilityLabel="Quanto pode receber">
           <Text style={styles.caps}>Quanto pode receber</Text>
@@ -122,7 +126,7 @@ export default function Simular() {
 
         <Card style={styles.section} accessibilityLabel="Histórico">
           <Text style={styles.caps}>Nos anos passados</Text>
-          {p ? <HistoryGrid history={(q ?? p).history} source={p.primarySource} /> : <Skeleton height={80} />}
+          {p && (q ?? p).history.totalYears > 0 ? <HistoryGrid history={(q ?? p).history} source={p.primarySource} /> : <Skeleton height={80} />}
         </Card>
 
         <Alert tone="warn" title="Atenção:" icon={<TriangleAlert size={20} color={colors.warningFg} strokeWidth={1.75} />}>
@@ -131,7 +135,7 @@ export default function Simular() {
         {q ? <Text style={styles.small}>Simulação válida 7 dias, até {formatDateWat(q.validUntil)}.</Text> : null}
       </ScrollView>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, gutter ? { paddingHorizontal: 20 + gutter } : null]}>
         <Button
           label="Continuar para aderir"
           disabled={!q}

@@ -6,7 +6,7 @@ import { useClaims, usePolicies } from "@/api";
 import { ApiErrorAlert, Badge, Card, EmptyState, ScreenHeader, Skeleton, StatusBadge } from "@/components/ui";
 import { formatDateWat, formatDayMonthLong, seasonLabel } from "@/lib/dates";
 import { formatKzApp } from "@/lib/money";
-import { colors, fonts, radius } from "@/theme";
+import { colors, fonts, radius, contentColumn } from "@/theme";
 
 /**
  * C7 · Pagamentos: o que pagou (prémio, parte do agricultor e do patrocinador) e o que recebe
@@ -38,7 +38,7 @@ export default function Pagamentos() {
           />
         )
       ) : (
-        <ScrollView contentContainerStyle={styles.body}>
+        <ScrollView contentContainerStyle={[styles.body, contentColumn]}>
           {list.map((x) => (
             <PolicyPayments key={x.id} policy={x} />
           ))}

@@ -1,16 +1,18 @@
 "use client";
 import Link from "next/link";
-import { Bell, ChevronRight, Download, FileQuestion } from "lucide-react";
-import { useClientPolicy } from "@/lib/api";
+import { Bell, ChevronRight, FileQuestion } from "lucide-react";
+import { useClientPolicy, usePolicyExplanation } from "@/lib/api";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { ClientPage, ErrorAlert, PolicyCard, RainSummary, StateScreen, apiError } from "../shared";
+import { ClientPage, ErrorAlert, PlainExplanationBlock, PolicyCard, RainSummary, StateScreen, apiError } from "../shared";
 import { ProcessTimeline } from "./process-timeline";
+import { OfficialPdfButton } from "@/components/domain/official-pdf-button";
 
-/** C5: cartão da apólice, chuva da zona, linha temporal e PDF. */
+/** C5: cartão da apólice, duas camadas da API (RN-89), chuva da zona, linha temporal e PDF. */
 export function ApoliceScreen({ id }: { id: string }) {
   const policy = useClientPolicy(id);
   const p = policy.data;
+  const explanation = usePolicyExplanation(p ? id : undefined).data;
   const bell = (
     <Link href="/notificacoes" aria-label="Avisos" className="flex size-12 items-center justify-center rounded-control text-primary hover:bg-primary-tint md:hidden">
       <Bell className="size-6" aria-hidden />
@@ -29,6 +31,7 @@ export function ApoliceScreen({ id }: { id: string }) {
       {p ? (
         <>
           <PolicyCard policy={p} />
+          {explanation ? <PlainExplanationBlock explanation={explanation} title="O que este seguro cobre" /> : null}
           {p.status === "PENDENTE_PAGAMENTO" ? (
             <Alert tone="warn">
               <p>A apólice só é emitida depois do pagamento.</p>
@@ -46,12 +49,7 @@ export function ApoliceScreen({ id }: { id: string }) {
             </Link>
           )}
           <ProcessTimeline policy={p} />
-          <Button asChild variant="secondary" className="w-full">
-            <Link href={`/apolices/${p.id}/imprimir`}>
-              <Download aria-hidden />
-              Descarregar apólice (PDF)
-            </Link>
-          </Button>
+          <OfficialPdfButton policyId={p.id} className="w-full" />
         </>
       ) : (
         <div className="h-72 animate-pulse rounded-2xl bg-primary-tint" />

@@ -3,6 +3,7 @@ import type * as React from "react";
 import Link from "next/link";
 import { CircleCheck, CircleX, Link2, TriangleAlert, Wallet } from "lucide-react";
 import { payoutKz } from "@/components/domain/payout";
+import { ReceiptActions } from "@/components/domain/receipt-actions";
 import { plainSummary } from "@/components/domain/plain-summary";
 import { SecondOpinionPanel } from "@/components/domain/second-opinion-panel";
 import { SEVERITY_LABEL, severityOf } from "@/components/domain/severity";
@@ -15,7 +16,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useClaim } from "@/lib/api";
 import { formatKz, formatMm, formatNumber } from "@/lib/format";
-import { CONFLICT_DELTA_MM, SEASON, SEASON_START_YEAR } from "@/mocks/constants";
+import { CONFLICT_DELTA_MM } from "@/mocks/constants";
+import { seasonStartYear } from "@/lib/season";
 import { cn } from "@/lib/utils";
 import type { Claim, SeverityLevel } from "@/types";
 
@@ -84,7 +86,7 @@ function ClaimBody({ c, variant, readOnly }: { c: Claim; variant: "panel" | "pag
         ) : null}
         {c.replay ? (
           <Badge tone="warn" size="lg">
-            <TriangleAlert aria-hidden /> Dados de repetição {SEASON} · SIMULADO <RuleTag rule="RN-37" className="text-inherit" />
+            <TriangleAlert aria-hidden /> Dados de repetição {c.season ?? ""} · SIMULADO <RuleTag rule="RN-37" className="text-inherit" />
           </Badge>
         ) : null}
         {!page ? (
@@ -95,6 +97,8 @@ function ClaimBody({ c, variant, readOnly }: { c: Claim; variant: "panel" | "pag
       </div>
 
       <SimpleSummary c={c} page={page} href={`${base}/${c.id}`} />
+
+      {c.receipt ? <ReceiptActions receipt={c.receipt} /> : null}
 
       {page && !readOnly && c.paymentId ? (
         <div className="flex">
@@ -261,10 +265,12 @@ function Agreement({ c, className }: { c: Claim; className?: string }) {
   );
 }
 
-/** "1/12–31/3" → "1/12/2018 a 31/3/2019": o ano vem da época do seed. */
-const withYears = (period: string) => {
+/** "1/12–31/3" → "1/12/2018 a 31/3/2019": o ano vem da época do sinistro. */
+const withYears = (period: string, season?: string) => {
   const [from, to] = period.split("–");
-  return `${from}/${SEASON_START_YEAR} a ${to}/${SEASON_START_YEAR + 1}`;
+  if (!season) return `${from} a ${to}`;
+  const y = seasonStartYear(season);
+  return `${from}/${y} a ${to}/${y + 1}`;
 };
 
 /** Cálculo passo a passo da fonte principal, tudo a partir de T, E e capital do sinistro. */
@@ -296,7 +302,7 @@ function Calculation({ c, rainMm }: { c: Claim; rainMm: number }) {
       {linear ? (
         <ol className="tabular m-0 flex list-decimal flex-col gap-2.5 pl-5 text-body leading-normal">
           <li>
-            Chuva de {withYears(principal.period)} no píxel {c.pixel}: <strong>{formatMm(rainMm)}</strong> (soma diária, 1 casa decimal)
+            Chuva de {withYears(principal.period, c.season)} no píxel {c.pixel}: <strong>{formatMm(rainMm)}</strong> (soma diária, 1 casa decimal)
           </li>
           <li>
             {active ? (

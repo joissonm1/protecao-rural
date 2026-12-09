@@ -10,7 +10,6 @@ import { cn } from "@/lib/utils";
 import type { Role } from "@/types";
 import { BrandMark } from "../brand";
 import { TopBar } from "../top-bar";
-import { DemoBand } from "./demo-band";
 import { Sidebar } from "./sidebar";
 
 type PortalRole = Exclude<Role, "C">;
@@ -18,7 +17,7 @@ type PortalRole = Exclude<Role, "C">;
 const COLLAPSE_KEY = "pr_sidebar_collapsed";
 
 /**
- * Layout partilhado do Gestor e do Operador: DemoBand no topo, sidebar flutuante à esquerda (escondível),
+ * Layout partilhado do Gestor e do Operador: sidebar flutuante à esquerda (escondível),
  * conteúdo com barra de topo (decisão 98).
  * `roles`: perfis que podem abrir esta área. A sidebar é sempre a do perfil de quem entrou
  * (ex.: o Gestor abre O1 a partir do alerta do G2 e continua com o menu do Gestor).
@@ -71,7 +70,6 @@ export function AppShell({ roles, children }: { roles: PortalRole[]; children: R
 
   return (
     <div className="portal-staff flex min-h-full flex-col bg-bg lg:h-dvh lg:overflow-hidden">
-      <DemoBand />
       <div className="flex items-center justify-between px-4 pt-3 lg:hidden">
         <BrandMark />
         <button

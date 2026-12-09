@@ -52,6 +52,14 @@ export const plusOneYear = (iso: IsoDate) => {
 /** "923456123" → "923 456 123" */
 export const formatPhone = (p: string) => p.replace(/\D/g, "").replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3");
 
+/** Telefone escrito ou colado com indicativo ("+244 923…", "00244…") → os 9 algarismos. */
+export function normalizePhone(v: string): string {
+  let d = v.replace(/\D/g, "");
+  if (d.startsWith("00244")) d = d.slice(5);
+  else if (d.startsWith("244") && d.length > 9) d = d.slice(3);
+  return d.slice(0, 9);
+}
+
 /** Só algarismos (o utilizador pode escrever espaços). */
 export const digits = (v: string) => v.replace(/\D/g, "");
 

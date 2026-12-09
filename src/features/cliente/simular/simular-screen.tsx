@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
+  CLIENT_DEMO,
   CapitalSelector,
   ClientPage,
   ClosedState,
@@ -20,6 +21,7 @@ import {
   HistoryGrid,
   KzAmount,
   PayoutTable,
+  PlainExplanationBlock,
   dayMonthLong,
   errorCode,
   historyExamples,
@@ -32,7 +34,7 @@ import {
 } from "../shared";
 import { farmLabelOf } from "./farm-label";
 
-/** C3: escolher o capital e ver prémio, tabela "se chover → recebe", histórico e risco de base (RN-10 a RN-13). */
+/** C3: escolher o capital e ver prémio, resumo em duas camadas da API (RN-89), tabela "se chover → recebe", histórico e risco de base (RN-10 a RN-13). */
 export function SimularScreen() {
   const router = useRouter();
   const product = useActiveProduct();
@@ -54,7 +56,9 @@ export function SimularScreen() {
     setRain((r) => r ?? Math.round((p.triggerMm + p.exitMm) / 2 / 10) * 10);
   }, [p]);
 
-  const closedByClock = p ? now < Date.parse(p.subscriptionOpen) || now > Date.parse(p.subscriptionClose) : false;
+  // Com o backend real, quem decide se a subscrição está aberta é a API (JANELA_FECHADA), pelo relógio dela,
+  // que pode estar simulado (G9). O relógio do computador só serve no modo de demonstração com mocks.
+  const closedByClock = CLIENT_DEMO && p ? now < Date.parse(p.subscriptionOpen) || now > Date.parse(p.subscriptionClose) : false;
   const { mutate } = createQuote;
   useEffect(() => {
     if (farm && capital && !closedByClock) mutate({ farmId: farm.id, capital });
@@ -73,7 +77,9 @@ export function SimularScreen() {
   const payout = p && capital && rain !== null ? payoutKz(capital, rain, p.triggerMm, p.exitMm, p.curve, p.curveSteps) : 0;
   const full = p && rain !== null && rain <= p.exitMm;
   const farmerPct = p ? 100 - p.subsidyPct : 0;
-  const examples = p ? historyExamples(p.history, seasonOf(p.windowStart)) : [];
+  // O histórico (contagens de épocas) vem da simulação; o produto só o traz quando a API o tiver.
+  const history = quote?.history ?? p?.history ?? null;
+  const examples = p && history ? historyExamples(history, seasonOf(p.windowStart)) : [];
 
   return (
     <ClientPage
@@ -130,13 +136,15 @@ export function SimularScreen() {
               </span>
             </div>
             <p className="text-small text-text-2 tabular">
-              Prémio total {formatInt(quote.premium.total)} Kz ({formatNumber(p.ratePct, 1)}% do capital).
+              Prémio total {formatInt(quote.premium.total)} Kz ({formatNumber((quote.premium.total / quote.capital) * 100, 1)}% do capital).
             </p>
           </>
         ) : (
           <div className="h-24 animate-pulse rounded-control bg-surface-muted" />
         )}
       </section>
+
+      {quote?.explanation ? <PlainExplanationBlock explanation={quote.explanation} /> : null}
 
       {p && scale && rain !== null && capital ? (
         <section aria-label="Quanto pode receber" className="flex flex-col gap-3.5 rounded-card border border-border bg-surface p-[18px]">
@@ -182,20 +190,20 @@ export function SimularScreen() {
         </section>
       ) : null}
 
-      {p ? (
+      {p && history && history.totalYears > 0 ? (
         <section aria-label="Histórico" className="flex flex-col gap-3 rounded-card border border-border bg-surface p-[18px]">
           <div className="label-caps">Nos anos passados</div>
           <p className="text-base leading-[1.45]">
             Em{" "}
             <strong>
-              {p.history.paidYears} dos últimos {p.history.totalYears} anos
+              {history.paidYears} dos últimos {history.totalYears} anos
             </strong>{" "}
             este seguro teria pago.
           </p>
-          <HistoryGrid history={p.history} examples={examples} />
+          {history.seasons.length ? <HistoryGrid history={history} examples={examples} /> : null}
           <p className="text-small text-text-2">
             {examples.length ? `Exemplos: ${examples.map((e) => `${e.season} (${mmValue(Math.round(e.rainMm))} mm)`).join(" e ")}. ` : ""}
-            Chuva medida desde {p.history.seasons[0]?.season.slice(0, 4)} ({p.primarySource}).
+            {history.seasons.length ? `Chuva medida desde ${history.seasons[0].season.slice(0, 4)}` : "Teste com a chuva histórica da sua zona"} ({p.primarySource}).
           </p>
         </section>
       ) : null}

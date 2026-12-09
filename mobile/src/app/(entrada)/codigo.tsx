@@ -8,7 +8,9 @@ import { Alert, ApiErrorAlert, Button, ScreenHeader, Sheet } from "@/components/
 import { formatCountdown } from "@/lib/dates";
 import { homeAfterLogin } from "@/lib/navigation";
 import { formatAoPhone } from "@/lib/phone";
-import { colors, fonts, motion, radius, useReducedMotion } from "@/theme";
+import { clearPendingOtp, savePendingOtp } from "@/lib/pending-otp";
+import { colors, fonts, motion, radius, useReducedMotion, contentColumn } from "@/theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const LENGTH = 6;
 
@@ -29,6 +31,7 @@ function useSecondsLeft(deadline: number): number {
  * (os números vêm da API). O código nunca vem da API: só na caixa de SMS simulada.
  */
 export default function Codigo() {
+  const insets = useSafeAreaInsets();
   const p = useLocalSearchParams<Params>();
   const phone = p.phone ?? "";
   const [requestId, setRequestId] = useState(p.requestId ?? "");
@@ -43,6 +46,18 @@ export default function Codigo() {
   const [smsOpen, setSmsOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const input = useRef<TextInputInstance>(null);
+  /**
+   * No iPad, a tecla «esconder teclado» tira o teclado mas o campo continua activo, e focus() não faz nada.
+   * Se o campo ainda estiver activo, larga-o e volta a pegá-lo para o teclado aparecer outra vez.
+   */
+  const reopenKeyboard = () => {
+    const el = input.current;
+    if (!el) return;
+    if (el.isFocused()) {
+      el.blur();
+      setTimeout(() => input.current?.focus(), 60);
+    } else el.focus();
+  };
   const [shakeX] = useState(() => new Animated.Value(0));
   const reduced = useReducedMotion();
 
@@ -79,6 +94,7 @@ export default function Codigo() {
       {
         onSuccess: async () => {
           setLeaving(true);
+          await clearPendingOtp();
           const home = await homeAfterLogin().catch(() => "/lavra" as const);
           router.replace(home);
         },
@@ -102,6 +118,7 @@ export default function Codigo() {
       { phone },
       {
         onSuccess: (res) => {
+          void savePendingOtp({ phone, requestId: res.requestId, attemptsLeft: res.attemptsLeft });
           setRequestId(res.requestId);
           setResendAt(Date.now() + res.resendInSec * 1000);
           setExpired(false);
@@ -131,7 +148,7 @@ export default function Codigo() {
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScreenHeader title="Confirmar telefone" back />
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: 24 + insets.bottom }, contentColumn]} keyboardShouldPersistTaps="handled">
         <View style={styles.intro}>
           <Text style={styles.h2} accessibilityRole="header">
             {wrongCode ? "Confirme o código" : "Escreva o código"}
@@ -148,7 +165,7 @@ export default function Codigo() {
         <View style={styles.field}>
           <Text style={styles.label}>Código de 6 números</Text>
           <Animated.View style={{ transform: [{ translateX: shakeX }] }}>
-          <Pressable onPress={() => input.current?.focus()} accessible={false} style={styles.boxes}>
+          <Pressable onPress={reopenKeyboard} accessible={false} style={styles.boxes}>
             {Array.from({ length: LENGTH }, (_, i) => (
               <View
                 key={i}

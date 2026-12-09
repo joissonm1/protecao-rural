@@ -2,16 +2,18 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "r
 import { router, useLocalSearchParams } from "expo-router";
 import { Bell, ChevronRight, CircleCheck, ShieldOff } from "lucide-react-native";
 import type { ClientPolicy } from "@shared/types";
-import { usePolicies, useRainIndex } from "@/api";
+import { usePolicies, usePolicyExplanation, useRainIndex } from "@/api";
 import { PendingPremiumCard } from "@/components/domain/PendingPremiumCard";
+import { PlainExplanation } from "@/components/domain/PlainExplanation";
 import { PolicyPdfButton } from "@/components/domain/PolicyPdfButton";
 import { RainGauge } from "@/components/domain/RainGauge";
 import { Timeline } from "@/components/domain/Timeline";
 import { ApiErrorAlert, Card, EmptyState, ScreenHeader, Skeleton, StatusBadge } from "@/components/ui";
+import { ArtProtectField } from "@/components/art";
 import { formatDateWat, formatDayMonthLong, formatDayMonthShort } from "@/lib/dates";
 import { formatDecimal, formatKzApp } from "@/lib/money";
 import { paySide, productHeading } from "@shared/lib/copy/direction";
-import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
+import { colors, fonts, radius, TOUCH_MIN, contentColumn } from "@/theme";
 
 /** C5 · A minha apólice + PDF. Textos de C5-Apolice.dc.html. */
 export default function Apolice() {
@@ -20,6 +22,7 @@ export default function Apolice() {
   const { policyId } = useLocalSearchParams<{ policyId?: string }>();
   const list = policies.data ?? [];
   const p = list.find((x) => x.id === policyId) ?? list[0];
+  const explanation = usePolicyExplanation(p?.id).data;
 
   return (
     <View style={styles.root}>
@@ -44,6 +47,7 @@ export default function Apolice() {
         ) : (
           <EmptyState
             icon={ShieldOff}
+            art={<ArtProtectField width={260} />}
             title="Ainda não tem apólice"
             text="Simule o seguro para saber quanto paga e quanto pode receber."
             primary={{ label: "Simular o seguro", onPress: () => router.navigate("/inicio/simular") }}
@@ -51,7 +55,7 @@ export default function Apolice() {
         )
       ) : (
         <ScrollView
-          contentContainerStyle={styles.body}
+          contentContainerStyle={[styles.body, contentColumn]}
           refreshControl={<RefreshControl refreshing={policies.isRefetching} onRefresh={() => void policies.refetch()} />}
         >
           {list.length > 1 ? (
@@ -73,6 +77,7 @@ export default function Apolice() {
             </View>
           ) : null}
           <PolicyHero policy={p} />
+          {explanation ? <PlainExplanation explanation={explanation} title="O que este seguro cobre" /> : null}
           {p.status === "PENDENTE_PAGAMENTO" ? <PendingPremiumCard policy={p} /> : <RainCard policy={p} />}
           <Card style={styles.section} accessibilityLabel="Estado do processo">
             <Text style={styles.caps}>Onde estamos</Text>
@@ -183,7 +188,7 @@ const styles = StyleSheet.create({
   cellV: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.surface, fontVariant: ["tabular-nums"] },
   section: { padding: 16, gap: 12 },
   caps: { fontFamily: fonts.bodySemibold, fontSize: 12, letterSpacing: 0.72, textTransform: "uppercase", color: colors.text2 },
-  rainCard: { padding: 16, gap: 12, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  rainCard: { padding: 16, gap: 12, borderRadius: radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.surface },
   rainHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: colors.text },
   strong: { fontFamily: fonts.bodyBold, fontVariant: ["tabular-nums"] },

@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { useProducts, useReplayStatus, useRunEvaluation, useStartReplay } from "@/lib/api";
 import { formatKz, formatMm } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { REPLAY_SEASON_RAIN, SEASON } from "@/mocks/constants";
+import { REPLAY_SEASON_RAIN } from "@/mocks/constants";
 import type { ReplaySeason } from "@/types";
 
 /** Épocas do G9 (textos das telas). `risk`: época usada só para testar o risco de base. */
@@ -88,7 +88,7 @@ export function ReplayCard() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5">
-        <Button onClick={() => evaluate.mutate(SEASON)} disabled={evaluate.isPending}>
+        <Button onClick={() => s?.season && evaluate.mutate(s.season)} disabled={evaluate.isPending || !s?.season}>
           <Zap aria-hidden /> Avaliar a janela agora
         </Button>
         <span className="text-small text-text-2">Idempotente: correr de novo mostra «duplicado rejeitado».</span>
