@@ -355,3 +355,60 @@ export interface ClientDemoClockRequest {
 export interface NotificationsReadRequest {
   ids?: string[];
 }
+
+/* ---------- Perfil e novidades (decisão 138) ---------- */
+
+/** Corrigir o nome (PATCH /me). O backend guarda o antigo e o novo na auditoria. */
+export interface UpdateProfileRequest {
+  name: string;
+}
+
+/**
+ * Chaves das imagens que a app e a web já trazem (sem uploads): as duas fotografias da landing e os
+ * ícones próprios da app. Tem de coincidir com `ANNOUNCEMENT_IMAGE_KEYS` do backend.
+ */
+export const ANNOUNCEMENT_IMAGE_KEYS = [
+  "campo",
+  "agricultora",
+  "chuva",
+  "lavras",
+  "pagamentos",
+  "apolice",
+  "avisos",
+  "ussd",
+  "conversa",
+  "simular",
+] as const;
+export type AnnouncementImageKey = (typeof ANNOUNCEMENT_IMAGE_KEYS)[number];
+
+/** Novidade do carrossel do Início, escrita pelo Gestor (GET /announcements). */
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  tag: string;
+  imageKey: AnnouncementImageKey | null;
+  link: { label: string; url: string } | null;
+}
+
+/** Vista do Gestor (G11), com as datas e o estado. */
+export interface AdminAnnouncement extends Announcement {
+  isActive: boolean;
+  startsAt: IsoDate | null;
+  endsAt: IsoDate | null;
+  sortOrder: number;
+  updatedAt: IsoDate;
+}
+
+export interface AnnouncementInput {
+  title: string;
+  body: string;
+  tag?: string;
+  imageKey?: AnnouncementImageKey | null;
+  linkLabel?: string | null;
+  linkUrl?: string | null;
+  isActive?: boolean;
+  startsAt?: IsoDate | null;
+  endsAt?: IsoDate | null;
+  sortOrder?: number;
+}

@@ -12,6 +12,7 @@ import type {
   QuoteRequest,
   VerificationReceipt,
   RegisterRequest,
+  UpdateProfileRequest,
 } from "@/types";
 import { useSession } from "@/stores/session";
 import { api, unwrap } from "../client";
@@ -162,6 +163,22 @@ export function useMarkNotificationsRead() {
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.cliente.notifications }),
   });
 }
+
+/* Perfil e novidades (decisão 138) */
+
+/** Corrigir o nome. Actualiza a sessão guardada para o cabeçalho mostrar logo o nome novo. */
+export function useUpdateProfile() {
+  return useMutation({
+    mutationFn: (body: UpdateProfileRequest) => unwrap(api.PATCH("/me", { body })),
+    onSuccess: (farmer) => {
+      const s = useSession.getState();
+      if (s.token && s.farmer) s.setFarmer({ token: s.token, expiresAt: "", farmer });
+    },
+  });
+}
+
+export const useAnnouncements = () =>
+  useQuery({ queryKey: qk.announcements.all, queryFn: () => unwrap(api.GET("/announcements")), staleTime: 5 * 60_000 });
 
 /* C8 · Reclamação (RN-84) */
 export function useCreateComplaint() {

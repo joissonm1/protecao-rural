@@ -47,8 +47,10 @@ import type {
   SourceStatus,
   SourceTier,
   TimelineEvent,
+  AdminAnnouncement,
+  AnnouncementInput,
 } from "../../../types";
-import { claimStatus as clientClaimStatus } from "./client";
+import { claimStatus as clientClaimStatus, toAnnouncement } from "./client";
 import { GatewayError, type Backend } from "./http";
 import {
   parseConfig,
@@ -1263,3 +1265,33 @@ export async function reset(
   await ctx.be.post<Raw>("/demo/reset", {}, ctx.token);
   return { ok: true, clock: await clock(ctx) };
 }
+
+/* ---------- G11 · Novidades do Início (decisão 138) ---------- */
+
+function toAdminAnnouncement(a: Raw): AdminAnnouncement {
+  return {
+    ...toAnnouncement(a),
+    isActive: Boolean(a.isActive),
+    startsAt: a.startsAt ?? null,
+    endsAt: a.endsAt ?? null,
+    sortOrder: Number(a.sortOrder ?? 0),
+    updatedAt: a.updatedAt,
+  };
+}
+
+export async function adminAnnouncements(ctx: PortalCtx): Promise<AdminAnnouncement[]> {
+  return (await ctx.be.get<Raw[]>("/admin/announcements", ctx.token)).map(toAdminAnnouncement);
+}
+
+export async function createAnnouncement(ctx: PortalCtx, b: AnnouncementInput): Promise<AdminAnnouncement> {
+  return toAdminAnnouncement(await ctx.be.post<Raw>("/admin/announcements", b, ctx.token));
+}
+
+export async function updateAnnouncement(ctx: PortalCtx, id: string, b: Partial<AnnouncementInput>): Promise<AdminAnnouncement> {
+  return toAdminAnnouncement(await ctx.be.patch<Raw>(`/admin/announcements/${encodeURIComponent(id)}`, b, ctx.token));
+}
+
+export async function deleteAnnouncement(ctx: PortalCtx, id: string): Promise<{ deleted: boolean }> {
+  return ctx.be.del<{ deleted: boolean }>(`/admin/announcements/${encodeURIComponent(id)}`, ctx.token);
+}
+

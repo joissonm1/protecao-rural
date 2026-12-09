@@ -1,6 +1,6 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { AuditEntity, ClaimStatus, Municipio, PaymentStatus, PolicyStatus, ProductParams } from "@/types";
+import type { AnnouncementInput, AuditEntity, ClaimStatus, Municipio, PaymentStatus, PolicyStatus, ProductParams } from "@/types";
 import { api, unwrap } from "../client";
 import { qk } from "../query-keys";
 
@@ -185,3 +185,26 @@ export const useFarmProfile = (farmId: string | undefined) =>
 /** Produtos publicados (A piloto, B). */
 export const useProductCatalog = () =>
   useQuery({ queryKey: qk.catalog, queryFn: () => unwrap(api.GET("/catalog/products")) });
+
+/* G11 Novidades do Início (decisão 138) */
+export const useAdminAnnouncements = () =>
+  useQuery({ queryKey: qk.announcements.admin, queryFn: () => unwrap(api.GET("/admin/announcements")) });
+
+export function useSaveAnnouncement() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id?: string; body: AnnouncementInput }) =>
+      id
+        ? unwrap(api.PATCH("/admin/announcements/{id}", { params: { path: { id } }, body }))
+        : unwrap(api.POST("/admin/announcements", { body })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.announcements.all }),
+  });
+}
+
+export function useDeleteAnnouncement() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => unwrap(api.DELETE("/admin/announcements/{id}", { params: { path: { id } } })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.announcements.all }),
+  });
+}

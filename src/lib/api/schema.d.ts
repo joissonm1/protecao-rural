@@ -18,6 +18,8 @@ type Op<R, Q = never, P = never, B = never> = {
 type Get<R, Q = never, P = never> = { get: Op<R, Q, P> };
 type Post<R, B = never, P = never> = { post: Op<R, never, P, B> };
 type Put<R, B = never, P = never> = { put: Op<R, never, P, B> };
+type Patch<R, B = never, P = never> = { patch: Op<R, never, P, B> };
+type Delete<R, P = never> = { delete: Op<R, never, P> };
 /** Rota com resposta em texto (USSD: "CON …" / "END …"). Chamar com `parseAs: "text"`. */
 type PostText<B> = {
   post: {
@@ -29,7 +31,7 @@ type PostText<B> = {
 
 export interface paths {
   "/auth/login": Post<T.LoginResponse, T.LoginRequest>;
-  "/me": Get<T.Me>;
+  "/me": Get<T.Me> & Patch<C.Farmer, C.UpdateProfileRequest>;
 
   "/admin/dashboard": Get<T.Dashboard>;
   "/admin/products": Get<T.Product[]>;
@@ -102,6 +104,10 @@ export interface paths {
   "/notifications": Get<C.ClientNotification[]>;
   "/notifications/read": Post<{ updated: number; unread: number }, C.NotificationsReadRequest>;
   "/complaints": Post<C.Complaint, C.ComplaintRequest>;
+  "/announcements": Get<C.Announcement[]>;
+  "/admin/announcements": Get<C.AdminAnnouncement[]> & Post<C.AdminAnnouncement, C.AnnouncementInput>;
+  "/admin/announcements/{id}": Patch<C.AdminAnnouncement, Partial<C.AnnouncementInput>, { id: string }> &
+    Delete<{ deleted: boolean }, { id: string }>;
 
   /* Canal USSD e SMS simulados */
   "/ussd/session": PostText<C.UssdRequest>;

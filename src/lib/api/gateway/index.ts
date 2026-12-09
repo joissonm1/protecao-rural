@@ -56,6 +56,8 @@ const ROUTES: Route[] = [
   ["POST", r("/ussd/session"), (c, m) => C.ussd(c, m.body as never), "text"],
   ["POST", r("/public/verify-receipt"), (c, m) => C.verifyReceipt(c, m.body)],
   ["GET", r("/sms/inbox"), (c, m) => C.smsInbox(c, m.query.get("phone") ?? "")],
+  ["PATCH", r("/me"), (c, m) => C.updateProfile(c, m.body as never)],
+  ["GET", r("/announcements"), (c) => C.announcements(c)],
 
   /* Gestor G2–G10 */
   ["GET", r("/admin/dashboard"), (c) => P.dashboard(c)],
@@ -84,6 +86,10 @@ const ROUTES: Route[] = [
   ["GET", r("/admin/farm-profile"), (c, m) => P.farmProfile(c, m.query.get("farm_id") ?? "")],
   ["GET", r("/catalog/products"), (c) => P.catalogItems(c)],
   ["GET", r("/admin/audit"), (c, m) => P.audit(c, qs(m.query))],
+  ["GET", r("/admin/announcements"), (c) => P.adminAnnouncements(c)],
+  ["POST", r("/admin/announcements"), (c, m) => P.createAnnouncement(c, m.body as never)],
+  ["PATCH", r("/admin/announcements/{id}"), (c, m) => P.updateAnnouncement(c, m.params[0], m.body as never)],
+  ["DELETE", r("/admin/announcements/{id}"), (c, m) => P.deleteAnnouncement(c, m.params[0])],
   ["GET", r("/admin/audit/verify"), (c) => P.auditVerify(c)],
 
   /* Operador O1–O2 */
