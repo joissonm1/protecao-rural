@@ -28,11 +28,13 @@ import type {
   SmsMessage,
   Terms,
   UssdRequest,
+  Announcement,
+  UpdateProfileRequest,
 } from "@shared/types";
-import { get, post } from "./client";
+import { api, get, post } from "./client";
 import { API_MOCKING } from "./config";
 import { clearOffline, withOfflineCopy } from "./offline";
-import { clearSession, saveSession, useSession } from "./session";
+import { clearSession, getSession, saveSession, useSession } from "./session";
 import { setPref } from "@/lib/prefs";
 
 /** Chaves das queries (uma por recurso). */
@@ -48,6 +50,7 @@ export const qk = {
   claims: (id: string) => ["policies", id, "claims"] as const,
   explanation: (id: string) => ["policies", id, "explanation"] as const,
   notifications: ["notifications"] as const,
+  announcements: ["announcements"] as const,
   sms: (phone: string) => ["sms", phone] as const,
   clock: ["demo", "client-clock"] as const,
 };
@@ -183,6 +186,23 @@ export function useMarkNotificationsRead() {
     },
   });
 }
+
+/* ---------- Perfil e novidades (decisão 138) ---------- */
+
+/** Corrigir o nome. Guarda o nome novo na sessão (Keychain) para o Perfil e o Início o mostrarem logo. */
+export function useUpdateProfile() {
+  return useMutation({
+    mutationFn: (b: UpdateProfileRequest) => api<Farmer>("PATCH", "/me", b),
+    onSuccess: async (farmer) => {
+      const s = await getSession();
+      if (s) await saveSession({ ...s, farmer });
+    },
+  });
+}
+
+/** Novidades escritas pelo Gestor (G11). Vazio sem rede ou sem rota: o carrossel mostra só as dicas. */
+export const useAnnouncements = () =>
+  useQuery({ queryKey: qk.announcements, queryFn: () => get<Announcement[]>("/announcements", { auth: false }), staleTime: 10 * 60_000 });
 
 /* ---------- C8 · Reclamação ---------- */
 

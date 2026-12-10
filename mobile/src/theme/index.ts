@@ -1,9 +1,11 @@
 import { Platform, type TextStyle } from "react-native";
 import { colors } from "./colors";
+import { scaleTextStyle } from "./tablet";
 
 export { colors };
 export { motion, stackMotion, useReducedMotion } from "./motion";
 export { CONTENT_MAX, contentColumn, useSideGutter } from "./layout";
+export { IS_TABLET, scaleFont } from "./tablet";
 export type { ColorToken } from "./colors";
 
 /** Nomes registados com useFonts em app/_layout.tsx. */
@@ -29,9 +31,9 @@ const tabular: TextStyle = { fontVariant: ["tabular-nums"] };
 
 /**
  * Tipografia mobile (skill §8): Display 32 · H1 26 · H2 20 · H3 17 · Body 16 · Small 14 · Caption 12.
- * No cliente o corpo nunca desce de 16; valores em Kz 28–36.
+ * No cliente o corpo nunca desce de 16; valores em Kz 28–36. No iPad tudo 15 % maior (decisão 135).
  */
-export const type = {
+const baseType = {
   display: { fontFamily: fonts.displayBold, fontSize: 32, lineHeight: 38, color: colors.text },
   h1: { fontFamily: fonts.displayBold, fontSize: 26, lineHeight: 32, color: colors.text },
   h2: { fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 28, color: colors.text },
@@ -54,6 +56,10 @@ export const type = {
   money: { fontFamily: fonts.bodyBold, fontSize: 32, lineHeight: 38, color: colors.text, ...tabular },
   num: tabular,
 } satisfies Record<string, TextStyle>;
+
+export const type = Object.fromEntries(
+  Object.entries(baseType).map(([k, v]) => [k, scaleTextStyle(v as Record<string, unknown>)]),
+) as typeof baseType;
 
 /** Anel de foco (2 px info). Usar em componentes com estado de foco. */
 export const focusRing = { borderWidth: 2, borderColor: colors.info } as const;

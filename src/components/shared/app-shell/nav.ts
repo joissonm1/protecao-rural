@@ -4,6 +4,7 @@ import {
   Inbox,
   LayoutDashboard,
   Link2,
+  Megaphone,
   Play,
   Satellite,
   SlidersVertical,
@@ -23,6 +24,7 @@ export const GESTOR_NAV: NavItem[] = [
   { href: "/gestor/pagamentos", label: "Pagamentos", icon: Wallet },
   { href: "/gestor/fontes", label: "Fontes de dados", icon: Satellite },
   { href: "/gestor/auditoria", label: "Auditoria", icon: Link2 },
+  { href: "/gestor/novidades", label: "Novidades", icon: Megaphone },
   { href: "/gestor/demo", label: "Modo demonstração", icon: Play, demoOnly: true },
 ];
 

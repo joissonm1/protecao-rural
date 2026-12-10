@@ -14,7 +14,13 @@
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Usamos a sua localização só para marcar a lavra no mapa.",
         "NSLocalNetworkUsageDescription": "Usamos a rede local só para ligar a app ao servidor de demonstração.",
-        "NSFaceIDUsageDescription": "Usamos o Face ID só para abrir a app neste telemóvel, sem esperar pelo código por SMS."
+        "NSFaceIDUsageDescription": "Usamos o Face ID só para abrir a app neste telemóvel, sem esperar pelo código por SMS.",
+        "UISupportedInterfaceOrientations~ipad": [
+          "UIInterfaceOrientationPortrait",
+          "UIInterfaceOrientationPortraitUpsideDown",
+          "UIInterfaceOrientationLandscapeLeft",
+          "UIInterfaceOrientationLandscapeRight"
+        ]
       }
     },
     "android": {

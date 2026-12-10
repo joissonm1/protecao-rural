@@ -6,7 +6,7 @@ import { BrandMark } from "@/components/shared/brand";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { firstName, initials } from "./format";
+import { EditNameDialog } from "./edit-name-dialog";
 import { HEADER_NAV, isOn } from "./nav";
 
 /** Cabeçalho do cliente (C-Web-Desktop): marca, navegação (≥ 768 px), avatar e "Sair". */
@@ -41,10 +41,7 @@ export function ClientHeader({ name, unread, onLogout }: { name: string; unread:
           })}
         </nav>
         <div className="ml-auto flex items-center gap-2.5 text-sm md:ml-0">
-          <span aria-hidden className="flex size-[34px] items-center justify-center rounded-full bg-secondary text-small font-bold text-white">
-            {initials(name)}
-          </span>
-          <span className="hidden font-semibold sm:inline">{firstName(name)}</span>
+          <EditNameDialog name={name} />
           <Button variant="tertiary" onClick={onLogout} className="min-h-12">
             <LogOut aria-hidden />
             Sair

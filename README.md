@@ -472,6 +472,7 @@ Mais detalhe em `mobile/README.md`.
 | `npm run shoot` | Capturas a 1440 px (`PLAYWRIGHT_EXECUTABLE_PATH` opcional) |
 | `npm run api:types` | Gera `src/lib/api/schema.d.ts` a partir de `$OPENAPI_URL` |
 | `node scripts/e2e-cliente.mjs` | E2E do cliente (com o `dev` a correr) |
+| `npm run test:contract` | Contrato front ↔ backend contra a API real (decisão 136); com `CONTRACT_MANAGER_EMAIL` e `CONTRACT_MANAGER_PASSWORD` testa também as rotas com sessão |
 | `cd mobile && npm run smoke` | Percurso completo da app sobre o mock |
 | `cd mobile && npm run typecheck` · `lint` · `doctor` | Verificações da app |
 

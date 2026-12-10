@@ -18,6 +18,7 @@ import {
   ScanFace,
   ShieldCheck,
   Wallet,
+  UserPen,
   Wheat,
   type LucideIcon,
 } from "lucide-react-native";
@@ -81,6 +82,7 @@ export default function Perfil() {
         </View>
 
         <Group title="A minha conta">
+          <Row icon={UserPen} label="Corrigir o meu nome" onPress={() => router.push("/inicio/nome")} />
           <Row icon={Wheat} label="As minhas lavras" onPress={() => router.push("/inicio/lavras")} />
           <Row icon={Wallet} label="Pagamentos" onPress={() => router.navigate("/avisos/pagamentos")} />
         </Group>

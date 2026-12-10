@@ -24,6 +24,7 @@ export const qk = {
   landUse: (farmId: string) => ["land-use", farmId] as const,
   farmProfile: (farmId: string) => ["farm-profile", farmId] as const,
   catalog: ["catalog", "products"] as const,
+  announcements: { all: ["announcements"] as const, admin: ["announcements", "admin"] as const },
   observations: (f: object) => ["observations", f] as const,
   audit: { all: ["audit"] as const, list: (f: object) => ["audit", "list", f] as const, verify: ["audit", "verify"] as const },
   exceptions: {

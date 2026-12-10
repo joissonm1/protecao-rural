@@ -35,7 +35,11 @@ import type {
   SmsMessage,
   Terms,
   UssdRequest,
+  Announcement,
+  AnnouncementImageKey,
+  UpdateProfileRequest,
 } from "../../../types";
+import { ANNOUNCEMENT_IMAGE_KEYS } from "../../../types/cliente";
 import { COVERAGE_REGIONS, municipioAt } from "../../geo/coverage";
 import { GatewayError, type Backend } from "./http";
 import { parseConfig, versionLabel, type ParsedConfig, type Raw } from "./product";
@@ -515,15 +519,19 @@ export async function notifications(ctx: Ctx): Promise<ClientNotification[]> {
       title: NOTICE[n.messageType].title,
       text: n.summaryText,
       at: n.createdAt,
-      read: ctx.readNotices.has(n.id),
+      read: Boolean(n.readAt) || ctx.readNotices.has(n.id),
       policyId: n.policyId ? ctx.ids.label(n.policyId) : undefined,
     }))
     .sort((a, b) => b.at.localeCompare(a.at));
 }
 
+/**
+ * Marca avisos como lidos (decisão 138). O backend guarda o estado (`readAt`), por isso iPhone, iPad e web
+ * vêem o mesmo. A cópia local continua: sem rede, o aviso fica lido neste aparelho e o ponto não volta.
+ */
 export async function markRead(ctx: Ctx, ids?: string[]): Promise<{ updated: number; unread: number }> {
   const all = await notifications(ctx);
-  const target = ids ?? all.map((n) => n.id);
+  const target = ids ?? all.filter((n) => !n.read).map((n) => n.id);
   let updated = 0;
   for (const id of target) {
     if (!ctx.readNotices.has(id)) {
@@ -532,7 +540,15 @@ export async function markRead(ctx: Ctx, ids?: string[]): Promise<{ updated: num
     }
   }
   if (updated) ctx.saveRead?.();
-  return { updated, unread: all.filter((n) => !ctx.readNotices.has(n.id)).length };
+  if (target.length > 0) {
+    try {
+      const r = await ctx.be.post<{ updated: number; unread: number }>("/notifications/read", { ids: target }, ctx.token);
+      return { updated: Math.max(updated, r.updated), unread: r.unread };
+    } catch {
+      /* sem rede ou backend antigo: fica a cópia local */
+    }
+  }
+  return { updated, unread: all.filter((n) => !n.read && !ctx.readNotices.has(n.id)).length };
 }
 
 /* ---------- C8 · Reclamação ---------- */
@@ -550,6 +566,34 @@ export async function complaint(ctx: Ctx, b: ComplaintRequest): Promise<Complain
     createdAt: c.createdAt,
     answerBy: new Date(Date.parse(c.createdAt) + 10 * DAY).toISOString(),
   };
+}
+
+/* ---------- Perfil e novidades (decisão 138) ---------- */
+
+/** Corrigir o nome (PATCH /me). */
+export async function updateProfile(ctx: Ctx, b: UpdateProfileRequest) {
+  return toFarmer(await ctx.be.patch<Raw>("/me", { name: b.name.trim() }, ctx.token));
+}
+
+export function toAnnouncement(a: Raw): Announcement {
+  const key = (ANNOUNCEMENT_IMAGE_KEYS as readonly string[]).includes(a.imageKey) ? (a.imageKey as AnnouncementImageKey) : null;
+  return {
+    id: a.id,
+    title: a.title,
+    body: a.body,
+    tag: a.tag || "Novidade",
+    imageKey: key,
+    link: a.linkUrl && a.linkLabel ? { label: a.linkLabel, url: a.linkUrl } : null,
+  };
+}
+
+/** Novidades activas (público). Sem rota no backend, a lista fica vazia e o Início mostra só as dicas. */
+export async function announcements(ctx: Ctx): Promise<Announcement[]> {
+  try {
+    return (await ctx.be.get<Raw[]>("/announcements", ctx.token)).map(toAnnouncement);
+  } catch {
+    return [];
+  }
 }
 
 /* ---------- USSD e SMS ---------- */
