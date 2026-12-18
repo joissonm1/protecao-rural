@@ -1,7 +1,7 @@
-import { Linking, Platform, StyleSheet, Text, View } from "react-native";
-import MapView, { Marker, Polygon, UrlTile, type LatLng } from "react-native-maps";
+import { StyleSheet, View } from "react-native";
+import MapView, { Marker, Polygon, type LatLng } from "react-native-maps";
 import type { CoverageRegion } from "@shared/types";
-import { colors, fonts } from "@/theme";
+import { colors } from "@/theme";
 
 export type FarmMapProps = {
   regions: CoverageRegion[];
@@ -14,19 +14,13 @@ export type FarmMapProps = {
 const toLatLng = (lat: number, lon: number): LatLng => ({ latitude: lat, longitude: lon });
 
 /**
- * Android sem chave Google Maps (decisão 96): o mapa de base é o OpenStreetMap (gratuito), em mosaicos
- * por cima de um MapView sem mapa da Google (`mapType="none"`). Atribuição obrigatória da OSM no canto.
- * O manifesto leva um valor fixo, não secreto, em `com.google.android.geo.API_KEY` (app.json): sem ele o
- * SDK do Android fecha a app ao abrir o mapa. A Google recusa esse valor; os mosaicos OSM não dependem dele.
- * iOS continua com o Apple Maps (gratuito, sem chave).
+ * iOS: Apple Maps (gratuito, sem chave). O Android usa FarmMap.android.tsx (Leaflet numa WebView, decisão 140)
+ * e a web FarmMap.web.tsx; os tipos das props ficam aqui.
  */
-const USE_OSM = Platform.OS === "android";
-const OSM_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
 /**
  * Mapa da lavra (C2, nativo): regiões cobertas sombreadas a verde massango, pino arrastável,
  * tocar no mapa move o pino. As coordenadas à mão e "Usar a minha localização" continuam na tela.
- * Na web: FarmMap.web.tsx (só coordenadas).
  */
 export function FarmMap({ regions, point, center, onChange, height }: FarmMapProps) {
   const c = point ?? center;
@@ -36,12 +30,10 @@ export function FarmMap({ regions, point, center, onChange, height }: FarmMapPro
         style={StyleSheet.absoluteFill}
         initialRegion={{ ...toLatLng(c.lat, c.lon), latitudeDelta: 1.6, longitudeDelta: 1.6 }}
         onPress={(e) => onChange({ lat: e.nativeEvent.coordinate.latitude, lon: e.nativeEvent.coordinate.longitude })}
-        mapType={USE_OSM ? "none" : "standard"}
+        mapType="standard"
         showsUserLocation={false}
         toolbarEnabled={false}
-        maxZoomLevel={USE_OSM ? 19 : undefined}
       >
-        {USE_OSM ? <UrlTile urlTemplate={OSM_TILES} maximumZ={19} tileSize={256} zIndex={-1} /> : null}
         {regions.map((r) => (
           <Polygon
             key={r.municipio}
@@ -63,30 +55,7 @@ export function FarmMap({ regions, point, center, onChange, height }: FarmMapPro
           />
         ) : null}
       </MapView>
-      {USE_OSM ? (
-        <Text
-          style={styles.attribution}
-          accessibilityRole="link"
-          onPress={() => void Linking.openURL("https://www.openstreetmap.org/copyright")}
-        >
-          © OpenStreetMap
-        </Text>
-      ) : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  attribution: {
-    position: "absolute",
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    fontFamily: fonts.body,
-    fontSize: 11,
-    color: colors.text,
-    backgroundColor: colors.surface,
-    opacity: 0.85,
-  },
-});
