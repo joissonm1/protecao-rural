@@ -45,6 +45,7 @@ html,body,#m{margin:0;padding:0;width:100%;height:100%;background:var(--bg)}
   var send=function(o){window.ReactNativeWebView.postMessage(JSON.stringify(o));};
   var map=L.map('m',{zoomControl:true}).setView(cfg.center,8);
   map.attributionControl.setPrefix(false);
+  map.attributionControl.setPosition('topright'); // em baixo fica tapado pelo painel do ecrã
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,
     attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
   var regions=L.layerGroup().addTo(map), marker=null;
