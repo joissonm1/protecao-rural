@@ -6,7 +6,8 @@ import { motion, useReducedMotion } from "@/theme/motion";
 /** Pressable animável: a escala ao tocar corre no driver nativo. O estilo é um array (não função) por isso. */
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-export type ButtonVariant = "primary" | "secondary" | "tertiary" | "danger";
+/** `harvest`: ouro do grão sobre fundos escuros e fotografias (decisão 141). Texto verde-escuro, 8,7:1. */
+export type ButtonVariant = "primary" | "secondary" | "tertiary" | "danger" | "harvest";
 
 type Props = Omit<PressableProps, "children" | "style"> & {
   label: string;
@@ -26,6 +27,7 @@ const palette: Record<ButtonVariant, { bg: string; bgPressed: string; fg: string
   secondary: { bg: colors.surface, bgPressed: colors.primaryTint, fg: colors.primary, border: colors.primary },
   tertiary: { bg: "transparent", bgPressed: colors.primaryTint, fg: colors.primary, border: "transparent" },
   danger: { bg: colors.error, bgPressed: colors.errorFg, fg: colors.surface, border: colors.error },
+  harvest: { bg: colors.accent, bgPressed: colors.earthTint, fg: colors.primaryInk, border: colors.accent },
 };
 
 /** Botão do DS (skill §9): primário, secundário (contorno), terciário (texto), perigo. Altura mínima 48. */

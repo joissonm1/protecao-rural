@@ -1,7 +1,8 @@
+import { StatusBar } from "expo-status-bar";
 import { useRef, useState } from "react";
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextInputInstance } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { Check, ChevronRight, Lock, MessageSquareText } from "lucide-react-native";
+import { Check, ChevronRight, Lock, MessageSquareText, Sprout, Users } from "lucide-react-native";
 import type { OtpRequestResponse } from "@shared/types";
 import { DEMO_ACCOUNTS } from "@shared/lib/cliente-constants";
 import { API_MOCKING, hasCode, sessionEndReason, useRegister, useRequestOtp } from "@/api";
@@ -12,18 +13,52 @@ import { colors, fonts, radius, TOUCH_MIN, contentColumn } from "@/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTopInset } from "@/components/shell/insets";
 import { usePrefs } from "@/lib/prefs";
+import { Symbol } from "@/components/brand/Symbol";
+import { LanguagePicker } from "@/components/brand/LanguagePicker";
+import { useT } from "@/i18n";
 
 type Errors = Partial<Record<"name" | "phone" | "documentId" | "consent", string>>;
 
-/** Marca: símbolo da NOSSA (decisão 114; antes o escudo com espiga do C1-Entrar.dc.html). */
-function Brand() {
+/**
+ * Cabeçalho com fotografia (decisão 141): lavra com bois (Unsplash, assets/fotos/CREDITOS.md), o símbolo próprio
+ * e a língua. A NOSSA aparece só como selo.
+ */
+function PhotoHeader({ top }: { top: number }) {
+  const { t } = useT();
   return (
-    <View style={styles.brand} accessible accessibilityRole="image" accessibilityLabel="NOSSA Protecção Rural">
-      <Image source={require("../../../assets/nossa-mark.png")} style={styles.logo} accessibilityIgnoresInvertColors />
-      <View>
-        <Text style={styles.brandName}>NOSSA</Text>
-        <Text style={styles.brandSub}>Protecção Rural</Text>
+    <View style={styles.photoWrap}>
+      <Image source={require("../../../assets/fotos/bois.jpg")} style={styles.photo} resizeMode="cover" accessibilityLabel="Agricultor a lavrar a terra com bois" />
+      <View style={[styles.photoTop, { paddingTop: top + 8 }]}>
+        <View style={styles.brandChip} accessible accessibilityRole="image" accessibilityLabel="Protecção Rural">
+          <Symbol size={22} tone="onDark" />
+          <Text style={styles.brandName}>Protecção Rural</Text>
+        </View>
+        <LanguagePicker tone="onPhoto" />
       </View>
+      <Text style={styles.byNossa}>{t("common.byNossa")}</Text>
+    </View>
+  );
+}
+
+/** Escolha do perfil (decisão 143): agricultor (este ecrã) ou cooperativa (modo de demonstração). */
+function RoleSwitch() {
+  const { t } = useT();
+  return (
+    <View style={styles.roles} accessibilityRole="radiogroup" accessibilityLabel={t("role.title")}>
+      <View style={[styles.role, styles.roleOn]} accessibilityRole="radio" accessibilityState={{ checked: true }}>
+        <Sprout size={22} color={colors.primary} strokeWidth={1.75} />
+        <Text style={[styles.roleText, styles.roleTextOn]}>{t("role.farmer")}</Text>
+      </View>
+      <Pressable
+        accessibilityRole="radio"
+        accessibilityState={{ checked: false }}
+        accessibilityHint={t("role.coop.text")}
+        onPress={() => router.push("/cooperativa")}
+        style={({ pressed }) => [styles.role, pressed && { backgroundColor: colors.primaryTint }]}
+      >
+        <Users size={22} color={colors.text2} strokeWidth={1.75} />
+        <Text style={styles.roleText}>{t("role.coop")}</Text>
+      </Pressable>
     </View>
   );
 }
@@ -105,8 +140,11 @@ export default function Entrar() {
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={[styles.body, { paddingTop: 28 + top, paddingBottom: 24 + insets.bottom }, contentColumn]} keyboardShouldPersistTaps="handled">
-        <Brand />
+      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 + insets.bottom }} keyboardShouldPersistTaps="handled">
+      <StatusBar style="light" />
+        <PhotoHeader top={top} />
+        <View style={[styles.body, contentColumn]}>
+        <RoleSwitch />
 
         <View style={styles.intro}>
           <Text style={styles.h1} accessibilityRole="header">
@@ -243,6 +281,7 @@ export default function Entrar() {
             disabled={pending}
           />
         </View>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -279,12 +318,49 @@ const styles = StyleSheet.create({
   accountPhone: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.text, fontVariant: ["tabular-nums"] },
   accountShows: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.text2 },
   root: { flex: 1, backgroundColor: colors.bg },
-  body: { flexGrow: 1, paddingTop: 28, paddingHorizontal: 24, paddingBottom: 24, gap: 24 },
-  brand: { flexDirection: "row", alignItems: "center", gap: 10 },
-  logo: { width: 40, height: 40, borderRadius: 10 },
-  brandName: { fontFamily: fonts.displayBold, fontSize: 15, letterSpacing: 0.3, color: colors.primary },
-  brandSub: { fontFamily: fonts.bodySemibold, fontSize: 12, color: colors.secondary },
-  intro: { gap: 8, marginTop: 8 },
+  body: {
+    flexGrow: 1,
+    marginTop: -24,
+    paddingTop: 24,
+    paddingHorizontal: 24,
+    gap: 24,
+    backgroundColor: colors.bg,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+  },
+  photoWrap: { height: 230, backgroundColor: colors.primaryDeep },
+  photo: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" },
+  photoTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16 },
+  brandChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: colors.primaryDeep,
+    paddingLeft: 10,
+    paddingRight: 14,
+    paddingVertical: 8,
+    borderRadius: radius.chip,
+  },
+  brandName: { fontFamily: fonts.displayBold, fontSize: 15, color: colors.surface },
+  byNossa: {
+    position: "absolute",
+    left: 16,
+    bottom: 36,
+    fontFamily: fonts.bodySemibold,
+    fontSize: 12,
+    color: colors.surface,
+    backgroundColor: "rgba(11,32,18,0.6)",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    overflow: "hidden",
+  },
+  roles: { flexDirection: "row", gap: 8, padding: 4, backgroundColor: colors.neutralBg, borderRadius: 14 },
+  role: { flex: 1, minHeight: TOUCH_MIN, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 11 },
+  roleOn: { backgroundColor: colors.surface },
+  roleText: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.text2 },
+  roleTextOn: { color: colors.primary },
+  intro: { gap: 8 },
   h1: { fontFamily: fonts.displayBold, fontSize: 28, lineHeight: 34, color: colors.text },
   lead: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.text2 },
   form: { gap: 18 },

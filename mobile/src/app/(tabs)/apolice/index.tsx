@@ -1,6 +1,7 @@
+import { useState } from "react";
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { Bell, ChevronRight, CircleCheck, ShieldOff } from "lucide-react-native";
+import { Bell, ChevronDown, ChevronRight, ChevronUp, CircleCheck, ShieldOff } from "lucide-react-native";
 import type { ClientPolicy } from "@shared/types";
 import { usePolicies, usePolicyExplanation, useRainIndex } from "@/api";
 import { PendingPremiumCard } from "@/components/domain/PendingPremiumCard";
@@ -14,8 +15,13 @@ import { formatDateWat, formatDayMonthLong, formatDayMonthShort } from "@/lib/da
 import { formatDecimal, formatKzApp } from "@/lib/money";
 import { paySide, productHeading } from "@shared/lib/copy/direction";
 import { colors, fonts, radius, TOUCH_MIN, contentColumn } from "@/theme";
+import { useT } from "@/i18n";
 
-/** C5 · A minha apólice + PDF. Textos de C5-Apolice.dc.html. */
+/**
+ * C5 · A minha apólice + PDF (decisões 141 e 144). À vista só o que muda a vida do agricultor: estou protegido,
+ * até quando, quanto posso receber no máximo e a chuva até hoje. O resto (número, datas exactas, área, fontes,
+ * «Onde estamos» e o PDF) fica em «Ver mais».
+ */
 export default function Apolice() {
   const policies = usePolicies();
   // Com mais de uma apólice (decisão 97), o Início abre a escolhida e os botões em cima trocam entre elas.
@@ -79,11 +85,7 @@ export default function Apolice() {
           <PolicyHero policy={p} />
           {explanation ? <PlainExplanation explanation={explanation} title="O que este seguro cobre" /> : null}
           {p.status === "PENDENTE_PAGAMENTO" ? <PendingPremiumCard policy={p} /> : <RainCard policy={p} />}
-          <Card style={styles.section} accessibilityLabel="Estado do processo">
-            <Text style={styles.caps}>Onde estamos</Text>
-            <Timeline steps={p.timeline} />
-          </Card>
-          <PolicyPdfButton policy={p} />
+          <MoreDetails policy={p} />
         </ScrollView>
       )}
     </View>
@@ -91,37 +93,73 @@ export default function Apolice() {
 }
 
 function PolicyHero({ policy: p }: { policy: ClientPolicy }) {
+  const active = p.status === "ACTIVA";
   return (
-    <View style={styles.hero} accessible accessibilityLabel={`Apólice ${p.id}`}>
+    <View style={styles.hero} accessible accessibilityLabel={`${productHeading(p.direction, p.crop)}. ${p.farm.municipio}.`}>
       <View style={styles.heroTop}>
         <Text style={styles.heroKicker}>{productHeading(p.direction, p.crop)}</Text>
-        {p.status === "ACTIVA" ? (
+        {active ? (
           <View style={styles.activeBadge}>
-            <CircleCheck size={14} color={colors.primaryHover} strokeWidth={2} />
+            <CircleCheck size={14} color={colors.primaryInk} strokeWidth={2} />
             <Text style={styles.activeText}>Activa</Text>
           </View>
         ) : (
           <StatusBadge kind="policy" status={p.status} />
         )}
       </View>
-      <Text style={styles.heroNumber} selectable>
-        {p.id}
+      <Text style={styles.heroTitle}>
+        {active ? `Lavra em ${p.farm.municipio} protegida até ${formatDayMonthLong(p.windowEnd)}` : `Lavra em ${p.farm.municipio}`}
       </Text>
-      <View style={styles.heroGrid}>
-        <Cell k="Capital" v={formatKzApp(p.capital)} />
-        <Cell k="Cobertura" v={`${formatDayMonthShort(p.windowStart)} – ${formatDayMonthShort(p.windowEnd)}`} />
-        <Cell k="Lavra" v={`${p.farm.municipio} · ${formatDecimal(p.farm.areaHa)} ha`} />
-        <Cell k={`Recebe ${paySide(p.direction)} de`} v={`${p.triggerMm} mm`} />
+      <View style={styles.heroMoney}>
+        <Text style={styles.heroMoneyLabel}>Pode receber até</Text>
+        <Text style={styles.heroMoneyValue}>{formatKzApp(p.capital)}</Text>
       </View>
     </View>
   );
 }
 
-function Cell({ k, v }: { k: string; v: string }) {
+/** «Ver mais»: os dados que o agricultor raramente precisa, mas que a cooperativa ou o balcão pedem. */
+function MoreDetails({ policy: p }: { policy: ClientPolicy }) {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  const rain = useRainIndex(p.id).data;
   return (
-    <View style={styles.cell}>
-      <Text style={styles.cellK}>{k}</Text>
-      <Text style={styles.cellV}>{v}</Text>
+    <View style={styles.more}>
+      <Pressable
+        onPress={() => setOpen((v) => !v)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        style={({ pressed }) => [styles.moreBtn, pressed && { backgroundColor: colors.surfaceMuted }]}
+      >
+        <Text style={styles.moreBtnText}>{open ? t("common.seeLess") : t("common.seeMore")}</Text>
+        {open ? <ChevronUp size={20} color={colors.primary} strokeWidth={1.75} /> : <ChevronDown size={20} color={colors.primary} strokeWidth={1.75} />}
+      </Pressable>
+      {open ? (
+        <View style={styles.moreBody}>
+          <Row k="N.º da apólice" v={p.id} />
+          <Row k="Cobertura" v={`${formatDayMonthShort(p.windowStart)} – ${formatDayMonthShort(p.windowEnd)}`} />
+          <Row k="Lavra" v={`${p.farm.municipio} · ${formatDecimal(p.farm.areaHa)} ha`} />
+          <Row k={`Recebe ${paySide(p.direction)} de`} v={`${p.triggerMm} mm`} />
+          {rain ? <Row k="Fontes" v={`${rain.source} · confirmado com ${rain.confirmationSource}`} /> : null}
+          {rain ? <Row k="Actualizado" v={formatDateWat(rain.updatedAt)} /> : null}
+          <Card style={styles.section} accessibilityLabel="Estado do processo">
+            <Text style={styles.caps}>Onde estamos</Text>
+            <Timeline steps={p.timeline} />
+          </Card>
+          <PolicyPdfButton policy={p} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function Row({ k, v }: { k: string; v: string }) {
+  return (
+    <View style={styles.row}>
+      <Text style={styles.rowK}>{k}</Text>
+      <Text style={styles.rowV} selectable>
+        {v}
+      </Text>
     </View>
   );
 }
@@ -150,9 +188,6 @@ function RainCard({ policy }: { policy: ClientPolicy }) {
             Até hoje choveu <Text style={styles.strong}>{Math.round(r.accumulatedMm)} mm</Text>. O normal até hoje é {Math.round(r.normalToDateMm)} mm.
           </Text>
           <RainGauge rainMm={r.accumulatedMm} normalMm={r.normalToDateMm} triggerMm={r.triggerMm} exitMm={r.exitMm} />
-          <Text style={styles.caption}>
-            Actualizado a {formatDateWat(r.updatedAt)} · {r.source} · confirmado com {r.confirmationSource}
-          </Text>
         </>
       )}
     </Pressable>
@@ -176,16 +211,22 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   body: { padding: 20, gap: 16, paddingBottom: 32 },
   iconBtn: { width: TOUCH_MIN, height: TOUCH_MIN, alignItems: "center", justifyContent: "center", marginRight: -12 },
-  hero: { backgroundColor: colors.primary, borderRadius: radius.card, padding: 18, gap: 10 },
+  hero: { backgroundColor: colors.primaryDeep, borderRadius: 20, padding: 20, gap: 12 },
   heroTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  heroKicker: { fontFamily: fonts.bodySemibold, fontSize: 13, color: colors.primaryTint },
+  heroKicker: { fontFamily: fonts.bodySemibold, fontSize: 13, color: colors.textOnDark },
   activeBadge: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, minHeight: 26, borderRadius: radius.chip, backgroundColor: colors.accent },
-  activeText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.primaryHover },
-  heroNumber: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.surface, fontVariant: ["tabular-nums"] },
-  heroGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: 12 },
-  cell: { width: "50%" },
-  cellK: { fontFamily: fonts.body, fontSize: 13, color: colors.primaryTint },
-  cellV: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.surface, fontVariant: ["tabular-nums"] },
+  activeText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.primaryInk },
+  heroTitle: { fontFamily: fonts.displayBold, fontSize: 24, lineHeight: 30, color: colors.surface },
+  heroMoney: { borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.14)", paddingTop: 12, gap: 2 },
+  heroMoneyLabel: { fontFamily: fonts.body, fontSize: 14, color: colors.textOnDark },
+  heroMoneyValue: { fontFamily: fonts.displayBold, fontSize: 32, color: colors.accent, fontVariant: ["tabular-nums"] },
+  more: { borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, overflow: "hidden" },
+  moreBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 52 },
+  moreBtnText: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.primary },
+  moreBody: { paddingHorizontal: 16, paddingBottom: 16, gap: 12 },
+  row: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: colors.borderSubtle },
+  rowK: { fontFamily: fonts.body, fontSize: 14, color: colors.text2 },
+  rowV: { flexShrink: 1, textAlign: "right", fontFamily: fonts.bodySemibold, fontSize: 14, color: colors.text, fontVariant: ["tabular-nums"] },
   section: { padding: 16, gap: 12 },
   caps: { fontFamily: fonts.bodySemibold, fontSize: 12, letterSpacing: 0.72, textTransform: "uppercase", color: colors.text2 },
   rainCard: { padding: 16, gap: 12, borderRadius: radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.surface },

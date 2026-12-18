@@ -4,12 +4,13 @@ import type { BottomTabBarProps } from "expo-router/tabs";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TabGlyph, type TabGlyphName } from "@/components/art";
 import { colors, fonts, useReducedMotion, useSideGutter } from "@/theme";
+import { useT, type MsgKey } from "@/i18n";
 
 
 /**
- * Barra inferior de 3 separadores (C5/C6/C7), decisão 130: ícones próprios (traço quando inactivo,
- * preenchido quando activo) e o activo assente numa placa azul-clara que desliza entre separadores.
- * Fina (64 px + área segura), com uma linha de cabelo em cima, sem sombra pesada.
+ * Barra inferior de 3 separadores (C5/C6/C7), decisões 130 e 141: verde-escuro com o activo a ouro do grão,
+ * a assinatura visual da app. Ícones próprios (traço quando inactivo, preenchido quando activo) e uma placa
+ * que desliza entre separadores. Nomes traduzidos (decisão 142).
  */
 export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
@@ -28,6 +29,8 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
   }, [state.index, reduced, slide]);
 
   const tabWidth = state.routes.length ? width / state.routes.length : 0;
+  const { t } = useT();
+  const LABELS: Record<string, MsgKey> = { inicio: "tabs.home", apolice: "tabs.policy", avisos: "tabs.notices" };
 
   return (
     <View
@@ -50,10 +53,10 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
       ) : null}
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key];
-        const label = typeof options.title === "string" ? options.title : route.name;
+        const label = LABELS[route.name] ? t(LABELS[route.name]) : typeof options.title === "string" ? options.title : route.name;
         const focused = state.index === index;
         const glyph = (["inicio", "apolice", "avisos"].includes(route.name) ? route.name : "inicio") as TabGlyphName;
-        const color = focused ? colors.primary : colors.text2;
+        const color = focused ? colors.accent : colors.textOnDark;
         const badge = options.tabBarBadge;
 
         return (
@@ -98,14 +101,14 @@ function TabIcon({ focused, reduced, children }: { focused: boolean; reduced: bo
 const PLATE_W = 60;
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: "row", backgroundColor: colors.surface, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  bar: { flexDirection: "row", backgroundColor: colors.primaryDeep },
   item: { flex: 1, minHeight: 64, alignItems: "center", justifyContent: "center", gap: 3, paddingTop: 2 },
   indicator: {
     position: "absolute",
     top: 8,
     height: 32,
     borderRadius: 12,
-    backgroundColor: colors.primaryTint,
+    backgroundColor: "rgba(232,176,74,0.16)",
   },
   label: { fontSize: 11.5, letterSpacing: 0.2 },
   badge: {
@@ -117,7 +120,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     borderRadius: 9,
     borderWidth: 2,
-    borderColor: colors.surface,
+    borderColor: colors.primaryDeep,
     backgroundColor: colors.error,
     alignItems: "center",
     justifyContent: "center",

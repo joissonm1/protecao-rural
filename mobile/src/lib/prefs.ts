@@ -16,6 +16,8 @@ export type Prefs = {
   biometricLock: boolean;
   /** Já perguntámos, depois de entrar, se quer usar o Face ID (pergunta só uma vez). */
   biometricAsked: boolean;
+  /** Língua da app (decisão 142): português, oshikwanyama ou umbundu. As locais estão por rever. */
+  language: "pt" | "kj" | "umb";
 };
 
 const KEY = "pr.prefs.v1";
@@ -27,6 +29,7 @@ const defaults: Prefs = {
   hasAccount: false,
   biometricLock: false,
   biometricAsked: false,
+  language: "pt",
 };
 
 let state: Prefs = defaults;

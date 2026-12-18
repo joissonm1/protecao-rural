@@ -14,8 +14,8 @@ export const fonts = {
   bodyMedium: "Inter_500Medium",
   bodySemibold: "Inter_600SemiBold",
   bodyBold: "Inter_700Bold",
-  display: "PlusJakartaSans_700Bold",
-  displayBold: "PlusJakartaSans_800ExtraBold",
+  display: "Fraunces_600SemiBold",
+  displayBold: "Fraunces_700Bold",
   mono: Platform.select({ ios: "Menlo", default: "monospace" }),
 } as const;
 

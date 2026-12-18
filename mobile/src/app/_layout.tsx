@@ -10,8 +10,9 @@ import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
 import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
 import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
 import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
-import { PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans/700Bold";
-import { PlusJakartaSans_800ExtraBold } from "@expo-google-fonts/plus-jakarta-sans/800ExtraBold";
+// Títulos em Fraunces (OFL), a voz própria da app (decisão 141).
+import { Fraunces_600SemiBold } from "@expo-google-fonts/fraunces/600SemiBold";
+import { Fraunces_700Bold } from "@expo-google-fonts/fraunces/700Bold";
 import { loadSession, queryClient } from "@/api";
 import { AppChrome } from "@/components/shell/AppChrome";
 import { BiometricLock } from "@/components/shell/BiometricLock";
@@ -30,8 +31,8 @@ export default function RootLayout() {
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
-    PlusJakartaSans_700Bold,
-    PlusJakartaSans_800ExtraBold,
+    Fraunces_600SemiBold,
+    Fraunces_700Bold,
   });
 
   const [sessionReady, setSessionReady] = useState(false);
