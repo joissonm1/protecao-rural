@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { ChevronDown, ChevronUp } from "lucide-react-native";
+import { ChevronDown, ChevronUp } from "@/components/icons";
 import { useT } from "@/i18n";
 import { colors, fonts, radius } from "@/theme";
 
@@ -40,7 +40,7 @@ export function SeeMoreRow({ k, v }: { k: string; v: string }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, overflow: "hidden" },
+  wrap: { borderRadius: radius.md, backgroundColor: colors.surface, overflow: "hidden" },
   btn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 52 },
   btnText: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.primary },
   body: { paddingHorizontal: 16, paddingBottom: 16, gap: 12 },

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { MessageSquareCheck, ShieldOff } from "lucide-react-native";
+import { MessageSquareCheck, ShieldOff } from "@/components/icons";
 import type { ComplaintReason } from "@shared/types";
 import { hasCode, isApiClientError, useCreateComplaint, usePolicies } from "@/api";
 import { Alert, ApiErrorAlert, Button, EmptyState, RadioCard, ScreenHeader, Skeleton, StateView, TextField } from "@/components/ui";

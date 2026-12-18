@@ -1,7 +1,7 @@
 import { forwardRef, useState } from "react";
 import { StyleSheet, Text, TextInput, View, type TextInputInstance, type TextInputProps } from "react-native";
-import { CircleAlert } from "lucide-react-native";
-import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
+import { CircleAlert } from "@/components/icons";
+import { colors, fonts, radius } from "@/theme";
 
 type Props = TextInputProps & {
   label: string;
@@ -75,20 +75,20 @@ const styles = StyleSheet.create({
   label: { fontFamily: fonts.bodySemibold, fontSize: 14, lineHeight: 20, color: colors.text },
   row: { flexDirection: "row", gap: 8 },
   input: {
-    minHeight: TOUCH_MIN,
-    borderWidth: 1,
+    minHeight: 56,
+    borderWidth: 1.5,
     borderColor: colors.text3,
-    borderRadius: radius.control,
-    paddingHorizontal: 14,
+    borderRadius: radius.pill,
+    paddingHorizontal: 20,
     fontFamily: fonts.body,
-    fontSize: 16,
+    fontSize: 17,
     color: colors.text,
     backgroundColor: colors.surface,
   },
   flex: { flex: 1 },
-  prefix: { width: 84, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg },
+  prefix: { width: 88, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg, paddingHorizontal: 0 },
   prefixText: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.text, fontVariant: ["tabular-nums"] },
-  focused: { borderWidth: 2, borderColor: colors.primary },
+  focused: { borderWidth: 3, borderColor: colors.primary },
   error: { borderWidth: 2, borderColor: colors.error },
   msgRow: { flexDirection: "row", gap: 6, alignItems: "flex-start" },
   msgIcon: { marginTop: 2 },

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { TriangleAlert, Wheat } from "lucide-react-native";
+import { TriangleAlert, Wheat } from "@/components/icons";
 import type { Kz } from "@shared/types";
 import { hasCode, useActiveProduct, useCreateQuote, useFarms } from "@/api";
 import { HistoryGrid } from "@/components/quote/HistoryGrid";

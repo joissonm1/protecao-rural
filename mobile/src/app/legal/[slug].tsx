@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { CONTACT, LEGAL_DOCS, LEGAL_UPDATED, RESPONSIBLE, type LegalBlock, type LegalSlug, type LegalText } from "@shared/lib/legal/docs";
 import { EmptyState, ScreenHeader } from "@/components/ui";
 import { colors, fonts, radius, contentColumn } from "@/theme";
-import { FileText } from "lucide-react-native";
+import { FileText } from "@/components/icons";
 
 /**
  * Informação legal dentro da app (decisão 132): o mesmo texto da web (src/lib/legal), sem precisar do site

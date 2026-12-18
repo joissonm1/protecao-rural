@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import { Check, Languages } from "lucide-react-native";
+import { Check, Languages } from "@/components/icons";
 import { LANGS, setLanguage, useT } from "@/i18n";
 import { colors, fonts, radius } from "@/theme";
 

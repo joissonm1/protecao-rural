@@ -11,3 +11,8 @@ Todas do Unsplash, com a [Licença Unsplash](https://unsplash.com/license): uso 
 | `gado.jpg` | Novidades | Riane Júrina Filipe | https://unsplash.com/photos/cows-resting-in-a-dry-rocky-landscape-yzyw7uRIuww |
 | `graos.jpg` | Pagamentos | Ali Mkumbwa | https://unsplash.com/photos/a-woman-holding-a-handful-of-grain-in-her-hands-s8Kzx7C6yqo |
 | `bois.jpg` | Lavra | BLOG REGION | https://unsplash.com/photos/man-plowing-field-with-oxen-under-clear-blue-sky-_aIFmHZhvOo |
+| `telefone-mulher.jpg` | Dica «Mantenha o seu número» (recortada, sem a marca do tractor) | Desmond Charles Mushi | https://unsplash.com/photos/PM_gR1RAm9c |
+| `telefone-campo.jpg` | Dica «O seu código é só seu» | Oswald Elsaboath | https://unsplash.com/photos/CdqIYbGcAJI |
+| `telefone-conversa.jpg` | Dica «Tem uma dúvida?» | proudlyswazi | https://unsplash.com/photos/Yx6249gywlk |
+
+As três últimas foram descarregadas a 19/12/2026, gratuitas (não Unsplash+).

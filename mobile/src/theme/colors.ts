@@ -24,16 +24,20 @@ export const colors = {
 
   /* Superfícies: areia */
   bg: "#f6f1e7",
-  surface: "#ffffff",
-  surfaceMuted: "#fbf8f2",
-  border: "#e2d8c6",
-  borderSubtle: "#eee7da",
+  /** Superfície elevada: areia com 4% de verde (decisão 145). Também é o «areia» do texto sobre verde. */
+  surface: "#ede9de",
+  surfaceMuted: "#e6e1d4",
+  /** Sem bordas em cartões (decisão 145); fica para campos e separadores. */
+  border: "#d6d2c2",
+  borderSubtle: "#e0ddd0",
 
   /* Texto */
-  text: "#22281f",
-  text2: "#5a5f52",
-  text3: "#6a6e62",
-  textNav: "#3f463a",
+  /** Todo o texto é verde-massango: não há preto na app (decisão 145). */
+  text: "#1e4d2b",
+  /** Verde a 80% sobre areia (5,1:1). */
+  text2: "#496e51",
+  text3: "#496e51",
+  textNav: "#1e4d2b",
 
   /* Semânticas: base · fundo · texto sobre fundo */
   success: "#2e7d32",
@@ -66,6 +70,8 @@ export const colors = {
   earthTint: "#f3e3d6",
   /** Céu e chuva em ilustrações e fundos de estado. */
   sky: "#d7e7f5",
+  /** Areia pura (texto sobre verde, quando é preciso o tom mais claro). */
+  sand: "#f6f1e7",
 } as const satisfies Record<WebColorToken, string> & Record<string, string>;
 
 export type ColorToken = keyof typeof colors;

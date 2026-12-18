@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react-native";
+import { CircleAlert, CircleCheck, Info, TriangleAlert } from "@/components/icons";
 import { colors, fonts, radius } from "@/theme";
 
 export type AlertTone = "info" | "warn" | "error" | "success";

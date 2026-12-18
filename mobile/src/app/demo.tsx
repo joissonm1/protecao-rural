@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, MessageSquareText, Smartphone } from "lucide-react-native";
+import { LogOut, MessageSquareText, Smartphone } from "@/components/icons";
 import type { ClientDemoPhase } from "@shared/types";
 import { DEMO_CLIENT_PHONE as SEED_PHONE } from "@shared/lib/cliente-constants";
 import { API_MOCKING, logout, useClientClock, useSession, useSetClientClock } from "@/api";

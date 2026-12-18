@@ -1,6 +1,6 @@
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { CloudRain, Hourglass, TrendingDown, TrendingUp } from "lucide-react-native";
+import { CloudRain, Hourglass, TrendingDown, TrendingUp } from "@/components/icons";
 import { useClaims, usePolicies, useRainIndex } from "@/api";
 import { RainChart } from "@/components/domain/RainChart";
 import { Alert, ApiErrorAlert, Badge, Card, EmptyState, ScreenHeader, SeeMore, SeeMoreRow, Skeleton, StateView } from "@/components/ui";

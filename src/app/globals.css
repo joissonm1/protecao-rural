@@ -15,6 +15,8 @@
   --color-text-on-dark: #c9d8ee;
   --color-accent: #00c800; /* só sobre azul; nunca texto sobre branco */
   --color-secondary: #2f6b3a;
+  /* Terra (só a landing a usa, decisão 148) */
+  --color-earth: #9c4f23;
 
   /* Superfícies e bordas */
   --color-bg: #f3f8fb;
@@ -230,3 +232,32 @@
   .landing-marquee > div { flex-wrap: wrap; row-gap: 20px; padding-inline: 20px; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/*
+ * Landing com a identidade da app (decisão 148): verde-massango, ouro do grão e areia; Bricolage Grotesque nos
+ * títulos e Atkinson Hyperlegible Next no texto. Só dentro de `.landing-root`: o portal (Gestor e Operador)
+ * continua com as cores da NOSSA.
+ */
+.landing-root {
+  --color-primary: #1e4d2b;
+  --color-primary-hover: #173d22;
+  --color-primary-tint: #e4eedc;
+  --color-primary-deep: #12301b;
+  --color-primary-ink: #0b2012;
+  --color-text-on-dark: #d9e7cf;
+  --color-accent: #e8b04a;
+  --color-secondary: #4e8a3e;
+  --color-bg: #f6f1e7;
+  --color-surface: #ede9de;
+  --color-surface-muted: #e6e1d4;
+  --color-border: #d6d2c2;
+  --color-border-subtle: #e0ddd0;
+  --color-text: #1e4d2b;
+  --color-text-2: #496e51;
+  --color-text-3: #496e51;
+  --color-earth: #9c4f23;
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  font-family: var(--font-sans);
+}
+.landing-root h1, .landing-root h2, .landing-root h3 { font-family: var(--font-display); }

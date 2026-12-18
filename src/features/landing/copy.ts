@@ -4,13 +4,19 @@
  */
 
 export const nav = [
-  { href: "#como", label: "Como funciona" },
-  { href: "#protecoes", label: "Protecções" },
   { href: "#simular", label: "Simular" },
+  { href: "#como", label: "Como funciona" },
   { href: "#confianca", label: "Confiança" },
-  { href: "#app", label: "App" },
+  { href: "#sem-smartphone", label: "Sem smartphone" },
   { href: "#perguntas", label: "Perguntas" },
 ] as const;
+
+/** Três passos (decisão 148): o que o agricultor faz, o que nós fazemos, o que recebe. */
+export const steps3 = [
+  { title: "Proteja a lavra", text: "Marque a lavra no mapa e escolha quanto quer proteger. Paga só a sua parte; o patrocinador paga o resto." },
+  { title: "Nós medimos a chuva", text: "Todos os dias, com a estação do INAMET e o satélite, confirmados por outra fonte. Pode acompanhar no telemóvel." },
+  { title: "Recebe no telemóvel", text: "Se a chuva passar o limite do contrato, o pagamento sai sozinho para a sua carteira móvel. Sem papéis." },
+];
 
 export const ticker = [
   "Sem peritagem",

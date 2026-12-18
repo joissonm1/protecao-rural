@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ImageSourcePropType, type ScrollViewInstance } from "react-native";
 import { router, useFocusEffect, type Href } from "expo-router";
-import { ChevronRight } from "lucide-react-native";
+import { ArrowRight, BellRing, Lock, Megaphone, MessageSquareText, Phone, Smartphone, CloudRain, type LucideIcon } from "@/components/icons";
 import type { Announcement } from "@shared/types";
 import { useAnnouncements } from "@/api";
 import { SITE_URL } from "@/api/config";
-import { Glyph, type GlyphName } from "@/components/art";
+import { BiText } from "@/components/ui/BiText";
 import { colors, fonts, CONTENT_MAX, useReducedMotion } from "@/theme";
 
 /**
@@ -14,25 +14,34 @@ import { colors, fonts, CONTENT_MAX, useReducedMotion } from "@/theme";
  */
 type Tip = {
   id: string;
-  glyph?: GlyphName;
-  /** Fotografia em vez do ícone (só nas novidades do Gestor). */
-  photo?: ImageSourcePropType;
+  /** Ícone no disco ouro, em cima à direita. */
+  icon: LucideIcon;
+  /** Fotografia de fundo (decisão 146): cada cartão é uma fotografia com véu verde e o texto por cima. */
+  photo: ImageSourcePropType;
   /** Etiqueta curta por cima do título: o tipo de cartão. */
   kind: string;
+  /** «Proteja-se» leva a etiqueta a terra, para se distinguir das dicas sem mudar a cor do cartão. */
+  warn?: boolean;
   title: string;
   text: string;
-  bg: string;
-  fg: string;
-  dark?: boolean;
   /** Atalho dentro da app (`to`) ou ligação para fora (`url`, abre no navegador). */
   link?: { cta: string; to: Href } | { cta: string; url: string };
 };
 
-/** As duas fotografias que a equipa já usa na landing (cópias pequenas em assets/novidades). */
-const PHOTOS: Record<string, ImageSourcePropType> = {
-  campo: require("../../../assets/novidades/campo.jpg"),
-  agricultora: require("../../../assets/novidades/agricultora.jpg"),
-};
+/** Fotografias da app (assets/fotos, créditos em CREDITOS.md). As chaves das novidades do Gestor apontam para elas. */
+const F = {
+  lavoura: require("../../../assets/fotos/lavoura.jpg"),
+  massango: require("../../../assets/fotos/massango.jpg"),
+  chuva: require("../../../assets/fotos/chuva.jpg"),
+  seca: require("../../../assets/fotos/seca.jpg"),
+  gado: require("../../../assets/fotos/gado.jpg"),
+  graos: require("../../../assets/fotos/graos.jpg"),
+  bois: require("../../../assets/fotos/bois.jpg"),
+  telefoneCampo: require("../../../assets/fotos/telefone-campo.jpg"),
+  telefoneMulher: require("../../../assets/fotos/telefone-mulher.jpg"),
+  telefoneConversa: require("../../../assets/fotos/telefone-conversa.jpg"),
+} satisfies Record<string, ImageSourcePropType>;
+const PHOTOS: Record<string, ImageSourcePropType> = { campo: F.lavoura, agricultora: F.massango, ...F };
 
 /** Novidade escrita pelo Gestor (G11, decisão 138) → cartão do carrossel, em azul, à frente das dicas. */
 function fromAnnouncement(a: Announcement): Tip {
@@ -42,14 +51,11 @@ function fromAnnouncement(a: Announcement): Tip {
     : undefined;
   return {
     id: `novidade-${a.id}`,
-    photo: key ? PHOTOS[key] : undefined,
-    glyph: key && !PHOTOS[key] ? (key as GlyphName) : undefined,
+    photo: (key && PHOTOS[key]) || F.graos,
+    icon: Megaphone,
     kind: a.tag,
     title: a.title,
     text: a.body,
-    bg: colors.primary,
-    fg: colors.surface,
-    dark: true,
     link,
   };
 }
@@ -65,60 +71,55 @@ function fromAnnouncement(a: Announcement): Tip {
 const TIPS: Tip[] = [
   {
     id: "codigo",
-    glyph: "conversa",
+    icon: Lock,
+    photo: F.telefoneCampo,
     kind: "Proteja-se",
+    warn: true,
     title: "O seu código é só seu",
     text: "Nunca lhe pedimos o código que recebe por SMS. Não o diga a ninguém, nem a quem diga ser da NOSSA.",
-    bg: colors.errorBg,
-    fg: colors.errorFg,
   },
   {
     id: "chuva",
-    glyph: "chuva",
+    icon: CloudRain,
+    photo: F.chuva,
     kind: "Sabia que",
     title: "Ninguém precisa de ir à lavra",
     text: "Medimos a chuva por satélite e por estações, todos os dias. Se tiver de receber, pagamos sem pedir nada.",
-    bg: colors.infoBg,
-    fg: colors.infoFg,
   },
   {
     id: "numero",
-    glyph: "pagamentos",
+    icon: Smartphone,
+    photo: F.telefoneMulher,
     kind: "Proteja-se",
+    warn: true,
     title: "Mantenha o seu número",
     text: "É por ele que recebe os avisos e o dinheiro. Se mudar de número, fale connosco antes.",
-    bg: colors.successBg,
-    fg: colors.successFg,
   },
   {
     id: "ussd",
-    glyph: "ussd",
+    icon: Phone,
+    photo: F.lavoura,
     kind: "Dica",
     title: "Sem Internet? Marque *123#",
     text: "Veja a sua protecção e os pagamentos em qualquer telemóvel.",
-    bg: colors.primary,
-    fg: colors.surface,
-    dark: true,
     link: { cta: "Experimentar", to: "/ussd" },
   },
   {
     id: "avisos",
-    glyph: "avisos",
+    icon: BellRing,
+    photo: F.gado,
     kind: "Dica",
     title: "Ligue os avisos",
     text: "Saiba logo quando houver novidades da chuva ou de um pagamento.",
-    bg: colors.warningBg,
-    fg: colors.warningFg,
     link: { cta: "Abrir o Perfil", to: "/inicio/perfil" },
   },
   {
     id: "contactar",
-    glyph: "conversa",
+    icon: MessageSquareText,
+    photo: F.telefoneConversa,
     kind: "Dica",
     title: "Tem uma dúvida?",
     text: "Escreva-nos pela app. Respondemos por escrito nos seus Avisos.",
-    bg: colors.primaryTint,
-    fg: colors.primary,
     link: { cta: "Contactar", to: "/inicio/contactar" },
   },
 ];
@@ -126,7 +127,7 @@ const TIPS: Tip[] = [
 const GAP = 12;
 const SIDE = 20;
 const PEEK = 28;
-const AUTO_MS = 5000;
+const AUTO_MS = 6000;
 export function TipsCarousel() {
   const news = useAnnouncements();
   const items = useMemo(() => [...(news.data ?? []).map(fromAnnouncement), ...TIPS], [news.data]);
@@ -186,9 +187,7 @@ export function TipsCarousel() {
 
   return (
     <View style={styles.root}>
-      <Text style={[styles.section, { paddingHorizontal: SIDE }]} accessibilityRole="header">
-        Dicas e novidades
-      </Text>
+      <BiText k="home.tips" style={styles.section} wrap={{ paddingHorizontal: SIDE }} />
       <ScrollView
         ref={ref}
         horizontal
@@ -212,24 +211,29 @@ export function TipsCarousel() {
           const hidden = k < N || k >= 2 * N;
           const body = (
             <>
-              <View style={styles.flex}>
-                <Text style={[styles.kind, { color: t.dark ? colors.textOnDark : t.fg }]}>{t.kind}</Text>
-                <Text style={[styles.title, { color: t.fg }]}>{t.title}</Text>
-                <Text style={[styles.text, { color: t.dark ? colors.textOnDark : t.fg }]}>{t.text}</Text>
+              <View style={styles.photoBox}>
+                <Image source={t.photo} style={styles.photo} resizeMode="cover" accessibilityIgnoresInvertColors />
+                <View style={[styles.kindPill, t.warn && styles.kindWarn]}>
+                  <Text style={[styles.kind, t.warn && { color: colors.sand }]}>{t.kind}</Text>
+                </View>
+              </View>
+              <View style={styles.iconDisc}>
+                <t.icon size={22} color={colors.primary} weight="fill" />
+              </View>
+              <View style={styles.textBox}>
+                <Text style={styles.title} numberOfLines={2}>
+                  {t.title}
+                </Text>
+                <Text style={styles.text} numberOfLines={3}>
+                  {t.text}
+                </Text>
                 {t.link ? (
                   <View style={styles.cta}>
-                    <Text style={[styles.ctaText, { color: t.dark ? colors.surface : t.fg }]}>{t.link.cta}</Text>
-                    <ChevronRight size={16} color={t.dark ? colors.surface : t.fg} strokeWidth={2} />
+                    <Text style={styles.ctaText}>{t.link.cta}</Text>
+                    <ArrowRight size={18} color={colors.primary} weight="bold" />
                   </View>
                 ) : null}
               </View>
-              {t.photo ? (
-                <Image source={t.photo} style={styles.photo} accessibilityIgnoresInvertColors />
-              ) : t.glyph ? (
-                <View style={styles.art}>
-                  <Glyph name={t.glyph} size={46} />
-                </View>
-              ) : null}
             </>
           );
           const a11y = {
@@ -245,7 +249,7 @@ export function TipsCarousel() {
               accessibilityRole="button"
               accessibilityLabel={`${t.title}. ${t.text} ${link.cta}`}
               {...a11y}
-              style={({ pressed }) => [styles.card, { width: cardW, backgroundColor: t.bg }, pressed && { opacity: 0.9 }]}
+              style={({ pressed }) => [styles.card, { width: cardW }, pressed && { transform: [{ scale: 0.98 }] }]}
             >
               {body}
             </Pressable>
@@ -255,7 +259,7 @@ export function TipsCarousel() {
               accessible
               accessibilityLabel={`${t.kind}. ${t.title}. ${t.text}`}
               {...a11y}
-              style={[styles.card, { width: cardW, backgroundColor: t.bg }]}
+              style={[styles.card, { width: cardW }]}
             >
               {body}
             </View>
@@ -271,19 +275,36 @@ export function TipsCarousel() {
   );
 }
 
+const PHOTO_H = 132;
+
 const styles = StyleSheet.create({
   root: { gap: 12 },
-  flex: { flex: 1, gap: 4 },
-  section: { fontFamily: fonts.display, fontSize: 18, color: colors.text },
-  card: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, padding: 16, minHeight: 132 },
-  kind: { fontFamily: fonts.bodySemibold, fontSize: 12, lineHeight: 16, letterSpacing: 0.6, textTransform: "uppercase" },
-  title: { fontFamily: fonts.displayBold, fontSize: 17, lineHeight: 22 },
-  text: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
-  cta: { flexDirection: "row", alignItems: "center", gap: 2, marginTop: 6 },
-  ctaText: { fontFamily: fonts.bodySemibold, fontSize: 14 },
-  art: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },
-  photo: { width: 88, height: 100, borderRadius: 12, backgroundColor: colors.surface },
+  section: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: colors.text },
+  card: { height: 296, borderRadius: 24, overflow: "hidden", backgroundColor: colors.surface },
+  photoBox: { height: PHOTO_H, backgroundColor: colors.primaryTint },
+  photo: { width: "100%", height: "100%" },
+  kindPill: { position: "absolute", top: 12, left: 12, height: 28, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.sand, justifyContent: "center" },
+  kindWarn: { backgroundColor: colors.earth },
+  kind: { fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 16, letterSpacing: 0.8, textTransform: "uppercase", color: colors.primary },
+  iconDisc: {
+    position: "absolute",
+    top: PHOTO_H - 24,
+    right: 16,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.accent,
+    borderWidth: 4,
+    borderColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  textBox: { flex: 1, gap: 4, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 14 },
+  title: { fontFamily: fonts.displayBold, fontSize: 18, lineHeight: 23, color: colors.text, paddingRight: 44 },
+  text: { fontFamily: fonts.body, fontSize: 15, lineHeight: 20, color: colors.text2 },
+  cta: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: "auto" },
+  ctaText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.primary },
   dots: { flexDirection: "row", justifyContent: "center", gap: 6 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.border },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "rgba(30,77,43,0.2)" },
   dotOn: { width: 18, backgroundColor: colors.primary },
 });

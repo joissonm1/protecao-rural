@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft, CircleCheck, CircleDollarSign, Clock, MessageSquareText, UserPlus } from "lucide-react-native";
+import { ArrowLeft, CircleCheck, CircleDollarSign, Clock, MessageSquareText, UserPlus } from "@/components/icons";
 import { Alert, Button } from "@/components/ui";
 import { Symbol } from "@/components/brand/Symbol";
 import { LanguagePicker } from "@/components/brand/LanguagePicker";

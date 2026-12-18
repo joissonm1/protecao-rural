@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { X } from "lucide-react-native";
+import { X } from "@/components/icons";
 import { colors, contentColumn, fonts, radius, TOUCH_MIN } from "@/theme";
 
 /** Folha inferior (modal) com título e botão Fechar. Única camada com sombra. */

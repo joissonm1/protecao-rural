@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { MessageSquareText } from "lucide-react-native";
+import { MessageSquareText } from "@/components/icons";
 import { useSmsInbox } from "@/api";
 import { Badge, EmptyState, Skeleton } from "@/components/ui";
 import { formatDateTimeWat } from "@/lib/dates";

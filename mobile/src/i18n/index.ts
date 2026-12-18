@@ -36,8 +36,16 @@ export function useT() {
   const { language } = usePrefs();
   const lang: Lang = language ?? "pt";
   const t = (key: MsgKey, vars?: Vars) => translate(lang, key, vars);
+  /**
+   * Duas línguas lado a lado (decisão 147): `main` na língua escolhida e `pt` com o português, só quando há
+   * tradução local; sem tradução, `main` é o português e `pt` fica vazio (não se repete).
+   */
+  const bi = (key: MsgKey, vars?: Vars): { main: string; pt?: string } => {
+    const local = lang !== "pt" ? dicts[lang][key] : undefined;
+    return local ? { main: fill(local, vars), pt: fill(pt[key], vars) } : { main: fill(pt[key], vars) };
+  };
   const reviewed = LANGS.find((l) => l.id === lang)?.reviewed ?? true;
-  return { t, lang, reviewed };
+  return { t, bi, lang, reviewed };
 }
 
 export const setLanguage = (lang: Lang) => setPref("language", lang);

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Minus, Plus } from "lucide-react-native";
+import { Minus, Plus } from "@/components/icons";
 import type { ActiveProduct, Kz, PayoutRow } from "@shared/types";
 import { payoutKz, payoutPct } from "@shared/components/domain/payout";
 import { formatKzApp } from "@/lib/money";

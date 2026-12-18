@@ -1,27 +1,30 @@
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
-import { Bell, ChevronRight, CircleCheck, ShieldOff } from "lucide-react-native";
+import { StatusBar } from "expo-status-bar";
+import { router, useIsFocused, useLocalSearchParams } from "expo-router";
+import { ArrowRight, CloudRain, ShieldCheck, ShieldOff } from "@/components/icons";
 import type { ClientPolicy } from "@shared/types";
 import { usePolicies, usePolicyExplanation, useRainIndex } from "@/api";
 import { PendingPremiumCard } from "@/components/domain/PendingPremiumCard";
 import { PlainExplanation } from "@/components/domain/PlainExplanation";
 import { PolicyPdfButton } from "@/components/domain/PolicyPdfButton";
-import { RainGauge } from "@/components/domain/RainGauge";
 import { Timeline } from "@/components/domain/Timeline";
-import { ApiErrorAlert, Card, EmptyState, ScreenHeader, SeeMore, SeeMoreRow, Skeleton, StatusBadge } from "@/components/ui";
+import { ApiErrorAlert, EmptyState, ListenButton, Reveal, SeeMore, SeeMoreRow, Skeleton, StatusBadge } from "@/components/ui";
 import { ArtProtectField } from "@/components/art";
-import { formatDateWat, formatDayMonthLong, formatDayMonthShort } from "@/lib/dates";
+import { useTopInset } from "@/components/shell/insets";
+import { formatDateWat, formatDayMonthLong, formatDayMonthShort, seasonLabel } from "@/lib/dates";
 import { formatDecimal, formatKzApp } from "@/lib/money";
 import { paySide, productHeading } from "@shared/lib/copy/direction";
-import { colors, fonts, radius, TOUCH_MIN, contentColumn } from "@/theme";
+import { colors, fonts, radius, contentColumn } from "@/theme";
 
 /**
- * C5 · A minha apólice + PDF (decisões 141 e 144). À vista só o que muda a vida do agricultor: estou protegido,
- * até quando, quanto posso receber no máximo e a chuva até hoje. O resto (número, datas exactas, área, fontes,
- * «Onde estamos» e o PDF) fica em «Ver mais».
+ * C5 · A minha apólice + PDF (decisões 141, 144 e 145). Cabeçalho verde e, por cima dele, um bilhete de areia:
+ * em cima o número e o estado, depois do corte o capital seguro e quem pagou o prémio. Por baixo, a explicação
+ * da API em duas camadas, a chuva até hoje (ligação à Chuva) e «Onde estamos». Os dados raros ficam em «Ver mais».
  */
 export default function Apolice() {
   const policies = usePolicies();
+  const focused = useIsFocused();
+  const top = useTopInset();
   // Com mais de uma apólice (decisão 97), o Início abre a escolhida e os botões em cima trocam entre elas.
   const { policyId } = useLocalSearchParams<{ policyId?: string }>();
   const list = policies.data ?? [];
@@ -30,42 +33,25 @@ export default function Apolice() {
 
   return (
     <View style={styles.root}>
-      <ScreenHeader
-        title="A minha apólice"
-        right={
-          <Pressable accessibilityRole="button" accessibilityLabel="Avisos" onPress={() => router.navigate("/avisos")} style={styles.iconBtn} hitSlop={4}>
-            <Bell size={22} color={colors.primary} strokeWidth={1.75} />
-          </Pressable>
-        }
-      />
-      {policies.isLoading ? (
-        <View style={styles.body}>
-          <Skeleton height={170} rounded={radius.card} />
-          <Skeleton height={140} rounded={radius.card} />
-        </View>
-      ) : !p ? (
-        policies.error ? (
-          <View style={styles.body}>
-            <ApiErrorAlert error={policies.error} />
+      {focused ? <StatusBar style="light" /> : null}
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 32 }}
+        refreshControl={<RefreshControl refreshing={policies.isRefetching} onRefresh={() => void policies.refetch()} tintColor={colors.sand} />}
+      >
+        <View style={[styles.header, { paddingTop: top + 12 }]}>
+          <View style={[styles.headerRow, contentColumn]}>
+            <View style={styles.flex}>
+              <Text style={styles.title} accessibilityRole="header">
+                A minha apólice
+              </Text>
+              {p ? <Text style={styles.subtitle}>Campanha {seasonLabel(p.windowStart)}</Text> : null}
+            </View>
+            {p ? <ListenButton tone="onDark" text={spoken(p)} /> : null}
           </View>
-        ) : (
-          <EmptyState
-            icon={ShieldOff}
-            art={<ArtProtectField width={260} />}
-            title="Ainda não tem apólice"
-            text="Simule o seguro para saber quanto paga e quanto pode receber."
-            primary={{ label: "Simular o seguro", onPress: () => router.navigate("/inicio/simular") }}
-          />
-        )
-      ) : (
-        <ScrollView
-          contentContainerStyle={[styles.body, contentColumn]}
-          refreshControl={<RefreshControl refreshing={policies.isRefetching} onRefresh={() => void policies.refetch()} />}
-        >
           {list.length > 1 ? (
-            <View style={styles.switcher} accessibilityRole="tablist" accessibilityLabel="As minhas apólices">
+            <View style={[styles.switcher, contentColumn]} accessibilityRole="tablist" accessibilityLabel="As minhas apólices">
               {list.map((x) => {
-                const on = x.id === p.id;
+                const on = x.id === p?.id;
                 return (
                   <Pressable
                     key={x.id}
@@ -80,39 +66,157 @@ export default function Apolice() {
               })}
             </View>
           ) : null}
-          <PolicyHero policy={p} />
-          {explanation ? <PlainExplanation explanation={explanation} title="O que este seguro cobre" /> : null}
-          {p.status === "PENDENTE_PAGAMENTO" ? <PendingPremiumCard policy={p} /> : <RainCard policy={p} />}
-          <MoreDetails policy={p} />
-        </ScrollView>
-      )}
+        </View>
+
+        <View style={[styles.body, contentColumn]}>
+          {policies.isLoading ? (
+            <Skeleton height={300} rounded={radius.lg} />
+          ) : !p ? (
+            policies.error ? (
+              <ApiErrorAlert error={policies.error} />
+            ) : (
+              <View style={styles.emptyWrap}>
+                <EmptyState
+                  icon={ShieldOff}
+                  art={<ArtProtectField width={260} />}
+                  title="Ainda não tem apólice"
+                  text="Simule o seguro para saber quanto paga e quanto pode receber."
+                  primary={{ label: "Simular o seguro", onPress: () => router.navigate("/inicio/simular") }}
+                />
+              </View>
+            )
+          ) : (
+            <>
+              <Reveal index={0}>
+                <Ticket policy={p} />
+              </Reveal>
+              <Reveal index={1}>{p.status === "PENDENTE_PAGAMENTO" ? <PendingPremiumCard policy={p} /> : <RainLink policy={p} />}</Reveal>
+              {explanation ? (
+                <Reveal index={2}>
+                  <PlainExplanation explanation={explanation} title="Como funciona" />
+                </Reveal>
+              ) : null}
+              <Reveal index={3} style={styles.block}>
+                <Text style={styles.caps}>Onde estamos</Text>
+                <Timeline steps={p.timeline} />
+              </Reveal>
+              <PolicyPdfButton policy={p} />
+              <MoreDetails policy={p} />
+            </>
+          )}
+        </View>
+      </ScrollView>
     </View>
   );
 }
 
-function PolicyHero({ policy: p }: { policy: ClientPolicy }) {
+/** Resumo para «Ouvir»: só o que o bilhete mostra, com «kwanzas» por extenso para a voz do sistema. */
+function spoken(p: ClientPolicy): string {
+  const kz = (v: number) => `${formatKzApp(v).replace(/\s?Kz$/, "").replace(/[\s\u202f\u00a0]/g, "")} kwanzas`;
+  const head =
+    p.status === "ACTIVA"
+      ? `A sua lavra em ${p.farm.municipio} está protegida até ${formatDayMonthLong(p.windowEnd)}.`
+      : `Apólice da lavra em ${p.farm.municipio}.`;
+  return `${head} Pode receber até ${kz(p.capital)}. Você ${p.premium.farmerPaid ? "pagou" : "paga"} ${kz(p.premium.farmer)}. O patrocinador paga ${kz(p.premium.sponsor)}.`;
+}
+
+/** Bilhete da apólice: identificação em cima, valores depois do corte (meios-círculos nas pontas). */
+function Ticket({ policy: p }: { policy: ClientPolicy }) {
   const active = p.status === "ACTIVA";
+  const total = p.premium.farmer + p.premium.sponsor;
+  const farmerShare = total > 0 ? p.premium.farmer / total : 0;
   return (
-    <View style={styles.hero} accessible accessibilityLabel={`${productHeading(p.direction, p.crop)}. ${p.farm.municipio}.`}>
-      <View style={styles.heroTop}>
-        <Text style={styles.heroKicker}>{productHeading(p.direction, p.crop)}</Text>
+    <View style={styles.ticket}>
+      <View style={styles.ticketTop}>
+        <View style={styles.flex}>
+          <Text style={styles.caps}>{productHeading(p.direction, p.crop)}</Text>
+          <Text style={styles.policyNo} selectable numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            {p.id}
+          </Text>
+          <Text style={styles.small}>
+            {p.farm.municipio} · {formatDecimal(p.farm.areaHa)} ha
+            {active ? ` · protegida até ${formatDayMonthLong(p.windowEnd)}` : ""}
+          </Text>
+        </View>
         {active ? (
-          <View style={styles.activeBadge}>
-            <CircleCheck size={14} color={colors.primaryInk} strokeWidth={2} />
-            <Text style={styles.activeText}>Activa</Text>
+          <View style={styles.activeTag}>
+            <ShieldCheck size={16} color={colors.primary} weight="fill" />
+            <Text style={styles.activeText}>ACTIVA</Text>
           </View>
         ) : (
           <StatusBadge kind="policy" status={p.status} />
         )}
       </View>
-      <Text style={styles.heroTitle}>
-        {active ? `Lavra em ${p.farm.municipio} protegida até ${formatDayMonthLong(p.windowEnd)}` : `Lavra em ${p.farm.municipio}`}
-      </Text>
-      <View style={styles.heroMoney}>
-        <Text style={styles.heroMoneyLabel}>Pode receber até</Text>
-        <Text style={styles.heroMoneyValue}>{formatKzApp(p.capital)}</Text>
+
+      <View style={styles.cut} importantForAccessibility="no-hide-descendants">
+        <View style={[styles.notch, styles.notchLeft]} />
+        <View style={styles.dash} />
+        <View style={[styles.notch, styles.notchRight]} />
+      </View>
+
+      <View style={styles.ticketBottom}>
+        <Text style={styles.caps}>Pode receber até</Text>
+        <Text style={styles.money}>{formatKzApp(p.capital)}</Text>
+
+        <View
+          style={styles.split}
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel={`Prémio: você paga ${formatKzApp(p.premium.farmer)}, o patrocinador paga ${formatKzApp(p.premium.sponsor)}.`}
+        >
+          <View style={[styles.splitPart, { flex: farmerShare, backgroundColor: colors.accent }]} />
+          <View style={[styles.splitPart, { flex: 1 - farmerShare, backgroundColor: colors.primary }]} />
+        </View>
+        <View style={styles.splitLegend}>
+          <View style={styles.flex}>
+            <Text style={styles.legendValue}>{formatKzApp(p.premium.farmer)}</Text>
+            <View style={styles.legendRow}>
+              <View style={[styles.dot, { backgroundColor: colors.accent }]} />
+              <Text style={styles.small}>Você {p.premium.farmerPaid ? "pagou" : "paga"}</Text>
+            </View>
+          </View>
+          <View style={styles.flex}>
+            <Text style={styles.legendValue}>{formatKzApp(p.premium.sponsor)}</Text>
+            <View style={styles.legendRow}>
+              <View style={[styles.dot, { backgroundColor: colors.primary }]} />
+              <Text style={styles.small}>Patrocinador</Text>
+            </View>
+          </View>
+        </View>
+        <Text style={styles.small}>Prémio total {formatKzApp(p.premium.total)}</Text>
       </View>
     </View>
+  );
+}
+
+/** A chuva até hoje numa linha, a abrir o detalhe (indicador, nunca decisão). */
+function RainLink({ policy }: { policy: ClientPolicy }) {
+  const rain = useRainIndex(policy.id);
+  const r = rain.data;
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel="Chuva na sua zona. Ver detalhe."
+      onPress={() => router.push({ pathname: "/apolice/chuva", params: { policyId: policy.id } })}
+      style={({ pressed }) => [styles.rainLink, pressed && { transform: [{ scale: 0.98 }] }]}
+    >
+      <View style={styles.rainDisc}>
+        <CloudRain size={28} color={colors.sand} duotoneColor={colors.chartRain} duotoneOpacity={1} />
+      </View>
+      <View style={styles.flex}>
+        <Text style={styles.caps}>Chuva na sua zona</Text>
+        {!r ? (
+          rain.error ? <ApiErrorAlert error={rain.error} /> : <Skeleton height={24} />
+        ) : r.phase === "ANTES_DA_EPOCA" ? (
+          <Text style={styles.text}>A medição começa a {formatDayMonthLong(policy.windowStart)}.</Text>
+        ) : (
+          <Text style={styles.text}>
+            <Text style={styles.rainNum}>{Math.round(r.accumulatedMm)} mm</Text> até hoje · limite {Math.round(r.triggerMm)} mm
+          </Text>
+        )}
+      </View>
+      <ArrowRight size={22} color={colors.primary} />
+    </Pressable>
   );
 }
 
@@ -127,76 +231,53 @@ function MoreDetails({ policy: p }: { policy: ClientPolicy }) {
       <SeeMoreRow k={`Recebe ${paySide(p.direction)} de`} v={`${p.triggerMm} mm`} />
       {rain ? <SeeMoreRow k="Fontes" v={`${rain.source} · confirmado com ${rain.confirmationSource}`} /> : null}
       {rain ? <SeeMoreRow k="Actualizado" v={formatDateWat(rain.updatedAt)} /> : null}
-      <Card style={styles.section} accessibilityLabel="Estado do processo">
-        <Text style={styles.caps}>Onde estamos</Text>
-        <Timeline steps={p.timeline} />
-      </Card>
-      <PolicyPdfButton policy={p} />
     </SeeMore>
   );
 }
 
-function RainCard({ policy }: { policy: ClientPolicy }) {
-  const rain = useRainIndex(policy.id);
-  const r = rain.data;
-  return (
-    <Pressable
-      accessibilityRole="link"
-      accessibilityLabel="Chuva na sua zona. Ver detalhe."
-      onPress={() => router.push({ pathname: "/apolice/chuva", params: { policyId: policy.id } })}
-      style={({ pressed }) => [styles.rainCard, pressed && { backgroundColor: colors.surfaceMuted }]}
-    >
-      <View style={styles.rainHead}>
-        <Text style={styles.caps}>Chuva na sua zona</Text>
-        <ChevronRight size={20} color={colors.primary} />
-      </View>
-      {!r ? (
-        rain.error ? <ApiErrorAlert error={rain.error} /> : <Skeleton height={70} />
-      ) : r.phase === "ANTES_DA_EPOCA" ? (
-        <Text style={styles.text}>A medição da chuva começa a {formatDayMonthLong(policy.windowStart)}.</Text>
-      ) : (
-        <>
-          <Text style={styles.text}>
-            Até hoje choveu <Text style={styles.strong}>{Math.round(r.accumulatedMm)} mm</Text>. O normal até hoje é {Math.round(r.normalToDateMm)} mm.
-          </Text>
-          <RainGauge rainMm={r.accumulatedMm} normalMm={r.normalToDateMm} triggerMm={r.triggerMm} exitMm={r.exitMm} />
-        </>
-      )}
-    </Pressable>
-  );
-}
+const NOTCH = 16;
 
 const styles = StyleSheet.create({
-  switcher: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: {
-    minHeight: TOUCH_MIN,
-    justifyContent: "center",
-    paddingHorizontal: 16,
-    borderRadius: radius.control,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  chipOn: { borderColor: colors.primary, backgroundColor: colors.primaryTint },
-  chipText: { fontFamily: fonts.bodySemibold, fontSize: 14, color: colors.text2, fontVariant: ["tabular-nums"] },
-  chipTextOn: { color: colors.primary },
   root: { flex: 1, backgroundColor: colors.bg },
-  body: { padding: 20, gap: 16, paddingBottom: 32 },
-  iconBtn: { width: TOUCH_MIN, height: TOUCH_MIN, alignItems: "center", justifyContent: "center", marginRight: -12 },
-  hero: { backgroundColor: colors.primaryDeep, borderRadius: 20, padding: 20, gap: 12 },
-  heroTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  heroKicker: { fontFamily: fonts.bodySemibold, fontSize: 13, color: colors.textOnDark },
-  activeBadge: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, minHeight: 26, borderRadius: radius.chip, backgroundColor: colors.accent },
-  activeText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.primaryInk },
-  heroTitle: { fontFamily: fonts.displayBold, fontSize: 24, lineHeight: 30, color: colors.surface },
-  heroMoney: { borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.14)", paddingTop: 12, gap: 2 },
-  heroMoneyLabel: { fontFamily: fonts.body, fontSize: 14, color: colors.textOnDark },
-  heroMoneyValue: { fontFamily: fonts.displayBold, fontSize: 32, color: colors.accent, fontVariant: ["tabular-nums"] },
-  section: { padding: 16, gap: 12 },
-  caps: { fontFamily: fonts.bodySemibold, fontSize: 12, letterSpacing: 0.72, textTransform: "uppercase", color: colors.text2 },
-  rainCard: { padding: 16, gap: 12, borderRadius: radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.surface },
-  rainHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: colors.text },
-  strong: { fontFamily: fonts.bodyBold, fontVariant: ["tabular-nums"] },
-  caption: { fontFamily: fonts.body, fontSize: 12, color: colors.text2 },
+  flex: { flex: 1 },
+  header: { backgroundColor: colors.primary, paddingHorizontal: 20, paddingBottom: 88, gap: 16 },
+  headerRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  title: { fontFamily: fonts.displayBold, fontSize: 25, lineHeight: 30, letterSpacing: -0.4, color: colors.sand },
+  subtitle: { fontFamily: fonts.bodyItalic, fontSize: 15, lineHeight: 20, color: "rgba(246,241,231,0.8)", marginTop: 4 },
+  iconBtn: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(246,241,231,0.12)" },
+  switcher: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chip: { minHeight: 40, justifyContent: "center", paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: "rgba(246,241,231,0.12)" },
+  chipOn: { backgroundColor: colors.accent },
+  chipText: { fontFamily: fonts.mono, fontSize: 14, color: colors.sand },
+  chipTextOn: { color: colors.primary, fontFamily: fonts.bodyBold },
+
+  body: { paddingHorizontal: 20, marginTop: -64, gap: 24 },
+  emptyWrap: { backgroundColor: colors.bg, borderRadius: radius.lg, paddingTop: 8 },
+  block: { gap: 12 },
+  caps: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 16, letterSpacing: 1, textTransform: "uppercase", color: colors.text2 },
+  text: { fontFamily: fonts.body, fontSize: 17, lineHeight: 24, color: colors.text },
+  small: { fontFamily: fonts.body, fontSize: 15, lineHeight: 20, color: colors.text2 },
+
+  ticket: { backgroundColor: colors.bg, borderRadius: radius.lg, shadowColor: colors.primary, shadowOpacity: 0.16, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 8 },
+  ticketTop: { flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 24, paddingBottom: 16 },
+  policyNo: { fontFamily: fonts.mono, fontSize: 16, lineHeight: 24, color: colors.text, marginTop: 6, marginBottom: 2 },
+  activeTag: { flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.accent },
+  activeText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 1, color: colors.primary },
+  cut: { height: NOTCH * 2, justifyContent: "center" },
+  notch: { position: "absolute", width: NOTCH * 2, height: NOTCH * 2, borderRadius: NOTCH, backgroundColor: colors.bg },
+  notchLeft: { left: -NOTCH },
+  notchRight: { right: -NOTCH },
+  dash: { marginHorizontal: NOTCH + 8, borderTopWidth: 2, borderStyle: "dashed", borderColor: "rgba(30,77,43,0.25)" },
+  ticketBottom: { padding: 24, paddingTop: 12, gap: 10 },
+  money: { fontFamily: fonts.displayBold, fontSize: 34, lineHeight: 40, letterSpacing: -0.8, color: colors.text, fontVariant: ["tabular-nums"] },
+  split: { flexDirection: "row", height: 12, borderRadius: 6, overflow: "hidden", gap: 3, marginTop: 6 },
+  splitPart: { height: 12, borderRadius: 6 },
+  splitLegend: { flexDirection: "row", gap: 12 },
+  legendValue: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: colors.text, fontVariant: ["tabular-nums"] },
+  legendRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+
+  rainLink: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: radius.md, backgroundColor: colors.surface },
+  rainDisc: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  rainNum: { fontFamily: fonts.displayBold, fontSize: 20, color: colors.chartRain },
 });

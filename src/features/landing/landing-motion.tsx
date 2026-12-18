@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUp, Menu, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { nav } from "./copy";
-import { NossaBrand } from "./landing-brand";
+import { RuralBrand } from "./landing-symbol";
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -76,7 +76,7 @@ function useActiveSection(ids: string[]) {
   return active;
 }
 
-const Brand = () => <NossaBrand />;
+const Brand = () => <RuralBrand />;
 
 /** Navegação: transparente sobre o hero, sólida e mais baixa depois de descer; menu móvel em ecrã inteiro. */
 export function LandingNav({ sections }: { sections: string[] }) {

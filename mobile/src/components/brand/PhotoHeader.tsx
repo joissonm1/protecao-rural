@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Image, type ImageSourcePropType, Pressable, StyleSheet, Text, View } from "react-native";
 import { router, useIsFocused } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { ArrowLeft } from "lucide-react-native";
+import { ArrowLeft } from "@/components/icons";
 import { useTopInset } from "@/components/shell/insets";
 import { colors, fonts } from "@/theme";
 

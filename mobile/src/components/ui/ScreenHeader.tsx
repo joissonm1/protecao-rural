@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { ArrowLeft } from "lucide-react-native";
+import { ArrowLeft } from "@/components/icons";
 import { useTopInset } from "@/components/shell/insets";
 import { colors, fonts, radius, TOUCH_MIN, useSideGutter } from "@/theme";
 

@@ -1,7 +1,7 @@
 import { useState, type ComponentType } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { CircleX, CloudRain, type LucideProps, Satellite, Smartphone, TriangleAlert, Wallet, WalletCards } from "lucide-react-native";
+import { CircleX, CloudRain, type LucideProps, Satellite, Smartphone, TriangleAlert, Wallet, WalletCards } from "@/components/icons";
 import type { ClientPolicy, PremiumPayment } from "@shared/types";
 import { get, hasCode, isApiClientError, qk, queryClient, useAcceptQuote, usePayPremium, useQuote, useSession, useTerms } from "@/api";
 import { DuplicatePolicyState, QuoteExpiredState, WindowClosedState } from "@/components/states/FlowStates";

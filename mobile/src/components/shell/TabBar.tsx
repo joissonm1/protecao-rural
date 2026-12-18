@@ -1,88 +1,72 @@
 import { useEffect, useState } from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, LayoutAnimation, Pressable, StyleSheet, Text, View } from "react-native";
 import type { BottomTabBarProps } from "expo-router/tabs";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { TabGlyph, type TabGlyphName } from "@/components/art";
-import { colors, fonts, useReducedMotion, useSideGutter } from "@/theme";
+import { Bell, House, ShieldCheck, type LucideIcon } from "@/components/icons";
+import { colors, fonts, radius, shadow, useReducedMotion, useSideGutter } from "@/theme";
 import { useT, type MsgKey } from "@/i18n";
+import { BiText } from "@/components/ui/BiText";
 
 
 /**
- * Barra inferior de 3 separadores (C5/C6/C7), decisões 130 e 141: verde-escuro com o activo a ouro do grão,
- * a assinatura visual da app. Ícones próprios (traço quando inactivo, preenchido quando activo) e uma placa
- * que desliza entre separadores. Nomes traduzidos (decisão 142).
+ * Barra inferior de 3 separadores (C5/C6/C7), decisão 145: pastilha verde a flutuar sobre a areia, com o
+ * separador activo numa pastilha ouro com ícone e nome; os outros só com ícone e nome pequeno por baixo.
+ * Nomes traduzidos (decisão 142). Ícones Phosphor: dois tons inactivos, cheios no activo.
  */
+const ICONS: Record<string, LucideIcon> = { inicio: House, apolice: ShieldCheck, avisos: Bell };
+
 export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
-  const gutter = useSideGutter(); // iPad: os 3 separadores ficam juntos ao centro, alinhados com a coluna
-  const [outer, setOuter] = useState(0);
-  const width = Math.max(0, outer - 2 * gutter);
-  const [slide] = useState(() => new Animated.Value(state.index));
-
-  useEffect(() => {
-    if (reduced) {
-      slide.setValue(state.index);
-      return;
-    }
-    Animated.spring(slide, { toValue: state.index, speed: 18, bounciness: 0, useNativeDriver: true }).start();
-  }, [state.index, reduced, slide]);
-
-  const tabWidth = state.routes.length ? width / state.routes.length : 0;
+  const gutter = useSideGutter(); // iPad: a pastilha fica alinhada com a coluna central
   const { t } = useT();
   const LABELS: Record<string, MsgKey> = { inicio: "tabs.home", apolice: "tabs.policy", avisos: "tabs.notices" };
 
-  return (
-    <View
-      style={[styles.bar, { paddingBottom: insets.bottom, paddingHorizontal: gutter }]}
-      accessibilityRole="tablist"
-      onLayout={(e) => setOuter(e.nativeEvent.layout.width)}
-    >
-      {tabWidth > 0 ? (
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.indicator,
-            {
-              left: gutter + (tabWidth - PLATE_W) / 2,
-              width: PLATE_W,
-              transform: [{ translateX: Animated.multiply(slide, tabWidth) }],
-            },
-          ]}
-        />
-      ) : null}
-      {state.routes.map((route, index) => {
-        const { options } = descriptors[route.key];
-        const label = LABELS[route.name] ? t(LABELS[route.name]) : typeof options.title === "string" ? options.title : route.name;
-        const focused = state.index === index;
-        const glyph = (["inicio", "apolice", "avisos"].includes(route.name) ? route.name : "inicio") as TabGlyphName;
-        const color = focused ? colors.accent : colors.textOnDark;
-        const badge = options.tabBarBadge;
+  useEffect(() => {
+    if (!reduced) LayoutAnimation.configureNext(LayoutAnimation.create(200, "easeOut", "opacity"));
+  }, [state.index, reduced]);
 
-        return (
-          <Pressable
-            key={route.key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: focused }}
-            accessibilityLabel={badge ? `${label}, ${badge} por ler` : label}
-            onPress={() => {
-              const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-              if (!focused && !event.defaultPrevented) navigateToTab(route.key);
-            }}
-            style={({ pressed }) => [styles.item, pressed && { opacity: 0.7 }]}
-          >
-            <TabIcon focused={focused} reduced={reduced}>
-              <TabGlyph name={glyph} active={focused} color={color} />
-              {badge ? (
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{badge}</Text>
-                </View>
-              ) : null}
-            </TabIcon>
-            <Text style={[styles.label, { color, fontFamily: focused ? fonts.bodyBold : fonts.bodyMedium }]}>{label}</Text>
-          </Pressable>
-        );
-      })}
+  return (
+    <View style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12), paddingHorizontal: gutter + 20 }]}>
+      <View style={styles.bar} accessibilityRole="tablist">
+        {state.routes.map((route, index) => {
+          const { options } = descriptors[route.key];
+          const label = LABELS[route.name] ? t(LABELS[route.name]) : typeof options.title === "string" ? options.title : route.name;
+          const focused = state.index === index;
+          const Icon = ICONS[route.name] ?? House;
+          const badge = options.tabBarBadge;
+
+          return (
+            <Pressable
+              key={route.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: focused }}
+              accessibilityLabel={badge ? `${label}, ${badge} por ler` : label}
+              onPress={() => {
+                const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+                if (!focused && !event.defaultPrevented) navigateToTab(route.key);
+              }}
+              style={({ pressed }) => [styles.item, focused && styles.itemActive, pressed && { opacity: 0.8 }]}
+            >
+              <TabIcon focused={focused} reduced={reduced}>
+                <Icon size={24} color={focused ? colors.primary : colors.sand} weight={focused ? "fill" : "duotone"} />
+                {badge ? (
+                  <View style={[styles.badge, focused && { borderColor: colors.accent }]}>
+                    <Text style={styles.badgeText}>{badge}</Text>
+                  </View>
+                ) : null}
+              </TabIcon>
+              {focused && LABELS[route.name] ? (
+                <BiText k={LABELS[route.name]} style={styles.labelActive} numberOfLines={1} />
+              ) : (
+                <Text numberOfLines={1} style={focused ? styles.labelActive : styles.label}>
+                  {label}
+                </Text>
+              )}
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -98,19 +82,22 @@ function TabIcon({ focused, reduced, children }: { focused: boolean; reduced: bo
   return <Animated.View style={{ transform: [{ scale }] }}>{children}</Animated.View>;
 }
 
-const PLATE_W = 60;
-
 const styles = StyleSheet.create({
-  bar: { flexDirection: "row", backgroundColor: colors.primaryDeep },
-  item: { flex: 1, minHeight: 64, alignItems: "center", justifyContent: "center", gap: 3, paddingTop: 2 },
-  indicator: {
-    position: "absolute",
-    top: 8,
-    height: 32,
-    borderRadius: 12,
-    backgroundColor: "rgba(232,176,74,0.16)",
+  wrap: { backgroundColor: colors.bg, paddingTop: 8 },
+  bar: {
+    flexDirection: "row",
+    alignItems: "center",
+    height: 68,
+    paddingHorizontal: 8,
+    gap: 4,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primary,
+    ...shadow.float,
   },
-  label: { fontSize: 11.5, letterSpacing: 0.2 },
+  item: { flex: 1, height: 52, alignItems: "center", justifyContent: "center", gap: 2, borderRadius: radius.pill },
+  itemActive: { flex: 1.7, flexDirection: "row", gap: 8, backgroundColor: colors.accent },
+  label: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 15, color: colors.sand },
+  labelActive: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 18, color: colors.primary },
   badge: {
     position: "absolute",
     top: -5,
@@ -120,10 +107,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     borderRadius: 9,
     borderWidth: 2,
-    borderColor: colors.primaryDeep,
+    borderColor: colors.primary,
     backgroundColor: colors.error,
     alignItems: "center",
     justifyContent: "center",
   },
-  badgeText: { color: colors.surface, fontSize: 10, lineHeight: 12, fontFamily: fonts.bodyBold },
+  badgeText: { color: colors.sand, fontSize: 10, lineHeight: 12, fontFamily: fonts.bodyBold },
 });

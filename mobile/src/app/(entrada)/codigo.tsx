@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputInstance } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { Clock, MessageSquareText } from "lucide-react-native";
+import { Clock, MessageSquareText } from "@/components/icons";
 import { API_MOCKING, hasCode, isApiClientError, useRequestOtp, useVerifyOtp } from "@/api";
 import { SmsInbox } from "@/components/domain/SmsInbox";
 import { Alert, ApiErrorAlert, Button, ScreenHeader, Sheet } from "@/components/ui";

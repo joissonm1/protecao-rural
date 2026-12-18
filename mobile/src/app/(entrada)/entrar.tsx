@@ -2,7 +2,7 @@ import { StatusBar } from "expo-status-bar";
 import { useRef, useState } from "react";
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextInputInstance } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { Check, ChevronRight, Lock, MessageSquareText, Sprout, Users } from "lucide-react-native";
+import { Check, ChevronRight, Lock, MessageSquareText, Sprout, Users } from "@/components/icons";
 import type { OtpRequestResponse } from "@shared/types";
 import { DEMO_ACCOUNTS } from "@shared/lib/cliente-constants";
 import { API_MOCKING, hasCode, sessionEndReason, useRegister, useRequestOtp } from "@/api";
