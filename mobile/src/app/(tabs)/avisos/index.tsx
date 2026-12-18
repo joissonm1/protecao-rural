@@ -15,7 +15,7 @@ import {
 import type { ClientClaim, ClientPolicy, NotificationKind, PaymentStatus } from "@shared/types";
 import { SEASON } from "@shared/mocks/constants";
 import { API_MOCKING, useClaims, useMarkNotificationsRead, useNotifications, usePolicies } from "@/api";
-import { ApiErrorAlert, Badge, Button, Card, EmptyState, ScreenHeader, Skeleton, StatusBadge } from "@/components/ui";
+import { ApiErrorAlert, Badge, Button, EmptyState, ScreenHeader, SeeMore, SeeMoreRow, Skeleton, StatusBadge } from "@/components/ui";
 import { ArtNoNotices } from "@/components/art";
 import { PlainExplanation } from "@/components/domain/PlainExplanation";
 import { formatDateTimeWat, formatDateWat, seasonLabel } from "@/lib/dates";
@@ -33,7 +33,11 @@ const ICONS: Record<NotificationKind, ComponentType<LucideProps>> = {
   RECLAMACAO: MessageSquareWarning,
 };
 
-/** C7 · Avisos e indemnização. Textos de C7-Avisos.dc.html; mensagens vêm da API. */
+/**
+ * C7 · Avisos e indemnização. Textos de C7-Avisos.dc.html; mensagens vêm da API.
+ * Decisões 141 e 144: mensagens numa lista única (não um cartão cada); o pagamento em destaque, com a
+ * referência e a data em «Ver mais».
+ */
 export default function Avisos() {
   const notes = useNotifications();
   const policies = usePolicies();
@@ -100,12 +104,12 @@ export default function Avisos() {
           </View>
         ) : (
           <View accessibilityRole="list" style={styles.list}>
-            {list.map((n) => {
+            {list.map((n, i) => {
               const Icon = ICONS[n.kind] ?? Bell;
               return (
-                <Card
+                <View
                   key={n.id}
-                  style={styles.note}
+                  style={[styles.note, i > 0 && styles.noteLine]}
                   accessible
                   accessibilityLabel={`${isUnread(n.id, n.read) ? "Não lida. " : ""}${n.title}. ${n.text}. ${formatDateTimeWat(n.at)}`}
                 >
@@ -118,7 +122,7 @@ export default function Avisos() {
                     <Text style={styles.noteAt}>{formatDateTimeWat(n.at)}</Text>
                   </View>
                   {isUnread(n.id, n.read) ? <View style={styles.unread} /> : null}
-                </Card>
+                </View>
               );
             })}
           </View>
@@ -188,11 +192,11 @@ function ClaimCard({ policy, claim }: { policy: ClientPolicy; claim: ClientClaim
               ))
             )}
           </View>
-          <Text style={styles.caption}>
-            {["Unitel Money", claim.payment.reference ? `Ref. ${claim.payment.reference}` : null, claim.payment.at ? formatDateWat(claim.payment.at) : null]
-              .filter(Boolean)
-              .join(" · ")}
-          </Text>
+          <SeeMore>
+            <SeeMoreRow k="Carteira" v="Unitel Money" />
+            {claim.payment.reference ? <SeeMoreRow k="Referência" v={claim.payment.reference} /> : null}
+            {claim.payment.at ? <SeeMoreRow k="Data" v={formatDateWat(claim.payment.at)} /> : null}
+          </SeeMore>
         </>
       ) : null}
     </View>
@@ -204,8 +208,9 @@ const styles = StyleSheet.create({
   body: { padding: 20, gap: 14, paddingBottom: 32 },
   caps: { fontFamily: fonts.bodySemibold, fontSize: 12, letterSpacing: 0.72, textTransform: "uppercase", color: colors.text2 },
   empty: { minHeight: 320 },
-  list: { gap: 10 },
-  note: { flexDirection: "row", gap: 12, alignItems: "flex-start", padding: 14 },
+  list: { backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.border, overflow: "hidden" },
+  note: { flexDirection: "row", gap: 12, alignItems: "flex-start", padding: 16 },
+  noteLine: { borderTopWidth: 1, borderTopColor: colors.borderSubtle },
   noteIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.primaryTint, alignItems: "center", justifyContent: "center" },
   flex: { flex: 1 },
   noteTitle: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.text },
@@ -214,10 +219,10 @@ const styles = StyleSheet.create({
   unread: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.info, marginTop: 6 },
   links: { gap: 10, marginTop: 6 },
   footnote: { fontFamily: fonts.body, fontSize: 12, color: colors.text2, textAlign: "center" },
-  claim: { gap: 10, padding: 16, borderRadius: radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.success, backgroundColor: colors.surface },
+  claim: { gap: 12, padding: 20, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.success },
   claimHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
   amountRow: { flexDirection: "row", alignItems: "baseline", gap: 6 },
-  amount: { fontFamily: fonts.displayBold, fontSize: 36, color: colors.success, fontVariant: ["tabular-nums"] },
+  amount: { fontFamily: fonts.displayBold, fontSize: 44, lineHeight: 50, color: colors.success, fontVariant: ["tabular-nums"] },
   amountUnit: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.success },
   text: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.text },
   strong: { fontFamily: fonts.bodyBold, fontVariant: ["tabular-nums"] },
