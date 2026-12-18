@@ -1,9 +1,10 @@
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { CloudRain, Hourglass, RadioTower, Satellite, TrendingDown, TrendingUp } from "lucide-react-native";
+import { CloudRain, Hourglass, TrendingDown, TrendingUp } from "lucide-react-native";
 import { useClaims, usePolicies, useRainIndex } from "@/api";
 import { RainChart } from "@/components/domain/RainChart";
-import { Alert, ApiErrorAlert, Badge, Card, EmptyState, ScreenHeader, Skeleton, StateView } from "@/components/ui";
+import { Alert, ApiErrorAlert, Badge, Card, EmptyState, ScreenHeader, SeeMore, SeeMoreRow, Skeleton, StateView } from "@/components/ui";
+import { PhotoHeader } from "@/components/brand/PhotoHeader";
 import { ArtMeasureRain } from "@/components/art";
 import { formatDateTimeWat, formatDateWat, formatDayMonthLong } from "@/lib/dates";
 import { formatKzApp } from "@/lib/money";
@@ -15,6 +16,7 @@ const WEEK_MS = 7 * 86_400_000;
 /**
  * C6 · Chuva na minha zona (RN-30 a RN-37). A chuva é um indicador: durante a época nunca dizemos
  * "vai receber"; o resultado só aparece quando a API dá a época por avaliada (claim).
+ * Decisões 141 e 144: fotografia de nuvens com o valor grande; fontes e hora da actualização em «Ver mais».
  */
 export default function Chuva() {
   const params = useLocalSearchParams<{ policyId?: string }>();
@@ -57,26 +59,29 @@ export default function Chuva() {
 
   return (
     <View style={styles.root}>
-      <ScreenHeader title="Chuva na minha zona" back />
       {!r ? (
-        <View style={styles.body}>{rain.error ? <ApiErrorAlert error={rain.error} /> : <Skeleton height={320} />}</View>
+        <>
+          <ScreenHeader title="Chuva na minha zona" back />
+          <View style={styles.body}>{rain.error ? <ApiErrorAlert error={rain.error} /> : <Skeleton height={320} />}</View>
+        </>
       ) : (
-        <ScrollView contentContainerStyle={[styles.body, contentColumn]} refreshControl={<RefreshControl refreshing={rain.isRefetching} onRefresh={() => void rain.refetch()} />}>
-          <View style={styles.head}>
-            <Text style={styles.small}>Chuva desde {formatDayMonthLong(r.dekads[0]?.start ?? r.updatedAt)}</Text>
+        <ScrollView refreshControl={<RefreshControl refreshing={rain.isRefetching} onRefresh={() => void rain.refetch()} />}>
+          <PhotoHeader photo={require("../../../../assets/fotos/chuva.jpg")} alt="Nuvens de chuva sobre a savana" title="Chuva na minha zona" back>
+            <Text style={styles.small}>Desde {formatDayMonthLong(r.dekads[0]?.start ?? r.updatedAt)}</Text>
             <View style={styles.bigRow}>
               <Text style={styles.big}>{Math.round(r.accumulatedMm)}</Text>
               <Text style={styles.unit}>mm</Text>
-              {r.phase !== "ANTES_DA_EPOCA" && diff !== 0 ? (
-                <Badge
-                  label={`${Math.abs(diff)} mm ${diff < 0 ? "abaixo" : "acima"} do normal`}
-                  tone={diff < 0 ? "warn" : "ok"}
-                  icon={diff < 0 ? TrendingDown : TrendingUp}
-                />
-              ) : null}
             </View>
-            {r.simulated ? <Badge label="Dados simulados" tone="warn" /> : null}
-          </View>
+          </PhotoHeader>
+          <View style={[styles.body, contentColumn]}>
+          {r.phase !== "ANTES_DA_EPOCA" && diff !== 0 ? (
+            <View style={styles.badges}>
+              <Badge label={`${Math.abs(diff)} mm ${diff < 0 ? "abaixo" : "acima"} do normal`} tone={diff < 0 ? "warn" : "ok"} icon={diff < 0 ? TrendingDown : TrendingUp} />
+              {r.simulated ? <Badge label="Dados simulados" tone="warn" /> : null}
+            </View>
+          ) : r.simulated ? (
+            <Badge label="Dados simulados" tone="warn" />
+          ) : null}
 
           <Card style={styles.chart}>
             <RainChart index={r} />
@@ -100,21 +105,12 @@ export default function Chuva() {
             <Alert tone="info">A época terminou. O resultado está a ser calculado.</Alert>
           )}
 
-          <Card style={styles.sources}>
-            <View style={styles.srcRow}>
-              <Satellite size={20} color={colors.primary} strokeWidth={1.75} />
-              <Text style={styles.text}>
-                <Text style={styles.strong}>Satélite {r.source}</Text> · ponto da sua lavra
-              </Text>
-            </View>
-            <View style={styles.srcRow}>
-              <RadioTower size={20} color={colors.primary} strokeWidth={1.75} />
-              <Text style={styles.text}>
-                Confirmado com <Text style={styles.strong}>{r.confirmationSource}</Text>
-              </Text>
-            </View>
-            <Text style={styles.caption}>Última actualização: {formatDateTimeWat(r.updatedAt, ", ")}</Text>
-          </Card>
+          <SeeMore>
+            <SeeMoreRow k="Satélite" v={`${r.source} · ponto da sua lavra`} />
+            <SeeMoreRow k="Confirmado com" v={r.confirmationSource} />
+            <SeeMoreRow k="Última actualização" v={formatDateTimeWat(r.updatedAt, ", ")} />
+          </SeeMore>
+          </View>
         </ScrollView>
       )}
     </View>
@@ -137,15 +133,11 @@ function DuringAlert({ updatedAt, windowEnd }: { updatedAt: string; windowEnd?: 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   body: { padding: 20, gap: 16, paddingBottom: 32 },
-  head: { gap: 6 },
-  small: { fontFamily: fonts.body, fontSize: 14, color: colors.text2 },
-  bigRow: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", gap: 8 },
-  big: { fontFamily: fonts.displayBold, fontSize: 44, color: colors.text, fontVariant: ["tabular-nums"] },
-  unit: { fontFamily: fonts.bodySemibold, fontSize: 18, color: colors.text },
+  badges: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  small: { fontFamily: fonts.body, fontSize: 14, color: colors.textOnDark },
+  bigRow: { flexDirection: "row", alignItems: "baseline", gap: 8 },
+  big: { fontFamily: fonts.displayBold, fontSize: 52, lineHeight: 58, color: colors.surface, fontVariant: ["tabular-nums"] },
+  unit: { fontFamily: fonts.bodySemibold, fontSize: 20, color: colors.textOnDark },
   chart: { paddingTop: 16, paddingHorizontal: 12, paddingBottom: 8 },
-  sources: { gap: 10 },
-  srcRow: { flexDirection: "row", gap: 10, alignItems: "center" },
-  text: { flex: 1, fontFamily: fonts.body, fontSize: 15, color: colors.text },
-  strong: { fontFamily: fonts.bodyBold },
-  caption: { fontFamily: fonts.body, fontSize: 12, color: colors.text2 },
+
 });

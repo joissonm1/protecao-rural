@@ -1,7 +1,6 @@
-import { useState } from "react";
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { Bell, ChevronDown, ChevronRight, ChevronUp, CircleCheck, ShieldOff } from "lucide-react-native";
+import { Bell, ChevronRight, CircleCheck, ShieldOff } from "lucide-react-native";
 import type { ClientPolicy } from "@shared/types";
 import { usePolicies, usePolicyExplanation, useRainIndex } from "@/api";
 import { PendingPremiumCard } from "@/components/domain/PendingPremiumCard";
@@ -9,13 +8,12 @@ import { PlainExplanation } from "@/components/domain/PlainExplanation";
 import { PolicyPdfButton } from "@/components/domain/PolicyPdfButton";
 import { RainGauge } from "@/components/domain/RainGauge";
 import { Timeline } from "@/components/domain/Timeline";
-import { ApiErrorAlert, Card, EmptyState, ScreenHeader, Skeleton, StatusBadge } from "@/components/ui";
+import { ApiErrorAlert, Card, EmptyState, ScreenHeader, SeeMore, SeeMoreRow, Skeleton, StatusBadge } from "@/components/ui";
 import { ArtProtectField } from "@/components/art";
 import { formatDateWat, formatDayMonthLong, formatDayMonthShort } from "@/lib/dates";
 import { formatDecimal, formatKzApp } from "@/lib/money";
 import { paySide, productHeading } from "@shared/lib/copy/direction";
 import { colors, fonts, radius, TOUCH_MIN, contentColumn } from "@/theme";
-import { useT } from "@/i18n";
 
 /**
  * C5 · A minha apólice + PDF (decisões 141 e 144). À vista só o que muda a vida do agricultor: estou protegido,
@@ -118,49 +116,23 @@ function PolicyHero({ policy: p }: { policy: ClientPolicy }) {
   );
 }
 
-/** «Ver mais»: os dados que o agricultor raramente precisa, mas que a cooperativa ou o balcão pedem. */
+/** «Ver mais» (decisão 144): os dados que o agricultor raramente precisa, mas que a cooperativa ou o balcão pedem. */
 function MoreDetails({ policy: p }: { policy: ClientPolicy }) {
-  const { t } = useT();
-  const [open, setOpen] = useState(false);
   const rain = useRainIndex(p.id).data;
   return (
-    <View style={styles.more}>
-      <Pressable
-        onPress={() => setOpen((v) => !v)}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        style={({ pressed }) => [styles.moreBtn, pressed && { backgroundColor: colors.surfaceMuted }]}
-      >
-        <Text style={styles.moreBtnText}>{open ? t("common.seeLess") : t("common.seeMore")}</Text>
-        {open ? <ChevronUp size={20} color={colors.primary} strokeWidth={1.75} /> : <ChevronDown size={20} color={colors.primary} strokeWidth={1.75} />}
-      </Pressable>
-      {open ? (
-        <View style={styles.moreBody}>
-          <Row k="N.º da apólice" v={p.id} />
-          <Row k="Cobertura" v={`${formatDayMonthShort(p.windowStart)} – ${formatDayMonthShort(p.windowEnd)}`} />
-          <Row k="Lavra" v={`${p.farm.municipio} · ${formatDecimal(p.farm.areaHa)} ha`} />
-          <Row k={`Recebe ${paySide(p.direction)} de`} v={`${p.triggerMm} mm`} />
-          {rain ? <Row k="Fontes" v={`${rain.source} · confirmado com ${rain.confirmationSource}`} /> : null}
-          {rain ? <Row k="Actualizado" v={formatDateWat(rain.updatedAt)} /> : null}
-          <Card style={styles.section} accessibilityLabel="Estado do processo">
-            <Text style={styles.caps}>Onde estamos</Text>
-            <Timeline steps={p.timeline} />
-          </Card>
-          <PolicyPdfButton policy={p} />
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
-function Row({ k, v }: { k: string; v: string }) {
-  return (
-    <View style={styles.row}>
-      <Text style={styles.rowK}>{k}</Text>
-      <Text style={styles.rowV} selectable>
-        {v}
-      </Text>
-    </View>
+    <SeeMore>
+      <SeeMoreRow k="N.º da apólice" v={p.id} />
+      <SeeMoreRow k="Cobertura" v={`${formatDayMonthShort(p.windowStart)} – ${formatDayMonthShort(p.windowEnd)}`} />
+      <SeeMoreRow k="Lavra" v={`${p.farm.municipio} · ${formatDecimal(p.farm.areaHa)} ha`} />
+      <SeeMoreRow k={`Recebe ${paySide(p.direction)} de`} v={`${p.triggerMm} mm`} />
+      {rain ? <SeeMoreRow k="Fontes" v={`${rain.source} · confirmado com ${rain.confirmationSource}`} /> : null}
+      {rain ? <SeeMoreRow k="Actualizado" v={formatDateWat(rain.updatedAt)} /> : null}
+      <Card style={styles.section} accessibilityLabel="Estado do processo">
+        <Text style={styles.caps}>Onde estamos</Text>
+        <Timeline steps={p.timeline} />
+      </Card>
+      <PolicyPdfButton policy={p} />
+    </SeeMore>
   );
 }
 
@@ -220,13 +192,6 @@ const styles = StyleSheet.create({
   heroMoney: { borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.14)", paddingTop: 12, gap: 2 },
   heroMoneyLabel: { fontFamily: fonts.body, fontSize: 14, color: colors.textOnDark },
   heroMoneyValue: { fontFamily: fonts.displayBold, fontSize: 32, color: colors.accent, fontVariant: ["tabular-nums"] },
-  more: { borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, overflow: "hidden" },
-  moreBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 52 },
-  moreBtnText: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.primary },
-  moreBody: { paddingHorizontal: 16, paddingBottom: 16, gap: 12 },
-  row: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: colors.borderSubtle },
-  rowK: { fontFamily: fonts.body, fontSize: 14, color: colors.text2 },
-  rowV: { flexShrink: 1, textAlign: "right", fontFamily: fonts.bodySemibold, fontSize: 14, color: colors.text, fontVariant: ["tabular-nums"] },
   section: { padding: 16, gap: 12 },
   caps: { fontFamily: fonts.bodySemibold, fontSize: 12, letterSpacing: 0.72, textTransform: "uppercase", color: colors.text2 },
   rainCard: { padding: 16, gap: 12, borderRadius: radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.surface },
