@@ -23,6 +23,7 @@ export const GESTOR_NAV: NavItem[] = [
   { href: "/gestor/carteira", label: "Carteira", icon: Folder },
   { href: "/gestor/sinistros", label: "Sinistros", icon: Droplet },
   { href: "/gestor/pagamentos", label: "Pagamentos", icon: Wallet },
+  { href: "/gestor/pedidos", label: "Pedidos", icon: Wallet },
   { href: "/gestor/fontes", label: "Fontes de dados", icon: Satellite },
   { href: "/gestor/chat", label: "NossaAI", icon: MessageCircleDashedIcon },
   { href: "/gestor/auditoria", label: "Auditoria", icon: Link2 },
