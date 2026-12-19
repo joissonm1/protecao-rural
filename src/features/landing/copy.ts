@@ -4,19 +4,13 @@
  */
 
 export const nav = [
-  { href: "#simular", label: "Simular" },
+  { href: "#topo", label: "Simular" },
   { href: "#como", label: "Como funciona" },
+  { href: "#protecoes", label: "Protecções" },
   { href: "#confianca", label: "Confiança" },
-  { href: "#sem-smartphone", label: "Sem smartphone" },
+  { href: "#app", label: "App" },
   { href: "#perguntas", label: "Perguntas" },
 ] as const;
-
-/** Três passos (decisão 148): o que o agricultor faz, o que nós fazemos, o que recebe. */
-export const steps3 = [
-  { title: "Proteja a lavra", text: "Marque a lavra no mapa e escolha quanto quer proteger. Paga só a sua parte; o patrocinador paga o resto." },
-  { title: "Nós medimos a chuva", text: "Todos os dias, com a estação do INAMET e o satélite, confirmados por outra fonte. Pode acompanhar no telemóvel." },
-  { title: "Recebe no telemóvel", text: "Se a chuva passar o limite do contrato, o pagamento sai sozinho para a sua carteira móvel. Sem papéis." },
-];
 
 export const ticker = [
   "Sem peritagem",
@@ -105,11 +99,20 @@ export const manifesto = [
  * Faixa de instituições (decisão 112): organização do hackathon, workshop de 14/11 e fontes de dados.
  * Emblemas próprios em escudo, não os logótipos oficiais (excepto a NOSSA). Não implica parceria comercial.
  */
-export const institutions = [
-  { short: "ITEL", name: "Organização do hackathon" },
+/**
+ * Instituições do hackathon e fontes de dados (não implica parceria comercial). `logo`: ficheiro tirado do site oficial
+ * de cada uma (decisão 158); `onDark`: logótipo branco, mostrado directamente sobre o azul. Sem `logo` (o site do INAMET
+ * não está em linha), fica o escudo com o nome.
+ */
+export const institutions: readonly {
+  short: string;
+  name: string;
+  logo?: { src: string; width: number; height: number; onDark?: boolean };
+}[] = [
+  { short: "ITEL", name: "Organização do hackathon", logo: { src: "/landing/instituicoes/itel.png", width: 83, height: 56 } },
   { short: "INAMET", name: "Meteorologia de Angola" },
-  { short: "GGPEN", name: "Observação da Terra" },
-  { short: "CHIRPS", name: "Chuva por satélite (v3) · UCSB" },
-  { short: "ERA5", name: "Copernicus · confirmação independente" },
-  { short: "COOP", name: "Cooperativas do Cunene" },
+  { short: "GGPEN", name: "Observação da Terra", logo: { src: "/landing/instituicoes/ggpen.png", width: 640, height: 389 } },
+  { short: "CHIRPS", name: "Chuva por satélite (v3) · UCSB", logo: { src: "/landing/instituicoes/chc-ucsb.png", width: 900, height: 324 } },
+  { short: "Copernicus", name: "ERA5-Land · confirmação independente", logo: { src: "/landing/instituicoes/copernicus.svg", width: 679, height: 160, onDark: true } },
+  { short: "ECMWF", name: "Produtor do ERA5", logo: { src: "/landing/instituicoes/ecmwf.svg", width: 140, height: 25, onDark: true } },
 ];

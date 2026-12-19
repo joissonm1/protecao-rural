@@ -1,4 +1,5 @@
 "use client";
+import { useChartMotion } from "@/lib/use-reduced-motion";
 import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import type { RainDekad } from "@/types";
 import { chartColors as c } from "@/lib/tokens";
@@ -7,6 +8,7 @@ const tick = { fontSize: 11, fill: c.tick, fontFamily: "var(--font-sans)" };
 
 /** Chuva por década (barras) e normal (tracejado), C6. Décadas ainda sem dados ficam vazias. */
 export function DekadChart({ dekads }: { dekads: RainDekad[] }) {
+  const chartMotion = useChartMotion();
   const data = dekads.map((d) => ({ label: d.label, rain: d.rainMm, normal: d.normalMm }));
   const measured = dekads.filter((d) => d.rainMm !== null);
   return (
@@ -21,8 +23,8 @@ export function DekadChart({ dekads }: { dekads: RainDekad[] }) {
             <CartesianGrid vertical={false} stroke={c.grid} />
             <XAxis dataKey="label" tick={tick} tickLine={false} axisLine={{ stroke: c.axis }} interval={2} />
             <YAxis tick={tick} tickLine={false} axisLine={false} width={48} />
-            <Bar dataKey="rain" fill={c.rain} radius={[3, 3, 0, 0]} isAnimationActive={false} />
-            <Line dataKey="normal" stroke={c.normal} strokeWidth={2} strokeDasharray="5 4" dot={false} type="monotone" isAnimationActive={false} />
+            <Bar dataKey="rain" fill={c.rain} radius={[3, 3, 0, 0]} {...chartMotion} />
+            <Line dataKey="normal" stroke={c.normal} strokeWidth={2} strokeDasharray="5 4" dot={false} type="monotone" {...chartMotion} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>

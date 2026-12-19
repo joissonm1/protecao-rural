@@ -31,7 +31,7 @@ export function AdesaoScreen({ quoteId }: { quoteId: string }) {
   const farmer = useSession((s) => s.farmer);
   const quote = useQuote(quoteId);
   const terms = useTerms();
-  const product = useActiveProduct();
+  const product = useActiveProduct(quote.data?.farmId);
   const accept = useAcceptQuote();
   const pay = usePayPremium();
   const [agreed, setAgreed] = useState(false);

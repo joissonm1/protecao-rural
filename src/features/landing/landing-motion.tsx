@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUp, Menu, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { nav } from "./copy";
-import { RuralBrand } from "@/components/shared/rural-brand";
+import { NossaBrand } from "./landing-brand";
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -49,7 +49,7 @@ export function Reveal({
 }) {
   const [ref, inView] = useInView<HTMLElement>();
   return (
-    <Tag ref={ref} data-in={inView} className={cn("reveal", className)} style={{ "--d": `${Math.min(delay, 150)}ms` } as React.CSSProperties}>
+    <Tag ref={ref} data-in={inView} className={cn("reveal", className)} style={{ "--d": `${Math.min(delay, 360)}ms` } as React.CSSProperties}>
       {children}
     </Tag>
   );
@@ -76,7 +76,7 @@ function useActiveSection(ids: string[]) {
   return active;
 }
 
-const Brand = () => <RuralBrand />;
+const Brand = () => <NossaBrand />;
 
 /** Navegação: transparente sobre o hero, sólida e mais baixa depois de descer; menu móvel em ecrã inteiro. */
 export function LandingNav({ sections }: { sections: string[] }) {
@@ -169,10 +169,18 @@ export function LandingNav({ sections }: { sections: string[] }) {
                     aria-current={on ? "true" : undefined}
                     className={cn(
                       "relative whitespace-nowrap rounded-control px-3 py-2 transition-colors duration-200",
-                      on ? "bg-white/10 text-white" : "text-text-on-dark hover:text-white",
+                      on ? "text-white" : "text-text-on-dark hover:text-white",
                     )}
                   >
                     {n.label}
+                    {/* Barra da secção activa: cresce a partir do centro (0,25 s). */}
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "absolute inset-x-3 -bottom-0.5 h-0.5 origin-center bg-accent transition-transform duration-[250ms] ease-out motion-reduce:transition-none",
+                        on ? "scale-x-100" : "scale-x-0",
+                      )}
+                    />
                   </a>
                 </li>
               );
@@ -287,7 +295,6 @@ export function FaqItem({ q, a, index }: { q: string; a: string; index: number }
           onClick={() => setOpen((v) => !v)}
           className="group flex w-full items-center gap-5 py-6 text-left"
         >
-          <span className="text-small font-semibold tabular-nums text-text-3">0{index + 1}</span>
           <span className="flex-1 font-display text-[18px] font-bold text-primary transition-colors group-hover:text-primary-hover">{q}</span>
           <span
             className={cn(

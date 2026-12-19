@@ -5,7 +5,7 @@
  * Regras: dinheiro em Kz inteiros (RN-57); datas ISO em UTC; erros no formato ApiError { code, message, rule }.
  * Este ficheiro não pode importar nada de Next, React, MSW ou DOM (a app Expo também o lê).
  */
-import type { ApiError, IsoDate, Kz, Mm, Municipio, PolicyStatus, ClaimStatus, PaymentStatus, ProductDirection, RuleCode, SeverityLevel, VerificationReceipt } from "./api";
+import type { ApiError, IsoDate, Kz, Mm, Municipio, Provincia, PolicyStatus, ClaimStatus, PaymentStatus, ProductDirection, RuleCode, SeverityLevel, VerificationReceipt } from "./api";
 
 /**
  * Erro da API do cliente: ApiError com campos extra opcionais.
@@ -68,13 +68,14 @@ export interface FarmInput {
   lat: number;
   lon: number;
   areaHa: number;
-  /** v0.2: só massango (RN-03). */
-  crop: "MASSANGO";
+  /** Cultura declarada. O gateway troca-a pela cultura do produto da zona (massango no Cunene, milho e feijão na Huíla). */
+  crop: string;
 }
 
 export interface Farm extends FarmInput {
   id: string;
   municipio: Municipio;
+  provincia: Provincia;
   /** Píxel CHIRPS da lavra (ex.: "AGO-CUN-1187"). */
   pixel: string;
   createdAt: IsoDate;
@@ -83,6 +84,7 @@ export interface Farm extends FarmInput {
 /** Polígonos da região coberta, para desenhar no mapa (ILUSTRATIVOS no mock). */
 export interface CoverageRegion {
   municipio: Municipio;
+  provincia: Provincia;
   /** [lat, lon][] */
   polygon: [number, number][];
 }
@@ -92,7 +94,8 @@ export interface CoverageRegion {
 export interface ActiveProduct {
   id: string;
   version: string;
-  crop: "MASSANGO";
+  /** Cultura do produto (backend `inametParams.crop`, ex.: «Massango», «Milho e Feijão»). */
+  crop: string;
   /** Direcção do risco (backend `windows[].direction`). Os textos invertem-se com ela (SPEC §3.3). */
   direction: ProductDirection;
   /** Opções de capital (cartões de rádio no C3). */
@@ -223,6 +226,11 @@ export interface ClientPolicy {
   windowEnd: IsoDate;
   triggerMm: Mm;
   exitMm: Mm;
+  /** Curva e escalões do produto congelado (para a tabela do certificado). Sem eles, linear com 4 níveis. */
+  curve?: ActiveProduct["curve"];
+  curveSteps?: number;
+  /** Referência de emissão do backend (`externalIssuanceRef`), impressa no certificado. */
+  issuanceRef?: string;
   primarySource: string;
   confirmationSource: string;
   issuedAt: IsoDate | null;

@@ -53,7 +53,6 @@ import {
   Skeleton,
   StatusBadge,
 } from "@/components/ui";
-import { ArtNoNotices } from "@/components/art";
 import { PlainExplanation } from "@/components/domain/PlainExplanation";
 import { formatDateTimeWat, formatDateWat, seasonLabel } from "@/lib/dates";
 import { formatKzNumber } from "@/lib/money";
@@ -182,7 +181,6 @@ export default function Avisos() {
           <View style={styles.empty}>
             <EmptyState
               icon={Bell}
-              art={<ArtNoNotices width={200} />}
               title="Ainda não há avisos"
               text="As mensagens sobre a sua apólice, a chuva e os pagamentos aparecem aqui."
             />
@@ -418,13 +416,13 @@ const styles = StyleSheet.create({
     left: 70,
     right: 0,
     height: 1,
-    backgroundColor: "rgba(30,77,43,0.1)",
+    backgroundColor: "rgba(20,48,87,0.1)",
   },
   noteIcon: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryDeep,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -459,7 +457,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderTopWidth: 1,
-    borderTopColor: "rgba(30,77,43,0.1)",
+    borderTopColor: "rgba(20,48,87,0.1)",
   },
   moreText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text },
   links: { gap: 10, marginTop: 6 },

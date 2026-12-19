@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Delete } from "@/components/icons";
-import { DEMO_CLIENT_PHONE as SEED_PHONE } from "@shared/lib/cliente-constants";
-import { useSession, useUssd } from "@/api";
+import { BACKEND_DEMO_PHONE, DEMO_CLIENT_PHONE } from "@shared/lib/cliente-constants";
+import { API_MOCKING, useSession, useUssd } from "@/api";
 import { SmsInbox } from "@/components/domain/SmsInbox";
 import { Button, Card, ScreenHeader, TextField } from "@/components/ui";
 import { formatAoPhone, isValidAoPhone, normalizeAoPhone } from "@/lib/phone";
 import { USSD_KEYS, USSD_SERVICE_CODE, USSD_SESSION_SEC, isServiceCode, newSessionId, nextText, parseUssd, secondsLeft } from "@/lib/ussd";
 import { colors, fonts, radius, contentColumn } from "@/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+const SEED_PHONE = API_MOCKING ? DEMO_CLIENT_PHONE : BACKEND_DEMO_PHONE;
 
 type Status = "idle" | "active" | "ended" | "expired" | "cancelled" | "error";
 
@@ -209,13 +211,13 @@ const styles = StyleSheet.create({
   lcdText: { flex: 1, fontFamily: fonts.mono, fontSize: 15, lineHeight: 21, color: colors.primaryInk },
   lcdTyped: { fontFamily: fonts.mono, fontSize: 15, color: colors.primaryInk },
   keys: { flexDirection: "row", flexWrap: "wrap", gap: 10, justifyContent: "space-between" },
-  key: { width: "31%", minHeight: 52, borderRadius: radius.pill, backgroundColor: "rgba(246,241,231,0.1)", alignItems: "center", justifyContent: "center" },
-  keyPressed: { backgroundColor: "rgba(246,241,231,0.24)" },
+  key: { width: "31%", minHeight: 52, borderRadius: radius.pill, backgroundColor: "rgba(255,255,255,0.1)", alignItems: "center", justifyContent: "center" },
+  keyPressed: { backgroundColor: "rgba(255,255,255,0.24)" },
   keyText: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.sand },
   actions: { flexDirection: "row", gap: 8, alignItems: "center" },
   flex: { flex: 1 },
-  soft: { minHeight: 48, borderRadius: radius.pill, backgroundColor: "rgba(246,241,231,0.1)", alignItems: "center", justifyContent: "center" },
+  soft: { minHeight: 48, borderRadius: radius.pill, backgroundColor: "rgba(255,255,255,0.1)", alignItems: "center", justifyContent: "center" },
   softText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.sand },
-  del: { width: 48, height: 48, borderRadius: 24, backgroundColor: "rgba(246,241,231,0.1)", alignItems: "center", justifyContent: "center" },
-  hint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: "rgba(246,241,231,0.75)", textAlign: "center" },
+  del: { width: 48, height: 48, borderRadius: 24, backgroundColor: "rgba(255,255,255,0.1)", alignItems: "center", justifyContent: "center" },
+  hint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: "rgba(255,255,255,0.75)", textAlign: "center" },
 });

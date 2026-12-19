@@ -64,8 +64,12 @@ export function useCreateFarm() {
 }
 
 /* C3 · Simulação (RN-07, RN-10 a RN-13) */
-export const useActiveProduct = () =>
-  useQuery({ queryKey: qk.cliente.product, queryFn: () => unwrap(api.GET("/products/active")) });
+/** Produto activo; com `farmId`, o produto da zona dessa lavra (Cunene: seca; Huíla: excesso de chuva; decisão 159). */
+export const useActiveProduct = (farmId?: string | null) =>
+  useQuery({
+    queryKey: [...qk.cliente.product, farmId ?? null],
+    queryFn: () => unwrap(api.GET("/products/active", farmId ? { params: { query: { farm_id: farmId } } } : {})),
+  });
 
 export function useCreateQuote() {
   const qc = useQueryClient();

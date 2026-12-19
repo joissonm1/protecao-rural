@@ -10,6 +10,7 @@ import { useDashboard, useDemoProduct } from "@/lib/api";
 import { DEMO_MODE } from "@/lib/demo-mode";
 import { currentSeason } from "@/lib/season";
 import { AttentionCard } from "./attention-card";
+import { HeadlineBand } from "./headline-band";
 import { KpiRow } from "./kpi-row";
 import { PaymentsCard } from "./payments-card";
 import { RainCard } from "./rain-card";
@@ -62,11 +63,19 @@ export function DashboardScreen() {
         </Alert>
       ) : (
         <>
-          {d.headline ? (
-            <Alert tone="info">
-              <strong>Em palavras simples:</strong> {d.headline}
+          {d.campaign?.mode === "REPLAY" ? (
+            // Decisão 154: com a demonstração activa, o backend grava também as adesões da app nesta campanha.
+            <Alert tone="warn">
+              <strong>Demonstração activa{d.campaign.season ? ` (época ${d.campaign.season})` : ""}.</strong> O painel mostra os
+              dados de demonstração, e as adesões feitas na app e no USSD também vão para a demonstração. Para voltar à
+              campanha real, use «Repor» no{" "}
+              <Link href="/gestor/demo" className="font-semibold underline">
+                Modo demonstração
+              </Link>
+              .
             </Alert>
           ) : null}
+          <HeadlineBand d={d} />
           <KpiRow d={d} />
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
             <RainCard d={d} />
@@ -76,9 +85,15 @@ export function DashboardScreen() {
             <RecentClaimsCard claims={d.recentClaims} />
             <AttentionCard alerts={d.attention} />
           </div>
-          <p className="text-caption text-text-2">
-            Dados fictícios de demonstração. Não representam estatísticas da NOSSA Seguros.
-          </p>
+          {d.campaign?.mode === "REPLAY" ? (
+            <p className="text-caption text-text-2">
+              Dados fictícios de demonstração. Não representam estatísticas da NOSSA Seguros.
+            </p>
+          ) : (
+            <p className="text-caption text-text-2">
+              Campanha real do protótipo: adesões feitas na app, na web e no USSD. Não são estatísticas da NOSSA Seguros.
+            </p>
+          )}
         </>
       )}
     </>

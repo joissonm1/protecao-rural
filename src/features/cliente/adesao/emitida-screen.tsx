@@ -22,7 +22,7 @@ export function EmitidaScreen() {
         <span className="flex size-[88px] items-center justify-center rounded-full bg-success-bg text-success">
           <CircleCheck className="size-11" strokeWidth={1.75} aria-hidden />
         </span>
-        <h2 className="text-[26px] leading-tight font-extrabold">O seu massango está protegido</h2>
+        <h2 className="text-[26px] leading-tight font-extrabold">A sua lavra está protegida</h2>
         {p ? (
           <>
             <p className="text-base leading-normal text-text-2">

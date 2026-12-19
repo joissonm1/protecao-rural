@@ -144,7 +144,8 @@ export default function Entrar() {
       <StatusBar style="light" />
         <PhotoHeader top={top} />
         <View style={[styles.body, contentColumn]}>
-        <RoleSwitch />
+        {/* Cooperativa só com dados fictícios (decisão 143): fora da app ligada à API real (decisão 155). */}
+        {API_MOCKING ? <RoleSwitch /> : null}
 
         <View style={styles.intro}>
           <Text style={styles.h1} accessibilityRole="header">
@@ -189,7 +190,7 @@ export default function Entrar() {
             <TextField
               ref={docRef}
               label="N.º do documento de identificação"
-              help="Na demonstração use um número fictício."
+              help={API_MOCKING ? "Na demonstração use um número fictício." : undefined}
               value={documentId}
               onChangeText={(t) => setDocumentId(t.toUpperCase())}
               error={errors.documentId}
@@ -243,7 +244,7 @@ export default function Entrar() {
           // Contas da demonstração (decisão 97): tocar num número preenche o telefone.
           <View style={styles.demo}>
             <View style={styles.demoRow}>
-              <MessageSquareText size={20} color={colors.warning} strokeWidth={1.75} />
+              <MessageSquareText size={20} color={colors.primaryDeep} strokeWidth={1.75} />
               <Text style={styles.demoText}>
                 <Text style={styles.demoStrong}>Demonstração:</Text> estas contas já existem. Toque numa para a usar.
               </Text>
@@ -262,14 +263,14 @@ export default function Entrar() {
                     {a.name} · {a.shows}
                   </Text>
                 </View>
-                <ChevronRight size={18} color={colors.warningFg} strokeWidth={1.75} />
+                <ChevronRight size={18} color={colors.primaryDeep} strokeWidth={1.75} />
               </Pressable>
             ))}
           </View>
         ) : null}
 
         <Alert tone="info" icon={<Lock size={20} color={colors.infoFg} strokeWidth={1.75} />}>
-          Pedimos só o necessário: nome, telefone e documento. Nesta demonstração use dados fictícios.
+          Pedimos só o necessário: nome, telefone e documento.{API_MOCKING ? " Nesta demonstração use dados fictícios." : ""}
         </Alert>
 
         <View style={styles.actions}>
@@ -294,11 +295,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: radius.card,
     borderWidth: 1,
-    borderColor: colors.warningStripe,
-    backgroundColor: colors.warningBg,
+    borderColor: colors.infoBg,
+    backgroundColor: colors.infoBg,
   },
   demoRow: { flexDirection: "row", gap: 12, alignItems: "center", marginBottom: 4 },
-  demoText: { flex: 1, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.warningFg },
+  demoText: { flex: 1, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.infoFg },
   demoStrong: { fontFamily: fonts.bodyBold },
   account: {
     minHeight: TOUCH_MIN,

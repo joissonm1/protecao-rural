@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { CircleX, CloudRain, type LucideProps, Satellite, Smartphone, TriangleAlert, Wallet, WalletCards } from "@/components/icons";
 import type { ClientPolicy, PremiumPayment } from "@shared/types";
-import { get, hasCode, isApiClientError, qk, queryClient, useAcceptQuote, usePayPremium, useQuote, useSession, useTerms } from "@/api";
+import { API_MOCKING, get, hasCode, isApiClientError, qk, queryClient, useAcceptQuote, usePayPremium, useQuote, useSession, useTerms } from "@/api";
 import { DuplicatePolicyState, QuoteExpiredState, WindowClosedState } from "@/components/states/FlowStates";
 import { Alert, ApiErrorAlert, Button, Card, Checkbox, ErrorState, RadioCard, ScreenHeader, Sheet, Skeleton, TextField } from "@/components/ui";
 import { formatKzApp } from "@/lib/money";
@@ -77,14 +77,25 @@ export default function Adesao() {
       {
         onSuccess: (policy) => payPolicy(policy.id),
         onError: async (e) => {
-          if (isApiClientError(e) && e.code === "APOLICE_DUPLICADA" && e.policyId) {
-            // Apólice desta lavra ainda por pagar (ex.: "Pagar mais tarde"): paga-se essa.
-            const existing = await queryClient
-              .fetchQuery({ queryKey: qk.policy(e.policyId), queryFn: () => get<ClientPolicy>(`/policies/${encodeURIComponent(e.policyId!)}`) })
-              .catch(() => null);
-            if (existing?.status === "PENDENTE_PAGAMENTO") return payPolicy(existing.id);
-            setDupId(e.policyId);
-            return;
+          if (isApiClientError(e) && e.code === "APOLICE_DUPLICADA") {
+            // O backend real não devolve o id da apólice que já existe: procura-se na lista, pela lavra.
+            let id = e.policyId;
+            if (!id) {
+              const farmId = quote.data?.farmId;
+              const list = await queryClient
+                .fetchQuery({ queryKey: qk.policies, queryFn: () => get<ClientPolicy[]>("/policies") })
+                .catch(() => [] as ClientPolicy[]);
+              id = list.find((x) => x.farm.id === farmId && x.status !== "ENCERRADA" && x.status !== "CANCELADA")?.id;
+            }
+            if (id) {
+              // Apólice desta lavra ainda por pagar (ex.: "Pagar mais tarde"): paga-se essa.
+              const existing = await queryClient
+                .fetchQuery({ queryKey: qk.policy(id), queryFn: () => get<ClientPolicy>(`/policies/${encodeURIComponent(id!)}`) })
+                .catch(() => null);
+              if (existing?.status === "PENDENTE_PAGAMENTO") return payPolicy(existing.id);
+              setDupId(id);
+              return;
+            }
           }
           setFailure(e);
         },
@@ -190,7 +201,7 @@ export default function Adesao() {
               }}
               keyboardType="phone-pad"
               error={walletError}
-              help="Na demonstração, um número a terminar em 000 simula falta de saldo."
+              help={API_MOCKING ? "Na demonstração, um número a terminar em 000 simula falta de saldo." : undefined}
             />
           ) : (
             <Button variant="tertiary" size="sm" block={false} style={styles.link} label="Pagar com outro número" onPress={() => setOtherWallet(true)} />

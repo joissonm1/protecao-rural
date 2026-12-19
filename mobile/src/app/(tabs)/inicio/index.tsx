@@ -1,4 +1,5 @@
 import { StatusBar } from "expo-status-bar";
+import { cropName } from "@shared/lib/copy/direction";
 import { useEffect, useState } from "react";
 import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useIsFocused } from "expo-router";
@@ -6,7 +7,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { ArrowRight, Broadcast, Clock, CurrencyCircle, Lifebuoy, MapPinArea, Plant, ShieldCheck } from "@/components/icons";
 import type { LucideIcon } from "@/components/icons";
 import { usePolicies, useRainIndex, useSession } from "@/api";
-import { BiText, ListenButton, Skeleton } from "@/components/ui";
+import { ApiErrorAlert, BiText, Button, ListenButton, Skeleton } from "@/components/ui";
 import { TipsCarousel } from "@/components/domain/TipsCarousel";
 import { RainGauge } from "@/components/domain/RainGauge";
 import { LanguagePicker } from "@/components/brand/LanguagePicker";
@@ -51,7 +52,7 @@ export default function Inicio() {
   });
 
   const farm = (active ?? pending)?.farm;
-  const meta = farm ? `${farm.municipio} · ${String(farm.areaHa).replace(".", ",")} ha · massango` : null;
+  const meta = farm ? `${farm.municipio} · ${String(farm.areaHa).replace(".", ",")} ha · ${cropName(farm.crop)}` : null;
 
   const actions: { icon: LucideIcon; label: MsgKey; onPress: () => void }[] = [
     { icon: Plant, label: "home.act.simulate", onPress: () => router.push("/inicio/simular") },
@@ -64,19 +65,18 @@ export default function Inicio() {
     <ScrollView style={styles.root} contentContainerStyle={{ paddingBottom: 24 }}>
       {focused ? <StatusBar style="light" /> : null}
 
-      {/* Fotografia da lavra, com véu verde só por baixo do texto */}
+      {/* Fotografia da lavra, com véu azul só por baixo do texto; sem sombra no topo (decisão 162) */}
       <View style={styles.photoWrap}>
         <Image source={require("../../../../assets/fotos/massango.jpg")} style={styles.fill} resizeMode="cover" accessibilityLabel="Espiga de massango na lavra" />
         <Svg style={styles.veil} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" pointerEvents="none">
           <Defs>
             <LinearGradient id="veu" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={colors.primary} stopOpacity={0} />
-              <Stop offset="1" stopColor={colors.primary} stopOpacity={0.9} />
+              <Stop offset="0" stopColor={colors.primaryDeep} stopOpacity={0} />
+              <Stop offset="1" stopColor={colors.primaryDeep} stopOpacity={0.9} />
             </LinearGradient>
           </Defs>
           <Rect x="0" y="0" width="100" height="100" fill="url(#veu)" />
         </Svg>
-        <View style={styles.topShade} pointerEvents="none" />
 
         <View style={[styles.topRow, { paddingTop: top + 10 }]}>
           <LanguagePicker tone="onPhoto" />
@@ -93,7 +93,7 @@ export default function Inicio() {
 
         <View style={[styles.heroText, contentColumn]}>
           <Text style={styles.hello}>{first ? t("home.hello", { name: first }) : t("home.helloAnon")}</Text>
-          {policies.isLoading ? null : active ? (
+          {policies.isLoading || policies.error ? null : active ? (
             <>
               <StatusTag icon={ShieldCheck} k="home.protected" tone="gold" />
               <Text style={styles.heroTitle}>{t("home.protectedTitle", { place: active.farm.municipio })}</Text>
@@ -115,8 +115,21 @@ export default function Inicio() {
         <Animated.View style={[contentColumn, styles.sheetInner, rise(0)]}>
           {policies.isLoading ? (
             <Skeleton height={240} rounded={24} />
+          ) : policies.error && !policies.data ? (
+            // Sem apólices por erro (sem rede, servidor em baixo): não se mostra o convite para aderir como se não houvesse apólice.
+            <View style={styles.block}>
+              <ApiErrorAlert error={policies.error} />
+              <Button label="Tentar de novo" variant="secondary" onPress={() => void policies.refetch()} loading={policies.isFetching} />
+            </View>
           ) : active ? (
-            <RainBlock policyId={active.id} windowStart={active.windowStart} windowEnd={active.windowEnd} rain={rain.data} loading={rain.isLoading} />
+            rain.error && !rain.data ? (
+              <View style={styles.block}>
+                <ApiErrorAlert error={rain.error} />
+                <Button label="Tentar de novo" variant="secondary" onPress={() => void rain.refetch()} loading={rain.isFetching} />
+              </View>
+            ) : (
+              <RainBlock policyId={active.id} windowStart={active.windowStart} windowEnd={active.windowEnd} rain={rain.data} loading={rain.isLoading} />
+            )
           ) : pending ? (
             <View style={styles.block}>
               <Text style={styles.body}>{t("home.pendingText", { place: pending.farm.municipio })}</Text>
@@ -178,7 +191,7 @@ function StatusTag({ icon: Icon, k, tone }: { icon: LucideIcon; k: MsgKey; tone:
   const { bi } = useT();
   const { main, pt } = bi(k);
   const bg = tone === "gold" ? colors.accent : colors.earth;
-  const fg = tone === "gold" ? colors.primary : colors.sand;
+  const fg = tone === "gold" ? colors.primaryDeep : colors.sand;
   return (
     <View style={[styles.tag, { backgroundColor: bg }]}>
       <Icon size={16} color={fg} weight="fill" />
@@ -307,19 +320,18 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
   fill: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" },
-  photoWrap: { height: 340, backgroundColor: colors.primary, justifyContent: "space-between" },
+  photoWrap: { height: 340, backgroundColor: colors.primaryDeep, justifyContent: "space-between" },
   veil: { position: "absolute", left: 0, right: 0, bottom: 0, top: "35%" },
-  topShade: { position: "absolute", top: 0, left: 0, right: 0, height: 110, backgroundColor: "rgba(18,48,27,0.35)" },
   topRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 20 },
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.accent, alignItems: "center", justifyContent: "center" },
-  avatarText: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.primary },
+  avatarText: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.primaryDeep },
   heroText: { paddingHorizontal: 20, paddingBottom: 52, gap: 10, alignItems: "flex-start" },
   hello: { fontFamily: fonts.body, fontSize: 17, color: colors.sand },
   tag: { flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 12, borderRadius: radius.pill },
   tagText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 1 },
   tagSub: { fontFamily: fonts.body, fontSize: 12, opacity: 0.8 },
   heroTitle: { fontFamily: fonts.displayBold, fontSize: 25, lineHeight: 30, letterSpacing: -0.4, color: colors.sand },
-  meta: { fontFamily: fonts.bodyItalic, fontSize: 15, color: "rgba(246,241,231,0.8)" },
+  meta: { fontFamily: fonts.bodyItalic, fontSize: 15, color: "rgba(255,255,255,0.8)" },
 
   sheet: { marginTop: -28, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, backgroundColor: colors.bg, paddingTop: 24 },
   sheetInner: { paddingHorizontal: 20 },
@@ -335,13 +347,13 @@ const styles = StyleSheet.create({
   heroUnit: { fontFamily: fonts.bodySemibold, fontSize: 22, color: colors.chartRain },
   legend: { gap: 8, marginTop: 10 },
   legendRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  swatchStripes: { width: 14, height: 14, borderRadius: 3, backgroundColor: "rgba(30,77,43,0.1)", overflow: "hidden" },
-  stripe: { position: "absolute", left: 1, top: -4, width: 2.5, height: 22, backgroundColor: "rgba(30,77,43,0.35)", transform: [{ rotate: "45deg" }] },
+  swatchStripes: { width: 14, height: 14, borderRadius: 3, backgroundColor: "rgba(20,48,87,0.1)", overflow: "hidden" },
+  stripe: { position: "absolute", left: 1, top: -4, width: 2.5, height: 22, backgroundColor: "rgba(20,48,87,0.35)", transform: [{ rotate: "45deg" }] },
   swatchLimit: { width: 14, height: 3, borderRadius: 2, backgroundColor: colors.earth },
 
   season: { gap: 8 },
   segments: { flexDirection: "row", gap: 4 },
-  segment: { flex: 1, height: 8, borderRadius: 4, backgroundColor: "rgba(30,77,43,0.12)", overflow: "hidden" },
+  segment: { flex: 1, height: 8, borderRadius: 4, backgroundColor: "rgba(20,48,87,0.12)", overflow: "hidden" },
   segmentFill: { height: 8, borderRadius: 4, backgroundColor: colors.primary },
   sourceRow: { flexDirection: "row", alignItems: "center", gap: 8 },
 
@@ -356,11 +368,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
   },
   ctaPressed: { transform: [{ scale: 0.97 }] },
-  ctaText: { fontFamily: fonts.bodyBold, fontSize: 17, letterSpacing: 0.2, color: colors.primary },
+  ctaText: { fontFamily: fonts.bodyBold, fontSize: 17, letterSpacing: 0.2, color: colors.primaryDeep },
 
   actionsWrap: { paddingHorizontal: 20, marginTop: 32, gap: 14 },
   actions: { flexDirection: "row", justifyContent: "space-between" },
   action: { width: "23%", alignItems: "center", gap: 8 },
-  actionDisc: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  actionDisc: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.primaryDeep, alignItems: "center", justifyContent: "center" },
   actionLabel: { fontFamily: fonts.bodySemibold, fontSize: 13, lineHeight: 16, color: colors.text, textAlign: "center" },
 });

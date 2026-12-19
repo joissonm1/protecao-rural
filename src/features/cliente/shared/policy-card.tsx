@@ -84,7 +84,7 @@ export function PolicyAside({ policy }: { policy: ClientPolicy }) {
           {dateShort(policy.windowStart)} – {dateShort(policy.windowEnd)}
         </dd>
         <dt className="text-primary-tint">Lavra</dt>
-        <dd className="m-0">{farmLabel(policy)} · massango</dd>
+        <dd className="m-0">{farmLabel(policy)} · {policy.crop.toLowerCase()}</dd>
       </dl>
       <Link
         href={`/apolices/${policy.id}/imprimir`}

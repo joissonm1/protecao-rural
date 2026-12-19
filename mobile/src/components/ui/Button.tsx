@@ -24,7 +24,7 @@ type Props = Omit<PressableProps, "children" | "style"> & {
 
 const palette: Record<ButtonVariant, { bg: string; bgPressed: string; fg: string; border: string }> = {
   /** Principal (decisão 145): ouro com texto verde. Um por ecrã. */
-  primary: { bg: colors.accent, bgPressed: "#d99e36", fg: colors.primary, border: colors.accent },
+  primary: { bg: colors.accent, bgPressed: "#8ab832", fg: colors.primaryDeep, border: colors.accent },
   secondary: { bg: "transparent", bgPressed: colors.primaryTint, fg: colors.primary, border: colors.primary },
   tertiary: { bg: "transparent", bgPressed: colors.primaryTint, fg: colors.primary, border: "transparent" },
   danger: { bg: colors.error, bgPressed: colors.errorFg, fg: colors.surface, border: colors.error },

@@ -301,6 +301,6 @@ const styles = StyleSheet.create({
   cta: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: "auto" },
   ctaText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.primary },
   dots: { flexDirection: "row", justifyContent: "center", gap: 6 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "rgba(30,77,43,0.2)" },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "rgba(20,48,87,0.2)" },
   dotOn: { width: 18, backgroundColor: colors.primary },
 });

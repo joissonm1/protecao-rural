@@ -3,12 +3,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { DecisionRequest, ExceptionReason } from "@/types";
 import { api, unwrap } from "../client";
 import { qk } from "../query-keys";
+import { LIVE } from "./admin";
 
 /* O1 Fila de excepções */
 export const useExceptions = (f: { reason?: ExceptionReason } = {}) =>
   useQuery({
     queryKey: qk.exceptions.list(f),
     queryFn: () => unwrap(api.GET("/ops/exceptions", { params: { query: f } })),
+    refetchInterval: LIVE,
   });
 
 /* O2 Caso */

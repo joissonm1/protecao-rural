@@ -1,4 +1,5 @@
 "use client";
+import { Assistant } from "@/components/shared/assistant";
 import { useEffect, useRef } from "react";
 import type * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -58,8 +59,14 @@ function ShellFrame({ name, pathname, onLogout, children }: { name: string; path
     <div className="flex min-h-full flex-col bg-bg">
       <ClientHeader name={name} unread={unread} onLogout={onLogout} />
       <OfflineBanner />
-      <main className="flex flex-1 flex-col">{children}</main>
+      <main key={pathname} className="page-enter flex flex-1 flex-col">{children}</main>
       {flow || printing ? null : <BottomTabs unread={unread} />}
+      {flow || printing ? null : (
+        // Acima da barra de separadores no telemóvel.
+        <div className="contents [&>div]:bottom-[88px] sm:[&>div]:bottom-7">
+          <Assistant context="cliente" />
+        </div>
+      )}
     </div>
   );
 }

@@ -20,7 +20,7 @@ export function FarmMap({ regions, point, center, onChange, height }: FarmMapPro
 
   useEffect(() => {
     if (!el.current || map.current) return;
-    const m = L.map(el.current, { zoomControl: true }).setView([center.lat, center.lon], 8);
+    const m = L.map(el.current, { zoomControl: true }).setView([center.lat, center.lon], 7);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 18,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',

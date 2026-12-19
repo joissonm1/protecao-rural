@@ -59,38 +59,19 @@ protecao-rural/
 Tokens em `shared/tokens.ts`, exportados para `web/tailwind.config.ts` e para o tema do Expo.
 
 ```ts
+// Decisão 156: cores da NOSSA com o verde à frente (verde, azul, branco). Fonte: src/app/globals.css e src/lib/tokens.ts; app: mobile/src/theme/colors.ts.
 export const colors = {
-  primary: {
-    DEFAULT: "#003573",
-    hover: "#002A5C",
-    tint: "#DBE7F6",
-    deep: "#00183A",
-    ink: "#00112B",
-  },
-  accent: { DEFAULT: "#00C800", tint: "#E3FAE5" }, // #00C800 só sobre azul ou como ícone; nunca texto sobre branco
-  secondary: "#2F6B3A", // verde massango: lavra, cultura
-  bg: "#F3F8FB",
-  surface: "#FFFFFF",
-  border: "#D5DEE8",
-  borderStrong: "#7A8594",
-  text: { DEFAULT: "#1F3047", muted: "#5B6676", onDark: "#C9D8EE" },
-  success: { DEFAULT: "#12803C", tint: "#E3FAE5" },
-  warning: { DEFAULT: "#B54708", tint: "#FEF3E2" },
-  error: { DEFAULT: "#B42318", tint: "#FDECEA" },
-  info: { DEFAULT: "#1D63C7", tint: "#E8F1FC" },
-  chart: {
-    rain: "#2B7BD8",
-    normal: "#8A97A8",
-    trigger: "#B54708",
-    exit: "#B42318",
-  },
+  primary: { DEFAULT: "#3B7A16", hover: "#2F6512", tint: "#EAF3DC", deep: "#143057", ink: "#0C1F3A" }, // deep = azul-marinho do logótipo
+  accent: "#9AC93E", // verde-lima do logótipo: sobre azul ou como fundo, com texto azul (#143057); nunca texto sobre branco
+  bg: "#F5F8F3", surface: "#FFFFFF", border: "#D5DFD0",
+  text: { DEFAULT: "#143057", muted: "#4D5F78", onDark: "#EEF5E6" },
+  success: "#12803C", warning: "#B54708", error: "#B42318", info: "#1D63C7",
+  chart: { rain: "#2B7BD8", normal: "#8A97A8", trigger: "#B42318" },
 };
 export const fonts = {
-  display: '"Plus Jakarta Sans", Inter, sans-serif',
-  body: "Inter, system-ui, sans-serif",
+  display: '"Bricolage Grotesque Variable", system-ui, sans-serif',
+  body: '"Atkinson Hyperlegible Next Variable", system-ui, sans-serif',
 };
-export const radius = { card: 12, control: 10, pill: 999, hero: 20 };
-export const space = [4, 8, 12, 16, 24, 32, 48, 64];
 ```
 
 - Números em `font-variant-numeric: tabular-nums`.
@@ -144,10 +125,10 @@ pnpm gen:api                    # gera os tipos de shared/ a partir de /openapi.
 
 - A estrutura acima é o alvo. Hoje: web Next.js na raiz (`src/`), app Expo em `mobile/`, API simulada com MSW (`src/mocks`); comandos com `npm` (ver `README.md`).
 - Feito: landing pública (`/`), portal Gestor G1–G10 e Operador O1–O2, cliente web C1–C8, USSD, app Expo (C1–C8, lavras, introdução, perfil).
-- **Deploy (decisão 134):** web no Vercel (`https://protecao-rural.vercel.app`, `BACKEND_URL` aponta para a API); API + Postgres numa VPS Contabo (12 USD/mês) gerida pelo Coolify, em `https://api.13.140.175.150.sslip.io`, a partir de `docker-compose.coolify.yml` do backend. A app usa essa API nos builds de iPhone/iPad (`mobile/.env`).
+- **Deploy (decisão 134):** web no Vercel em `https://protecao-rural-lilac.vercel.app` (projecto na conta do Victor, sem Git ligado: publica-se com `npx vercel --prod` a partir da raiz; `BACKEND_URL` aponta para a API; o antigo `protecao-rural.vercel.app` já não se usa); API + Postgres numa VPS Contabo (12 USD/mês) gerida pelo Coolify, em `https://api.13.140.175.150.sslip.io`, a partir de `docker-compose.coolify.yml` do backend. A app usa essa API nos builds de iPhone/iPad (`mobile/.env`).
 - **Ligado ao backend real** (`../protecao-rural-backend`, porta 4000) pelo gateway `src/lib/api/gateway/` (decisão 121): web pelo rewrite `/backend`, app por `EXPO_PUBLIC_API_URL`. Mocks MSW só com `NEXT_PUBLIC_API_MOCKING=enabled` (testes). Sem faixas de teste no ecrã. O OpenAPI do backend não tem esquemas de resposta, por isso os tipos continuam em `src/types`.
-- Alinhado com o backend a 21/11 (decisões 115–116): enums (`ENCERRADA`/`CANCELADA`, `SEM_EVENTO`), níveis com nome no C3, adiantamento no C7, textos por direcção em `src/lib/copy/direction.ts` (web, app, USSD, SMS; é o «`shared/copy/`» da regra 2 enquanto não existir a pasta `shared/`), curva do excesso, G3 com direcção e 8 parâmetros INAMET, G5 com δ em mm, fase e recibo, landing. Página pública `/verificar` (RN-96, decisão 123) com botões de recibo no G5 e no C7 (web). Duas camadas da API (frase simples e «Ver cálculo») em C3, C5 e C7, web e app (decisão 124). Área segura no iPhone (decisão 125) e notificações locais na app (decisão 126; push real precisa de backend e conta Apple paga). PDF oficial da apólice gerado pelo backend, na web (C5, G4) e na app (decisão 128). App universal (iPhone e iPad), com o conteúdo numa coluna central no iPad (decisão 129). Identidade da app: ilustrações e ícones próprios em SVG, barra de separadores nova e cartões mais leves (decisão 130); Face ID para abrir a app (decisão 131). Informação legal e Contactar dentro da app, dicas no Início, a passar sozinhas (decisões 132–133; textos legais partilhados em `src/lib/legal`). iPad com letra maior e coluna larga, também na horizontal (135, 139); teste de contrato `npm run test:contract` (136); código por SMS simulado, avisos lidos no servidor, corrigir o nome e G11 Novidades no carrossel da app (138). Por fazer: `AMBOS` completo; botões de recibo na app Expo; novidades também no Início da web do cliente.
+- Alinhado com o backend a 21/11 (decisões 115–116): enums (`ENCERRADA`/`CANCELADA`, `SEM_EVENTO`), níveis com nome no C3, adiantamento no C7, textos por direcção em `src/lib/copy/direction.ts` (web, app, USSD, SMS; é o «`shared/copy/`» da regra 2 enquanto não existir a pasta `shared/`), curva do excesso, G3 com direcção e 8 parâmetros INAMET, G5 com δ em mm, fase e recibo, landing. Página pública `/verificar` (RN-96, decisão 123) com botões de recibo no G5 e no C7 (web). Duas camadas da API (frase simples e «Ver cálculo») em C3, C5 e C7, web e app (decisão 124). Área segura no iPhone (decisão 125) e notificações locais na app (decisão 126; push real precisa de backend e conta Apple paga). PDF oficial da apólice gerado pelo backend, na web (C5, G4) e na app (decisão 128). App universal (iPhone e iPad), com o conteúdo numa coluna central no iPad (decisão 129). Identidade da app: ilustrações e ícones próprios em SVG, barra de separadores nova e cartões mais leves (decisão 130); Face ID para abrir a app (decisão 131). Informação legal e Contactar dentro da app, dicas no Início, a passar sozinhas (decisões 132–133; textos legais partilhados em `src/lib/legal`). iPad com letra maior e coluna larga, também na horizontal (135, 139); teste de contrato `npm run test:contract` (136); código por SMS simulado, avisos lidos no servidor, corrigir o nome e G11 Novidades no carrossel da app (138). Landing de volta à versão anterior à 148 com fotografias reais e os logótipos oficiais no carrossel (157–158); Cunene e Huíla abertas, cada uma com o seu produto (159); USSD com a conta do seed, ecrãs de erro da app e chaves no Vercel (160); revisão das telas da app e animações da landing (164); certificado da apólice de 1 página na web e na app (166); recibo verificável na app (167); assistente novo na landing, no cliente e na app (168); animações (169); painel do Gestor mais visual (170). Por fazer: `AMBOS` completo; novidades também no Início da web do cliente.
 - Em aberto: app Expo congelada pelo doc 09 (A9) vs. landing com as lojas (D-029); taxa limitada vs. bloqueada (D-028).
 - Páginas legais em `src/app/(legal)` (privacidade, termos, reembolso, cookies, acessibilidade) e aviso de cookies em `src/components/shared/cookie-notice.tsx` (D-030).
-- Decisões de implementação: `docs/decisoes.md` (1–139). Decisões de produto: `docs/DECISIONS.md` (D-001…D-030).
+- Decisões de implementação: `docs/decisoes.md` (1–170). Decisões de produto: `docs/DECISIONS.md` (D-001…D-030).
 

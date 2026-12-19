@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { cropName } from "@shared/lib/copy/direction";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { TriangleAlert, Wheat } from "@/components/icons";
 import type { Kz } from "@shared/types";
-import { hasCode, useActiveProduct, useCreateQuote, useFarms } from "@/api";
+import { hasCode, useActiveProduct, useCreateQuote, useFarms, usePolicies } from "@/api";
 import { HistoryGrid } from "@/components/quote/HistoryGrid";
 import { PlainExplanation } from "@/components/domain/PlainExplanation";
 import { PayoutSimulator } from "@/components/quote/PayoutSimulator";
@@ -21,13 +22,21 @@ import { colors, fonts, contentColumn, useSideGutter } from "@/theme";
 export default function Simular() {
   const gutter = useSideGutter(); // iPad: botões do rodapé alinhados com a coluna
   const { farmId } = useLocalSearchParams<{ farmId?: string }>();
-  const product = useActiveProduct();
   const farms = useFarms();
   const quote = useCreateQuote();
   const [capital, setCapital] = useState<Kz | null>(null);
   const lastKey = useRef("");
 
-  const farm = farms.data?.find((f) => f.id === farmId) ?? farms.data?.at(-1);
+  const policies = usePolicies();
+  // Apólice desta campanha numa lavra (RN-05: uma por lavra, produto e campanha).
+  const policyOf = (id: string) => policies.data?.find((x) => x.farm.id === id && x.status !== "ENCERRADA" && x.status !== "CANCELADA");
+  // Sem lavra escolhida, abre a última lavra ainda sem apólice (antes abria sempre a última, mesmo protegida).
+  const farm =
+    farms.data?.find((f) => f.id === farmId) ?? [...(farms.data ?? [])].reverse().find((f) => !policyOf(f.id)) ?? farms.data?.at(-1);
+  const covered = farm ? policyOf(farm.id) : undefined;
+  const protectedFarm = covered && covered.status !== "PENDENTE_PAGAMENTO" ? covered : undefined;
+  // O produto é o da zona da lavra (Cunene: seca; Huíla: excesso de chuva; decisão 159).
+  const product = useActiveProduct(farm?.id);
   const chosen = capital ?? product.data?.capitalOptions.at(-1) ?? null;
 
   useEffect(() => {
@@ -59,11 +68,16 @@ export default function Simular() {
     <View style={styles.root}>
       <ScreenHeader title="Simular o seguro" right={p?.demo ? <Badge label="Valores de demonstração" tone="gray" /> : null} />
       <ScrollView contentContainerStyle={[styles.body, contentColumn]}>
+        {protectedFarm ? (
+          <Alert tone="info" title="Esta lavra já está protegida.">
+            Só pode ter uma apólice por lavra em cada campanha. Para proteger outra lavra, registe-a primeiro.
+          </Alert>
+        ) : null}
         {farm ? (
           <Card style={styles.farm}>
             <Wheat size={22} color={colors.secondary} strokeWidth={1.75} />
             <Text style={styles.farmText}>
-              <Text style={styles.strong}>Lavra em {farm.municipio}</Text> · {formatDecimal(farm.areaHa)} ha · massango
+              <Text style={styles.strong}>Lavra em {farm.municipio}</Text> · {formatDecimal(farm.areaHa)} ha · {cropName(farm.crop)}
             </Text>
             <Pressable accessibilityRole="link" accessibilityLabel="Mudar de lavra" hitSlop={12} onPress={() => router.push("/inicio/lavras")}>
               <Text style={styles.link}>Mudar</Text>
@@ -130,6 +144,12 @@ export default function Simular() {
       </ScrollView>
 
       <View style={[styles.footer, gutter ? { paddingHorizontal: 20 + gutter } : null]}>
+        {protectedFarm ? (
+          <View style={styles.footerRow}>
+            <Button variant="secondary" label="Ver a apólice" onPress={() => router.navigate({ pathname: "/apolice", params: { policyId: protectedFarm.id } })} />
+            <Button label="Registar outra lavra" onPress={() => router.push({ pathname: "/lavra", params: { from: "inicio" } })} />
+          </View>
+        ) : (
         <Button
           label="Continuar para aderir"
           disabled={!q}
@@ -137,6 +157,7 @@ export default function Simular() {
           loadingLabel="A calcular…"
           onPress={() => q && router.push({ pathname: "/inicio/adesao/[quoteId]", params: { quoteId: q.id } })}
         />
+        )}
       </View>
     </View>
   );
@@ -145,6 +166,7 @@ export default function Simular() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   body: { padding: 20, gap: 18, paddingBottom: 32 },
+  footerRow: { gap: 10 },
   farm: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
   farmText: { flex: 1, fontFamily: fonts.body, fontSize: 15, color: colors.text },
   link: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.info },

@@ -3,7 +3,8 @@ import { router } from "expo-router";
 import { Wallet } from "@/components/icons";
 import type { ClientPolicy } from "@shared/types";
 import { useClaims, usePolicies } from "@/api";
-import { ApiErrorAlert, Badge, Card, EmptyState, ScreenHeader, Skeleton, StatusBadge } from "@/components/ui";
+import { ReceiptActions } from "@/components/domain/ReceiptActions";
+import { ApiErrorAlert, Badge, Card, EmptyState, Reveal, ScreenHeader, Skeleton, StatusBadge } from "@/components/ui";
 import { formatDateWat, formatDayMonthLong, seasonLabel } from "@/lib/dates";
 import { formatKzApp } from "@/lib/money";
 import { colors, fonts, radius, contentColumn } from "@/theme";
@@ -53,6 +54,7 @@ function PolicyPayments({ policy: p }: { policy: ClientPolicy }) {
   const claim = claims.data?.[0];
   return (
     <>
+      <Reveal index={0}>
       <Card style={styles.card}>
         <Text style={styles.caps}>Prémio · apólice {p.id}</Text>
         <Line label="A sua parte" value={formatKzApp(p.premium.farmer)}>
@@ -63,7 +65,9 @@ function PolicyPayments({ policy: p }: { policy: ClientPolicy }) {
         </Line>
         <Line label="Prémio total" value={formatKzApp(p.premium.total)} />
       </Card>
+      </Reveal>
 
+      <Reveal index={1}>
       <Card style={styles.card}>
         <Text style={styles.caps}>Indemnização {seasonLabel(p.windowStart)}</Text>
         {claims.isLoading ? (
@@ -84,9 +88,11 @@ function PolicyPayments({ policy: p }: { policy: ClientPolicy }) {
                 {claim.payment.at ? <Line label="Data" value={formatDateWat(claim.payment.at)} /> : null}
               </>
             ) : null}
+            {claim.receipt ? <ReceiptActions receipt={claim.receipt} /> : null}
           </>
         )}
       </Card>
+      </Reveal>
     </>
   );
 }

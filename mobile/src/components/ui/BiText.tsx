@@ -24,11 +24,13 @@ export function BiText({
   const { bi } = useT();
   const { main, pt } = bi(k);
   if (!pt) {
-    return (
+    // O `wrap` (margens) aplica-se também com uma só língua: sem ele o título ficava colado à borda.
+    const text = (
       <Text style={[style, align ? { textAlign: align } : null]} numberOfLines={numberOfLines}>
         {main}
       </Text>
     );
+    return wrap ? <View style={wrap}>{text}</View> : text;
   }
   return (
     <View style={wrap} accessible accessibilityLabel={`${main}. ${pt}`}>

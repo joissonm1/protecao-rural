@@ -4,9 +4,12 @@ import type { AnnouncementInput, AuditEntity, ClaimStatus, Municipio, PaymentSta
 import { api, unwrap } from "../client";
 import { qk } from "../query-keys";
 
+/** Listas do portal que mudam com o que acontece na app e no USSD: voltam a pedir a cada 15 s (decisão 152). */
+export const LIVE = 15_000;
+
 /* G2 Painel */
 export const useDashboard = () =>
-  useQuery({ queryKey: qk.dashboard, queryFn: () => unwrap(api.GET("/admin/dashboard")) });
+  useQuery({ queryKey: qk.dashboard, queryFn: () => unwrap(api.GET("/admin/dashboard")), refetchInterval: LIVE });
 
 /* G3 Produto */
 export const useProducts = () =>
@@ -52,6 +55,7 @@ export const usePolicies = (f: PolicyFilters) =>
   useQuery({
     queryKey: qk.policies.list(f),
     queryFn: () => unwrap(api.GET("/admin/policies", { params: { query: f } })),
+    refetchInterval: LIVE,
   });
 
 export const usePolicy = (id: string | undefined) =>
@@ -68,6 +72,7 @@ export const useClaims = (f: ClaimFilters) =>
   useQuery({
     queryKey: qk.claims.list(f),
     queryFn: () => unwrap(api.GET("/admin/claims", { params: { query: f } })),
+    refetchInterval: LIVE,
   });
 
 export const useClaim = (id: string | undefined) =>
@@ -82,6 +87,7 @@ export const usePayments = (f: { status?: PaymentStatus; q?: string } = {}) =>
   useQuery({
     queryKey: qk.payments.list(f),
     queryFn: () => unwrap(api.GET("/admin/payments", { params: { query: f } })),
+    refetchInterval: LIVE,
   });
 
 export function useRetryPayment() {

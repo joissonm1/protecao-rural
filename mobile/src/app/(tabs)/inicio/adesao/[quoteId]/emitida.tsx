@@ -9,7 +9,7 @@ import { formatKzApp } from "@/lib/money";
 import { colors, fonts, motion, contentColumn } from "@/theme";
 import { useTopInset } from "@/components/shell/insets";
 
-/** C4b · O seu massango está protegido. Textos de C4b-ApoliceEmitida.dc.html. */
+/** C4b · A sua lavra está protegida. Textos de C4b-ApoliceEmitida.dc.html. */
 export default function Emitida() {
   const top = useTopInset();
   const { policyId, amount } = useLocalSearchParams<{ policyId: string; amount?: string }>();
@@ -28,7 +28,7 @@ export default function Emitida() {
         </FadeIn>
         <FadeIn delay={motion.stagger * 2} style={styles.copy}>
           <Text style={styles.h2} accessibilityRole="header">
-            O seu massango está protegido
+            A sua lavra está protegida
           </Text>
           <Text style={styles.lead}>
             Pagamento de <Text style={styles.strong}>{paid !== undefined ? formatKzApp(paid) : "…"}</Text> recebido. Enviámos um SMS com o número da apólice.

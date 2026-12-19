@@ -40,7 +40,7 @@ import type {
   UpdateProfileRequest,
 } from "../../../types";
 import { ANNOUNCEMENT_IMAGE_KEYS } from "../../../types/cliente";
-import { COVERAGE_REGIONS, municipioAt } from "../../geo/coverage";
+import { COVERAGE_REGIONS, COVERAGE_TEXT, municipioAt, provinciaOf } from "../../geo/coverage";
 import { GatewayError, type Backend } from "./http";
 import { parseConfig, versionLabel, type ParsedConfig, type Raw } from "./product";
 import {
@@ -116,8 +116,9 @@ export function toFarm(f: Raw): Farm {
     lat: num(f.lat) ?? 0,
     lon: num(f.lon) ?? 0,
     areaHa: num(f.declaredAreaHa) ?? 0,
-    crop: "MASSANGO",
+    crop: String(f.declaredCrop ?? "massango").toLowerCase(),
     municipio: municipio(f.municipality),
+    provincia: provinciaOf(municipio(f.municipality)),
     pixel: f.pixelId ?? "n/d",
     createdAt: f.createdAt,
   };
@@ -131,11 +132,14 @@ export async function farms(ctx: Ctx): Promise<Farm[]> {
 
 export async function createFarm(ctx: Ctx, b: FarmInput): Promise<Farm> {
   const m = municipioAt(b.lat, b.lon);
-  if (!m) throw new GatewayError(422, { code: "FORA_DA_REGIAO", message: "Esta lavra fica fora da região coberta (Ombadja e Cuanhama).", rule: "RN-02" });
+  if (!m) throw new GatewayError(422, { code: "FORA_DA_REGIAO", message: `Esta lavra fica fora da região coberta (${COVERAGE_TEXT}).`, rule: "RN-02" });
+  const provincia = provinciaOf(m);
+  // A cultura segue o produto publicado para a província (RN-03): massango no Cunene, milho e feijão na Huíla.
+  const cropFor = await cropOfProvince(ctx, provincia);
   const count = (await ctx.be.get<Raw[]>("/farms", ctx.token)).length;
   const f = await ctx.be.post<Raw>(
     "/farms",
-    { name: `Lavra ${count + 1}`, province: "Cunene", municipality: m, lat: b.lat, lon: b.lon, declaredAreaHa: b.areaHa, declaredCrop: b.crop },
+    { name: `Lavra ${count + 1}`, province: provincia, municipality: m, lat: b.lat, lon: b.lon, declaredAreaHa: b.areaHa, declaredCrop: cropFor ?? b.crop },
     ctx.token,
   );
   return toFarm(f);
@@ -150,22 +154,34 @@ function capitalOptions(cfg: ParsedConfig): number[] {
   return [...new Set([a, mid, b])].filter((v) => v >= a && v <= b);
 }
 
-export async function activeProduct(ctx: Ctx): Promise<ActiveProduct> {
-  // Com sessão: os produtos activos para o agricultor. Sem sessão: o catálogo público (versão mais recente).
+/** Cultura do produto publicado para uma província (catálogo público), em minúsculas. */
+async function cropOfProvince(ctx: Ctx, provincia: string): Promise<string | null> {
+  const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  for (const c of await ctx.catalog()) {
+    const v = ((c.versions as Raw[]) ?? []).find((x) => x.id === c.latestVersionId) ?? (c.versions as Raw[])?.[0];
+    const ip = (v?.configJson as Raw | undefined)?.inametParams as Raw | undefined;
+    if (ip?.regionName && norm(String(ip.regionName)).includes(norm(provincia))) return String(ip.crop ?? "").toLowerCase() || null;
+  }
+  return null;
+}
+
+export async function activeProduct(ctx: Ctx, farmId?: string | null): Promise<ActiveProduct> {
+  // Com sessão: os produtos activos para o agricultor (para a lavra, se vier; RN-02). Sem sessão: o catálogo público.
+  const q = farmId ? `?farm_id=${encodeURIComponent(farmId)}` : "";
   const list: Raw[] = ctx.token
-    ? await ctx.be.get<Raw[]>("/products/active", ctx.token)
+    ? await ctx.be.get<Raw[]>(`/products/active${q}`, ctx.token)
     : (await ctx.catalog()).map((c) => {
         const v = ((c.versions as Raw[]) ?? []).find((x) => x.id === c.latestVersionId) ?? (c.versions as Raw[])?.[0] ?? {};
         return { productId: c.id, isPilot: c.isPilot, version: v.version, configJson: v.configJson };
       });
-  const p = list.find((x) => x.isPilot) ?? list[0];
+  const p = (farmId ? list[0] : undefined) ?? list.find((x) => x.isPilot) ?? list[0];
   if (!p) throw new GatewayError(404, { code: "SEM_PRODUTO", message: "Ainda não há um seguro publicado para a sua zona." });
   const cfg = parseConfig(p.configJson);
   const dates = campaignDates(new Date(), cfg);
   return {
     id: p.productId,
     version: versionLabel(p.version),
-    crop: "MASSANGO",
+    crop: String(cfg.inamet?.crop ?? "Massango"),
     direction: cfg.direction,
     capitalOptions: capitalOptions(cfg),
     triggerMm: cfg.triggerMm,
@@ -340,6 +356,9 @@ export async function toClientPolicy(ctx: Ctx, p: Raw, farmsById: Map<string, Ra
     ...dates,
     triggerMm: cfg.triggerMm,
     exitMm: cfg.exitMm,
+    curve: cfg.curve,
+    curveSteps: cfg.curveSteps,
+    issuanceRef: typeof p.externalIssuanceRef === "string" ? p.externalIssuanceRef : undefined,
     primarySource: sourceName(DECISION_SOURCE),
     confirmationSource: sourceName(CONFIRMATION_SOURCE),
     issuedAt: p.issuedAt ?? null,

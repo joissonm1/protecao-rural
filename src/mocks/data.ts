@@ -348,7 +348,7 @@ export const dashboard: Dashboard = {
   headline: `Campanha ${SEASON}: choveu 195,3 mm, abaixo de ${TRIGGER_MM} mm. 1 096 apólices recebem pagamento, num total de 72,9 M Kz.`,
   season: SEASON,
   productVersion: PRODUCT_VERSION,
-  activePolicies: { total: 1248, byMunicipio: { Ombadja: 812, Cuanhama: 436 } },
+  activePolicies: { total: 1248, byMunicipio: { Ombadja: 812, Cuanhama: 436, Matala: 0, Quipungo: 0 } },
   exposedCapital: 118_400_000,
   maxPerEvent: 118_400_000,
   premiums: { total: 15_300_000, farmers: 6_100_000, sponsorReceivable: 9_200_000 },

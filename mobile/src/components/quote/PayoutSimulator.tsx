@@ -73,8 +73,8 @@ export function PayoutSimulator({ product, capital, table }: { product: ActivePr
       </View>
 
       <View style={[styles.out, pay > 0 ? styles.outPay : styles.outNo]} accessibilityLiveRegion="polite">
-        <Text style={[styles.outValue, { color: pay > 0 ? colors.warningFg : colors.successFg }]}>{formatKzApp(pay)}</Text>
-        <Text style={[styles.outText, { color: pay > 0 ? colors.warningFg : colors.successFg }]}>{text}</Text>
+        <Text style={[styles.outValue, { color: pay > 0 ? colors.surface : colors.primaryDeep }]}>{formatKzApp(pay)}</Text>
+        <Text style={[styles.outText, { color: pay > 0 ? colors.surface : colors.primaryDeep }]}>{text}</Text>
       </View>
 
       <View accessibilityRole="list" accessibilityLabel="Tabela de indemnização">
@@ -122,8 +122,8 @@ const styles = StyleSheet.create({
   scale: { flexDirection: "row", justifyContent: "space-between", paddingHorizontal: TOUCH_MIN + 10 },
   scaleText: { fontFamily: fonts.body, fontSize: 12, color: colors.text2, fontVariant: ["tabular-nums"] },
   out: { gap: 4, paddingVertical: 14, paddingHorizontal: 16, borderRadius: radius.card },
-  outPay: { backgroundColor: colors.warningBg },
-  outNo: { backgroundColor: colors.successBg },
+  outPay: { backgroundColor: colors.primaryDeep },
+  outNo: { backgroundColor: colors.primaryTint },
   outValue: { fontFamily: fonts.displayBold, fontSize: 28, fontVariant: ["tabular-nums"] },
   outText: { fontFamily: fonts.body, fontSize: 15 },
   caption: { fontFamily: fonts.body, fontSize: 13, color: colors.text2, paddingBottom: 6 },

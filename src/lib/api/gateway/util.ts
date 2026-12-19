@@ -35,8 +35,14 @@ export function toLocal(phone: string | null | undefined): string {
 /** Documento sempre mascarado no front (mostra só os 5 últimos). */
 export const maskDocument = (doc: string | null | undefined) => `•••••••••${(doc ?? "").slice(-5)}`;
 
-/** Município do front a partir do texto do backend (o piloto só tem Ombadja e Cuanhama). */
-export const municipio = (m: string | null | undefined): Municipio => (m === "Cuanhama" ? "Cuanhama" : "Ombadja");
+/** Município do front a partir do texto do backend (Cunene: Ombadja e Cuanhama; Huíla: Matala e Quipungo). */
+export const municipio = (m: string | null | undefined): Municipio => {
+  const t = (m ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (t.includes("matala")) return "Matala";
+  if (t.includes("quipungo")) return "Quipungo";
+  if (t.includes("cuanhama") || t.includes("ondjiva") || t.includes("kwanyama")) return "Cuanhama";
+  return "Ombadja";
+};
 
 export const direction = (d: unknown): ProductDirection => (d === "EXCESSO" || d === "AMBOS" ? d : "SECA");
 

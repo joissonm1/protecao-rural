@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { Stack } from "expo-router";
+import { Stack, router, type ErrorBoundaryProps } from "expo-router";
+import { TriangleAlert } from "@/components/icons";
+import { ErrorState } from "@/components/ui";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -27,6 +29,24 @@ import { colors, stackMotion } from "@/theme";
 
 ensureCrypto();
 void SplashScreen.preventAutoHideAsync();
+
+/**
+ * Erro inesperado num ecrã (Expo Router): em vez do ecrã vermelho, uma mensagem simples com «Tentar de novo».
+ * Os erros da API já são tratados em cada ecrã; isto só apanha falhas de renderização.
+ */
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  return (
+    <SafeAreaProvider>
+      <ErrorState
+        icon={TriangleAlert}
+        title="Alguma coisa correu mal"
+        text="Este ecrã não abriu. Os seus dados estão guardados: tente de novo ou volte ao Início."
+        primary={{ label: "Tentar de novo", onPress: () => void retry() }}
+        secondary={{ label: "Voltar ao Início", onPress: () => router.replace("/") }}
+      />
+    </SafeAreaProvider>
+  );
+}
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({

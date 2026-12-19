@@ -100,7 +100,10 @@ export function AppShell({ roles, children }: { roles: PortalRole[]; children: R
         <main ref={mainRef} className="flex min-w-0 flex-1 flex-col gap-6 lg:overflow-y-auto lg:px-2 lg:pb-8">
           <div className="mx-auto flex w-full max-w-portal flex-col gap-6">
             <TopBar showPeriod={pathname === "/gestor"} />
-            {children}
+            {/* Cada página entra com os blocos em sequência (decisão 169). */}
+            <div key={pathname} className="page-enter flex flex-col gap-6">
+              {children}
+            </div>
           </div>
         </main>
       </div>

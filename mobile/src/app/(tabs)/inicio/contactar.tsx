@@ -1,9 +1,8 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { ChevronRight } from "@/components/icons";
+import { Bell, ChevronRight, MessageSquareText, Smartphone, Sprout, type LucideIcon } from "@/components/icons";
 import { CONTACT, RESPONSIBLE } from "@shared/lib/legal/docs";
-import { Glyph, type GlyphName } from "@/components/art";
-import { ScreenHeader } from "@/components/ui";
+import { Reveal, ScreenHeader } from "@/components/ui";
 import { colors, fonts, radius, contentColumn } from "@/theme";
 
 /**
@@ -23,27 +22,38 @@ export default function Contactar() {
           <Text style={styles.text}>Escolha a forma mais fácil para si. As respostas aparecem nos seus Avisos.</Text>
         </View>
 
+        <Reveal index={0}>
         <Option
-          glyph="conversa"
-          tint={colors.successBg}
+          icon={Sprout}
+          title="Perguntar ao assistente"
+          text="Respostas na hora sobre a chuva, os pagamentos e como usar a app."
+          onPress={() => router.push("/inicio/assistente")}
+        />
+        </Reveal>
+        <Reveal index={1}>
+        <Option
+          icon={MessageSquareText}
           title="Escrever uma mensagem"
           text="Dúvida, problema com a apólice ou um pagamento. Fica registado e respondemos por escrito."
           onPress={() => router.navigate("/avisos/reclamacao")}
         />
+        </Reveal>
+        <Reveal index={2}>
         <Option
-          glyph="ussd"
-          tint={colors.primaryTint}
+          icon={Smartphone}
           title="Sem Internet: marque *123#"
           text="Em qualquer telemóvel, mesmo sem dados. Veja a sua protecção e os pagamentos."
           onPress={() => router.push("/ussd")}
         />
+        </Reveal>
+        <Reveal index={3}>
         <Option
-          glyph="avisos"
-          tint={colors.warningBg}
+          icon={Bell}
           title="Ver os meus avisos"
           text="As respostas às suas mensagens e as novidades da apólice aparecem aqui."
           onPress={() => router.navigate("/avisos")}
         />
+        </Reveal>
 
         <View style={styles.note}>
           <Text style={styles.noteTitle}>Quem responde</Text>
@@ -56,11 +66,11 @@ export default function Contactar() {
   );
 }
 
-function Option({ glyph, tint, title, text, onPress }: { glyph: GlyphName; tint: string; title: string; text: string; onPress: () => void }) {
+function Option({ icon: Icon, title, text, onPress }: { icon: LucideIcon; title: string; text: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}. ${text}`} style={({ pressed }) => [styles.option, pressed && { opacity: 0.85 }]}>
-      <View style={[styles.icon, { backgroundColor: tint }]}>
-        <Glyph name={glyph} size={34} />
+      <View style={[styles.icon, { backgroundColor: colors.primaryDeep }]}>
+        <Icon size={26} color={colors.accent} strokeWidth={1.75} />
       </View>
       <View style={styles.flex}>
         <Text style={styles.optionTitle}>{title}</Text>

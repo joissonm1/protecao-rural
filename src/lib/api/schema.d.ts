@@ -91,7 +91,7 @@ export interface paths {
   "/auth/otp/verify": Post<C.FarmerSession, C.OtpVerifyRequest>;
   "/farms/regions": Get<C.CoverageRegion[]>;
   "/farms": Get<C.Farm[]> & Post<C.Farm, C.FarmInput>;
-  "/products/active": Get<C.ActiveProduct>;
+  "/products/active": Get<C.ActiveProduct, { farm_id?: string }>;
   "/quotes": Post<C.Quote, C.QuoteRequest>;
   "/quotes/{id}": Get<C.Quote, never, { id: string }>;
   "/terms/current": Get<C.Terms>;

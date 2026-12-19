@@ -1,8 +1,9 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { cropName } from "@shared/lib/copy/direction";
 import { router } from "expo-router";
 import { MapPin, MapPinPlus, Shield, Wheat } from "@/components/icons";
 import { useFarms, usePolicies } from "@/api";
-import { Badge, Button, Card, ErrorState, ScreenHeader, Skeleton } from "@/components/ui";
+import { Badge, Button, Card, ErrorState, Reveal, ScreenHeader, Skeleton } from "@/components/ui";
 import { formatDecimal } from "@/lib/money";
 import { colors, fonts, radius, contentColumn } from "@/theme";
 
@@ -33,10 +34,11 @@ export default function Lavras() {
             <Text style={styles.text}>Marque a lavra no mapa para ver quanto custa proteger a colheita.</Text>
           </Card>
         ) : (
-          farms.data.map((f) => {
+          farms.data.map((f, i) => {
             const policy = policies.data?.find((p) => p.farm.id === f.id && p.status !== "ENCERRADA" && p.status !== "CANCELADA");
             return (
-              <Card key={f.id} style={styles.card}>
+              <Reveal key={f.id} index={i}>
+              <Card style={styles.card}>
                 <View style={styles.row}>
                   <View style={styles.icon}>
                     <Wheat size={22} color={colors.secondary} strokeWidth={1.75} />
@@ -44,7 +46,7 @@ export default function Lavras() {
                   <View style={styles.flex}>
                     <Text style={styles.title}>Lavra em {f.municipio}</Text>
                     <Text style={styles.text}>
-                      {formatDecimal(f.areaHa)} ha · massango
+                      {formatDecimal(f.areaHa)} ha · {cropName(f.crop)}
                     </Text>
                   </View>
                   {policy ? <Badge label="Protegida" tone="ok" icon={Shield} /> : <Badge label="Sem seguro" tone="gray" />}
@@ -52,13 +54,14 @@ export default function Lavras() {
                 {policy ? (
                   <Button
                     variant="secondary"
-                    label={`Ver a apólice ${policy.id}`}
+                    label="Ver a apólice"
                     onPress={() => router.navigate({ pathname: "/apolice", params: { policyId: policy.id } })}
                   />
                 ) : (
                   <Button label="Simular para esta lavra" onPress={() => router.navigate({ pathname: "/inicio/simular", params: { farmId: f.id } })} />
                 )}
               </Card>
+              </Reveal>
             );
           })
         )}
