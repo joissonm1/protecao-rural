@@ -144,7 +144,8 @@ export default function Entrar() {
       <StatusBar style="light" />
         <PhotoHeader top={top} />
         <View style={[styles.body, contentColumn]}>
-        <RoleSwitch />
+        {/* Cooperativa só com dados fictícios (decisão 143): fora da app ligada à API real (decisão 155). */}
+        {API_MOCKING ? <RoleSwitch /> : null}
 
         <View style={styles.intro}>
           <Text style={styles.h1} accessibilityRole="header">
@@ -189,7 +190,7 @@ export default function Entrar() {
             <TextField
               ref={docRef}
               label="N.º do documento de identificação"
-              help="Na demonstração use um número fictício."
+              help={API_MOCKING ? "Na demonstração use um número fictício." : undefined}
               value={documentId}
               onChangeText={(t) => setDocumentId(t.toUpperCase())}
               error={errors.documentId}
@@ -269,7 +270,7 @@ export default function Entrar() {
         ) : null}
 
         <Alert tone="info" icon={<Lock size={20} color={colors.infoFg} strokeWidth={1.75} />}>
-          Pedimos só o necessário: nome, telefone e documento. Nesta demonstração use dados fictícios.
+          Pedimos só o necessário: nome, telefone e documento.{API_MOCKING ? " Nesta demonstração use dados fictícios." : ""}
         </Alert>
 
         <View style={styles.actions}>

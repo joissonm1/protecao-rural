@@ -88,9 +88,15 @@ export function DashboardScreen() {
             <RecentClaimsCard claims={d.recentClaims} />
             <AttentionCard alerts={d.attention} />
           </div>
-          <p className="text-caption text-text-2">
-            Dados fictícios de demonstração. Não representam estatísticas da NOSSA Seguros.
-          </p>
+          {d.campaign?.mode === "REPLAY" ? (
+            <p className="text-caption text-text-2">
+              Dados fictícios de demonstração. Não representam estatísticas da NOSSA Seguros.
+            </p>
+          ) : (
+            <p className="text-caption text-text-2">
+              Campanha real do protótipo: adesões feitas na app, na web e no USSD. Não são estatísticas da NOSSA Seguros.
+            </p>
+          )}
         </>
       )}
     </>

@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { CircleX, CloudRain, type LucideProps, Satellite, Smartphone, TriangleAlert, Wallet, WalletCards } from "@/components/icons";
 import type { ClientPolicy, PremiumPayment } from "@shared/types";
-import { get, hasCode, isApiClientError, qk, queryClient, useAcceptQuote, usePayPremium, useQuote, useSession, useTerms } from "@/api";
+import { API_MOCKING, get, hasCode, isApiClientError, qk, queryClient, useAcceptQuote, usePayPremium, useQuote, useSession, useTerms } from "@/api";
 import { DuplicatePolicyState, QuoteExpiredState, WindowClosedState } from "@/components/states/FlowStates";
 import { Alert, ApiErrorAlert, Button, Card, Checkbox, ErrorState, RadioCard, ScreenHeader, Sheet, Skeleton, TextField } from "@/components/ui";
 import { formatKzApp } from "@/lib/money";
@@ -190,7 +190,7 @@ export default function Adesao() {
               }}
               keyboardType="phone-pad"
               error={walletError}
-              help="Na demonstração, um número a terminar em 000 simula falta de saldo."
+              help={API_MOCKING ? "Na demonstração, um número a terminar em 000 simula falta de saldo." : undefined}
             />
           ) : (
             <Button variant="tertiary" size="sm" block={false} style={styles.link} label="Pagar com outro número" onPress={() => setOtherWallet(true)} />
