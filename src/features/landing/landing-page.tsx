@@ -80,15 +80,28 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* Fontes e organização: lista simples, sem movimento */}
-          <div className="border-t border-white/10 bg-primary-deep/90">
-            <div className={`${container} flex flex-wrap items-center gap-x-10 gap-y-3 py-5 text-small text-text-on-dark`}>
-              <span className="font-bold text-white">Dados e organização</span>
-              {institutions.map((i) => (
-                <span key={i.short} title={i.name}>
-                  <strong className="font-bold text-white">{i.short}</strong> <span className="hidden sm:inline">· {i.name}</span>
-                </span>
-              ))}
+          {/* Carrossel das instituições (decisões 118 e 151): lento (60 s por volta), pára ao passar o rato ou com foco
+              e fica parado com «reduzir movimento». A segunda cópia só existe para o ciclo não ter salto. */}
+          <div className="border-t border-white/10 bg-primary-deep/90 py-5">
+            <p className="sr-only">
+              Hackathon NOSSA Seguros · ITEL 2026 e fontes de dados (não implica parceria comercial):{" "}
+              {institutions.map((i) => `${i.short}, ${i.name}`).join("; ")}.
+            </p>
+            <div className="landing-marquee-wrap overflow-hidden" aria-hidden>
+              <div className="landing-marquee flex w-max items-center gap-12">
+                {[0, 1].map((k) => (
+                  <div key={k} className="flex items-center gap-12 pr-12">
+                    {institutions.map((i) => (
+                      <span key={i.short} className="flex items-center gap-3 whitespace-nowrap">
+                        <span className="flex h-10 min-w-10 items-center justify-center rounded-full bg-white/10 px-3 font-display text-[15px] font-extrabold tracking-[.02em] text-accent">
+                          {i.short}
+                        </span>
+                        <span className="text-small text-text-on-dark">{i.name}</span>
+                      </span>
+                    ))}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>

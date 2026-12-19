@@ -53,7 +53,7 @@
 
   /* Gráficos */
   --color-chart-rain: #2b7bd8;
-  --color-chart-normal: #8a97a8; /* só tracejado */
+  --color-chart-normal: #9a9683; /* só tracejado; cinzento quente (decisão 151) */
 
   /* Tipografia (@fontsource-variable, importadas em layout.tsx) */
   --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
@@ -236,7 +236,7 @@
 .reveal[data-in="true"] { opacity: 1; transform: none; }
 
 /* Texto só com contorno (rodapé) */
-.landing-outline { color: transparent; -webkit-text-stroke: 1px rgba(201, 216, 238, .28); }
+.landing-outline { color: transparent; -webkit-text-stroke: 1px rgba(217, 231, 207, .28); }
 
 @media (prefers-reduced-motion: reduce) {
   .landing-rise, .landing-marquee, .landing-settle { animation: none; }

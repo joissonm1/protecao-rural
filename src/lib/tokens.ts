@@ -42,7 +42,7 @@ export const colors = {
   disabledBg: "#e6e1d4",
   disabledFg: "#7d7a6c",
   chartRain: "#2b7bd8",
-  chartNormal: "#8a97a8",
+  chartNormal: "#9a9683",
 } as const;
 
 /**

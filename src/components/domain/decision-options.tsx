@@ -15,7 +15,7 @@ export const DECISION_OPTIONS: DecisionOption[] = [
 export const decisionSubmitLabel = (v: DecisionKind) =>
   v === "APROVAR" ? "Aprovar pagamento" : v === "RECUSAR" ? "Recusar" : "Guardar e aguardar";
 
-/** Cartões de escolha única (radio). Seleccionado: borda 2 px azul + anel #DBE7F6. */
+/** Cartões de escolha única (radio). Seleccionado: borda 2 px verde + anel verde-claro. */
 export function DecisionOptions({
   value,
   onChange,
