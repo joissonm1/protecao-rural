@@ -19,7 +19,7 @@ type Errors = Partial<Record<"name" | "phone" | "documentId" | "consent", string
 function Brand() {
   return (
     <View style={styles.brand} accessible accessibilityRole="image" accessibilityLabel="NOSSA Protecção Rural">
-      <Image source={require("../../../assets/nossa-mark.png")} style={styles.logo} accessibilityIgnoresInvertColors />
+      <Image source={require("../../../assets/nossa-mark.png")} style={styles.logo} accessibilityLabel="Símbolo da NOSSA Protecção Rural" accessibilityIgnoresInvertColors />
       <View>
         <Text style={styles.brandName}>NOSSA</Text>
         <Text style={styles.brandSub}>Protecção Rural</Text>

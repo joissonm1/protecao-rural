@@ -10,7 +10,7 @@ import { lossCause } from "@/lib/copy/direction";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button-custom";
 import { Field } from "@/components/ui/field";
-import { Textarea } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { ClientPage, ErrorAlert, StateScreen, apiError, useMainPolicy } from "../shared";
 

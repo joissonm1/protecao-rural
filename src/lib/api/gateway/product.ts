@@ -5,7 +5,6 @@
 import type { InametParams, ProductDirection, ProductParams, SeverityLevel } from "../../../types";
 import { CONFIRMATION_SOURCE, DECISION_SOURCE, direction, num, num0, sourceName } from "./util";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 export type Raw = Record<string, any>;
 
 export interface Breakpoint {

@@ -224,7 +224,7 @@ export function TipsCarousel() {
                 ) : null}
               </View>
               {t.photo ? (
-                <Image source={t.photo} style={styles.photo} accessibilityIgnoresInvertColors />
+                <Image source={t.photo} style={styles.photo} accessibilityLabel={t.title} accessibilityIgnoresInvertColors />
               ) : t.glyph ? (
                 <View style={styles.art}>
                   <Glyph name={t.glyph} size={46} />

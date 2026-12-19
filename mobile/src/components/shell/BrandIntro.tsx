@@ -37,7 +37,7 @@ export function BrandIntro() {
   return (
     <Animated.View style={[StyleSheet.absoluteFill, styles.root, { opacity: out }]} pointerEvents="none" accessibilityElementsHidden>
       <Animated.View style={{ opacity: mark, transform: [{ scale: mark.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }] }}>
-        <Image source={require("../../../assets/nossa-mark.png")} style={styles.mark} />
+        <Image source={require("../../../assets/nossa-mark.png")} style={styles.mark} accessibilityLabel="Símbolo da NOSSA Protecção Rural" />
       </Animated.View>
       <Animated.View style={[styles.textWrap, { opacity: text, transform: [{ translateY: text.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }]}>
         <Text style={styles.brand}>
