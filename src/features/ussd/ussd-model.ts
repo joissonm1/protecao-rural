@@ -12,6 +12,11 @@ export const USSD_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0",
 export const isUssdKey = (k: string) => (USSD_KEYS as readonly string[]).includes(k);
 /** Deixa só 0–9, * e # (para o campo de resposta). */
 export const onlyUssdKeys = (v: string) => v.replace(/[^0-9*#]/g, "");
+/**
+ * Resposta dentro de uma sessão: também letras (o BI/NIF tem letras, ex. 123456789LA; decisão 172), em maiúsculas.
+ * Sem «*», que no protocolo separa as respostas do histórico.
+ */
+export const onlyUssdReply = (v: string) => v.toUpperCase().replace(/[^0-9A-Z#]/g, "");
 
 /** Convenção dos agregadores: as escolhas acumulam-se separadas por "*" ("" → "1" → "1*2"). */
 export const nextText = (text: string, reply: string) => (text === "" ? reply : `${text}*${reply}`);

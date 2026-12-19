@@ -69,6 +69,11 @@ export interface Ctx {
   readNotices: Set<string>;
   /** Guarda os avisos lidos (o backend não tem rota para isso); sem armazenamento, ficam só em memória. */
   saveRead?: () => void;
+  /**
+   * Gateway USSD da NOSSA (Express, callback `POST /ussd` ao estilo Africa's Talking; decisão 172). Quando existe,
+   * o simulador fala com ele em vez da rota `/ussd` do backend. Na web é o rewrite `/ussd-gw` do Next (sem CORS).
+   */
+  ussd?: { url: string; fetch: typeof fetch };
 }
 
 const DAY = 24 * 3600 * 1000;
@@ -617,8 +622,25 @@ export async function announcements(ctx: Ctx): Promise<Announcement[]> {
 
 /* ---------- USSD e SMS ---------- */
 
-export function ussd(ctx: Ctx, b: UssdRequest): Promise<string> {
-  return ctx.be.postText("/ussd", { ...b, phoneNumber: toE164(b.phoneNumber) });
+export async function ussd(ctx: Ctx, b: UssdRequest): Promise<string> {
+  const body = { ...b, phoneNumber: toE164(b.phoneNumber) };
+  if (!ctx.ussd) return ctx.be.postText("/ussd", body);
+  // Contrato do gateway: `text` com o histórico todo separado por «*», resposta em texto com CON ou END.
+  let res: Response;
+  try {
+    res = await ctx.ussd.fetch(`${ctx.ussd.url.replace(/\/$/, "")}/ussd`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "text/plain" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new GatewayError(503, { code: "USSD_INDISPONIVEL", message: "O serviço *123# não respondeu. Tente de novo." });
+  }
+  const raw = (await res.text()).trim();
+  if (!res.ok || !/^(CON|END) /.test(raw)) {
+    throw new GatewayError(502, { code: "USSD_RESPOSTA_INVALIDA", message: "O serviço *123# deu uma resposta inesperada. Tente de novo." });
+  }
+  return raw;
 }
 
 /**

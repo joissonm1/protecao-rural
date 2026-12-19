@@ -12,7 +12,10 @@ export function NossaBrand({ size = "md" }: { size?: "md" | "lg" }) {
  */
 export function InstitutionLogo({ short, name, logo }: { short: string; name: string; logo?: { src: string; width: number; height: number; onDark?: boolean } }) {
   if (!logo) return <InstitutionShield short={short} name={name} />;
-  const img = <Image src={logo.src} alt="" width={logo.width} height={logo.height} className={logo.onDark ? "h-8 w-auto" : "h-9 w-auto"} unoptimized={logo.src.endsWith(".svg")} />;
+  // Dimensões do tamanho mostrado (32 ou 36 px de altura), para o next/image não servir a versão de 1920 px (decisão 173).
+  const h = logo.onDark ? 32 : 36;
+  const w = Math.round((logo.width * h) / logo.height);
+  const img = <Image src={logo.src} alt="" width={w} height={h} className={logo.onDark ? "h-8 w-auto" : "h-9 w-auto"} unoptimized={logo.src.endsWith(".svg")} />;
   return (
     <span className="flex items-center gap-3 whitespace-nowrap">
       {logo.onDark ? img : <span className="flex h-12 items-center rounded-control bg-white px-3">{img}</span>}

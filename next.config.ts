@@ -21,11 +21,17 @@ const nextConfig: NextConfig = {
   // Sem o indicador "N" do Next em desenvolvimento (identidade NOSSA; decisão 112).
   devIndicators: false,
   poweredByHeader: false,
+  // O browser só sabe se há gateway USSD; o endereço fica no servidor (decisão 172).
+  env: { NEXT_PUBLIC_USSD_GATEWAY: process.env.USSD_GATEWAY_URL ? "enabled" : "" },
   // Backend real (../protecao-rural-backend) na mesma origem: o browser (computador ou telemóvel na rede)
   // pede /backend/api/v1/... e o Next encaminha para BACKEND_URL. Sem CORS e sem IP escrito no código.
   async rewrites() {
     const backend = (process.env.BACKEND_URL ?? "http://localhost:4000").replace(/\/$/, "");
-    return [{ source: "/backend/:path*", destination: `${backend}/:path*` }];
+    const rules = [{ source: "/backend/:path*", destination: `${backend}/:path*` }];
+    // Gateway USSD da NOSSA (Express + Africa's Talking, decisão 172): o simulador /ussd fala com ele por aqui.
+    const ussd = process.env.USSD_GATEWAY_URL?.replace(/\/$/, "");
+    if (ussd) rules.push({ source: "/ussd-gw/:path*", destination: `${ussd}/:path*` });
+    return rules;
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

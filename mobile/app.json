@@ -75,7 +75,8 @@
         {
           "faceIDPermission": "Usamos o Face ID só para abrir a app neste telemóvel, sem esperar pelo código por SMS."
         }
-      ]
+      ],
+      "expo-status-bar"
     ]
   }
 }

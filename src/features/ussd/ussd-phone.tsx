@@ -12,6 +12,7 @@ import {
   isUssdKey,
   nextText,
   onlyUssdKeys,
+  onlyUssdReply,
   parseUssd,
   secondsLeft,
 } from "./ussd-model";
@@ -217,9 +218,11 @@ export function UssdPhone({ phone }: { phone: string }) {
               ref={inputRef}
               id="ussd-typed"
               value={st.typed}
-              onChange={(e) => patch({ typed: onlyUssdKeys(e.target.value).slice(0, MAX_TYPED), prefilled: false })}
+              onChange={(e) =>
+                patch({ typed: (st.status === "active" ? onlyUssdReply : onlyUssdKeys)(e.target.value).slice(0, MAX_TYPED), prefilled: false })
+              }
               onFocus={(e) => e.currentTarget.select()}
-              inputMode="tel"
+              inputMode={st.status === "active" ? "text" : "tel"}
               autoComplete="off"
               spellCheck={false}
               className="h-12 min-w-0 flex-1 rounded-control border border-text-3 bg-surface px-3.5 font-mono text-lg text-text focus-visible:outline-accent"

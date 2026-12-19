@@ -16,7 +16,7 @@ export function LegalLinks({ className, tone = "dark" }: { className?: string; t
       <ul className="flex flex-wrap gap-x-5 gap-y-2">
         {LEGAL_PAGES.map((p) => (
           <li key={p.href}>
-            <Link
+            <Link prefetch={false}
               href={p.href}
               className={cn(
                 "inline-flex min-h-10 items-center underline underline-offset-4",
