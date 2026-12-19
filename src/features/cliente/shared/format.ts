@@ -1,8 +1,13 @@
 import type { IsoDate } from "@/types";
 
 const TZ = "Africa/Luanda";
+/** Formatadores criados uma vez, na primeira utilização (decisão 171: criar um Intl.*Format em cada chamada pesa). */
+let dayParts: Intl.DateTimeFormat | undefined;
+let mm0: Intl.NumberFormat | undefined;
+let mm1: Intl.NumberFormat | undefined;
 const parts = (iso: IsoDate) => {
-  const p = new Intl.DateTimeFormat("pt-PT", { timeZone: TZ, day: "numeric", month: "numeric", year: "numeric" }).formatToParts(new Date(iso));
+  dayParts ??= new Intl.DateTimeFormat("pt-PT", { timeZone: TZ, day: "numeric", month: "numeric", year: "numeric" });
+  const p = dayParts.formatToParts(new Date(iso));
   const get = (t: string) => Number(p.find((x) => x.type === t)?.value);
   return { day: get("day"), month: get("month"), year: get("year") };
 };
@@ -68,7 +73,9 @@ export const parseDecimal = (v: string) => (v.trim() === "" ? Number.NaN : Numbe
 
 /** Chuva: inteiro sem casas ("142"), senão 1 casa ("195,3"). */
 export const mmValue = (v: number) =>
-  new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 1, minimumFractionDigits: Number.isInteger(v) ? 0 : 1 }).format(v);
+  Number.isInteger(v)
+    ? (mm0 ??= new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 1, minimumFractionDigits: 0 })).format(v)
+    : (mm1 ??= new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 1, minimumFractionDigits: 1 })).format(v);
 
 /** Iniciais para o avatar ("Ndapandula Shikongo" → "NS"). */
 export const initials = (name: string) =>

@@ -114,7 +114,7 @@ export function LandingSimulator() {
       </div>
 
       <p className="mt-4 text-caption text-text-2">Valor indicativo. Adesões até {formatDate(p.subscriptionClose)}.</p>
-      <Link
+      <Link prefetch={false}
         href="/cliente/entrar"
         className="group mt-4 flex min-h-12 items-center justify-center gap-2 rounded-control bg-primary-deep px-5 font-semibold text-white transition-[background-color,transform] duration-200 hover:bg-primary-ink hover:text-white active:scale-[.98] motion-reduce:active:scale-100"
       >

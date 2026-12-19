@@ -155,7 +155,7 @@ export function LandingNav({ sections }: { sections: string[] }) {
       )}
     >
       <div className={cn("mx-auto flex w-full max-w-[1240px] items-center justify-between gap-6 px-5 transition-[height] duration-500 sm:px-8", scrolled ? "h-16" : "h-[84px]")}>
-        <Link href="/" aria-label="NOSSA · Protecção Rural, início" className="group">
+        <Link prefetch={false} href="/" aria-label="NOSSA · Protecção Rural, início" className="group">
           <Brand />
         </Link>
         <nav aria-label="Principal" className="hidden lg:block">
@@ -188,7 +188,7 @@ export function LandingNav({ sections }: { sections: string[] }) {
           </ul>
         </nav>
         <div className="hidden items-center gap-2 lg:flex">
-          <Link href="/entrar" className="whitespace-nowrap rounded-control px-3 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-white/10 hover:text-white">
+          <Link prefetch={false} href="/entrar" className="whitespace-nowrap rounded-control px-3 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-white/10 hover:text-white">
             Portal da equipa
           </Link>
         </div>
@@ -241,7 +241,7 @@ export function LandingNav({ sections }: { sections: string[] }) {
           ))}
         </ul>
         <div className="mt-auto grid gap-3">
-          <Link href="/entrar" onClick={() => setOpen(false)} className="rounded-control px-4 py-3.5 text-center font-semibold text-white ring-1 ring-white/25">
+          <Link prefetch={false} href="/entrar" onClick={() => setOpen(false)} className="rounded-control px-4 py-3.5 text-center font-semibold text-white ring-1 ring-white/25">
             Portal da equipa
           </Link>
 

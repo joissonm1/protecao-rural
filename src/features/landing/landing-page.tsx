@@ -155,7 +155,7 @@ export function LandingPage() {
             </Reveal>
             <Reveal as="p" className="mt-6 text-body text-text-2">
               Cada pagamento tem um recibo que qualquer pessoa pode conferir.{" "}
-              <Link href="/verificar" className="font-semibold text-primary underline-offset-4 hover:underline">
+              <Link prefetch={false} href="/verificar" className="font-semibold text-primary underline-offset-4 hover:underline">
                 Verificar um recibo
               </Link>
             </Reveal>
@@ -184,7 +184,7 @@ export function LandingPage() {
                   <h3 className="font-display text-base font-extrabold text-primary">Sem smartphone? Marque *123#</h3>
                   <p className="text-small text-text-2">Simular, aderir e ver a apólice em qualquer telemóvel.</p>
                 </div>
-                <Link href="/ussd" className="inline-flex shrink-0 items-center gap-1 text-small font-semibold text-primary">
+                <Link prefetch={false} href="/ussd" className="inline-flex shrink-0 items-center gap-1 text-small font-semibold text-primary">
                   Experimentar
                   <ArrowUpRight className="size-4" aria-hidden />
                 </Link>

@@ -13,7 +13,23 @@ const nf0 = {
     return sign + digits.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
   },
 };
-const nf1 = new Intl.NumberFormat("pt-PT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+/**
+ * Formatadores Intl criados uma vez e reutilizados (decisão 171): criar um `Intl.*Format` custa caro e as tabelas,
+ * gráficos e a landing chamavam-nos centenas de vezes por ecrã. Também não se criam ao importar o módulo.
+ */
+const cache = new Map<string, Intl.NumberFormat | Intl.DateTimeFormat>();
+function numberFormat(digits: number): Intl.NumberFormat {
+  const key = `n${digits}`;
+  let f = cache.get(key) as Intl.NumberFormat | undefined;
+  if (!f) cache.set(key, (f = new Intl.NumberFormat("pt-PT", { minimumFractionDigits: digits, maximumFractionDigits: digits })));
+  return f;
+}
+function dateFormat(key: string, opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  let f = cache.get(key) as Intl.DateTimeFormat | undefined;
+  if (!f) cache.set(key, (f = new Intl.DateTimeFormat("pt-PT", { timeZone: TZ, ...opts })));
+  return f;
+}
+const nf1 = { format: (v: number) => numberFormat(1).format(v) };
 
 /** 91760 → "91 760 Kz" */
 export const formatKz = (v: Kz) => `${nf0.format(v)} Kz`;
@@ -32,40 +48,23 @@ export const formatInt = (v: number) => nf0.format(v);
 
 /** ISO UTC → "02/04/2019" em hora de Angola */
 export const formatDate = (iso: string) =>
-  new Intl.DateTimeFormat("pt-PT", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "numeric" }).format(
-    new Date(iso),
-  );
+  dateFormat("d", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(iso));
 
 /** ISO UTC → "01/04/2019 06:00" em hora de Angola */
 export const formatDateTime = (iso: string) =>
-  new Intl.DateTimeFormat("pt-PT", {
-    timeZone: TZ,
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  })
+  dateFormat("dt", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
     .format(new Date(iso))
     .replace(",", "");
 
 /** ISO UTC → "02/04/2019 09:14:07" em hora de Angola (auditoria, G8) */
 export const formatDateTimeSeconds = (iso: string) =>
-  new Intl.DateTimeFormat("pt-PT", {
-    timeZone: TZ,
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  })
+  dateFormat("dts", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" })
     .format(new Date(iso))
     .replace(",", "");
 
 /** 1.5 → "1,5"; −17.21 → "-17,21" */
 export const formatNumber = (v: number, digits = 1) =>
-  new Intl.NumberFormat("pt-PT", { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v);
+  numberFormat(digits).format(v);
 
 /** "12-01" (MM-DD, como a API guarda) → "01/12" */
 export const formatDayMonth = (md: string) => md.split("-").reverse().join("/");
