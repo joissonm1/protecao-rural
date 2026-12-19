@@ -128,7 +128,7 @@ export interface Gateway {
  * @param baseUrl base do backend com /api/v1 (ex.: "http://192.168.0.117:4000/api/v1" ou "/backend/api/v1").
  * @param fetchImpl `fetch` a usar (a web passa o nativo, para não entrar em ciclo com o openapi-fetch).
  */
-export function createGateway(baseUrl: string, fetchImpl?: typeof fetch, opts: { readStore?: ReadStore } = {}): Gateway {
+export function createGateway(baseUrl: string, fetchImpl?: typeof fetch, opts: { readStore?: ReadStore; ussd?: C.Ctx["ussd"] } = {}): Gateway {
   const be = createBackend(baseUrl, fetchImpl);
   const ids = new IdMap();
   const readNotices = new Set<string>();
@@ -155,7 +155,7 @@ export function createGateway(baseUrl: string, fetchImpl?: typeof fetch, opts: {
         const match = re.exec(path);
         if (!match) continue;
         await loadRead();
-        const ctx: Ctx = { be, ids, token: req.token ?? null, catalog, readNotices, saveRead };
+        const ctx: Ctx = { be, ids, token: req.token ?? null, catalog, readNotices, saveRead, ussd: opts.ussd };
         try {
           const body = await fn(ctx, {
             params: match.slice(1).map(decodeURIComponent),

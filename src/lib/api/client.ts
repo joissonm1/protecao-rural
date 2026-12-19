@@ -36,7 +36,11 @@ const webReadStore = {
   save: async (ids: string[]) => localStorage.setItem(READ_KEY, JSON.stringify(ids)),
 };
 async function gatewayFetch(request: Request): Promise<Response> {
-  gateway ??= createGateway(BACKEND_BASE, (...a) => globalThis.fetch(...a), { readStore: webReadStore });
+  gateway ??= createGateway(BACKEND_BASE, (...a) => globalThis.fetch(...a), {
+    readStore: webReadStore,
+    // Gateway USSD (Africa's Talking) atrás do rewrite /ussd-gw, só quando USSD_GATEWAY_URL está definido (decisão 172).
+    ussd: process.env.NEXT_PUBLIC_USSD_GATEWAY === "enabled" ? { url: "/ussd-gw", fetch: (...a) => globalThis.fetch(...a) } : undefined,
+  });
   const url = new URL(request.url);
   const base = new URL(API_BASE, url.origin).pathname.replace(/\/$/, "");
   const path = url.pathname.startsWith(base) ? url.pathname.slice(base.length) : url.pathname;
