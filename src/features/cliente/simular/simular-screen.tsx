@@ -99,7 +99,7 @@ export function SimularScreen() {
       }
     >
       {farm ? (
-        <div className="flex items-center gap-3 rounded-card border border-border bg-surface px-3.5 py-3">
+        <div className="flex items-center gap-3 rounded-[24px] bg-surface-muted px-3.5 py-3">
           <Sprout className="size-5 text-secondary" aria-hidden />
           <div className="flex-1 text-sm">
             <strong>Lavra em {farm.municipio}</strong> · {farmLabelOf(farm.areaHa)} ha · massango
@@ -116,7 +116,7 @@ export function SimularScreen() {
         <ErrorAlert error={createQuote.error} />
       </div>
 
-      <section aria-label="Prémio" aria-busy={!quote} className="flex flex-col gap-3 rounded-card border border-border bg-surface p-[18px]">
+      <section aria-label="Prémio" aria-busy={!quote} className="flex flex-col gap-3 rounded-[24px] bg-surface-muted p-[18px]">
         <div className="label-caps">O que paga</div>
         {quote && p ? (
           <>
@@ -147,7 +147,7 @@ export function SimularScreen() {
       {quote?.explanation ? <PlainExplanationBlock explanation={quote.explanation} /> : null}
 
       {p && scale && rain !== null && capital ? (
-        <section aria-label="Quanto pode receber" className="flex flex-col gap-3.5 rounded-card border border-border bg-surface p-[18px]">
+        <section aria-label="Quanto pode receber" className="flex flex-col gap-3.5 rounded-[24px] bg-surface-muted p-[18px]">
           <div className="label-caps">Quanto pode receber</div>
           <p className="text-[15px] leading-normal">
             Medimos a chuva na sua zona de{" "}
@@ -161,25 +161,33 @@ export function SimularScreen() {
               <span>Experimente: se chover</span>
               <span className="text-info-fg tabular">{rain} mm</span>
             </label>
-            <input
-              id="chuva"
-              type="range"
-              min={scale.min}
-              max={scale.max}
-              step={5}
-              value={rain}
-              onChange={(e) => setRain(Number(e.target.value))}
-              className="h-12 w-full accent-primary"
-            />
+            {/* Linha vermelha do limite sobre a régua (decisão 149). */}
+            <div className="relative">
+              <span
+                aria-hidden
+                className="pointer-events-none absolute top-2 bottom-2 w-[3px] -translate-x-1/2 rounded-full bg-error"
+                style={{ left: `calc(8px + (100% - 16px) * ${Math.min(1, Math.max(0, (p.triggerMm - scale.min) / (scale.max - scale.min)))})` }}
+              />
+              <input
+                id="chuva"
+                type="range"
+                min={scale.min}
+                max={scale.max}
+                step={5}
+                value={rain}
+                onChange={(e) => setRain(Number(e.target.value))}
+                className="relative h-12 w-full accent-[var(--color-chart-rain)]"
+              />
+            </div>
             <div aria-hidden className="flex justify-between text-caption text-text-2 tabular">
               <span>{scale.min} mm</span>
-              <span>Limite {p.triggerMm} mm</span>
+              <span className="font-bold text-error">Limite {p.triggerMm} mm</span>
               <span>{scale.max} mm</span>
             </div>
           </div>
           <div
             aria-live="polite"
-            className={cn("flex flex-col gap-1 rounded-card px-4 py-3.5", payout > 0 ? "bg-warning-bg text-warning-fg" : "bg-success-bg text-success-fg")}
+            className={cn("flex flex-col gap-1 rounded-card px-4 py-3.5", payout > 0 ? "bg-primary text-white" : "bg-surface text-text")}
           >
             <KzAmount value={payout} size="md" />
             <span className="text-sm">
@@ -191,7 +199,7 @@ export function SimularScreen() {
       ) : null}
 
       {p && history && history.totalYears > 0 ? (
-        <section aria-label="Histórico" className="flex flex-col gap-3 rounded-card border border-border bg-surface p-[18px]">
+        <section aria-label="Histórico" className="flex flex-col gap-3 rounded-[24px] bg-surface-muted p-[18px]">
           <div className="label-caps">Nos anos passados</div>
           <p className="text-base leading-[1.45]">
             Em{" "}
@@ -209,7 +217,7 @@ export function SimularScreen() {
       ) : null}
 
       {p ? (
-        <section aria-label="Como funciona" className="flex flex-col gap-2 rounded-card border border-border bg-surface p-[18px]">
+        <section aria-label="Como funciona" className="flex flex-col gap-2 rounded-[24px] bg-surface-muted p-[18px]">
           <div className="label-caps">Como funciona</div>
           <p className="text-[15px] leading-normal">
             {explain(p.direction, p.crop, monthName(p.windowStart), monthName(p.windowEnd), p.triggerMm)} Não precisa de chamar ninguém: o

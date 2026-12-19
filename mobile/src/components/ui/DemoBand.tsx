@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import Svg, { Defs, Pattern, Rect } from "react-native-svg";
-import { TriangleAlert } from "lucide-react-native";
+import { TriangleAlert } from "@/components/icons";
 import { colors, fonts } from "@/theme";
 
 /**

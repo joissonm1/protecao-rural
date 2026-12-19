@@ -7,31 +7,24 @@
  */
 
 export const colors = {
-  /* Marca */
-  primary: "#003573",
-  primaryHover: "#002a5c",
-  primaryTint: "#dbe7f6",
-  primaryDeep: "#00183a",
-  primaryInk: "#00112b",
-  textOnDark: "#c9d8ee",
-  /** Só sobre azul; nunca texto sobre branco. */
-  accent: "#00c800",
-  secondary: "#2f6b3a",
-
-  /* Superfícies e bordas */
-  bg: "#f3f8fb",
-  surface: "#ffffff",
-  surfaceMuted: "#f8fafc",
-  border: "#d5dee8",
-  borderSubtle: "#edf1f5",
-
-  /* Texto */
-  text: "#1f3047",
-  text2: "#5b6676",
-  text3: "#646f7d",
-  textNav: "#3a4a5e",
-
-  /* Semânticas: base · fundo · texto sobre fundo */
+  primary: "#1e4d2b",
+  primaryHover: "#173d22",
+  primaryTint: "#e4eedc",
+  primaryDeep: "#12301b",
+  primaryInk: "#0b2012",
+  textOnDark: "#d9e7cf",
+  accent: "#e8b04a",
+  secondary: "#4e8a3e",
+  earth: "#9c4f23",
+  bg: "#f6f1e7",
+  surface: "#fdfbf6",
+  surfaceMuted: "#ede9de",
+  border: "#d6d2c2",
+  borderSubtle: "#e6e1d4",
+  text: "#1e4d2b",
+  text2: "#496e51",
+  text3: "#5a6b5c",
+  textNav: "#2f5a39",
   success: "#12803c",
   successBg: "#e3fae5",
   successFg: "#0b5a2a",
@@ -42,19 +35,14 @@ export const colors = {
   error: "#b42318",
   errorBg: "#fdecea",
   errorFg: "#7a1a12",
-  info: "#1d63c7",
-  infoBg: "#e8f1fc",
-  infoFg: "#173e7a",
-  neutralBg: "#eef2f6",
-
-  /* Desactivado */
-  disabledBg: "#e6ebf1",
-  disabledFg: "#7a8594",
-
-  /* Gráficos */
+  info: "#2f6b3a",
+  infoBg: "#e4eedc",
+  infoFg: "#1e4d2b",
+  neutralBg: "#ede9de",
+  disabledBg: "#e6e1d4",
+  disabledFg: "#7d7a6c",
   chartRain: "#2b7bd8",
-  /** Só tracejado. */
-  chartNormal: "#8a97a8",
+  chartNormal: "#9a9683",
 } as const;
 
 /**
@@ -67,15 +55,15 @@ export const chartColors = {
   grid: colors.borderSubtle,
   axis: colors.text3,
   tick: colors.text2,
-  /** Limiar de activação (warning). */
-  trigger: colors.warning,
-  /** Limiar de saída (error). */
-  exit: colors.error,
+  /** Limiar de activação: linha vermelha (decisão 149). */
+  trigger: colors.error,
+  /** Limiar de saída: terra, tracejado. */
+  exit: colors.earth,
 } as const;
 
 export const fonts = {
-  sans: '"Inter Variable", Inter, system-ui, sans-serif',
-  display: '"Plus Jakarta Sans Variable", "Inter Variable", sans-serif',
+  sans: '"Atkinson Hyperlegible Next Variable", system-ui, sans-serif',
+  display: '"Bricolage Grotesque Variable", system-ui, sans-serif',
   mono: "ui-monospace, SFMono-Regular, Menlo, monospace",
 } as const;
 
@@ -93,8 +81,8 @@ export const fontSize = {
 
 /** Raios (px). */
 export const radius = {
-  card: 12,
-  control: 10,
+  card: 16,
+  control: 12,
   nav: 8,
   chip: 999,
   panel: 24,
@@ -107,10 +95,10 @@ export const spacing = [4, 8, 12, 16, 24, 32, 48, 64] as const;
 export const space = (n: number) => n * spacingBase;
 
 export const shadows = {
-  card: "0 1px 2px rgba(0, 30, 70, 0.04), 0 8px 24px rgba(0, 30, 70, 0.06)",
-  cardHover: "0 2px 4px rgba(0, 30, 70, 0.05), 0 14px 32px rgba(0, 30, 70, 0.1)",
-  overlay: "0 12px 24px rgba(0, 30, 70, 0.2)",
-  focusSoft: "0 0 0 3px #dbe7f6",
+  card: "0 1px 2px rgba(18, 48, 27, 0.04), 0 8px 24px rgba(18, 48, 27, 0.06)",
+  cardHover: "0 2px 4px rgba(18, 48, 27, 0.05), 0 14px 32px rgba(18, 48, 27, 0.1)",
+  overlay: "0 12px 24px rgba(18, 48, 27, 0.2)",
+  focusSoft: "0 0 0 3px #e4eedc",
 } as const;
 
 export const layout = { containerPortal: 1280 } as const;

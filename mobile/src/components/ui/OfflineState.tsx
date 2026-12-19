@@ -1,4 +1,4 @@
-import { WifiOff } from "lucide-react-native";
+import { WifiOff } from "@/components/icons";
 import { formatSavedAtFull } from "@/lib/dates";
 import { StateView } from "./StateView";
 

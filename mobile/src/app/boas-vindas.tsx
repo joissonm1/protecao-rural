@@ -1,80 +1,79 @@
+import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import {
+  Animated,
+  Easing,
+  Image,
+  type ImageSourcePropType,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/ui";
-import { ArtMeasureRain, ArtPhonePayout, ArtProtectField } from "@/components/art";
+import { Symbol } from "@/components/brand/Symbol";
+import { LanguagePicker } from "@/components/brand/LanguagePicker";
 import { setPref } from "@/lib/prefs";
-import { colors, fonts, radius, contentColumn } from "@/theme";
+import { colors, fonts, radius, useReducedMotion } from "@/theme";
 import { useTopInset } from "@/components/shell/insets";
 import { useSession } from "@/api";
 import { homeAfterLogin } from "@/lib/navigation";
+import { useT, type MsgKey } from "@/i18n";
 
-type Slide = { art: (p: { width?: number }) => React.ReactElement; title: string; text: string };
+type Slide = { photo: ImageSourcePropType; title: MsgKey; text: MsgKey; alt: string };
 
-/** Três ideias, sem números nem termos técnicos (decisão 114). */
+/**
+ * Introdução (decisões 114 e 141): três ideias, cada uma com uma fotografia real de campo (Unsplash, créditos
+ * em assets/fotos/CREDITOS.md) e um painel verde-escuro com o texto. Sem números nem termos técnicos.
+ */
 const slides: Slide[] = [
-  {
-    art: ArtProtectField,
-    title: "Proteja a sua lavra",
-    text: "Marque a lavra no mapa e escolha a protecção. Leva dois minutos.",
-  },
-  {
-    art: ArtMeasureRain,
-    title: "Nós medimos a chuva",
-    text: "Vemos a chuva da sua zona por satélite. Não precisa de chamar ninguém à lavra.",
-  },
-  {
-    art: ArtPhonePayout,
-    title: "Recebe no telemóvel",
-    text: "Se a chuva faltar, o dinheiro chega à sua carteira móvel. Avisamos por SMS.",
-  },
+  { photo: require("../../assets/fotos/lavoura.jpg"), title: "welcome.1.title", text: "welcome.1.text", alt: "Agricultoras a plantar numa lavra" },
+  { photo: require("../../assets/fotos/chuva.jpg"), title: "welcome.2.title", text: "welcome.2.text", alt: "Nuvens de chuva sobre a savana" },
+  { photo: require("../../assets/fotos/graos.jpg"), title: "welcome.3.title", text: "welcome.3.text", alt: "Mãos com grão colhido" },
 ];
 
 /** Introdução no primeiro arranque. Volta a abrir em Perfil → "Ver a introdução outra vez". */
 export default function BoasVindas() {
   const session = useSession();
-  const { width } = useWindowDimensions();
+  const { t } = useT();
+  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const top = useTopInset();
+  const reduce = useReducedMotion();
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [page, setPage] = useState(0);
-  const pop = useState(() => slides.map(() => new Animated.Value(0)))[0];
+  const rise = useState(() => slides.map(() => new Animated.Value(0)))[0];
 
   useEffect(() => {
-    Animated.timing(pop[page], { toValue: 1, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [page, pop]);
+    if (reduce) return void rise[page].setValue(1);
+    Animated.timing(rise[page], { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [page, rise, reduce]);
 
   async function finish() {
     await setPref("onboardingDone", true);
-    // Aberta outra vez a partir do Perfil (com sessão): volta para trás, não para o registo.
     if (session) {
       if (router.canGoBack()) router.back();
       else router.replace(await homeAfterLogin());
       return;
     }
-    router.replace("/entrar"); // o Entrar escolhe o modo (registo só para quem nunca entrou neste telemóvel)
+    router.replace("/entrar");
   }
 
   function next() {
     if (page === slides.length - 1) return void finish();
-    scroller.current?.scrollTo({ x: (page + 1) * width, animated: true });
+    scroller.current?.scrollTo({ x: (page + 1) * width, animated: !reduce });
     setPage(page + 1);
   }
 
-  return (
-    <View style={[styles.root, { paddingTop: top + 8, paddingBottom: insets.bottom + 20 }]}>
-      <View style={[styles.top, contentColumn]}>
-        <Text style={styles.brand}>
-          NOSSA <Text style={styles.brandSoft}>Protecção Rural</Text>
-        </Text>
-        {page < slides.length - 1 ? (
-          <Pressable onPress={finish} hitSlop={12} accessibilityRole="button" accessibilityLabel="Saltar a introdução">
-            <Text style={styles.skip}>Saltar</Text>
-          </Pressable>
-        ) : null}
-      </View>
+  const photoH = Math.round(height * 0.56);
 
+  return (
+    <View style={styles.root}>
+      <StatusBar style="light" />
       <ScrollView
         ref={scroller}
         horizontal
@@ -85,72 +84,84 @@ export default function BoasVindas() {
           if (p !== page && p >= 0 && p < slides.length) setPage(p);
         }}
         scrollEventThrottle={32}
+        style={StyleSheet.absoluteFill}
       >
         {slides.map((s, i) => {
-          const Art = s.art;
-          const v = pop[i];
+          const v = rise[i];
           return (
-            <View key={s.title} style={[styles.slide, { width }]} accessible accessibilityLabel={`${s.title}. ${s.text}`}>
-              <Animated.View
-                style={[styles.art, { opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) }] }]}
-              >
-                <Art width={Math.min(340, width - 40)} />
-              </Animated.View>
-              <Animated.Text
-                style={[
-                  styles.title,
-                  { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] },
-                ]}
-              >
-                {s.title}
-              </Animated.Text>
-              <Animated.Text style={[styles.text, { opacity: v }]}>{s.text}</Animated.Text>
+            <View key={s.title} style={{ width, height }}>
+              <Image source={s.photo} style={{ width, height: photoH }} resizeMode="cover" accessibilityLabel={s.alt} />
+              <View style={[styles.panel, { paddingBottom: insets.bottom + 132 }]}>
+                <Animated.Text
+                  style={[styles.title, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }] }]}
+                >
+                  {t(s.title)}
+                </Animated.Text>
+                <Animated.Text style={[styles.text, { opacity: v }]}>{t(s.text)}</Animated.Text>
+              </View>
             </View>
           );
         })}
       </ScrollView>
 
-      <View style={[styles.bottom, contentColumn]}>
-        <View style={styles.dots} accessibilityLabel={`Passo ${page + 1} de ${slides.length}`}>
-          {slides.map((_, i) => (
-            <Dot key={i} active={i === page} />
-          ))}
+      {/* Barra de cima, por cima da fotografia */}
+      <View style={[styles.top, { paddingTop: top + 8 }]} pointerEvents="box-none">
+        <View style={styles.brandChip}>
+          <Symbol size={22} tone="onDark" />
+          <Text style={styles.brand}>Protecção Rural</Text>
         </View>
-        <Button label={page === slides.length - 1 ? "Começar" : "Seguinte"} onPress={next} />
+        <LanguagePicker tone="onPhoto" />
+      </View>
+
+      <View style={[styles.bottom, { paddingBottom: insets.bottom + 20 }]}>
+        <View style={styles.row}>
+          <View style={styles.dots} accessibilityLabel={`Passo ${page + 1} de ${slides.length}`}>
+            {slides.map((_, i) => (
+              <View key={i} style={[styles.dot, i === page && styles.dotOn]} />
+            ))}
+          </View>
+          {page < slides.length - 1 ? (
+            <Pressable onPress={finish} hitSlop={12} accessibilityRole="button" accessibilityLabel="Saltar a introdução" style={styles.skipBtn}>
+              <Text style={styles.skip}>{t("common.skip")}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+        <Button variant="harvest" label={page === slides.length - 1 ? t("common.start") : t("common.next")} onPress={next} />
       </View>
     </View>
   );
 }
 
-function Dot({ active }: { active: boolean }) {
-  const w = useState(() => new Animated.Value(active ? 1 : 0))[0];
-  useEffect(() => {
-    Animated.timing(w, { toValue: active ? 1 : 0, duration: 250, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
-  }, [active, w]);
-  return (
-    <Animated.View
-      style={[
-        styles.dot,
-        {
-          width: w.interpolate({ inputRange: [0, 1], outputRange: [8, 28] }),
-          backgroundColor: w.interpolate({ inputRange: [0, 1], outputRange: [colors.border, colors.primary] }),
-        },
-      ]}
-    />
-  );
-}
-
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.surface },
-  top: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 24, minHeight: 48 },
-  brand: { fontFamily: fonts.displayBold, fontSize: 16, color: colors.primary },
-  brandSoft: { fontFamily: fonts.display, color: colors.secondary },
-  skip: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.text2 },
-  slide: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
-  art: { marginBottom: 28 },
-  title: { fontFamily: fonts.displayBold, fontSize: 28, lineHeight: 34, color: colors.text, textAlign: "center" },
-  text: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.text2, textAlign: "center", marginTop: 12, maxWidth: 320 },
-  bottom: { paddingHorizontal: 24, gap: 24 },
-  dots: { flexDirection: "row", justifyContent: "center", gap: 8 },
-  dot: { height: 8, borderRadius: radius.chip },
+  root: { flex: 1, backgroundColor: colors.primaryDeep },
+  panel: {
+    flex: 1,
+    marginTop: -28,
+    backgroundColor: colors.primaryDeep,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    paddingHorizontal: 28,
+    paddingTop: 32,
+  },
+  title: { fontFamily: fonts.displayBold, fontSize: 32, lineHeight: 38, color: colors.surface },
+  text: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.textOnDark, marginTop: 14, maxWidth: 420 },
+  top: { position: "absolute", left: 0, right: 0, flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16 },
+  brandChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: colors.primaryDeep,
+    paddingLeft: 10,
+    paddingRight: 14,
+    paddingVertical: 8,
+    borderRadius: radius.chip,
+  },
+  brand: { fontFamily: fonts.displayBold, fontSize: 15, color: colors.surface },
+  bottom: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 28, gap: 20 },
+  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 48 },
+  dots: { flexDirection: "row", gap: 8 },
+  dot: { width: 8, height: 8, borderRadius: radius.chip, backgroundColor: "rgba(255,255,255,0.3)" },
+  dotOn: { width: 28, backgroundColor: colors.accent },
+  skipBtn: { minHeight: 48, justifyContent: "center", paddingHorizontal: 4 },
+  skip: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.textOnDark },
 });

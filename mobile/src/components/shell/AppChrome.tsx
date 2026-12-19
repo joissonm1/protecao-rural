@@ -3,7 +3,7 @@ import { Animated, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import NetInfo from "@react-native-community/netinfo";
 import { API_MOCKING, useOfflineSavedAt } from "@/api";
-import { DemoBand, OfflineBanner, OfflineState } from "@/components/ui";
+import { OfflineBanner, OfflineState } from "@/components/ui";
 import { useOnline } from "@/hooks/useOnline";
 import { colors, motion, useReducedMotion } from "@/theme";
 import { TopInsetContext } from "./insets";
@@ -58,7 +58,6 @@ export function AppChrome({ children }: { children: ReactNode }) {
         band && { paddingTop: insets.top, backgroundColor: API_MOCKING ? colors.warningBg : colors.neutralBg },
       ]}
     >
-      {API_MOCKING ? <DemoBand /> : null}
       {online === false && !showState ? <OfflineBanner savedAt={savedAt} /> : null}
       <View style={styles.body}>
         <TopInsetContext.Provider value={band ? 0 : insets.top}>{children}</TopInsetContext.Provider>

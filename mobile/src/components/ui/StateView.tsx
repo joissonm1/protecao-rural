@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import type { LucideProps } from "lucide-react-native";
+import type { LucideProps } from "@/components/icons";
 import { colors, fonts, motion } from "@/theme";
 import { Button } from "./Button";
 import { FadeIn } from "./FadeIn";

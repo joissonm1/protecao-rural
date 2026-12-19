@@ -1,12 +1,13 @@
 import { useState, type ReactNode } from "react";
 import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
-import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
+import { colors, fonts, radius, TOUCH_MIN, TOUCH_MAIN } from "@/theme";
 import { motion, useReducedMotion } from "@/theme/motion";
 
 /** Pressable animável: a escala ao tocar corre no driver nativo. O estilo é um array (não função) por isso. */
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-export type ButtonVariant = "primary" | "secondary" | "tertiary" | "danger";
+/** `harvest`: ouro do grão sobre fundos escuros e fotografias (decisão 141). Texto verde-escuro, 8,7:1. */
+export type ButtonVariant = "primary" | "secondary" | "tertiary" | "danger" | "harvest";
 
 type Props = Omit<PressableProps, "children" | "style"> & {
   label: string;
@@ -22,10 +23,12 @@ type Props = Omit<PressableProps, "children" | "style"> & {
 };
 
 const palette: Record<ButtonVariant, { bg: string; bgPressed: string; fg: string; border: string }> = {
-  primary: { bg: colors.primary, bgPressed: colors.primaryHover, fg: colors.surface, border: colors.primary },
-  secondary: { bg: colors.surface, bgPressed: colors.primaryTint, fg: colors.primary, border: colors.primary },
+  /** Principal (decisão 145): ouro com texto verde. Um por ecrã. */
+  primary: { bg: colors.accent, bgPressed: "#d99e36", fg: colors.primary, border: colors.accent },
+  secondary: { bg: "transparent", bgPressed: colors.primaryTint, fg: colors.primary, border: colors.primary },
   tertiary: { bg: "transparent", bgPressed: colors.primaryTint, fg: colors.primary, border: "transparent" },
   danger: { bg: colors.error, bgPressed: colors.errorFg, fg: colors.surface, border: colors.error },
+  harvest: { bg: colors.accent, bgPressed: colors.earthTint, fg: colors.primaryInk, border: colors.accent },
 };
 
 /** Botão do DS (skill §9): primário, secundário (contorno), terciário (texto), perigo. Altura mínima 48. */
@@ -102,18 +105,18 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: TOUCH_MIN,
-    paddingHorizontal: 20,
-    borderRadius: radius.control,
-    borderWidth: 1,
+    minHeight: TOUCH_MAIN,
+    paddingHorizontal: 24,
+    borderRadius: radius.pill,
+    borderWidth: 2,
     alignItems: "center",
     justifyContent: "center",
   },
-  sm: { minHeight: 40, paddingHorizontal: 14 },
+  sm: { minHeight: TOUCH_MIN, paddingHorizontal: 18 },
   block: { alignSelf: "stretch" },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
-  label: { fontFamily: fonts.bodySemibold, fontSize: 16, lineHeight: 20, textAlign: "center" },
-  labelSm: { fontSize: 14 },
+  label: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 20, letterSpacing: 0.2, textAlign: "center" },
+  labelSm: { fontSize: 15 },
   disabled: { backgroundColor: colors.disabledBg, borderColor: colors.disabledBg },
   focus: { outlineColor: colors.info, outlineWidth: 2, outlineOffset: 2, outlineStyle: "solid" },
 });

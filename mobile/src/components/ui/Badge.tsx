@@ -12,7 +12,7 @@ import {
   MessageSquareText,
   Send,
   type LucideProps,
-} from "lucide-react-native";
+} from "@/components/icons";
 import type { ClaimStatus, Complaint, PaymentStatus, PolicyStatus } from "@shared/types";
 import { colors, fonts, radius } from "@/theme";
 

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "NOSSA · Protecção Rural",
     description: "Protótipo do Hackathon NOSSA Seguros · ITEL 2026.",
-    images: ["/landing/hero.jpg"],
+    images: ["/landing/chuva.jpg"],
     locale: "pt_AO",
     type: "website",
   },

@@ -1,27 +1,36 @@
+import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
-import { ChevronRight, ShieldCheck } from "lucide-react-native";
-import { ArtHeroSavanna, Glyph, type GlyphName } from "@/components/art";
-import { usePolicies, useSession } from "@/api";
-import { Skeleton } from "@/components/ui";
+import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { router, useIsFocused } from "expo-router";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import { ArrowRight, Broadcast, Clock, CurrencyCircle, Lifebuoy, MapPinArea, Plant, ShieldCheck } from "@/components/icons";
+import type { LucideIcon } from "@/components/icons";
+import { usePolicies, useRainIndex, useSession } from "@/api";
+import { BiText, ListenButton, Skeleton } from "@/components/ui";
 import { TipsCarousel } from "@/components/domain/TipsCarousel";
-import { formatDayMonthLong } from "@/lib/dates";
-import { colors, fonts, radius, contentColumn, useSideGutter } from "@/theme";
+import { RainGauge } from "@/components/domain/RainGauge";
+import { LanguagePicker } from "@/components/brand/LanguagePicker";
+import { formatDayMonth, formatDayMonthLong, formatSavedAt } from "@/lib/dates";
+import { useT, type MsgKey } from "@/i18n";
+import { colors, fonts, radius, contentColumn, useReducedMotion } from "@/theme";
 import { useTopInset } from "@/components/shell/insets";
 
 /**
- * Início (decisão 114, estilo "super-app"): saudação, estado da protecção em palavras simples
- * e atalhos grandes. Os números ficam nos ecrãs de detalhe. Substitui o redireccionamento para o C3.
+ * Início (decisões 114, 141 e 145). Fotografia da lavra a toda a largura com o estado em palavra + ícone e uma
+ * frase; por baixo, uma folha de areia que sobe sobre a fotografia, com o número-herói da chuva e o pluviómetro.
+ * A chuva é um indicador, nunca uma decisão (regra 3 e RN-89): não diz «vai receber». Valores sempre da API.
  */
 export default function Inicio() {
-  const gutter = useSideGutter(); // iPad: saudação alinhada com a coluna
+  const focused = useIsFocused();
   const session = useSession();
   const policies = usePolicies();
+  const { t } = useT();
   const top = useTopInset();
+  const reduce = useReducedMotion();
   const open = policies.data?.filter((x) => x.status !== "ENCERRADA" && x.status !== "CANCELADA") ?? [];
   const active = open.find((p) => p.status === "ACTIVA");
   const pending = open.find((p) => p.status === "PENDENTE_PAGAMENTO");
+  const rain = useRainIndex(active?.id);
   const first = session?.farmer.name.split(" ")[0];
   const initials = session?.farmer.name
     .split(" ")
@@ -31,165 +40,327 @@ export default function Inicio() {
     .join("")
     .toUpperCase();
 
-  const enter = useState(() => new Animated.Value(0))[0];
+  const enter = useState(() => new Animated.Value(reduce ? 1 : 0))[0];
   useEffect(() => {
-    Animated.timing(enter, { toValue: 1, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [enter]);
+    if (reduce) return;
+    Animated.timing(enter, { toValue: 1, duration: 300, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [enter, reduce]);
   const rise = (i: number) => ({
     opacity: enter,
-    transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [16 + i * 8, 0] }) }],
+    transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [8 + i * 4, 0] }) }],
   });
 
+  const farm = (active ?? pending)?.farm;
+  const meta = farm ? `${farm.municipio} · ${String(farm.areaHa).replace(".", ",")} ha · massango` : null;
+
+  const actions: { icon: LucideIcon; label: MsgKey; onPress: () => void }[] = [
+    { icon: Plant, label: "home.act.simulate", onPress: () => router.push("/inicio/simular") },
+    { icon: MapPinArea, label: "home.act.farms", onPress: () => router.push("/inicio/lavras") },
+    { icon: CurrencyCircle, label: "home.act.payments", onPress: () => router.navigate("/avisos/pagamentos") },
+    { icon: Lifebuoy, label: "home.act.help", onPress: () => router.push("/inicio/contactar") },
+  ];
+
   return (
-    <View style={styles.root}>
-      <View style={[styles.header, { paddingTop: top + 12 }, gutter ? { paddingHorizontal: 20 + gutter } : null]}>
-        <View style={styles.flex}>
-          <Text style={styles.hello}>{first ? `Olá, ${first}` : "Olá"}</Text>
-          <Text style={styles.sub}>NOSSA · Protecção Rural</Text>
+    <ScrollView style={styles.root} contentContainerStyle={{ paddingBottom: 24 }}>
+      {focused ? <StatusBar style="light" /> : null}
+
+      {/* Fotografia da lavra, com véu verde só por baixo do texto */}
+      <View style={styles.photoWrap}>
+        <Image source={require("../../../../assets/fotos/massango.jpg")} style={styles.fill} resizeMode="cover" accessibilityLabel="Espiga de massango na lavra" />
+        <Svg style={styles.veil} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" pointerEvents="none">
+          <Defs>
+            <LinearGradient id="veu" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={colors.primary} stopOpacity={0} />
+              <Stop offset="1" stopColor={colors.primary} stopOpacity={0.9} />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100" height="100" fill="url(#veu)" />
+        </Svg>
+        <View style={styles.topShade} pointerEvents="none" />
+
+        <View style={[styles.topRow, { paddingTop: top + 10 }]}>
+          <LanguagePicker tone="onPhoto" />
+          <View style={styles.flex} />
+          <Pressable
+            onPress={() => router.push("/inicio/perfil")}
+            accessibilityRole="button"
+            accessibilityLabel="Abrir o perfil e as definições"
+            style={({ pressed }) => [styles.avatar, pressed && { opacity: 0.85 }]}
+          >
+            <Text style={styles.avatarText}>{initials ?? "?"}</Text>
+          </Pressable>
         </View>
-        <Pressable
-          onPress={() => router.push("/inicio/perfil")}
-          accessibilityRole="button"
-          accessibilityLabel="Abrir o perfil e as definições"
-          style={({ pressed }) => [styles.avatar, pressed && { opacity: 0.8 }]}
-        >
-          <Text style={styles.avatarText}>{initials ?? "?"}</Text>
-        </Pressable>
+
+        <View style={[styles.heroText, contentColumn]}>
+          <Text style={styles.hello}>{first ? t("home.hello", { name: first }) : t("home.helloAnon")}</Text>
+          {policies.isLoading ? null : active ? (
+            <>
+              <StatusTag icon={ShieldCheck} k="home.protected" tone="gold" />
+              <Text style={styles.heroTitle}>{t("home.protectedTitle", { place: active.farm.municipio })}</Text>
+            </>
+          ) : pending ? (
+            <>
+              <StatusTag icon={Clock} k="coop.status.pending" tone="earth" />
+              <Text style={styles.heroTitle}>{t("home.pendingTitle")}</Text>
+            </>
+          ) : (
+            <Text style={styles.heroTitle}>{t("home.emptyTitle")}</Text>
+          )}
+          {meta ? <Text style={styles.meta}>{meta}</Text> : null}
+        </View>
       </View>
 
-      <ScrollView contentContainerStyle={[styles.body, contentColumn]}>
-        <Animated.View style={rise(0)}>
+      {/* Folha de areia que sobe sobre a fotografia */}
+      <View style={styles.sheet}>
+        <Animated.View style={[contentColumn, styles.sheetInner, rise(0)]}>
           {policies.isLoading ? (
-            <Skeleton height={168} rounded={20} />
+            <Skeleton height={240} rounded={24} />
           ) : active ? (
-            <Pressable
-              onPress={() => router.navigate({ pathname: "/apolice", params: { policyId: active.id } })}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.hero, styles.heroOn, pressed && styles.pressed]}
-            >
-              <View style={styles.heroArt} pointerEvents="none">
-                <ArtHeroSavanna width={146} />
-              </View>
-              <View style={styles.heroBadge}>
-                <ShieldCheck size={16} color={colors.accent} strokeWidth={2} />
-                <Text style={styles.heroBadgeText}>Protegida</Text>
-              </View>
-              <Text style={[styles.heroTitle, styles.heroNarrow]}>A sua lavra em {active.farm.municipio} está protegida</Text>
-              <Text style={[styles.heroText, styles.heroNarrow]}>Estamos a medir a chuva até {formatDayMonthLong(active.windowEnd)}. Avisamos se houver novidades.</Text>
-              <View style={styles.heroLink}>
-                <Text style={styles.heroLinkText}>Ver a minha apólice</Text>
-                <ChevronRight size={18} color={colors.surface} strokeWidth={2} />
-              </View>
-            </Pressable>
+            <RainBlock policyId={active.id} windowStart={active.windowStart} windowEnd={active.windowEnd} rain={rain.data} loading={rain.isLoading} />
           ) : pending ? (
-            <Pressable
-              onPress={() => router.navigate({ pathname: "/apolice", params: { policyId: pending.id } })}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.hero, styles.heroWarn, pressed && styles.pressed]}
-            >
-              <Text style={styles.heroTitleDark}>Falta pagar para ficar protegida</Text>
-              <Text style={styles.heroTextDark}>A sua lavra em {pending.farm.municipio} ainda não está protegida. Termine o pagamento.</Text>
-              <View style={styles.heroLink}>
-                <Text style={[styles.heroLinkText, { color: colors.warningFg }]}>Terminar o pagamento</Text>
-                <ChevronRight size={18} color={colors.warningFg} strokeWidth={2} />
-              </View>
-            </Pressable>
+            <View style={styles.block}>
+              <Text style={styles.body}>{t("home.pendingText", { place: pending.farm.municipio })}</Text>
+              <Pressable
+                onPress={() => router.navigate({ pathname: "/apolice", params: { policyId: pending.id } })}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
+              >
+                <Text style={styles.ctaText}>{t("home.pendingCta")}</Text>
+                <ArrowRight size={20} color={colors.primary} weight="bold" />
+              </Pressable>
+            </View>
           ) : (
-            <Pressable
-              onPress={() => router.push("/inicio/simular")}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.hero, styles.heroOn, pressed && styles.pressed]}
-            >
-              <View style={styles.heroArt} pointerEvents="none">
-                <ArtHeroSavanna width={146} />
-              </View>
-              <Text style={[styles.heroTitle, styles.heroNarrow]}>Proteja a colheita da sua lavra</Text>
-              <Text style={[styles.heroText, styles.heroNarrow]}>Veja quanto custa e quanto pode receber. Leva dois minutos.</Text>
-              <View style={styles.heroCta}>
-                <Text style={styles.heroCtaText}>Começar</Text>
-              </View>
-            </Pressable>
+            <View style={styles.block}>
+              <Text style={styles.body}>{t("home.emptyText")}</Text>
+              <Pressable
+                onPress={() => router.push("/inicio/simular")}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
+              >
+                <Text style={styles.ctaText}>{t("common.start")}</Text>
+                <ArrowRight size={20} color={colors.primary} weight="bold" />
+              </Pressable>
+            </View>
           )}
         </Animated.View>
 
-        <Animated.View style={rise(1)}>
-          <Text style={styles.section}>O que quer fazer?</Text>
-          <View style={styles.grid}>
-            <Tile glyph="simular" label="Simular" tint={colors.successBg} onPress={() => router.push("/inicio/simular")} />
-            <Tile glyph="lavras" label="As minhas lavras" tint={colors.successBg} onPress={() => router.push("/inicio/lavras")} />
-            <Tile
-              glyph="chuva"
-              label="Chuva na zona"
-              tint={colors.infoBg}
-              onPress={() => router.navigate(active ? { pathname: "/apolice/chuva", params: { policyId: active.id } } : "/apolice")}
-            />
-            <Tile glyph="pagamentos" label="Pagamentos" tint={colors.primaryTint} onPress={() => router.navigate("/avisos/pagamentos")} />
-            <Tile glyph="apolice" label="Apólice" tint={colors.primaryTint} onPress={() => router.navigate("/apolice")} />
-            <Tile glyph="novaLavra" label="Nova lavra" tint={colors.warningBg} onPress={() => router.push({ pathname: "/lavra", params: { from: "inicio" } })} />
+        {/* Acções: discos com a palavra por baixo, nunca ícone sozinho */}
+        <Animated.View style={[contentColumn, styles.actionsWrap, rise(1)]}>
+          <BiText k="home.actions" style={styles.label} />
+          <View style={styles.actions}>
+            {actions.map((a) => (
+              <Pressable
+                key={a.label}
+                onPress={a.onPress}
+                accessibilityRole="button"
+                accessibilityLabel={t(a.label)}
+                style={({ pressed }) => [styles.action, pressed && { transform: [{ scale: 0.97 }] }]}
+              >
+                <View style={styles.actionDisc}>
+                  <a.icon size={28} color={colors.sand} duotoneColor={colors.accent} duotoneOpacity={0.9} />
+                </View>
+                <BiText k={a.label} style={styles.actionLabel} align="center" numberOfLines={2} />
+              </Pressable>
+            ))}
           </View>
         </Animated.View>
 
-        <Animated.View style={[styles.bleed, rise(2)]}>
+        <Animated.View style={[{ marginTop: 20 }, rise(2)]}>
           <TipsCarousel />
         </Animated.View>
-      </ScrollView>
+      </View>
+    </ScrollView>
+  );
+}
+
+/** Estado sempre com ícone + palavra (nunca só cor). */
+function StatusTag({ icon: Icon, k, tone }: { icon: LucideIcon; k: MsgKey; tone: "gold" | "earth" }) {
+  const { bi } = useT();
+  const { main, pt } = bi(k);
+  const bg = tone === "gold" ? colors.accent : colors.earth;
+  const fg = tone === "gold" ? colors.primary : colors.sand;
+  return (
+    <View style={[styles.tag, { backgroundColor: bg }]}>
+      <Icon size={16} color={fg} weight="fill" />
+      <Text style={[styles.tagText, { color: fg }]}>{main.toUpperCase()}</Text>
+      {pt ? <Text style={[styles.tagSub, { color: fg }]}>{pt}</Text> : null}
     </View>
   );
 }
 
-function Tile({ glyph, label, tint, onPress }: { glyph: GlyphName; label: string; tint: string; onPress: () => void }) {
-  const s = useState(() => new Animated.Value(1))[0];
+/** Bloco da chuva: número-herói + pluviómetro + uma frase + época + de onde vêm os dados. */
+function RainBlock({
+  rain,
+  loading,
+  windowStart,
+  windowEnd,
+}: {
+  policyId: string;
+  windowStart: string;
+  windowEnd: string;
+  rain: ReturnType<typeof useRainIndex>["data"];
+  loading: boolean;
+}) {
+  const { t } = useT();
+  if (loading || !rain) return <Skeleton height={240} rounded={24} />;
+  if (rain.phase === "ANTES_DA_EPOCA") {
+    return (
+      <View style={styles.block}>
+        <Text style={styles.label}>{t("home.rainSince", { date: formatDayMonth(windowStart) })}</Text>
+        <Text style={styles.body}>{t("home.beforeSeason", { date: formatDayMonthLong(windowStart) })}</Text>
+      </View>
+    );
+  }
+  const mm = Math.round(rain.accumulatedMm);
+  const limit = Math.round(rain.triggerMm);
+  const updated = formatSavedAt(rain.updatedAt);
   return (
-    <Pressable
-      onPress={onPress}
-      onPressIn={() => Animated.spring(s, { toValue: 0.97, bounciness: 0, useNativeDriver: true }).start()}
-      onPressOut={() => Animated.spring(s, { toValue: 1, bounciness: 0, useNativeDriver: true }).start()}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={styles.tileWrap}
-    >
-      <Animated.View style={[styles.tile, { transform: [{ scale: s }] }]}>
-        <View style={[styles.tileIcon, { backgroundColor: tint }]}>
-          <Glyph name={glyph} size={34} />
+    <View style={styles.block}>
+      <View
+        style={styles.rainRow}
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={`${t("home.rainSince", { date: formatDayMonthLong(windowStart) })}: ${mm} milímetros. ${t("home.limitLegend", { mm: limit })}.`}
+      >
+        <View style={styles.flex}>
+          <Text style={styles.label}>{t("home.rainSince", { date: formatDayMonth(windowStart) })}</Text>
+          <View style={styles.heroNumRow}>
+            <Text style={styles.heroNum} maxFontSizeMultiplier={1.4}>
+              {mm}
+            </Text>
+            <Text style={styles.heroUnit} maxFontSizeMultiplier={1.4}>
+              mm
+            </Text>
+          </View>
+          <View style={styles.legend}>
+            <View style={styles.legendRow}>
+              <View style={styles.swatchStripes}>
+                <View style={styles.stripe} />
+                <View style={[styles.stripe, { left: 6 }]} />
+              </View>
+              <Text style={styles.small}>{t("home.normalLegend", { mm: Math.round(rain.normalToDateMm) })}</Text>
+            </View>
+            <View style={styles.legendRow}>
+              <View style={styles.swatchLimit} />
+              <Text style={[styles.small, { color: colors.error, fontFamily: fonts.bodyBold }]}>{t("home.limitLegend", { mm: limit })}</Text>
+            </View>
+          </View>
         </View>
-        <Text style={styles.tileLabel} numberOfLines={2}>
-          {label}
-        </Text>
-      </Animated.View>
-    </Pressable>
+        <RainGauge mm={rain.accumulatedMm} normalMm={rain.normalToDateMm} triggerMm={rain.triggerMm} exitMm={rain.exitMm} dimmed={!!rain.pendingConfirmation} />
+      </View>
+
+      <Text style={styles.body}>
+        {rain.pendingConfirmation ? t("home.dataPending") : t("home.rainSentence", { mm, limit })}
+      </Text>
+      <ListenButton
+        text={`${t("home.rainSince", { date: formatDayMonthLong(windowStart) })}: ${mm} milímetros. ${
+          rain.pendingConfirmation ? t("home.dataPending") : t("home.rainSentence", { mm, limit }).replace(/ mm/g, " milímetros")
+        }`}
+      />
+
+      <Season start={windowStart} end={windowEnd} today={rain.updatedAt} />
+
+      <View style={styles.sourceRow}>
+        <Broadcast size={16} color={colors.text2} />
+        <Text style={styles.caption}>{t("home.updated", { source: rain.source, day: updated.day, time: updated.time })}</Text>
+      </View>
+    </View>
+  );
+}
+
+/**
+ * Época em segmentos de um mês, cheios até à última medição (referência 4: barra segmentada). «Hoje» é a data
+ * da medição dada pela API, não o relógio do telemóvel, para não contradizer os números mostrados.
+ */
+function Season({ start, end, today }: { start: string; end: string; today: string }) {
+  const { t } = useT();
+  const s = new Date(start).getTime();
+  const e = new Date(end).getTime();
+  const now = new Date(today).getTime();
+  const months: { from: number; to: number }[] = [];
+  const d = new Date(s);
+  while (d.getTime() < e && months.length < 12) {
+    const from = d.getTime();
+    const next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
+    months.push({ from, to: Math.min(next, e) });
+    d.setTime(next);
+  }
+  const left = Math.max(0, Math.ceil((e - now) / 86_400_000));
+  return (
+    <View style={styles.season}>
+      <View style={styles.segments}>
+        {months.map((m) => {
+          const p = Math.max(0, Math.min(1, (now - m.from) / (m.to - m.from)));
+          return (
+            <View key={m.from} style={styles.segment}>
+              <View style={[styles.segmentFill, { width: `${p * 100}%` }]} />
+            </View>
+          );
+        })}
+      </View>
+      {now >= s && now <= e ? <Text style={styles.small}>{t("home.daysLeft", { n: left })}</Text> : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 20, paddingBottom: 12, backgroundColor: colors.bg },
-  hello: { fontFamily: fonts.displayBold, fontSize: 28, color: colors.text },
-  sub: { fontFamily: fonts.body, fontSize: 14, color: colors.text2, marginTop: 2 },
-  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
-  avatarText: { fontFamily: fonts.displayBold, fontSize: 17, color: colors.surface },
-  body: { padding: 20, paddingTop: 8, gap: 24, paddingBottom: 32 },
-  hero: { borderRadius: 16, padding: 20, gap: 10, overflow: "hidden", minHeight: 168 },
-  heroArt: { position: "absolute", right: -6, bottom: -4 },
-  heroNarrow: { maxWidth: "68%" },
-  heroOn: { backgroundColor: colors.primary },
-  heroWarn: { backgroundColor: colors.warningBg, borderWidth: 1, borderColor: colors.warning },
-  pressed: { opacity: 0.92, transform: [{ scale: 0.99 }] },
-  heroBadge: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: "rgba(255,255,255,0.12)", borderRadius: radius.chip, paddingHorizontal: 10, paddingVertical: 4 },
-  heroBadgeText: { fontFamily: fonts.bodySemibold, fontSize: 13, color: colors.surface },
-  heroTitle: { fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 28, color: colors.surface },
-  heroText: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: colors.textOnDark },
-  heroTitleDark: { fontFamily: fonts.displayBold, fontSize: 21, lineHeight: 27, color: colors.warningFg },
-  heroTextDark: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: colors.warningFg },
-  heroLink: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
-  heroLinkText: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.surface },
-  heroCta: { alignSelf: "flex-start", backgroundColor: colors.accent, borderRadius: radius.control, paddingHorizontal: 22, paddingVertical: 12, marginTop: 6 },
-  heroCtaText: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.primaryHover },
-  section: { fontFamily: fonts.display, fontSize: 18, color: colors.text, marginBottom: 12 },
-  grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -5 },
-  tileWrap: { width: "33.333%", padding: 5 },
-  tile: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, paddingVertical: 14, paddingHorizontal: 6, alignItems: "center", gap: 8, minHeight: 104 },
-  tileIcon: { width: 52, height: 52, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  tileLabel: { fontFamily: fonts.bodySemibold, fontSize: 13.5, lineHeight: 17, color: colors.text, textAlign: "center" },
-  bleed: { marginHorizontal: -20 },
+  fill: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" },
+  photoWrap: { height: 340, backgroundColor: colors.primary, justifyContent: "space-between" },
+  veil: { position: "absolute", left: 0, right: 0, bottom: 0, top: "35%" },
+  topShade: { position: "absolute", top: 0, left: 0, right: 0, height: 110, backgroundColor: "rgba(18,48,27,0.35)" },
+  topRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 20 },
+  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.accent, alignItems: "center", justifyContent: "center" },
+  avatarText: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.primary },
+  heroText: { paddingHorizontal: 20, paddingBottom: 52, gap: 10, alignItems: "flex-start" },
+  hello: { fontFamily: fonts.body, fontSize: 17, color: colors.sand },
+  tag: { flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 12, borderRadius: radius.pill },
+  tagText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 1 },
+  tagSub: { fontFamily: fonts.body, fontSize: 12, opacity: 0.8 },
+  heroTitle: { fontFamily: fonts.displayBold, fontSize: 25, lineHeight: 30, letterSpacing: -0.4, color: colors.sand },
+  meta: { fontFamily: fonts.bodyItalic, fontSize: 15, color: "rgba(246,241,231,0.8)" },
+
+  sheet: { marginTop: -28, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, backgroundColor: colors.bg, paddingTop: 24 },
+  sheetInner: { paddingHorizontal: 20 },
+  block: { gap: 16 },
+  label: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 16, letterSpacing: 1, textTransform: "uppercase", color: colors.text2 },
+  body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 24, color: colors.text },
+  small: { fontFamily: fonts.body, fontSize: 15, lineHeight: 20, color: colors.text2 },
+  caption: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.text2, flex: 1 },
+
+  rainRow: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
+  heroNumRow: { flexDirection: "row", alignItems: "baseline", gap: 4, marginTop: 6 },
+  heroNum: { fontFamily: fonts.displayBold, fontSize: 52, lineHeight: 58, letterSpacing: -1.2, color: colors.chartRain, fontVariant: ["tabular-nums"] },
+  heroUnit: { fontFamily: fonts.bodySemibold, fontSize: 22, color: colors.chartRain },
+  legend: { gap: 8, marginTop: 10 },
+  legendRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  swatchStripes: { width: 14, height: 14, borderRadius: 3, backgroundColor: "rgba(30,77,43,0.1)", overflow: "hidden" },
+  stripe: { position: "absolute", left: 1, top: -4, width: 2.5, height: 22, backgroundColor: "rgba(30,77,43,0.35)", transform: [{ rotate: "45deg" }] },
+  swatchLimit: { width: 14, height: 3, borderRadius: 2, backgroundColor: colors.earth },
+
+  season: { gap: 8 },
+  segments: { flexDirection: "row", gap: 4 },
+  segment: { flex: 1, height: 8, borderRadius: 4, backgroundColor: "rgba(30,77,43,0.12)", overflow: "hidden" },
+  segmentFill: { height: 8, borderRadius: 4, backgroundColor: colors.primary },
+  sourceRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+
+  cta: {
+    flexDirection: "row",
+    alignSelf: "stretch",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    height: 56,
+    borderRadius: radius.pill,
+    backgroundColor: colors.accent,
+  },
+  ctaPressed: { transform: [{ scale: 0.97 }] },
+  ctaText: { fontFamily: fonts.bodyBold, fontSize: 17, letterSpacing: 0.2, color: colors.primary },
+
+  actionsWrap: { paddingHorizontal: 20, marginTop: 32, gap: 14 },
+  actions: { flexDirection: "row", justifyContent: "space-between" },
+  action: { width: "23%", alignItems: "center", gap: 8 },
+  actionDisc: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  actionLabel: { fontFamily: fonts.bodySemibold, fontSize: 13, lineHeight: 16, color: colors.text, textAlign: "center" },
 });

@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { ShieldCheck } from "lucide-react-native";
+import { ShieldCheck } from "@/components/icons";
 import { usePolicy } from "@/api";
 import { PolicyPdfButton } from "@/components/domain/PolicyPdfButton";
 import { ApiErrorAlert, Badge, Button, Card, FadeIn, Skeleton, StatusBadge } from "@/components/ui";

@@ -1,4 +1,4 @@
-import { Platform, type TextStyle } from "react-native";
+import { type TextStyle } from "react-native";
 import { colors } from "./colors";
 import { scaleTextStyle } from "./tablet";
 
@@ -10,22 +10,33 @@ export type { ColorToken } from "./colors";
 
 /** Nomes registados com useFonts em app/_layout.tsx. */
 export const fonts = {
-  body: "Inter_400Regular",
-  bodyMedium: "Inter_500Medium",
-  bodySemibold: "Inter_600SemiBold",
-  bodyBold: "Inter_700Bold",
-  display: "PlusJakartaSans_700Bold",
-  displayBold: "PlusJakartaSans_800ExtraBold",
-  mono: Platform.select({ ios: "Menlo", default: "monospace" }),
+  body: "AtkinsonHyperlegibleNext_400Regular",
+  bodyItalic: "AtkinsonHyperlegibleNext_400Regular_Italic",
+  bodyMedium: "AtkinsonHyperlegibleNext_500Medium",
+  bodySemibold: "AtkinsonHyperlegibleNext_600SemiBold",
+  bodyBold: "AtkinsonHyperlegibleNext_700Bold",
+  display: "BricolageGrotesque_600SemiBold",
+  displayBold: "BricolageGrotesque_700Bold",
+  /** Números de apólice, referências: algarismos todos da mesma largura (decisão 145). */
+  mono: "AtkinsonHyperlegibleMono_400Regular",
 } as const;
 
 /** Escala 4·8·12·16·24·32·48·64 (skill §8). */
 export const space = { 1: 4, 2: 8, 3: 12, 4: 16, 6: 24, 8: 32, 12: 48, 16: 64 } as const;
 
-export const radius = { card: 12, control: 10, chip: 999 } as const;
+/** Decisão 145: cantos conforme o tamanho (xs 8 · sm 16 · md 24 · lg 32 · pílula). `card`/`control` ficam por compatibilidade. */
+export const radius = { xs: 8, sm: 16, md: 24, lg: 32, pill: 999, card: 24, control: 999, chip: 999 } as const;
+
+/** Sombra só no que flutua (barra de separadores, folhas). */
+export const shadow = {
+  float: { shadowColor: "#1e4d2b", shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 10 },
+  modal: { shadowColor: "#1e4d2b", shadowOpacity: 0.2, shadowRadius: 32, shadowOffset: { width: 0, height: 16 }, elevation: 16 },
+} as const;
 
 /** Área de toque mínima no cliente (skill §8). */
 export const TOUCH_MIN = 48;
+/** Acções principais (decisão 145). */
+export const TOUCH_MAIN = 56;
 
 const tabular: TextStyle = { fontVariant: ["tabular-nums"] };
 

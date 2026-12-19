@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import * as Location from "expo-location";
-import { Check, LocateFixed, MapPinOff, Wheat } from "lucide-react-native";
+import { Check, LocateFixed, MapPinOff, Wheat } from "@/components/icons";
 import { hasCode, useCreateFarm, useFarms, useRegions } from "@/api";
 import { FarmMap } from "@/components/farm/FarmMap";
 import { Alert, ApiErrorAlert, Button, ErrorState, ScreenHeader, Skeleton, TextField } from "@/components/ui";

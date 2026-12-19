@@ -53,18 +53,18 @@ export function Sidebar({
   return (
     <aside
       className={cn(
-        "w-full flex-col gap-2 rounded-panel border border-border-subtle bg-surface p-4 shadow-card lg:w-[248px] lg:shrink-0 lg:overflow-hidden",
+        "w-full flex-col gap-2 rounded-panel bg-primary p-4 text-text-on-dark shadow-card lg:w-[248px] lg:shrink-0 lg:overflow-hidden",
         className,
       )}
     >
       <div className={"flex shrink-0 items-center justify-between gap-2 px-1.5 pt-1 pb-5"}>
-        <BrandMark />
+        <BrandMark inverse />
         {onCollapse ? (
           <button
             type="button"
             onClick={onCollapse}
             aria-label="Esconder a barra lateral"
-            className="hidden size-10 shrink-0 cursor-pointer items-center justify-center rounded-control text-text-2 transition-colors hover:bg-primary-tint hover:text-primary lg:flex"
+            className="hidden size-10 shrink-0 cursor-pointer items-center justify-center rounded-control text-text-on-dark transition-colors hover:bg-white/10 hover:text-white lg:flex"
           >
             <PanelLeftClose className="size-5" strokeWidth={1.75} aria-hidden />
           </button>
@@ -82,14 +82,14 @@ export function Sidebar({
               className={cn(
                 "flex h-12 items-center gap-3 rounded-control px-2 text-sm no-underline transition-colors",
                 active
-                  ? "bg-primary-tint font-bold text-primary hover:text-primary"
-                  : "font-medium text-text-nav hover:bg-surface-muted hover:text-text-nav",
+                  ? "bg-accent font-bold text-primary hover:text-primary"
+                  : "font-medium text-text-on-dark hover:bg-white/10 hover:text-white",
               )}
             >
               <span
                 className={cn(
                   "flex size-8 shrink-0 items-center justify-center rounded-tile transition-colors",
-                  active ? "bg-primary text-white" : "bg-surface-muted text-text-nav",
+                  active ? "bg-primary text-accent" : "bg-white/10 text-text-on-dark",
                 )}
               >
                 <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden />
@@ -99,26 +99,26 @@ export function Sidebar({
           );
         })}
         {user.role === "O" ? (
-          <div className="mt-2 flex gap-1.5 rounded-nav bg-bg px-3 py-2.5 text-caption leading-[1.4] text-text-2">
+          <div className="mt-2 flex gap-1.5 rounded-nav bg-white/10 px-3 py-2.5 text-caption leading-[1.4] text-text-on-dark">
             <Info className="mt-px size-3.5 shrink-0" aria-hidden />
             <span>O Operador não vê nem altera as regras do produto.</span>
           </div>
         ) : null}
       </nav>
 
-      <div className="mt-auto flex shrink-0 items-center gap-2.5 rounded-control bg-surface-muted p-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-small font-bold text-white">
+      <div className="mt-auto flex shrink-0 items-center gap-2.5 rounded-control bg-white/10 p-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-small font-bold text-primary">
           {initials(user.name)}
         </span>
         <div className="min-w-0 flex-1 leading-tight">
-          <div className="truncate text-sm font-semibold">{user.name}</div>
-          <div className="text-caption text-text-2">{user.title}</div>
+          <div className="truncate text-sm font-semibold text-white">{user.name}</div>
+          <div className="text-caption text-text-on-dark">{user.title}</div>
         </div>
         <button
           type="button"
           onClick={logout}
           aria-label="Sair"
-          className="flex size-10 items-center justify-center rounded-nav text-text-2 hover:bg-primary-tint"
+          className="flex size-10 items-center justify-center rounded-nav text-text-on-dark hover:bg-white/10 hover:text-white"
         >
           <LogOut className="size-[18px]" aria-hidden />
         </button>

@@ -1,19 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { TriangleAlert, Wheat } from "lucide-react-native";
+import { TriangleAlert, Wheat } from "@/components/icons";
 import type { Kz } from "@shared/types";
 import { hasCode, useActiveProduct, useCreateQuote, useFarms } from "@/api";
 import { HistoryGrid } from "@/components/quote/HistoryGrid";
 import { PlainExplanation } from "@/components/domain/PlainExplanation";
 import { PayoutSimulator } from "@/components/quote/PayoutSimulator";
 import { WindowClosedState } from "@/components/states/FlowStates";
-import { Alert, ApiErrorAlert, Badge, Button, CapitalSelector, Card, ScreenHeader, Skeleton } from "@/components/ui";
+import { Alert, ApiErrorAlert, Badge, Button, CapitalSelector, Card, ScreenHeader, SeeMore, SeeMoreRow, Skeleton } from "@/components/ui";
 import { formatDateWat, formatDayMonthLong } from "@/lib/dates";
 import { formatDecimal, formatKzNumber, formatKzApp, formatPct } from "@/lib/money";
 import { colors, fonts, contentColumn, useSideGutter } from "@/theme";
 
-/** C3 · Simular o seguro (RN-10 a RN-13). Textos de design/screens/C3-Simular.dc.html. */
+/**
+ * C3 · Simular o seguro (RN-10 a RN-13). Textos de design/screens/C3-Simular.dc.html.
+ * Decisão 144: à vista o que paga e quanto pode receber; a divisão com o patrocinador, o prémio total,
+ * os anos passados e a validade ficam em «Ver mais».
+ */
 export default function Simular() {
   const gutter = useSideGutter(); // iPad: botões do rodapé alinhados com a coluna
   const { farmId } = useLocalSearchParams<{ farmId?: string }>();
@@ -85,21 +89,7 @@ export default function Simular() {
                 <Text style={styles.bigUnit}>Kz</Text>
                 <Text style={styles.once}>uma vez</Text>
               </View>
-              <View style={styles.bar} accessible={false}>
-                <View style={[styles.barFill, { width: `${(q.premium.farmer / q.premium.total) * 100}%` }]} />
-              </View>
-              <View style={styles.split}>
-                <Text style={styles.splitText}>
-                  <Text style={styles.strong}>{formatKzApp(q.premium.farmer)}</Text> você ({Math.round((q.premium.farmer / q.premium.total) * 100)}%)
-                </Text>
-                <Text style={[styles.splitText, { color: colors.text2 }]}>
-                  <Text style={[styles.strong, { color: colors.text }]}>{formatKzApp(q.premium.sponsor)}</Text> patrocinador ({Math.round((q.premium.sponsor / q.premium.total) * 100)}%)
-                </Text>
-              </View>
-              <Text style={styles.small}>
-                Prémio total {formatKzApp(q.premium.total)}
-                {` (${formatPct((q.premium.total / q.capital) * 100)}% do capital)`}.
-              </Text>
+              <Text style={styles.splitText}>O patrocinador paga o resto. Não há mais nada a pagar.</Text>
             </>
           ) : quote.error ? (
             <ApiErrorAlert error={quote.error} />
@@ -124,15 +114,19 @@ export default function Simular() {
           {p && q ? <PayoutSimulator product={p} capital={q.capital} table={q.table} /> : <Skeleton height={220} />}
         </Card>
 
-        <Card style={styles.section} accessibilityLabel="Histórico">
-          <Text style={styles.caps}>Nos anos passados</Text>
-          {p && (q ?? p).history.totalYears > 0 ? <HistoryGrid history={(q ?? p).history} source={p.primarySource} /> : <Skeleton height={80} />}
-        </Card>
-
         <Alert tone="warn" title="Atenção:" icon={<TriangleAlert size={20} color={colors.warningFg} strokeWidth={1.75} />}>
           o seguro olha para a chuva da zona, não para a sua lavra. Pode chover pouco na sua lavra e mais na zona medida. Se isso acontecer, pode reclamar e o caso é analisado.
         </Alert>
-        {q ? <Text style={styles.small}>Simulação válida 7 dias, até {formatDateWat(q.validUntil)}.</Text> : null}
+        {q && p ? (
+          <SeeMore>
+            <SeeMoreRow k="Você paga" v={`${formatKzApp(q.premium.farmer)} (${Math.round((q.premium.farmer / q.premium.total) * 100)}%)`} />
+            <SeeMoreRow k="Patrocinador paga" v={`${formatKzApp(q.premium.sponsor)} (${Math.round((q.premium.sponsor / q.premium.total) * 100)}%)`} />
+            <SeeMoreRow k="Prémio total" v={`${formatKzApp(q.premium.total)} (${formatPct((q.premium.total / q.capital) * 100)}% do capital)`} />
+            <SeeMoreRow k="Simulação válida até" v={formatDateWat(q.validUntil)} />
+            <Text style={styles.caps}>Nos anos passados</Text>
+            {(q ?? p).history.totalYears > 0 ? <HistoryGrid history={(q ?? p).history} source={p.primarySource} /> : null}
+          </SeeMore>
+        ) : null}
       </ScrollView>
 
       <View style={[styles.footer, gutter ? { paddingHorizontal: 20 + gutter } : null]}>

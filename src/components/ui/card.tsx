@@ -15,7 +15,7 @@ export function Card({
       className={cn(
         "bg-surface",
         soft
-          ? "rounded-panel border border-border-subtle shadow-card transition-shadow duration-200 hover:shadow-card-hover"
+          ? "rounded-panel border border-border-subtle shadow-card"
           : "rounded-card border border-border",
         className,
       )}

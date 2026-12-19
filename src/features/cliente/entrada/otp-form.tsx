@@ -207,7 +207,7 @@ export function OtpForm() {
               <div className="flex items-center gap-3 rounded-card border border-border bg-warning-bg px-4 py-3.5">
                 <FlaskConical className="size-5 shrink-0 text-warning" aria-hidden />
                 <p className="text-sm text-warning-fg">
-                  <strong>Demonstração:</strong> o código aparece na caixa de SMS simulada.
+                  O código também aparece nas mensagens SMS ao lado.
                 </p>
               </div>
             ) : null}

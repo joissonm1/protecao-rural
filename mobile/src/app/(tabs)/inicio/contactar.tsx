@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { ChevronRight } from "lucide-react-native";
+import { ChevronRight } from "@/components/icons";
 import { CONTACT, RESPONSIBLE } from "@shared/lib/legal/docs";
 import { Glyph, type GlyphName } from "@/components/art";
 import { ScreenHeader } from "@/components/ui";
