@@ -8,6 +8,7 @@ import { LandingHistory, LandingProducts, LandingSimulator } from "./landing-liv
 import { BackToTop, FaqItem, LandingNav, Reveal } from "./landing-motion";
 import { RuralBrand } from "@/components/shared/rural-brand";
 import { LegalLinks } from "./legal-links";
+import { LandingAssistant } from "./landing-assistant";
 
 const container = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
 
@@ -283,6 +284,7 @@ export function LandingPage() {
           </div>
         </div>
       </footer>
+      <LandingAssistant />
     </div>
   );
 }

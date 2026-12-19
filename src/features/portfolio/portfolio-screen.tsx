@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Download, TrendingDown } from "lucide-react";
 import { PageHeader, Pagination, SearchField, StatusBadge, statusLabel } from "@/components/shared";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/input";

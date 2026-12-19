@@ -3,7 +3,7 @@ import { useState } from "react";
 import type * as React from "react";
 import { DecisionOptions, DECISION_OPTIONS, decisionSubmitLabel } from "@/components/domain/decision-options";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";

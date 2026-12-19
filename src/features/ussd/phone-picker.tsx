@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type * as React from "react";
 import { Field } from "@/components/ui/field";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { Input } from "@/components/ui/input";
 import { formatPhone, isValidPhone } from "./ussd-model";
 

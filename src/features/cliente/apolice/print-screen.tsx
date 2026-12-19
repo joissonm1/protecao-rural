@@ -6,7 +6,7 @@ import { formatDate, formatDateTime, formatKz, formatNumber } from "@/lib/format
 import { productHeading, triggerMax, triggerShort } from "@/lib/copy/direction";
 import { useSession } from "@/stores/session";
 import { BrandMark } from "@/components/shared/brand";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { ErrorAlert, formatPhone, seasonOf } from "../shared";
 
 /**
@@ -19,23 +19,23 @@ export function PrintScreen({ id }: { id: string }) {
   const p = policy.data;
   const rows: [string, string][] = p
     ? [
-        ["Titular", farmer?.name ?? "n/d"],
-        ["Documento", farmer?.documentMasked ?? "n/d"],
-        ["Telefone", farmer ? `+244 ${formatPhone(farmer.phone)}` : "n/d"],
-        ["Estado", p.status === "ACTIVA" ? "Activa" : p.status === "PENDENTE_PAGAMENTO" ? "Pendente pagamento" : p.status === "EM_ANALISE" ? "Em análise" : p.status === "CANCELADA" ? "Cancelada" : "Encerrada"],
-        ["Campanha", seasonOf(p.windowStart)],
-        ["Produto", `${productHeading(p.direction, p.crop)} · versão ${p.productVersion}`],
-        ["Lavra", `${p.farm.municipio}, Cunene · ${formatNumber(p.farm.areaHa, 2)} ha · ${formatNumber(p.farm.lat, 4)}, ${formatNumber(p.farm.lon, 4)} · píxel ${p.farm.pixel}`],
-        ["Capital seguro", formatKz(p.capital)],
-        ["Prémio total", formatKz(p.premium.total)],
-        ["Parte do agricultor", `${formatKz(p.premium.farmer)} · ${p.premium.farmerPaid ? "paga" : "por pagar"}`],
-        ["Parte do patrocinador", `${formatKz(p.premium.sponsor)} · ${p.premium.sponsorPaid ? "paga" : "a receber"}`],
-        ["Cobertura", `${formatDate(p.windowStart)} a ${formatDate(p.windowEnd)}`],
-        ["Limite", `${triggerShort(p.direction, p.triggerMm)}; ${triggerMax(p.direction, p.exitMm)}.`],
-        ["Fontes de dados", `${p.primarySource}, confirmado com ${p.confirmationSource}`],
-        ["Emitida em", p.issuedAt ? formatDateTime(p.issuedAt) : "n/d"],
-        ["Condições aceites", p.acceptance ? `${formatDateTime(p.acceptance.at)} · versão ${p.acceptance.termsVersion}` : "n/d"],
-      ]
+      ["Titular", farmer?.name ?? "n/d"],
+      ["Documento", farmer?.documentMasked ?? "n/d"],
+      ["Telefone", farmer ? `+244 ${formatPhone(farmer.phone)}` : "n/d"],
+      ["Estado", p.status === "ACTIVA" ? "Activa" : p.status === "PENDENTE_PAGAMENTO" ? "Pendente pagamento" : p.status === "EM_ANALISE" ? "Em análise" : p.status === "CANCELADA" ? "Cancelada" : "Encerrada"],
+      ["Campanha", seasonOf(p.windowStart)],
+      ["Produto", `${productHeading(p.direction, p.crop)} · versão ${p.productVersion}`],
+      ["Lavra", `${p.farm.municipio}, Cunene · ${formatNumber(p.farm.areaHa, 2)} ha · ${formatNumber(p.farm.lat, 4)}, ${formatNumber(p.farm.lon, 4)} · píxel ${p.farm.pixel}`],
+      ["Capital seguro", formatKz(p.capital)],
+      ["Prémio total", formatKz(p.premium.total)],
+      ["Parte do agricultor", `${formatKz(p.premium.farmer)} · ${p.premium.farmerPaid ? "paga" : "por pagar"}`],
+      ["Parte do patrocinador", `${formatKz(p.premium.sponsor)} · ${p.premium.sponsorPaid ? "paga" : "a receber"}`],
+      ["Cobertura", `${formatDate(p.windowStart)} a ${formatDate(p.windowEnd)}`],
+      ["Limite", `${triggerShort(p.direction, p.triggerMm)}; ${triggerMax(p.direction, p.exitMm)}.`],
+      ["Fontes de dados", `${p.primarySource}, confirmado com ${p.confirmationSource}`],
+      ["Emitida em", p.issuedAt ? formatDateTime(p.issuedAt) : "n/d"],
+      ["Condições aceites", p.acceptance ? `${formatDateTime(p.acceptance.at)} · versão ${p.acceptance.termsVersion}` : "n/d"],
+    ]
     : [];
   return (
     <div className="mx-auto w-full max-w-[760px] px-4 pt-4 pb-12 print:max-w-none print:p-0">

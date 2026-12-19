@@ -5,7 +5,7 @@ import { CircleCheck } from "lucide-react";
 import { useClientPolicy } from "@/lib/api";
 import { formatKz } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { ClientPage, dayMonthLong, dayMonthShort } from "../shared";
 import { OfficialPdfButton } from "@/components/domain/official-pdf-button";

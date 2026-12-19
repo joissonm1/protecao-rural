@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Bell, ChevronRight, FileQuestion } from "lucide-react";
 import { useClientPolicy, usePolicyExplanation } from "@/lib/api";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { ClientPage, ErrorAlert, PlainExplanationBlock, PolicyCard, RainSummary, StateScreen, apiError } from "../shared";
 import { ProcessTimeline } from "./process-timeline";
 import { OfficialPdfButton } from "@/components/domain/official-pdf-button";

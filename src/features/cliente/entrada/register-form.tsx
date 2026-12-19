@@ -6,7 +6,7 @@ import { useRegister, useRequestOtp } from "@/lib/api";
 import { useSession } from "@/stores/session";
 import { BrandMark } from "@/components/shared/brand";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ErrorAlert, apiError, digits, normalizePhone } from "../shared";

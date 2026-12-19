@@ -7,7 +7,7 @@ import type { CoverageRegion } from "@/types";
 import { useCoverageRegions, useCreateFarm, useFarms } from "@/lib/api";
 import { formatNumber } from "@/lib/format";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ClientPage, ErrorAlert, StateScreen, apiError, errorMessage, parseDecimal } from "../shared";

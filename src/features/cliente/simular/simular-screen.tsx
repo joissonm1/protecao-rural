@@ -10,7 +10,7 @@ import { payoutKz } from "@/components/domain/payout";
 import { explain, moreLess, previewMax, previewNoPay } from "@/lib/copy/direction";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { cn } from "@/lib/utils";
 import {
   CLIENT_DEMO,

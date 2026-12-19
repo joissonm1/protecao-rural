@@ -5,7 +5,7 @@ import { Banknote, BellOff, CloudRain, FileCheck2, MessageSquareWarning, SearchC
 import type { NotificationKind } from "@/types";
 import { useMarkNotificationsRead, useNotifications } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { cn } from "@/lib/utils";
 import { ClientPage, ErrorAlert, StateScreen, useMainPolicy, CLIENT_DEMO } from "../shared";
 import { ClaimCard } from "./claim-card";

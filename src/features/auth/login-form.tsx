@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Lock, Mail, type LucideIcon } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ApiRequestError, useLogin } from "@/lib/api";

@@ -6,7 +6,7 @@ import { RuralBrand } from "@/components/shared/rural-brand";
 import { LegalLinks } from "@/features/landing/legal-links";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/input";
@@ -257,9 +257,8 @@ function Verdict({ r }: { r: Result }) {
           ok={check.mathValid}
           label="Conta"
           okText={`Certa. Refeita pelo servidor: ${formatKz(check.recomputedIndemnityKz)}.`}
-          badText={`Errada. Pelas regras do produto, o valor certo é ${formatKz(check.recomputedIndemnityKz)}${
-            stated !== undefined ? `; o recibo diz ${formatKz(stated)}` : ""
-          } (diferença de ${formatKz(Math.abs(check.discrepancyKz))}).`}
+          badText={`Errada. Pelas regras do produto, o valor certo é ${formatKz(check.recomputedIndemnityKz)}${stated !== undefined ? `; o recibo diz ${formatKz(stated)}` : ""
+            } (diferença de ${formatKz(Math.abs(check.discrepancyKz))}).`}
         />
       </ul>
     </Card>
