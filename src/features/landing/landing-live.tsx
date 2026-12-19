@@ -60,7 +60,7 @@ export function LandingSimulator() {
         {prem ? (
           <>
             <div className="text-small text-text-2">Você paga</div>
-            <div className="font-display text-[32px] font-extrabold tabular-nums text-primary">{formatKz(prem.farmer)}</div>
+            <div key={prem.farmer} className="landing-tick font-display text-[32px] font-extrabold tabular-nums text-primary">{formatKz(prem.farmer)}</div>
             <div className="text-small tabular-nums text-text-2">
               Prémio {formatKz(prem.total)} · o patrocinador paga {formatKz(prem.sponsor)}
             </div>
@@ -104,7 +104,7 @@ export function LandingSimulator() {
         aria-live="polite"
       >
         <div className="text-small font-semibold">{pay > 0 ? "Recebe" : "Não há pagamento"}</div>
-        <div className="font-display text-[28px] font-extrabold tabular-nums">{formatKz(pay)}</div>
+        <div key={pay} className="landing-tick font-display text-[28px] font-extrabold tabular-nums">{formatKz(pay)}</div>
         <div className="text-small">
           {pay > 0 ? `Se ${payWhen(p.direction, p.triggerMm)}, o seguro paga sozinho.` : `${noPay(p.direction, p.triggerMm)}.`}
         </div>
@@ -113,7 +113,7 @@ export function LandingSimulator() {
       <p className="mt-4 text-caption text-text-2">Valor indicativo. Adesões até {formatDate(p.subscriptionClose)}.</p>
       <Link
         href="/cliente/entrar"
-        className="group mt-4 flex min-h-12 items-center justify-center gap-2 rounded-control bg-primary-deep px-5 font-semibold text-white transition-colors duration-200 hover:bg-primary-ink hover:text-white"
+        className="group mt-4 flex min-h-12 items-center justify-center gap-2 rounded-control bg-primary-deep px-5 font-semibold text-white transition-[background-color,transform] duration-200 hover:bg-primary-ink hover:text-white active:scale-[.98] motion-reduce:active:scale-100"
       >
         Simular com a minha lavra
         <ArrowRight className="size-4" aria-hidden />
@@ -135,7 +135,7 @@ export function LandingProducts() {
             <article
               key={p.id}
               className={cn(
-                "flex flex-col rounded-[20px] p-7",
+                "landing-lift flex flex-col rounded-[20px] p-7",
                 p.pilot ? "bg-primary-deep text-white ring-1 ring-primary" : "border border-border bg-surface text-text",
               )}
             >
@@ -168,13 +168,13 @@ export function LandingHistory() {
         </strong>{" "}
         épocas em que este seguro teria pago (teste histórico).
       </figcaption>
-      <div className="mt-4 flex h-24 items-end gap-[3px]" role="img" aria-label={`Em ${h.paidYears} de ${h.totalYears} épocas o seguro teria pago.`}>
-        {h.seasons.map((s) => (
+      <div className="reveal-bars mt-4 flex h-24 items-end gap-[3px]" role="img" aria-label={`Em ${h.paidYears} de ${h.totalYears} épocas o seguro teria pago.`}>
+        {h.seasons.map((s, i) => (
           <span
             key={s.season}
             title={`${s.season}: ${formatInt(s.rainMm)} mm`}
             className={cn("flex-1 rounded-t-[2px]", s.wouldPay ? "bg-primary" : "bg-border")}
-            style={{ height: `${Math.max(8, (s.rainMm / top) * 100)}%` }}
+            style={{ height: `${Math.max(8, (s.rainMm / top) * 100)}%`, "--i": i } as React.CSSProperties}
           />
         ))}
       </div>

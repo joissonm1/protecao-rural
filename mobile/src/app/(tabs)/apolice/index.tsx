@@ -162,21 +162,21 @@ function Ticket({ policy: p }: { policy: ClientPolicy }) {
           accessibilityRole="image"
           accessibilityLabel={`Prémio: você paga ${formatKzApp(p.premium.farmer)}, o patrocinador paga ${formatKzApp(p.premium.sponsor)}.`}
         >
-          <View style={[styles.splitPart, { flex: farmerShare, backgroundColor: colors.accent }]} />
-          <View style={[styles.splitPart, { flex: 1 - farmerShare, backgroundColor: colors.primary }]} />
+          <View style={[styles.splitPart, { flex: farmerShare, backgroundColor: colors.primary }]} />
+          <View style={[styles.splitPart, { flex: 1 - farmerShare, backgroundColor: colors.primaryDeep }]} />
         </View>
         <View style={styles.splitLegend}>
           <View style={styles.flex}>
             <Text style={styles.legendValue}>{formatKzApp(p.premium.farmer)}</Text>
             <View style={styles.legendRow}>
-              <View style={[styles.dot, { backgroundColor: colors.accent }]} />
+              <View style={[styles.dot, { backgroundColor: colors.primary }]} />
               <Text style={styles.small}>Você {p.premium.farmerPaid ? "pagou" : "paga"}</Text>
             </View>
           </View>
           <View style={styles.flex}>
             <Text style={styles.legendValue}>{formatKzApp(p.premium.sponsor)}</Text>
             <View style={styles.legendRow}>
-              <View style={[styles.dot, { backgroundColor: colors.primary }]} />
+              <View style={[styles.dot, { backgroundColor: colors.primaryDeep }]} />
               <Text style={styles.small}>Patrocinador</Text>
             </View>
           </View>
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
   text: { fontFamily: fonts.body, fontSize: 17, lineHeight: 24, color: colors.text },
   small: { fontFamily: fonts.body, fontSize: 15, lineHeight: 20, color: colors.text2 },
 
-  ticket: { backgroundColor: colors.bg, borderRadius: radius.lg, shadowColor: colors.primary, shadowOpacity: 0.16, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 8 },
+  ticket: { backgroundColor: colors.surface, borderRadius: radius.lg, shadowColor: colors.primaryDeep, shadowOpacity: 0.1, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 8 },
   ticketTop: { flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 24, paddingBottom: 16 },
   policyNo: { fontFamily: fonts.mono, fontSize: 16, lineHeight: 24, color: colors.text, marginTop: 6, marginBottom: 2 },
   activeTag: { flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.accent },

@@ -219,21 +219,46 @@
    animações em ciclo, excepto o carrossel lento das instituições (118). Tudo desligado com prefers-reduced-motion. */
 /* Movimento moderado (decisão 119, revê a 117): entradas com subida e fade de ~0,7 s, escalonadas;
    a fotografia do hero entra com um zoom muito leve (1,04 → 1) uma vez. Nada em ciclo além do carrossel. */
-/* Movimento curto e calmo (decisão 149): 0,3 s, 6 px, só uma vez. */
-@keyframes landing-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.landing-rise { animation: landing-rise .3s ease-out both; animation-delay: var(--d, 0ms); }
-.landing-settle { }
+/* Movimento curto e calmo (decisão 149; afinado na 164): no máximo 0,45 s, curva suave, só uma vez. */
+:root { --ease-landing: cubic-bezier(.22, .61, .36, 1); }
+@keyframes landing-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.landing-rise { animation: landing-rise .45s var(--ease-landing) both; animation-delay: var(--d, 0ms); }
+/* Fotografia do topo: assenta uma vez (zoom 1,03 → 1 e fade), sem ciclo. */
+@keyframes landing-settle { from { opacity: .55; transform: scale(1.03); } to { opacity: 1; transform: none; } }
+.landing-settle { animation: landing-settle .45s var(--ease-landing) both; }
+/* Valor do simulador: quando muda, entra com um fade curto (não é contador). */
+@keyframes landing-tick { from { opacity: .35; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.landing-tick { animation: landing-tick .25s var(--ease-landing) both; }
+/* Cartões: sobem 3 px ao passar o rato. */
+.landing-lift { transition: transform .2s var(--ease-landing), box-shadow .2s var(--ease-landing), border-color .2s; }
+.landing-lift:hover { transform: translateY(-3px); box-shadow: 0 18px 36px -22px rgba(20, 48, 87, .35); }
 
 /* Carrossel das instituições (decisão 118): lento, pára ao passar o rato, sem gradiente nas pontas. */
 @keyframes landing-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .landing-marquee { animation: landing-marquee 60s linear infinite; }
 .landing-marquee-wrap:hover .landing-marquee, .landing-marquee-wrap:focus-within .landing-marquee { animation-play-state: paused; }
 
+/* Âncoras do menu: deslocamento suave, só sem movimento reduzido. */
+@media (prefers-reduced-motion: no-preference) { html:has(.landing-root) { scroll-behavior: smooth; } }
+
 /* Revelar ao entrar no ecrã (Reveal em landing-motion.tsx) */
-.reveal { opacity: 0; transform: translateY(6px);
-  transition: opacity .3s ease-out, transform .3s ease-out;
+.reveal { opacity: 0; transform: translateY(14px);
+  transition: opacity .45s var(--ease-landing), transform .45s var(--ease-landing);
   transition-delay: var(--d, 0ms); }
 .reveal[data-in="true"] { opacity: 1; transform: none; }
+/* Linha dos passos: desenha-se da esquerda para a direita. */
+.reveal.reveal-line { opacity: 1; transform: scaleX(0); transform-origin: left center; }
+.reveal.reveal-line[data-in="true"] { transform: none; }
+/* Número do passo: cresce um pouco ao aparecer. */
+.reveal .reveal-pop { transform: scale(.8); transition: transform .35s var(--ease-landing); transition-delay: calc(var(--d, 0ms) + 80ms); }
+.reveal[data-in="true"] .reveal-pop { transform: none; }
+/* Barras do histórico: crescem de baixo, umas a seguir às outras (8 ms entre barras). */
+.reveal .reveal-bars > span { transform: scaleY(0); transform-origin: bottom; transition: transform .4s var(--ease-landing); transition-delay: calc(var(--i, 0) * 8ms); }
+.reveal[data-in="true"] .reveal-bars > span { transform: none; }
+/* Fotografia: abre de um recorte para o tamanho inteiro. */
+.reveal.reveal-photo { opacity: 1; transform: none; clip-path: inset(6% 6% 6% 6% round 16px);
+  transition: clip-path .45s var(--ease-landing); }
+.reveal.reveal-photo[data-in="true"] { clip-path: inset(0 0 0 0 round 0); }
 
 /* Texto só com contorno (rodapé) */
 .landing-outline { color: transparent; -webkit-text-stroke: 1px rgba(217, 231, 207, .28); }
@@ -243,7 +268,10 @@
   .landing-marquee { flex-wrap: wrap; width: auto; row-gap: 20px; }
   .landing-marquee > div + div { display: none; }
   .landing-marquee > div { flex-wrap: wrap; row-gap: 20px; padding-inline: 20px; }
-  .reveal { opacity: 1; transform: none; transition: none; }
+  .reveal, .reveal.reveal-line, .reveal.reveal-photo { opacity: 1; transform: none; clip-path: none; transition: none; }
+  .reveal .reveal-pop, .reveal .reveal-bars > span { transform: none; transition: none; }
+  .landing-tick { animation: none; }
+  .landing-lift, .landing-lift:hover { transition: none; transform: none; }
 }
 
 /*

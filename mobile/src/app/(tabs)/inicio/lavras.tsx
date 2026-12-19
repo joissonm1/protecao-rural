@@ -1,4 +1,5 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { cropName } from "@shared/lib/copy/direction";
 import { router } from "expo-router";
 import { MapPin, MapPinPlus, Shield, Wheat } from "@/components/icons";
 import { useFarms, usePolicies } from "@/api";
@@ -44,7 +45,7 @@ export default function Lavras() {
                   <View style={styles.flex}>
                     <Text style={styles.title}>Lavra em {f.municipio}</Text>
                     <Text style={styles.text}>
-                      {formatDecimal(f.areaHa)} ha · {f.crop}
+                      {formatDecimal(f.areaHa)} ha · {cropName(f.crop)}
                     </Text>
                   </View>
                   {policy ? <Badge label="Protegida" tone="ok" icon={Shield} /> : <Badge label="Sem seguro" tone="gray" />}
@@ -52,7 +53,7 @@ export default function Lavras() {
                 {policy ? (
                   <Button
                     variant="secondary"
-                    label={`Ver a apólice ${policy.id}`}
+                    label="Ver a apólice"
                     onPress={() => router.navigate({ pathname: "/apolice", params: { policyId: policy.id } })}
                   />
                 ) : (

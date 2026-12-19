@@ -169,10 +169,18 @@ export function LandingNav({ sections }: { sections: string[] }) {
                     aria-current={on ? "true" : undefined}
                     className={cn(
                       "relative whitespace-nowrap rounded-control px-3 py-2 transition-colors duration-200",
-                      on ? "text-white underline decoration-accent decoration-2 underline-offset-8" : "text-text-on-dark hover:text-white",
+                      on ? "text-white" : "text-text-on-dark hover:text-white",
                     )}
                   >
                     {n.label}
+                    {/* Barra da secção activa: cresce a partir do centro (0,25 s). */}
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "absolute inset-x-3 -bottom-0.5 h-0.5 origin-center bg-accent transition-transform duration-[250ms] ease-out motion-reduce:transition-none",
+                        on ? "scale-x-100" : "scale-x-0",
+                      )}
+                    />
                   </a>
                 </li>
               );

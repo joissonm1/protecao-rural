@@ -1,4 +1,5 @@
 import { StatusBar } from "expo-status-bar";
+import { cropName } from "@shared/lib/copy/direction";
 import { useEffect, useState } from "react";
 import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useIsFocused } from "expo-router";
@@ -51,7 +52,7 @@ export default function Inicio() {
   });
 
   const farm = (active ?? pending)?.farm;
-  const meta = farm ? `${farm.municipio} · ${String(farm.areaHa).replace(".", ",")} ha · ${farm.crop}` : null;
+  const meta = farm ? `${farm.municipio} · ${String(farm.areaHa).replace(".", ",")} ha · ${cropName(farm.crop)}` : null;
 
   const actions: { icon: LucideIcon; label: MsgKey; onPress: () => void }[] = [
     { icon: Plant, label: "home.act.simulate", onPress: () => router.push("/inicio/simular") },

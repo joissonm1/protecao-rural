@@ -7,7 +7,7 @@ import type { Kz } from "@/types";
 import { useActiveProduct, useCreateQuote, useFarms } from "@/lib/api";
 import { formatDate, formatInt, formatNumber } from "@/lib/format";
 import { payoutKz } from "@/components/domain/payout";
-import { explain, moreLess, previewMax, previewNoPay } from "@/lib/copy/direction";
+import { cropName, explain, moreLess, previewMax, previewNoPay } from "@/lib/copy/direction";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button-custom";
@@ -103,7 +103,7 @@ export function SimularScreen() {
         <div className="flex items-center gap-3 rounded-[24px] bg-surface-muted px-3.5 py-3">
           <Sprout className="size-5 text-secondary" aria-hidden />
           <div className="flex-1 text-sm">
-            <strong>Lavra em {farm.municipio}</strong> · {farmLabelOf(farm.areaHa)} ha · {farm.crop}
+            <strong>Lavra em {farm.municipio}</strong> · {farmLabelOf(farm.areaHa)} ha · {cropName(farm.crop)}
           </div>
           <Link href="/lavra" className="flex min-h-12 items-center px-1 text-sm font-semibold">
             Mudar

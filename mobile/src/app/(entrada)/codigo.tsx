@@ -216,7 +216,7 @@ export default function Codigo() {
         {API_MOCKING ? (
           <View style={styles.demo}>
             <View style={styles.demoRow}>
-              <MessageSquareText size={20} color={colors.warning} strokeWidth={1.75} />
+              <MessageSquareText size={20} color={colors.primaryDeep} strokeWidth={1.75} />
               <Text style={styles.demoText}>
                 O código também aparece nas mensagens SMS.
               </Text>
@@ -276,11 +276,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: radius.card,
     borderWidth: 1,
-    borderColor: colors.warningStripe,
-    backgroundColor: colors.warningBg,
+    borderColor: colors.infoBg,
+    backgroundColor: colors.infoBg,
   },
   demoRow: { flexDirection: "row", gap: 12, alignItems: "center" },
-  demoText: { flex: 1, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.warningFg },
+  demoText: { flex: 1, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.infoFg },
   demoStrong: { fontFamily: fonts.bodyBold },
   actions: { marginTop: "auto" },
 });

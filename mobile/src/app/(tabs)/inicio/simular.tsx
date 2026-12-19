@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { cropName } from "@shared/lib/copy/direction";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { TriangleAlert, Wheat } from "@/components/icons";
@@ -64,7 +65,7 @@ export default function Simular() {
           <Card style={styles.farm}>
             <Wheat size={22} color={colors.secondary} strokeWidth={1.75} />
             <Text style={styles.farmText}>
-              <Text style={styles.strong}>Lavra em {farm.municipio}</Text> · {formatDecimal(farm.areaHa)} ha · {farm.crop}
+              <Text style={styles.strong}>Lavra em {farm.municipio}</Text> · {formatDecimal(farm.areaHa)} ha · {cropName(farm.crop)}
             </Text>
             <Pressable accessibilityRole="link" accessibilityLabel="Mudar de lavra" hitSlop={12} onPress={() => router.push("/inicio/lavras")}>
               <Text style={styles.link}>Mudar</Text>

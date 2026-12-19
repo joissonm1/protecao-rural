@@ -244,7 +244,7 @@ export default function Entrar() {
           // Contas da demonstração (decisão 97): tocar num número preenche o telefone.
           <View style={styles.demo}>
             <View style={styles.demoRow}>
-              <MessageSquareText size={20} color={colors.warning} strokeWidth={1.75} />
+              <MessageSquareText size={20} color={colors.primaryDeep} strokeWidth={1.75} />
               <Text style={styles.demoText}>
                 <Text style={styles.demoStrong}>Demonstração:</Text> estas contas já existem. Toque numa para a usar.
               </Text>
@@ -263,7 +263,7 @@ export default function Entrar() {
                     {a.name} · {a.shows}
                   </Text>
                 </View>
-                <ChevronRight size={18} color={colors.warningFg} strokeWidth={1.75} />
+                <ChevronRight size={18} color={colors.primaryDeep} strokeWidth={1.75} />
               </Pressable>
             ))}
           </View>
@@ -295,11 +295,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: radius.card,
     borderWidth: 1,
-    borderColor: colors.warningStripe,
-    backgroundColor: colors.warningBg,
+    borderColor: colors.infoBg,
+    backgroundColor: colors.infoBg,
   },
   demoRow: { flexDirection: "row", gap: 12, alignItems: "center", marginBottom: 4 },
-  demoText: { flex: 1, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.warningFg },
+  demoText: { flex: 1, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.infoFg },
   demoStrong: { fontFamily: fonts.bodyBold },
   account: {
     minHeight: TOUCH_MIN,

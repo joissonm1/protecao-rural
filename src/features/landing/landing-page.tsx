@@ -108,11 +108,11 @@ export function LandingPage() {
           <div className={container}>
             <SectionHead label="Como funciona" title="Quatro passos, nenhum papel." />
             <div className="relative mt-14">
-              <span aria-hidden className="absolute left-0 right-0 top-[22px] hidden h-px bg-primary/25 lg:block" />
+              <Reveal as="span" delay={60} className="reveal-line absolute left-0 right-0 top-[22px] hidden h-px bg-primary/25 lg:block">{null}</Reveal>
               <ol className="relative grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
                 {steps.map((s, i) => (
                   <Reveal as="li" key={s.title} delay={i * 120}>
-                    <span className="relative flex size-11 items-center justify-center rounded-control bg-primary font-display text-base font-extrabold tabular-nums text-white ring-8 ring-surface">
+                    <span className="reveal-pop relative flex size-11 items-center justify-center rounded-control bg-primary font-display text-base font-extrabold tabular-nums text-white ring-8 ring-surface">
                       {i + 1}
                     </span>
                     <h3 className="mt-6 font-display text-xl font-extrabold text-primary">{s.title}</h3>
@@ -142,7 +142,7 @@ export function LandingPage() {
               {trust.map((t, i) => {
                 const Icon = [Satellite, ShieldCheck, FileSearch, MessageCircle][i];
                 return (
-                  <Reveal key={t.title} delay={i * 100} className={`${card} p-7`}>
+                  <Reveal key={t.title} delay={i * 100} className={`${card} landing-lift p-7`}>
                     <Icon className="size-6 text-primary" aria-hidden />
                     <h3 className="mt-5 font-display text-lg font-extrabold text-primary">{t.title}</h3>
                     <p className="mt-2 text-body leading-relaxed text-text-2">{t.text}</p>
@@ -190,7 +190,7 @@ export function LandingPage() {
                 </Link>
               </Reveal>
             </div>
-            <Reveal delay={150}>
+            <Reveal delay={150} className="reveal-photo">
               <div className="overflow-hidden rounded-[20px]">
                 <Image src={agricultoraImg} alt="Agricultoras a plantar numa lavra" placeholder="blur" sizes="(min-width: 1024px) 520px, 100vw" className="aspect-[4/5] w-full object-cover object-[75%_center]" />
               </div>
