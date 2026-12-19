@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDown, CloudRain, Sprout, Wheat } from "lucide-react";
+import { ArrowRight, CloudRain, Wheat } from "lucide-react";
+import Link from "next/link";
 import { payoutKz } from "@/components/domain/payout";
 import { useActiveProduct, useProductCatalog } from "@/lib/api";
 import { formatDate, formatInt, formatKz } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { noPay, payWhen, triggerMax } from "@/lib/copy/direction";
 
 /** Prémio, como no backend: Kz inteiros, por defeito (RN-57). */
 function premium(capital: number, ratePct: number, subsidyPct: number) {
@@ -14,7 +16,7 @@ function premium(capital: number, ratePct: number, subsidyPct: number) {
   return { total, sponsor, farmer: total - sponsor };
 }
 
-/** Secção 04 · Simulador (SPEC §5.1). Valores do produto vêm de `/products/active`; o resultado é indicativo. */
+/** Simulador do topo (SPEC §5.1). Valores do produto vêm de `/products/active`; o resultado é indicativo. */
 export function LandingSimulator() {
   const product = useActiveProduct();
   const p = product.data;
@@ -54,7 +56,7 @@ export function LandingSimulator() {
         </div>
       </fieldset>
 
-      <div className="mt-6 rounded-card bg-bg p-4">
+      <div className="mt-5 rounded-card bg-bg p-4">
         {prem ? (
           <>
             <div className="text-small text-text-2">Você paga</div>
@@ -74,7 +76,7 @@ export function LandingSimulator() {
         )}
       </div>
 
-      <div className="mt-6">
+      <div className="mt-5">
         <label htmlFor="landing-rain" className="flex items-center justify-between text-small font-semibold">
           <span className="flex items-center gap-2">
             <CloudRain className="size-4 text-chart-rain" aria-hidden /> Se chover na época
@@ -92,46 +94,41 @@ export function LandingSimulator() {
           className="mt-3 w-full accent-[var(--color-primary)]"
         />
         <div className="mt-1 flex justify-between text-caption tabular-nums text-text-2">
-          <span>{p.exitMm} mm ou menos: recebe tudo</span>
+          <span>{triggerMax(p.direction, p.exitMm)}</span>
           <span>limite {p.triggerMm} mm</span>
         </div>
       </div>
 
       <div
-        className={cn("mt-6 rounded-card p-4 transition-colors duration-500", pay > 0 ? "bg-success-bg text-success-fg" : "bg-neutral-bg text-text")}
+        className={cn("mt-5 rounded-card p-4 transition-colors duration-300", pay > 0 ? "bg-primary text-white" : "bg-bg text-text")}
         aria-live="polite"
       >
         <div className="text-small font-semibold">{pay > 0 ? "Recebe" : "Não há pagamento"}</div>
         <div className="font-display text-[28px] font-extrabold tabular-nums">{formatKz(pay)}</div>
         <div className="text-small">
-          {pay > 0
-            ? `Choveu menos de ${p.triggerMm} mm: o seguro paga sozinho, sem peritagem.`
-            : `Se chover ${p.triggerMm} mm ou mais, não há pagamento.`}
+          {pay > 0 ? `Se ${payWhen(p.direction, p.triggerMm)}, o seguro paga sozinho.` : `${noPay(p.direction, p.triggerMm)}.`}
         </div>
       </div>
 
-      <p className="mt-4 text-caption text-text-2">
-        Valores de demonstração. Subscrição até {formatDate(p.subscriptionClose)}. Chuva que decide: {p.primarySource}; confirmação:{" "}
-        {p.confirmationSource}.
-      </p>
-      <a
-        href="#app"
-        className="group mt-5 flex min-h-12 items-center justify-center gap-2 rounded-control bg-primary px-5 font-semibold text-white transition-colors duration-200 hover:bg-primary-hover hover:text-white"
+      <p className="mt-4 text-caption text-text-2">Valor indicativo. Adesões até {formatDate(p.subscriptionClose)}.</p>
+      <Link
+        href="/cliente/entrar"
+        className="group mt-4 flex min-h-12 items-center justify-center gap-2 rounded-control bg-primary-deep px-5 font-semibold text-white transition-colors duration-200 hover:bg-primary-ink hover:text-white"
       >
-        Gostou? Descarregue a app
-        <ArrowDown className="size-4 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
-      </a>
+        Simular com a minha lavra
+        <ArrowRight className="size-4" aria-hidden />
+      </Link>
     </div>
   );
 }
 
-/** Secção 03 · Protecções, geradas a partir de `/catalog/products` (D-004). */
+/** Protecções, geradas a partir de `/catalog/products` (D-004). */
 export function LandingProducts() {
   const catalog = useProductCatalog();
   const items = catalog.data ?? [];
 
   return (
-    <div className="grid gap-5 md:grid-cols-3">
+    <div className="grid gap-5 md:grid-cols-2">
       {catalog.isLoading
         ? [0, 1].map((i) => <div key={i} className="h-64 animate-pulse rounded-[20px] bg-surface" />)
         : items.map((p) => (
@@ -142,17 +139,7 @@ export function LandingProducts() {
                 p.pilot ? "bg-primary-deep text-white ring-1 ring-primary" : "border border-border bg-surface text-text",
               )}
             >
-              <span
-                className={cn(
-                  "inline-flex w-fit items-center gap-1.5 rounded-control px-3 py-1 text-caption font-semibold uppercase tracking-[.06em]",
-                  p.pilot ? "bg-accent/15 text-accent" : "bg-primary-tint text-primary",
-                )}
-              >
-                {p.pilot ? "Piloto activo" : "Em preparação"}
-              </span>
-              <span className={cn("mt-6 flex size-12 items-center justify-center rounded-tile", p.pilot ? "bg-white/10" : "bg-primary-tint")}>
-                <Wheat className={cn("size-6", p.pilot ? "text-accent" : "text-primary")} aria-hidden />
-              </span>
+              <Wheat className={cn("size-7", p.pilot ? "text-accent" : "text-primary")} aria-hidden />
               <h3 className={cn("mt-4 font-display text-xl font-extrabold", p.pilot ? "text-white" : "text-primary")}>{p.name}</h3>
               <p className={cn("mt-1 text-small", p.pilot ? "text-text-on-dark" : "text-text-2")}>
                 {p.region} · {p.crop} · {p.windowLabel}
@@ -161,18 +148,6 @@ export function LandingProducts() {
               <p className={cn("mt-auto pt-4 text-caption", p.pilot ? "text-text-on-dark" : "text-text-2")}>{p.note}</p>
             </article>
           ))}
-      <article className="flex flex-col rounded-[20px] border border-dashed border-border bg-bg p-7 text-text">
-        <span className="inline-flex w-fit rounded-control bg-surface px-3 py-1 text-caption font-semibold uppercase tracking-[.06em] text-primary ring-1 ring-border">
-          Configurável
-        </span>
-        <span className="mt-6 flex size-12 items-center justify-center rounded-tile bg-surface ring-1 ring-border">
-          <Sprout className="size-6 text-primary" aria-hidden />
-        </span>
-        <h3 className="mt-3 font-display text-xl font-extrabold text-primary">Outras culturas e regiões</h3>
-        <p className="mt-2 text-body text-text-2">
-          Cultura, região e direcção do risco (seca ou excesso de chuva) são parâmetros do produto, não código novo.
-        </p>
-      </article>
     </div>
   );
 }
@@ -198,14 +173,14 @@ export function LandingHistory() {
           <span
             key={s.season}
             title={`${s.season}: ${formatInt(s.rainMm)} mm`}
-            className={cn("flex-1 rounded-t-[2px]", s.wouldPay ? "bg-warning" : "bg-primary-tint")}
+            className={cn("flex-1 rounded-t-[2px]", s.wouldPay ? "bg-primary" : "bg-border")}
             style={{ height: `${Math.max(8, (s.rainMm / top) * 100)}%` }}
           />
         ))}
       </div>
       <div className="mt-2 flex items-center gap-4 text-caption text-text-2">
-        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[2px] bg-warning" /> teria pago</span>
-        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[2px] bg-primary-tint" /> sem pagamento</span>
+        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[2px] bg-primary" /> teria pago</span>
+        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[2px] bg-border" /> sem pagamento</span>
         <span className="ml-auto">Dados ilustrativos</span>
       </div>
     </figure>

@@ -4,9 +4,9 @@
  */
 
 export const nav = [
+  { href: "#topo", label: "Simular" },
   { href: "#como", label: "Como funciona" },
   { href: "#protecoes", label: "Protecções" },
-  { href: "#simular", label: "Simular" },
   { href: "#confianca", label: "Confiança" },
   { href: "#app", label: "App" },
   { href: "#perguntas", label: "Perguntas" },

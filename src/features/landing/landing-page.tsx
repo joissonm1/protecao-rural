@@ -1,21 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BadgeCheck,
-  FileSearch,
-  Handshake,
-  MessageCircle,
-  Satellite,
-  ShieldCheck,
-  Smartphone,
-  Sprout,
-  Users,
-} from "lucide-react";
+import { ArrowUpRight, BadgeCheck, FileSearch, MessageCircle, Satellite, ShieldCheck } from "lucide-react";
 import heroImg from "../../../public/landing/massango-campo.jpg";
 import agricultoraImg from "../../../public/landing/lavoura.jpg";
-import { faq, institutions, manifesto, partners, problem, steps, trust } from "./copy";
+import { faq, institutions, steps, trust } from "./copy";
 import { InstitutionLogo, NossaBrand, StoreBadge } from "./landing-brand";
 import { LandingHistory, LandingProducts, LandingSimulator } from "./landing-live";
 import { BackToTop, FaqItem, LandingNav, Reveal, SectionRail } from "./landing-motion";
@@ -27,15 +15,12 @@ const card =
   "rounded-card border border-border bg-surface transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 const rail = [
-  { id: "topo", n: "00", label: "Início" },
-  { id: "problema", n: "01", label: "O problema" },
-  { id: "como", n: "02", label: "Como funciona" },
-  { id: "protecoes", n: "03", label: "Protecções" },
-  { id: "simular", n: "04", label: "Simular" },
-  { id: "confianca", n: "05", label: "Confiança" },
-  { id: "parceiros", n: "06", label: "Parceiros" },
-  { id: "app", n: "07", label: "App" },
-  { id: "perguntas", n: "08", label: "Perguntas" },
+  { id: "topo", n: "00", label: "Simular" },
+  { id: "como", n: "01", label: "Como funciona" },
+  { id: "protecoes", n: "02", label: "Protecções" },
+  { id: "confianca", n: "03", label: "Confiança" },
+  { id: "app", n: "04", label: "App e USSD" },
+  { id: "perguntas", n: "05", label: "Perguntas" },
 ];
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
@@ -61,10 +46,8 @@ function SectionHead({ n, label, title, lead, dark = false }: { n: string; label
 }
 
 /**
- * Landing pública (SPEC §5), de volta à versão de antes da decisão 148 (decisão 157), com fotografias reais de campo
- * e os logótipos oficiais no carrossel (decisão 158). Decisão 117: sem gradientes, sem botões pílula,
- * movimento contido, sem contadores animados, sem promessas que o protótipo não cumpre (a app ainda não está nas lojas)
- * e com as páginas legais no rodapé.
+ * Landing pública (SPEC §5). Design da versão anterior à 148 (decisão 157) com o simulador de volta ao topo,
+ * menos secções, sem pastilhas e com duas cores (verde e azul) em vez de verde, ouro e vermelho (decisão 161).
  */
 export function LandingPage() {
   return (
@@ -76,52 +59,34 @@ export function LandingPage() {
       <SectionRail items={rail} />
 
       <main id="conteudo">
-        {/* Hero */}
-        <section id="topo" className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-primary-deep">
+        {/* Topo: a promessa e o simulador ao lado */}
+        <section id="topo" className="relative isolate flex min-h-[100svh] scroll-mt-16 flex-col overflow-hidden bg-primary-deep">
           <div className="landing-settle absolute inset-0 -z-20">
             <Image src={heroImg} alt="Campo de massango com as espigas maduras" fill priority placeholder="blur" sizes="100vw" className="object-cover object-center" />
           </div>
           {/* Véu de cor única (sem gradiente) para o texto ter contraste AA sobre a fotografia. */}
           <div aria-hidden className="absolute inset-0 -z-10 bg-primary-deep/80" />
 
-          <div className={`${container} flex flex-1 items-center pb-10 pt-[104px] lg:pb-8 lg:pt-[96px]`}>
-            <div className="grid w-full items-center gap-12 lg:grid-cols-[1.35fr_1fr]">
-              <div className="max-w-[720px]">
-                <span className="landing-rise inline-flex items-center gap-2 rounded-control bg-white/10 px-3.5 py-1.5 text-small font-semibold text-white ring-1 ring-white/20" style={d(0)}>
-                  <span aria-hidden className="inline-flex size-2 rounded-full bg-accent" />
-                  Protótipo do piloto 2026/27 · Cunene · massango
-                </span>
-                <h1 className="landing-rise mt-6 font-display text-[34px] font-extrabold leading-[1.06] tracking-[-.02em] text-white sm:text-[50px] xl:text-[56px]" style={d(80)}>
-                  Seguro de seca para o massango. <span className="text-accent">Se a chuva falhar, paga no telemóvel.</span>
+          <div className={`${container} flex flex-1 items-center pb-12 pt-[104px] lg:pt-[96px]`}>
+            <div className="grid w-full items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+              <div className="max-w-[620px]">
+                <h1 className="landing-rise font-display text-[34px] font-extrabold leading-[1.06] tracking-[-.02em] text-white sm:text-[50px]" style={d(0)}>
+                  Se a chuva falhar, <span className="text-accent">o seguro paga no telemóvel.</span>
                 </h1>
-                <p className="landing-rise mt-5 max-w-[580px] text-[17px] leading-relaxed text-text-on-dark sm:text-lg" style={d(180)}>
-                  Para os agricultores do Cunene. Medimos a chuva com a estação do INAMET e o satélite e confirmamos com outra fonte. Se a chuva
-                  ficar abaixo do limite do contrato, o pagamento é calculado sem peritagem e enviado para a carteira móvel.
+                <p className="landing-rise mt-5 max-w-[520px] text-[17px] leading-relaxed text-text-on-dark sm:text-lg" style={d(100)}>
+                  Medimos a chuva da sua zona por satélite e na estação do INAMET. Sem peritagem e sem papéis.
                 </p>
-                <div className="landing-rise mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={d(280)}>
-                  <a
-                    href="#simular"
-                    className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-control bg-accent px-6 font-semibold text-primary-ink no-underline hover:bg-white hover:text-primary-ink"
-                  >
-                    Simular quanto paga
-                    <ArrowRight className="size-4" aria-hidden />
-                  </a>
-                  <a
-                    href="#como"
-                    className="inline-flex min-h-[52px] items-center justify-center rounded-control px-6 font-semibold text-white no-underline ring-1 ring-white/40 hover:bg-white/10 hover:text-white"
-                  >
-                    Ver como funciona
-                  </a>
-                </div>
-                <ul className="landing-rise mt-6 flex flex-wrap gap-x-8 gap-y-3 text-[15px] text-white" style={d(360)}>
-                  {["Sem peritagem", "Paga no telemóvel", "Regras públicas"].map((t) => (
-                    <li key={t} className="flex items-center gap-2">
+                <ul className="landing-rise mt-7 grid gap-3 text-[15px] text-white" style={d(180)}>
+                  {["Escolha o capital e veja quanto paga", "Recebe sozinho se a chuva passar o limite", "Funciona também por *123#, sem smartphone"].map((t) => (
+                    <li key={t} className="flex items-center gap-3">
                       <BadgeCheck className="size-5 shrink-0 text-accent" aria-hidden /> {t}
                     </li>
                   ))}
                 </ul>
               </div>
-
+              <div className="landing-rise" style={d(240)}>
+                <LandingSimulator />
+              </div>
             </div>
           </div>
 
@@ -149,49 +114,15 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* 01 · O problema */}
-        <section id="problema" className="scroll-mt-16 py-24 sm:py-32">
+        {/* 01 · Como funciona */}
+        <section id="como" className="scroll-mt-16 bg-surface py-20 sm:py-28">
           <div className={container}>
-            <SectionHead
-              n="01"
-              label="O problema"
-              title={<>Uma seca leva a colheita de um ano. <span className="text-secondary">E a de muitas famílias.</span></>}
-              lead="No Cunene, o massango depende só da chuva. Quando ela falha, o agricultor perde a colheita e não tem como recomeçar. Os seguros tradicionais não chegam lá: a vistoria custa mais do que o seguro."
-            />
-            <div className="mt-16 grid border-t border-border md:grid-cols-3">
-              {problem.map((p, i) => (
-                <Reveal key={p.label} delay={i * 120} as="figure" className="border-b border-border py-10 md:border-b-0 md:border-r md:px-10 md:first:pl-0 md:last:border-r-0">
-                  <span className="font-display text-[64px] font-extrabold leading-none tracking-[-.03em] tabular-nums text-primary sm:text-[80px]">{p.value}</span>
-                  <p className="mt-4 max-w-[280px] text-[17px] font-semibold leading-snug">{p.label}</p>
-                  <figcaption className="mt-4 text-caption leading-relaxed text-text-2">Fonte: {p.source}</figcaption>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Manifesto (linhas que aparecem ao descer, ao estilo editorial) */}
-        <section aria-label="O que defendemos" className="bg-primary-deep py-24 sm:py-32">
-          <div className={container}>
-            <div className="max-w-[1000px] font-display text-[28px] font-extrabold leading-[1.18] tracking-[-.02em] sm:text-[44px]">
-              {manifesto.map((line, i) => (
-                <Reveal key={line} delay={i * 90} as="p" className={i % 2 ? "text-white" : "text-white/70"}>
-                  {line}
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 02 · Como funciona */}
-        <section id="como" className="scroll-mt-16 bg-surface py-24 sm:py-32">
-          <div className={container}>
-            <SectionHead n="02" label="Como funciona" title="Quatro passos, nenhum papel." lead="Do registo da lavra ao pagamento, tudo acontece no telemóvel. Se não tiver smartphone, o menu USSD faz o mesmo." />
-            <div className="relative mt-16">
+            <SectionHead n="01" label="Como funciona" title="Quatro passos, nenhum papel." />
+            <div className="relative mt-14">
               <span aria-hidden className="absolute left-0 right-0 top-[22px] hidden h-px bg-primary/25 lg:block" />
               <ol className="relative grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
                 {steps.map((s, i) => (
-                  <Reveal as="li" key={s.title} delay={i * 140}>
+                  <Reveal as="li" key={s.title} delay={i * 120}>
                     <span className="relative flex size-11 items-center justify-center rounded-control bg-primary font-display text-base font-extrabold tabular-nums text-white ring-8 ring-surface">
                       {i + 1}
                     </span>
@@ -204,173 +135,85 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* 03 · Protecções */}
-        <section id="protecoes" className="scroll-mt-16 py-24 sm:py-32">
+        {/* 02 · Protecções */}
+        <section id="protecoes" className="scroll-mt-16 py-20 sm:py-28">
           <div className={container}>
-            <SectionHead n="03" label="Protecções" title="Um produto, várias protecções." lead="A plataforma é parametrizável: cultura, região e direcção do risco são definidas pela NOSSA em cada produto." />
-            <Reveal delay={120} className="mt-14">
+            <SectionHead n="02" label="Protecções" title="Uma protecção para cada zona." />
+            <Reveal delay={120} className="mt-12">
               <LandingProducts />
             </Reveal>
           </div>
         </section>
 
-        {/* 04 · Simular */}
-        <section id="simular" className="relative isolate scroll-mt-16 overflow-hidden bg-primary-deep py-24 sm:py-32">
-          <div className={`${container} grid items-center gap-14 lg:grid-cols-2`}>
-            <div>
-              <SectionHead
-                dark
-                n="04"
-                label="Simular"
-                title="Veja quanto paga e quanto pode receber."
-                lead="Escolha o capital e mexa na chuva. O cálculo é o mesmo que a plataforma usa para decidir: público e explicável."
-              />
-              <ul className="mt-10 grid gap-4 text-[15px] text-text-on-dark">
-                {["O patrocinador paga uma parte do prémio.", "Quanto mais longe do limite, mais recebe.", "Valores em Kz inteiros, sem letras pequenas."].map((t, i) => (
-                  <Reveal as="li" key={t} delay={220 + i * 100} className="flex gap-3">
-                    <BadgeCheck className="size-5 shrink-0 text-accent" aria-hidden /> {t}
-                  </Reveal>
-                ))}
-              </ul>
-            </div>
-            <Reveal delay={150}>
-              <LandingSimulator />
-            </Reveal>
-          </div>
-        </section>
-
-        {/* 05 · Confiança */}
-        <section id="confianca" className="scroll-mt-16 py-24 sm:py-32">
+        {/* 03 · Confiança */}
+        <section id="confianca" className="scroll-mt-16 bg-surface py-20 sm:py-28">
           <div className={container}>
-            <SectionHead n="05" label="Confiança" title="Regras claras. Dados que se podem verificar." />
-            <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <SectionHead n="03" label="Confiança" title="Regras claras. Dados que se podem verificar." />
+            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {trust.map((t, i) => {
                 const Icon = [Satellite, ShieldCheck, FileSearch, MessageCircle][i];
                 return (
-                  <Reveal key={t.title} delay={i * 100} className={`${card} group p-7`}>
-                    <span className="flex size-12 items-center justify-center rounded-tile bg-primary-tint text-primary">
-                      <Icon className="size-5" aria-hidden />
-                    </span>
-                    <h3 className="mt-6 font-display text-lg font-extrabold text-primary">{t.title}</h3>
+                  <Reveal key={t.title} delay={i * 100} className={`${card} p-7`}>
+                    <Icon className="size-6 text-primary" aria-hidden />
+                    <h3 className="mt-5 font-display text-lg font-extrabold text-primary">{t.title}</h3>
                     <p className="mt-2 text-body leading-relaxed text-text-2">{t.text}</p>
                   </Reveal>
                 );
               })}
             </div>
-            <div className="mt-6 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-              <Reveal>
-                <LandingHistory />
-              </Reveal>
-              <Reveal delay={120} className="rounded-card border border-border bg-surface p-7">
-                <h3 className="font-display text-lg font-extrabold text-primary">Risco de base, dito às claras</h3>
-                <table className="mt-5 w-full border-separate border-spacing-1.5 text-center text-small">
-                  <thead>
-                    <tr>
-                      <th className="sr-only">Decisão</th>
-                      <th className="pb-1 font-semibold text-text-2">Com perda</th>
-                      <th className="pb-1 font-semibold text-text-2">Sem perda</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th className="pr-2 text-left font-semibold text-text-2">Paga</th>
-                      <td className="rounded-control bg-success-bg p-3.5 font-semibold text-success-fg">Acerto</td>
-                      <td className="rounded-control bg-warning-bg p-3.5 font-semibold text-warning-fg">Paga a mais</td>
-                    </tr>
-                    <tr>
-                      <th className="pr-2 text-left font-semibold text-text-2">Não paga</th>
-                      <td className="rounded-control bg-error-bg p-3.5 font-semibold text-error-fg">Pode reclamar</td>
-                      <td className="rounded-control bg-success-bg p-3.5 font-semibold text-success-fg">Acerto</td>
-                    </tr>
-                  </tbody>
-                </table>
-                <p className="mt-4 text-caption leading-relaxed text-text-2">
-                  O seguro olha para a chuva da zona, não para a sua lavra. Se perder a colheita e não receber, o caso é analisado por uma pessoa.
-                </p>
-              </Reveal>
-            </div>
+            <Reveal className="mt-6">
+              <LandingHistory />
+            </Reveal>
+            <Reveal as="p" className="mt-6 text-body text-text-2">
+              Cada pagamento tem um recibo que qualquer pessoa pode conferir.{" "}
+              <Link href="/verificar" className="font-semibold text-primary underline-offset-4 hover:underline">
+                Verificar um recibo
+              </Link>
+            </Reveal>
           </div>
         </section>
 
-        {/* 06 · Parceiros */}
-        <section id="parceiros" className="scroll-mt-16 bg-surface py-24 sm:py-32">
-          <div className={container}>
-            <SectionHead n="06" label="Para parceiros" title="Uma protecção feita a várias mãos." />
-            <div className="mt-14 grid gap-5 md:grid-cols-3">
-              {partners.map((p, i) => {
-                const Icon = [Sprout, Users, Handshake][i];
-                return (
-                  <Reveal key={p.title} delay={i * 100} className="relative overflow-hidden rounded-card border border-border bg-bg p-8 transition-colors duration-300 hover:border-primary/40">
-                    <Icon className="size-8 text-secondary" aria-hidden />
-                    <h3 className="mt-8 font-display text-2xl font-extrabold text-primary">{p.title}</h3>
-                    <p className="mt-3 text-body leading-relaxed text-text-2">{p.text}</p>
-                  </Reveal>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* 07 · App e canais */}
-        <section id="app" className="scroll-mt-16 overflow-hidden py-24 sm:py-32">
+        {/* 04 · App e USSD */}
+        <section id="app" className="scroll-mt-16 overflow-hidden py-20 sm:py-28">
           <div className={`${container} grid items-center gap-14 lg:grid-cols-[1.1fr_1fr]`}>
             <div>
               <SectionHead
-                n="07"
-                label="App e canais"
-                title="A sua apólice no bolso. Ou num telemóvel simples."
-                lead="A app Protecção Rural está em preparação: vai servir para registar a lavra no mapa, simular, aderir, ver a chuva da sua zona e receber os avisos. Sem smartphone, o menu USSD faz o mesmo."
+                n="04"
+                label="App e USSD"
+                title="No smartphone ou num telemóvel simples."
+                lead="Na app regista a lavra no mapa, adere e acompanha a chuva. Sem smartphone, o *123# faz o mesmo e os avisos chegam por SMS."
               />
               <Reveal delay={200} className="mt-10 flex flex-wrap gap-3">
                 <StoreBadge store="google" />
                 <StoreBadge store="apple" />
               </Reveal>
               <Reveal delay={260} as="p" className="mt-4 text-caption text-text-2">
-                Ainda não está publicada nas lojas. Nesta fase de protótipo pode experimentar a simulação nesta página e o menu USSD.
+                A app ainda não está nas lojas.
               </Reveal>
-              <Reveal className={`${card} mt-10 flex flex-wrap items-center gap-5 p-5`}>
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-tile bg-primary-ink font-mono text-small font-bold text-accent" aria-hidden>*123#</span>
+              <Reveal className={`${card} mt-8 flex flex-wrap items-center gap-5 p-5`}>
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-tile bg-primary-deep font-mono text-small font-bold text-white" aria-hidden>*123#</span>
                 <div className="min-w-[200px] flex-1">
                   <h3 className="font-display text-base font-extrabold text-primary">Sem smartphone? Marque *123#</h3>
-                  <p className="text-small text-text-2">Simular, aderir, ver a apólice e os pagamentos em qualquer telemóvel. Avisos por SMS.</p>
+                  <p className="text-small text-text-2">Simular, aderir e ver a apólice em qualquer telemóvel.</p>
                 </div>
-                <Link href="/ussd" className="group inline-flex shrink-0 items-center gap-1 text-small font-semibold text-primary">
+                <Link href="/ussd" className="inline-flex shrink-0 items-center gap-1 text-small font-semibold text-primary">
                   Experimentar
                   <ArrowUpRight className="size-4" aria-hidden />
                 </Link>
               </Reveal>
             </div>
-            <Reveal delay={150} className="relative">
-              <div className="relative overflow-hidden rounded-[20px]">
+            <Reveal delay={150}>
+              <div className="overflow-hidden rounded-[20px]">
                 <Image src={agricultoraImg} alt="Agricultoras a plantar numa lavra" placeholder="blur" sizes="(min-width: 1024px) 520px, 100vw" className="aspect-[4/5] w-full object-cover object-[75%_center]" />
-                <div className="absolute inset-x-4 bottom-4 flex items-center gap-3 rounded-card bg-white p-4 sm:inset-x-5 sm:bottom-5">
-                  <span className="flex size-10 items-center justify-center rounded-tile bg-success-bg text-success">
-                    <ShieldCheck className="size-5" aria-hidden />
-                  </span>
-                  <div className="flex-1">
-                    <div className="text-caption font-semibold uppercase tracking-[.08em] text-text-2">Exemplo · apólice activa</div>
-                    <div className="font-display text-base font-extrabold text-primary">Lavra em Ombadja · 1,5 ha</div>
-                  </div>
-                  <Smartphone className="size-5 shrink-0 text-text-3" aria-hidden />
-                </div>
               </div>
             </Reveal>
           </div>
         </section>
 
-        {/* 08 · Perguntas */}
-        <section id="perguntas" className="scroll-mt-16 bg-surface py-24 sm:py-32">
+        {/* 05 · Perguntas */}
+        <section id="perguntas" className="scroll-mt-16 bg-surface py-20 sm:py-28">
           <div className={`${container} grid gap-14 lg:grid-cols-[1fr_1.5fr]`}>
-            <div>
-              <SectionHead n="08" label="Perguntas" title="O que os agricultores perguntam." />
-              <Reveal delay={200} as="p" className="mt-6 text-body text-text-2">
-                Não encontrou a resposta? Experimente o{" "}
-                <Link href="/ussd" className="font-semibold text-primary underline-offset-4 hover:underline">
-                  simulador USSD
-                </Link>
-                .
-              </Reveal>
-            </div>
+            <SectionHead n="05" label="Perguntas" title="O que os agricultores perguntam." />
             <Reveal delay={100} className="border-t border-border">
               {faq.map((f, i) => (
                 <FaqItem key={f.q} q={f.q} a={f.a} index={i} />
@@ -383,40 +226,16 @@ export function LandingPage() {
       {/* CTA + rodapé editorial */}
       <footer id="contacto" className="relative isolate overflow-hidden bg-primary-ink text-text-on-dark">
 
-        <div className={`${container} pb-10 pt-24 sm:pt-32`}>
-          <div className="flex flex-col gap-10 border-b border-white/10 pb-16 lg:flex-row lg:items-end lg:justify-between">
-            <Reveal className="max-w-[720px]">
-              <span className="text-small font-semibold uppercase tracking-[.14em] text-accent">Piloto 2026/27 (protótipo)</span>
-              <h2 className="mt-5 font-display text-[36px] font-extrabold leading-[1.04] tracking-[-.03em] text-white sm:text-[60px]">
-                Proteja a próxima colheita antes de a chuva decidir por si.
-              </h2>
-              <p className="mt-5 max-w-[560px] text-[17px] leading-relaxed">
-                No piloto, a subscrição fecha antes do início da época das chuvas, para ser justo com todos. Simule já quanto pagaria e quanto
-                poderia receber.
-              </p>
-            </Reveal>
-            <Reveal delay={150} className="flex flex-col gap-3 sm:flex-row">
-              <a
-                href="#simular"
-                className="inline-flex min-h-[52px] items-center justify-center gap-2 whitespace-nowrap rounded-control bg-accent px-7 font-semibold text-primary-ink no-underline hover:bg-white hover:text-primary-ink"
-              >
-                Simular agora
-                <ArrowRight className="size-4" aria-hidden />
-              </a>
-            </Reveal>
-          </div>
-
+        <div className={`${container} pb-10 pt-8`}>
           <div className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr]">
             <div>
               <NossaBrand size="lg" />
               <p className="mt-5 max-w-[300px] text-small leading-relaxed">
-                Seguro paramétrico de seca para o massango do Cunene. Decide pela chuva medida, paga no telemóvel.
+                Seguro agrícola pela chuva medida, no Cunene e na Huíla. Paga no telemóvel.
               </p>
-              <span className="mt-6 inline-flex items-center gap-2 rounded-control bg-white/5 px-3 py-1.5 text-caption font-semibold ring-1 ring-white/10">
-                <span className="size-1.5 rounded-full bg-warning" /> Protótipo · dados de demonstração
-              </span>
+              <p className="mt-4 text-caption">Protótipo do hackathon.</p>
             </div>
-            <FooterCol title="Produto" links={[["#como", "Como funciona"], ["#protecoes", "Protecções"], ["#simular", "Simular"], ["#confianca", "Confiança"]]} />
+            <FooterCol title="Produto" links={[["#topo", "Simular"], ["#como", "Como funciona"], ["#protecoes", "Protecções"], ["#confianca", "Confiança"]]} />
             <FooterCol title="Acesso" links={[["#app", "App do agricultor"], ["/ussd", "Simulador USSD"], ["/verificar", "Verificar um recibo"], ["/entrar", "Portal da equipa (demo)"]]} />
             <FooterCol
               title="Legal"
@@ -460,6 +279,7 @@ export function LandingPage() {
           </div>
         </div>
       </footer>
+      <LandingAssistant />
     </div>
   );
 }
@@ -477,7 +297,6 @@ function FooterCol({ title, links }: { title: string; links: [string, string][] 
           </li>
         ))}
       </ul>
-      <LandingAssistant />
     </div>
   );
 }

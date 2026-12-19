@@ -169,7 +169,7 @@ export function LandingNav({ sections }: { sections: string[] }) {
                     aria-current={on ? "true" : undefined}
                     className={cn(
                       "relative whitespace-nowrap rounded-control px-3 py-2 transition-colors duration-200",
-                      on ? "bg-white/10 text-white" : "text-text-on-dark hover:text-white",
+                      on ? "text-white underline decoration-accent decoration-2 underline-offset-8" : "text-text-on-dark hover:text-white",
                     )}
                   >
                     {n.label}
