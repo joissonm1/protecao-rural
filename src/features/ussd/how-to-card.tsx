@@ -16,6 +16,14 @@ const PATHS: { keys: string; what: string }[] = [
   { keys: "0", what: "Sair" },
 ];
 
+/** Com o gateway da NOSSA (decisão 172) os menus vêm dele; aqui só se descreve o percurso. */
+const GATEWAY = process.env.NEXT_PUBLIC_USSD_GATEWAY === "enabled";
+const GATEWAY_PATHS: { keys: string; what: string }[] = [
+  { keys: "1", what: "Solicitar apólice: escreva o n.º do BI ou NIF" },
+  { keys: "…", what: "Confirme o telemóvel de contacto e os dados encontrados" },
+  { keys: "", what: "No fim recebe um SMS e a NOSSA contacta-o" },
+];
+
 const PHASES: { phase: ClientDemoPhase; label: string }[] = [
   { phase: "ADESAO", label: "Adesão aberta" },
   { phase: "EPOCA", label: "Época" },
@@ -24,6 +32,33 @@ const PHASES: { phase: ClientDemoPhase; label: string }[] = [
 
 /** Percursos do menu (skill §6) e fase do relógio da demonstração do cliente (decisão 38). */
 export function HowToCard() {
+  return GATEWAY ? <GatewayHowTo /> : <BackendHowTo />;
+}
+
+function GatewayHowTo() {
+  return (
+    <section aria-labelledby="howto-title" className="flex flex-col gap-3 rounded-[24px] bg-surface-muted p-[18px]">
+      <h2 id="howto-title" className="text-base font-bold">
+        Como testar
+      </h2>
+      <p className="text-small text-text-2">
+        Marque <strong className="font-mono">{USSD_SERVICE_CODE}</strong>, prima Ligar e responda a cada pergunta. O BI ou NIF pode levar
+        letras.
+      </p>
+      <ul className="flex flex-col gap-1.5">
+        {GATEWAY_PATHS.map((p) => (
+          <li key={p.what} className="flex gap-3 text-small">
+            <span className="w-10 shrink-0 font-mono font-semibold text-primary">{p.keys}</span>
+            <span>{p.what}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-small text-text-2">Este pedido é real: consulta os dados do documento e envia um SMS. Use dados de teste autorizados.</p>
+    </section>
+  );
+}
+
+function BackendHowTo() {
   const clock = useClientClock();
   const setClock = useSetClientClock();
   const current = clock.data?.phase;
