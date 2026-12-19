@@ -55,6 +55,44 @@ export function Reveal({
   );
 }
 
+/**
+ * Carrossel das instituições (decisões 118 e 173). Só anda quando está no ecrã e depois de a página carregar:
+ * uma animação infinita obriga o compositor a desenhar a cada fotograma, e em PCs sem aceleração gráfica isso
+ * competia com o primeiro desenho e com o scroll.
+ */
+export function Marquee({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [run, setRun] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduced() || !("IntersectionObserver" in window)) return;
+    let visible = false;
+    let loaded = document.readyState === "complete";
+    const sync = () => setRun(visible && loaded);
+    const onLoad = () => {
+      loaded = true;
+      sync();
+    };
+    if (!loaded) window.addEventListener("load", onLoad, { once: true });
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      sync();
+    });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      window.removeEventListener("load", onLoad);
+    };
+  }, []);
+  return (
+    <div ref={ref} className="landing-marquee-wrap overflow-hidden" aria-hidden>
+      <div className="landing-marquee flex w-max items-center gap-14" data-run={run}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 /** Secção visível agora (para a navegação e o índice lateral). */
 function useActiveSection(ids: string[]) {
   const [active, setActive] = useState<string | null>(null);
@@ -150,8 +188,10 @@ export function LandingNav({ sections }: { sections: string[] }) {
     <>
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-40 transition-[background-color,backdrop-filter,border-color,height] duration-500 ease-out",
-        scrolled ? "border-b border-white/10 bg-primary-deep/95 shadow-[0_10px_30px_-15px_rgba(0,17,43,.6)] backdrop-blur-xl" : "border-b border-transparent bg-transparent",
+        "fixed inset-x-0 top-0 z-40 transition-[background-color,border-color] duration-500 ease-out",
+        // Sem backdrop-blur (decisão 173): com o fundo a 95% quase não se via, e desfocar o que passa por baixo
+        // a cada scroll era o que mais pesava nos PCs lentos. A altura muda com a do bloco interior.
+        scrolled ? "border-b border-white/10 bg-primary-deep/95 shadow-[0_10px_30px_-15px_rgba(0,17,43,.6)]" : "border-b border-transparent bg-transparent",
       )}
     >
       <div className={cn("mx-auto flex w-full max-w-[1240px] items-center justify-between gap-6 px-5 transition-[height] duration-500 sm:px-8", scrolled ? "h-16" : "h-[84px]")}>
@@ -205,8 +245,8 @@ export function LandingNav({ sections }: { sections: string[] }) {
       </div>
     </header>
 
-      {/* Menu móvel: fora do <header>. O header tem backdrop-blur depois de descer, e um elemento com filtro
-          passa a ser o bloco de contenção dos filhos "fixed": o menu ficava com a altura da barra (64 px). */}
+      {/* Menu móvel: fora do <header>. Se o header voltar a ter um filtro (ex.: backdrop-blur), passa a ser o bloco
+          de contenção dos filhos "fixed" e o menu ficaria com a altura da barra (64 px). */}
       <div
         ref={panel}
         className={cn(

@@ -6,7 +6,7 @@ import agricultoraImg from "../../../public/landing/lavoura.jpg";
 import { faq, institutions, steps, trust } from "./copy";
 import { InstitutionLogo, NossaBrand, StoreBadge } from "./landing-brand";
 import { LandingHistory, LandingProducts, LandingSimulator } from "./landing-live";
-import { BackToTop, FaqItem, LandingNav, Reveal } from "./landing-motion";
+import { BackToTop, FaqItem, LandingNav, Marquee, Reveal } from "./landing-motion";
 import { LegalLinks } from "./legal-links";
 import { LandingAssistant } from "./landing-assistant";
 
@@ -51,7 +51,9 @@ export function LandingPage() {
         {/* Topo: a promessa e o simulador ao lado */}
         <section id="topo" className="relative isolate flex min-h-[100svh] scroll-mt-16 flex-col overflow-hidden bg-primary-deep">
           <div className="landing-settle absolute inset-0 -z-20">
-            <Image src={heroImg} alt="Campo de massango com as espigas maduras" fill priority placeholder="blur" sizes="100vw" className="object-cover object-center" />
+            {/* Sem placeholder="blur" (decisão 173): o desfoque é um filtro SVG em ecrã inteiro e prendia o primeiro desenho;
+                por baixo já está o azul do topo. */}
+            <Image src={heroImg} alt="Campo de massango com as espigas maduras" fill priority sizes="100vw" className="object-cover object-center" />
           </div>
           {/* Véu de cor única (sem gradiente) para o texto ter contraste AA sobre a fotografia. */}
           <div aria-hidden className="absolute inset-0 -z-10 bg-primary-deep/80" />
@@ -59,7 +61,7 @@ export function LandingPage() {
           <div className={`${container} flex flex-1 items-center pb-12 pt-[104px] lg:pt-[96px]`}>
             <div className="grid w-full items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
               <div className="max-w-[620px]">
-                <h1 className="landing-rise font-display text-[34px] font-extrabold leading-[1.06] tracking-[-.02em] text-white sm:text-[50px]" style={d(0)}>
+                <h1 className="landing-rise-soft font-display text-[34px] font-extrabold leading-[1.06] tracking-[-.02em] text-white sm:text-[50px]" style={d(0)}>
                   Se a chuva falhar, <span className="text-accent">o seguro paga no telemóvel.</span>
                 </h1>
                 <p className="landing-rise mt-5 max-w-[520px] text-[17px] leading-relaxed text-text-on-dark sm:text-lg" style={d(100)}>
@@ -86,20 +88,18 @@ export function LandingPage() {
             </p>
             {/* Carrossel das instituições (decisão 118): lento (60 s por volta), pára ao passar o rato ou com foco,
                 e fica parado com movimento reduzido. A segunda cópia só existe para o ciclo não ter salto. */}
-            <div className="landing-marquee-wrap overflow-hidden" aria-hidden>
-              <div className="landing-marquee flex w-max items-center gap-14">
+            <Marquee>
                 {[0, 1].map((k) => (
                   <div key={k} className="flex items-center gap-14 pr-14">
                     <span className="flex items-center rounded-control bg-white px-4 py-2">
-                      <Image src="/assets/logo_nossa_corte.webp" alt="" width={766} height={185} className="h-7 w-auto" />
+                      <Image src="/assets/logo_nossa_corte.webp" alt="" width={116} height={28} className="h-7 w-auto" />
                     </span>
                     {institutions.map((i) => (
                       <InstitutionLogo key={i.short} short={i.short} name={i.name} logo={i.logo} />
                     ))}
                   </div>
                 ))}
-              </div>
-            </div>
+            </Marquee>
           </div>
         </section>
 
@@ -191,8 +191,8 @@ export function LandingPage() {
               </Reveal>
             </div>
             <Reveal delay={150} className="reveal-photo">
-              <div className="overflow-hidden rounded-[20px]">
-                <Image src={agricultoraImg} alt="Agricultoras a plantar numa lavra" placeholder="blur" sizes="(min-width: 1024px) 520px, 100vw" className="aspect-[4/5] w-full object-cover object-[75%_center]" />
+              <div className="overflow-hidden rounded-[20px] bg-surface-muted">
+                <Image src={agricultoraImg} alt="Agricultoras a plantar numa lavra" sizes="(min-width: 1024px) 520px, 100vw" className="aspect-[4/5] w-full object-cover object-[75%_center]" />
               </div>
             </Reveal>
           </div>

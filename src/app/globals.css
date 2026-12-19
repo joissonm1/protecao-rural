@@ -223,8 +223,12 @@
 :root { --ease-landing: cubic-bezier(.22, .61, .36, 1); }
 @keyframes landing-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .landing-rise { animation: landing-rise .45s var(--ease-landing) both; animation-delay: var(--d, 0ms); }
+/* Título do topo: só sobe, sem começar invisível, para contar logo como maior elemento desenhado (LCP; decisão 173). */
+@keyframes landing-rise-soft { from { transform: translateY(12px); } to { transform: none; } }
+.landing-rise-soft { animation: landing-rise-soft .45s var(--ease-landing) both; }
 /* Fotografia do topo: assenta uma vez (zoom 1,03 → 1 e fade), sem ciclo. */
-@keyframes landing-settle { from { opacity: .55; transform: scale(1.03); } to { opacity: 1; transform: none; } }
+/* Só fade (decisão 173): o zoom obrigava a redesenhar a fotografia inteira no primeiro desenho. */
+@keyframes landing-settle { from { opacity: .55; } to { opacity: 1; } }
 .landing-settle { animation: landing-settle .45s var(--ease-landing) both; }
 /* Valor do simulador: quando muda, entra com um fade curto (não é contador). */
 @keyframes landing-tick { from { opacity: .35; transform: translateY(3px); } to { opacity: 1; transform: none; } }
@@ -235,11 +239,13 @@
 
 /* Carrossel das instituições (decisão 118): lento, pára ao passar o rato, sem gradiente nas pontas. */
 @keyframes landing-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.landing-marquee { animation: landing-marquee 60s linear infinite; }
+/* Parado até a página carregar e sempre que sai do ecrã (Marquee em landing-motion.tsx; decisão 173). */
+.landing-marquee { animation: landing-marquee 60s linear infinite; animation-play-state: paused; }
+.landing-marquee[data-run="true"] { animation-play-state: running; }
 .landing-marquee-wrap:hover .landing-marquee, .landing-marquee-wrap:focus-within .landing-marquee { animation-play-state: paused; }
 
-/* Âncoras do menu: deslocamento suave, só sem movimento reduzido. */
-@media (prefers-reduced-motion: no-preference) { html:has(.landing-root) { scroll-behavior: smooth; } }
+/* Âncoras do menu: o deslocamento suave é feito no LandingNav (decisão 113). Sem `html:has(.landing-root)`
+   (decisão 173): um :has() na raiz obriga o browser a reavaliar o estilo da página a cada mudança no DOM. */
 
 /* Revelar ao entrar no ecrã (Reveal em landing-motion.tsx) */
 .reveal { opacity: 0; transform: translateY(14px);
@@ -286,7 +292,7 @@
 .landing-outline { color: transparent; -webkit-text-stroke: 1px rgba(217, 231, 207, .28); }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing-rise, .landing-marquee, .landing-settle { animation: none; }
+  .landing-rise, .landing-rise-soft, .landing-marquee, .landing-settle { animation: none; }
   .landing-marquee { flex-wrap: wrap; width: auto; row-gap: 20px; }
   .landing-marquee > div + div { display: none; }
   .landing-marquee > div { flex-wrap: wrap; row-gap: 20px; padding-inline: 20px; }
