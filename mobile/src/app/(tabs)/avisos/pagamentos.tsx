@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { Wallet } from "@/components/icons";
 import type { ClientPolicy } from "@shared/types";
 import { useClaims, usePolicies } from "@/api";
+import { ReceiptActions } from "@/components/domain/ReceiptActions";
 import { ApiErrorAlert, Badge, Card, EmptyState, ScreenHeader, Skeleton, StatusBadge } from "@/components/ui";
 import { formatDateWat, formatDayMonthLong, seasonLabel } from "@/lib/dates";
 import { formatKzApp } from "@/lib/money";
@@ -84,6 +85,7 @@ function PolicyPayments({ policy: p }: { policy: ClientPolicy }) {
                 {claim.payment.at ? <Line label="Data" value={formatDateWat(claim.payment.at)} /> : null}
               </>
             ) : null}
+            {claim.receipt ? <ReceiptActions receipt={claim.receipt} /> : null}
           </>
         )}
       </Card>
