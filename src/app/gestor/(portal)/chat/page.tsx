@@ -11,7 +11,7 @@ import {
 
 import { Markdown } from "@/components/markdown"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/shadcn-button"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from "@/components/ui/input-group"
 import { Message, MessageContent, MessageFooter } from "@/components/ui/message"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
