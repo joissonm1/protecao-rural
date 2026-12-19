@@ -287,7 +287,6 @@ export function FaqItem({ q, a, index }: { q: string; a: string; index: number }
           onClick={() => setOpen((v) => !v)}
           className="group flex w-full items-center gap-5 py-6 text-left"
         >
-          <span className="text-small font-semibold tabular-nums text-text-3">0{index + 1}</span>
           <span className="flex-1 font-display text-[18px] font-bold text-primary transition-colors group-hover:text-primary-hover">{q}</span>
           <span
             className={cn(

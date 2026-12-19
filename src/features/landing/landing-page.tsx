@@ -6,7 +6,7 @@ import agricultoraImg from "../../../public/landing/lavoura.jpg";
 import { faq, institutions, steps, trust } from "./copy";
 import { InstitutionLogo, NossaBrand, StoreBadge } from "./landing-brand";
 import { LandingHistory, LandingProducts, LandingSimulator } from "./landing-live";
-import { BackToTop, FaqItem, LandingNav, Reveal, SectionRail } from "./landing-motion";
+import { BackToTop, FaqItem, LandingNav, Reveal } from "./landing-motion";
 import { LegalLinks } from "./legal-links";
 import { LandingAssistant } from "./landing-assistant";
 
@@ -14,25 +14,15 @@ const container = "mx-auto w-full max-w-[1240px] px-5 sm:px-8";
 const card =
   "rounded-card border border-border bg-surface transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
-const rail = [
-  { id: "topo", n: "00", label: "Simular" },
-  { id: "como", n: "01", label: "Como funciona" },
-  { id: "protecoes", n: "02", label: "Protecções" },
-  { id: "confianca", n: "03", label: "Confiança" },
-  { id: "app", n: "04", label: "App e USSD" },
-  { id: "perguntas", n: "05", label: "Perguntas" },
-];
+/** Secções do menu (para marcar a secção activa ao descer). */
+const sections = ["topo", "como", "protecoes", "confianca", "app", "perguntas"];
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
-function SectionHead({ n, label, title, lead, dark = false }: { n: string; label: string; title: React.ReactNode; lead?: string; dark?: boolean }) {
+function SectionHead({ label, title, lead, dark = false }: { label: string; title: React.ReactNode; lead?: string; dark?: boolean }) {
   return (
     <header className="max-w-[760px]">
-      <Reveal className={`flex items-center gap-4 text-small font-semibold uppercase tracking-[.14em] ${dark ? "text-text-on-dark" : "text-text-2"}`}>
-        <span className="tabular-nums">{n}</span>
-        <span aria-hidden className={`block h-px w-12 ${dark ? "bg-white/30" : "bg-primary/30"}`} />
-        {label}
-      </Reveal>
+      <Reveal className={`text-small font-semibold uppercase tracking-[.14em] ${dark ? "text-text-on-dark" : "text-text-2"}`}>{label}</Reveal>
       <Reveal as="h2" delay={80} className={`mt-5 font-display text-[32px] font-extrabold leading-[1.06] tracking-[-.025em] sm:text-[48px] ${dark ? "text-white" : "text-primary"}`}>
         {title}
       </Reveal>
@@ -55,8 +45,7 @@ export function LandingPage() {
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-control focus:bg-surface focus:px-4 focus:py-2">
         Saltar para o conteúdo
       </a>
-      <LandingNav sections={rail.map((r) => r.id)} />
-      <SectionRail items={rail} />
+      <LandingNav sections={sections} />
 
       <main id="conteudo">
         {/* Topo: a promessa e o simulador ao lado */}
@@ -117,7 +106,7 @@ export function LandingPage() {
         {/* 01 · Como funciona */}
         <section id="como" className="scroll-mt-16 bg-surface py-20 sm:py-28">
           <div className={container}>
-            <SectionHead n="01" label="Como funciona" title="Quatro passos, nenhum papel." />
+            <SectionHead label="Como funciona" title="Quatro passos, nenhum papel." />
             <div className="relative mt-14">
               <span aria-hidden className="absolute left-0 right-0 top-[22px] hidden h-px bg-primary/25 lg:block" />
               <ol className="relative grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
@@ -138,7 +127,7 @@ export function LandingPage() {
         {/* 02 · Protecções */}
         <section id="protecoes" className="scroll-mt-16 py-20 sm:py-28">
           <div className={container}>
-            <SectionHead n="02" label="Protecções" title="Uma protecção para cada zona." />
+            <SectionHead label="Protecções" title="Uma protecção para cada zona." />
             <Reveal delay={120} className="mt-12">
               <LandingProducts />
             </Reveal>
@@ -148,7 +137,7 @@ export function LandingPage() {
         {/* 03 · Confiança */}
         <section id="confianca" className="scroll-mt-16 bg-surface py-20 sm:py-28">
           <div className={container}>
-            <SectionHead n="03" label="Confiança" title="Regras claras. Dados que se podem verificar." />
+            <SectionHead label="Confiança" title="Regras claras. Dados que se podem verificar." />
             <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {trust.map((t, i) => {
                 const Icon = [Satellite, ShieldCheck, FileSearch, MessageCircle][i];
@@ -178,7 +167,6 @@ export function LandingPage() {
           <div className={`${container} grid items-center gap-14 lg:grid-cols-[1.1fr_1fr]`}>
             <div>
               <SectionHead
-                n="04"
                 label="App e USSD"
                 title="No smartphone ou num telemóvel simples."
                 lead="Na app regista a lavra no mapa, adere e acompanha a chuva. Sem smartphone, o *123# faz o mesmo e os avisos chegam por SMS."
@@ -213,7 +201,7 @@ export function LandingPage() {
         {/* 05 · Perguntas */}
         <section id="perguntas" className="scroll-mt-16 bg-surface py-20 sm:py-28">
           <div className={`${container} grid gap-14 lg:grid-cols-[1fr_1.5fr]`}>
-            <SectionHead n="05" label="Perguntas" title="O que os agricultores perguntam." />
+            <SectionHead label="Perguntas" title="O que os agricultores perguntam." />
             <Reveal delay={100} className="border-t border-border">
               {faq.map((f, i) => (
                 <FaqItem key={f.q} q={f.q} a={f.a} index={i} />

@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
   body: { padding: 20, gap: 24, paddingBottom: 40 },
   flex: { flex: 1 },
   profile: { flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, padding: 14 },
-  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primaryDeep, alignItems: "center", justifyContent: "center" },
   avatarText: { fontFamily: fonts.displayBold, fontSize: 20, color: colors.surface },
   name: { fontFamily: fonts.display, fontSize: 18, color: colors.text },
   muted: { fontFamily: fonts.body, fontSize: 15, color: colors.text2, marginTop: 2 },

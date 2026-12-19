@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { logout, useSession } from "@/api";
-import { ArtProtectField } from "@/components/art";
+import { ShieldCheck } from "@/components/icons";
 import { Button } from "@/components/ui";
 import { authenticate, biometricKind, type BiometricKind } from "@/lib/biometric";
 import { usePrefs } from "@/lib/prefs";
@@ -72,7 +72,9 @@ export function BiometricLock() {
   return (
     <View style={[StyleSheet.absoluteFill, styles.root, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
       <View style={[styles.body, contentColumn]}>
-        <ArtProtectField width={260} />
+        <View style={styles.disc}>
+          <ShieldCheck size={44} color={colors.accent} strokeWidth={1.75} />
+        </View>
         <Text style={styles.title} accessibilityRole="header">
           {first ? `Olá, ${first}` : "Olá"}
         </Text>
@@ -97,6 +99,7 @@ export function BiometricLock() {
 }
 
 const styles = StyleSheet.create({
+  disc: { width: 96, height: 96, borderRadius: 48, backgroundColor: colors.primaryDeep, alignItems: "center", justifyContent: "center" },
   root: { backgroundColor: colors.surface, zIndex: 90, justifyContent: "space-between" },
   body: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, paddingHorizontal: 28 },
   title: { fontFamily: fonts.displayBold, fontSize: 26, lineHeight: 32, color: colors.text, textAlign: "center", marginTop: 12 },

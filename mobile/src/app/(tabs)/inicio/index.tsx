@@ -64,19 +64,18 @@ export default function Inicio() {
     <ScrollView style={styles.root} contentContainerStyle={{ paddingBottom: 24 }}>
       {focused ? <StatusBar style="light" /> : null}
 
-      {/* Fotografia da lavra, com véu verde só por baixo do texto */}
+      {/* Fotografia da lavra, com véu azul só por baixo do texto; sem sombra no topo (decisão 162) */}
       <View style={styles.photoWrap}>
         <Image source={require("../../../../assets/fotos/massango.jpg")} style={styles.fill} resizeMode="cover" accessibilityLabel="Espiga de massango na lavra" />
         <Svg style={styles.veil} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" pointerEvents="none">
           <Defs>
             <LinearGradient id="veu" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={colors.primary} stopOpacity={0} />
-              <Stop offset="1" stopColor={colors.primary} stopOpacity={0.9} />
+              <Stop offset="0" stopColor={colors.primaryDeep} stopOpacity={0} />
+              <Stop offset="1" stopColor={colors.primaryDeep} stopOpacity={0.9} />
             </LinearGradient>
           </Defs>
           <Rect x="0" y="0" width="100" height="100" fill="url(#veu)" />
         </Svg>
-        <View style={styles.topShade} pointerEvents="none" />
 
         <View style={[styles.topRow, { paddingTop: top + 10 }]}>
           <LanguagePicker tone="onPhoto" />
@@ -320,9 +319,8 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
   fill: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" },
-  photoWrap: { height: 340, backgroundColor: colors.primary, justifyContent: "space-between" },
+  photoWrap: { height: 340, backgroundColor: colors.primaryDeep, justifyContent: "space-between" },
   veil: { position: "absolute", left: 0, right: 0, bottom: 0, top: "35%" },
-  topShade: { position: "absolute", top: 0, left: 0, right: 0, height: 110, backgroundColor: "rgba(20,48,87,0.35)" },
   topRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 20 },
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.accent, alignItems: "center", justifyContent: "center" },
   avatarText: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.primaryDeep },
@@ -374,6 +372,6 @@ const styles = StyleSheet.create({
   actionsWrap: { paddingHorizontal: 20, marginTop: 32, gap: 14 },
   actions: { flexDirection: "row", justifyContent: "space-between" },
   action: { width: "23%", alignItems: "center", gap: 8 },
-  actionDisc: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  actionDisc: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.primaryDeep, alignItems: "center", justifyContent: "center" },
   actionLabel: { fontFamily: fonts.bodySemibold, fontSize: 13, lineHeight: 16, color: colors.text, textAlign: "center" },
 });

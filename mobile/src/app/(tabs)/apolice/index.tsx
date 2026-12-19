@@ -9,7 +9,6 @@ import { PlainExplanation } from "@/components/domain/PlainExplanation";
 import { PolicyPdfButton } from "@/components/domain/PolicyPdfButton";
 import { Timeline } from "@/components/domain/Timeline";
 import { ApiErrorAlert, EmptyState, ListenButton, Reveal, SeeMore, SeeMoreRow, Skeleton, StatusBadge } from "@/components/ui";
-import { ArtProtectField } from "@/components/art";
 import { useTopInset } from "@/components/shell/insets";
 import { formatDateWat, formatDayMonthLong, formatDayMonthShort, seasonLabel } from "@/lib/dates";
 import { formatDecimal, formatKzApp } from "@/lib/money";
@@ -78,7 +77,6 @@ export default function Apolice() {
               <View style={styles.emptyWrap}>
                 <EmptyState
                   icon={ShieldOff}
-                  art={<ArtProtectField width={260} />}
                   title="Ainda não tem apólice"
                   text="Simule o seguro para saber quanto paga e quanto pode receber."
                   primary={{ label: "Simular o seguro", onPress: () => router.navigate("/inicio/simular") }}
@@ -240,7 +238,7 @@ const NOTCH = 16;
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
-  header: { backgroundColor: colors.primary, paddingHorizontal: 20, paddingBottom: 88, gap: 16 },
+  header: { backgroundColor: colors.primaryDeep, paddingHorizontal: 20, paddingBottom: 88, gap: 16 },
   headerRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   title: { fontFamily: fonts.displayBold, fontSize: 25, lineHeight: 30, letterSpacing: -0.4, color: colors.sand },
   subtitle: { fontFamily: fonts.bodyItalic, fontSize: 15, lineHeight: 20, color: "rgba(255,255,255,0.8)", marginTop: 4 },
@@ -278,6 +276,6 @@ const styles = StyleSheet.create({
   dot: { width: 10, height: 10, borderRadius: 5 },
 
   rainLink: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: radius.md, backgroundColor: colors.surface },
-  rainDisc: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  rainDisc: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primaryDeep, alignItems: "center", justifyContent: "center" },
   rainNum: { fontFamily: fonts.displayBold, fontSize: 20, color: colors.chartRain },
 });

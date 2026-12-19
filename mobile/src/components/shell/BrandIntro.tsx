@@ -4,8 +4,8 @@ import { Symbol } from "@/components/brand/Symbol";
 import { colors, fonts } from "@/theme";
 
 /**
- * Abertura animada (decisões 114 e 141): o símbolo próprio (gota + espiga) cresce e aparece, depois o nome,
- * e o ecrã desvanece para a app. ~1,4 s. A NOSSA aparece só como selo («um produto NOSSA Seguros»). Com "Reduzir movimento" ligado, não aparece.
+ * Abertura animada (decisões 114 e 156): o símbolo da NOSSA cresce e aparece, depois «NOSSA SEGUROS · Protecção Rural»,
+ * e o ecrã desvanece para a app. ~1,4 s. Com "Reduzir movimento" ligado, não aparece.
  */
 export function BrandIntro() {
   const [done, setDone] = useState(false);

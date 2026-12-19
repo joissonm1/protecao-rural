@@ -7,13 +7,12 @@ import { FadeIn } from "./FadeIn";
 
 export type StateTone = "error" | "warn" | "info" | "neutral" | "success";
 
-const tones: Record<StateTone, { bg: string; fg: string }> = {
-  error: { bg: colors.errorBg, fg: colors.error },
-  warn: { bg: colors.warningBg, fg: colors.warning },
-  info: { bg: colors.infoBg, fg: colors.info },
-  neutral: { bg: colors.neutralBg, fg: colors.text2 },
-  success: { bg: colors.successBg, fg: colors.success },
-};
+/**
+ * Decisão 162: todos os estados com o mesmo disco azul-marinho e o ícone a lima (sem as ilustrações antigas nem
+ * cinco cores diferentes). O estado é dito pelo título e pelo ícone, não pela cor.
+ */
+const DISC = { bg: colors.primaryDeep, fg: colors.accent };
+const tones: Record<StateTone, { bg: string; fg: string }> = { error: DISC, warn: DISC, info: DISC, neutral: DISC, success: DISC };
 
 type Action = { label: string; onPress: () => void; loading?: boolean; loadingLabel?: string };
 
