@@ -12,7 +12,7 @@ import { Timeline } from "@/components/domain/timeline";
 import { HashText, RuleTag, StatusBadge } from "@/components/shared";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { Card } from "@/components/ui/card";
 import { useClaim } from "@/lib/api";
 import { formatKz, formatMm, formatNumber } from "@/lib/format";

@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { DecisionOptions, DECISION_OPTIONS, decisionSubmitLabel } from "@/components/domain/decision-options";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input, Select, Textarea } from "@/components/ui/input";

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { FileText } from "lucide-react";
 import { useClientPolicies } from "@/lib/api";
 import { formatKz } from "@/lib/format";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { ClientPage, ErrorAlert, StateScreen, seasonOf } from "../shared";
 

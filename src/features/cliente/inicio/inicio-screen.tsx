@@ -8,7 +8,7 @@ import { advanceText, explain, payWhen, protectHeadline, resultNone, resultRain 
 import { useSession } from "@/stores/session";
 import type { ClientPolicy } from "@/types";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { ErrorAlert, PayoutTable, PolicyAside, RainSummary, dayMonthLong, firstName, greeting, monthName, payoutRows, rowFor, useMainPolicy } from "../shared";
 
 /** Decisão ou "ainda não há decisão": "vai receber" só depois de a API decidir (fim da janela ou adiantamento, RN-95). */

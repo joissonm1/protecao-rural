@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { Download, ShieldCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { downloadReceipt, handOffReceipt } from "@/lib/receipt";
 import { cn } from "@/lib/utils";
 import type { VerificationReceipt } from "@/types";

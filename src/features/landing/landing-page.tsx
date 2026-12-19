@@ -20,6 +20,7 @@ import { InstitutionShield, NossaBrand, StoreBadge } from "./landing-brand";
 import { LandingHistory, LandingProducts, LandingSimulator } from "./landing-live";
 import { BackToTop, FaqItem, LandingNav, Reveal, SectionRail } from "./landing-motion";
 import { LegalLinks } from "./legal-links";
+import { LandingAssistant } from "./landing-assistant";
 
 const container = "mx-auto w-full max-w-[1240px] px-5 sm:px-8";
 const card =
@@ -458,6 +459,7 @@ export function LandingPage() {
           </div>
         </div>
       </footer>
+      <LandingAssistant />
     </div>
   );
 }

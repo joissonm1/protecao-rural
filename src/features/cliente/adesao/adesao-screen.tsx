@@ -8,7 +8,7 @@ import { useAcceptQuote, useActiveProduct, useClientPolicy, usePayPremium, useQu
 import { formatKz } from "@/lib/format";
 import { useSession } from "@/stores/session";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { CLIENT_DEMO, ClientPage, ClosedState, ErrorAlert, ErrorDetails, StateScreen, apiError, digits, formatPhone, normalizePhone, useClientNow } from "../shared";

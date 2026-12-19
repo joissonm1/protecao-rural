@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Link2 } from "lucide-react";
 import { PageHeader } from "@/components/shared";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { ClaimDetail } from "./claim-detail";
 
 /** Página `/[id]` do G5 (Gestor) e `/operador/sinistros/[id]` (Operador, `readOnly`): o mesmo detalhe do painel. */

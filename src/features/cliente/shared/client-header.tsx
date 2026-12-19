@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { BrandMark } from "@/components/shared/brand";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button-custom";
 import { cn } from "@/lib/utils";
 import { EditNameDialog } from "./edit-name-dialog";
 import { HEADER_NAV, isOn } from "./nav";

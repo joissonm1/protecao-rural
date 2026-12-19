@@ -6,7 +6,7 @@ import { formatDate, formatDateTime, formatKz } from "@/lib/format";
 import { resultNone, resultRain } from "@/lib/copy/direction";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { ClientPage, ErrorAlert, NormalDiffBadge, RainGauge, StateScreen, dayMonthLong, mmValue, useClientNow } from "../shared";
 import { DekadChart } from "./dekad-chart";
 
