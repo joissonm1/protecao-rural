@@ -82,6 +82,30 @@ export interface PortalCtx {
   catalog: () => Promise<Raw[]>;
 }
 
+/* ---------- Campanha que o portal mostra (decisão 154) ---------- */
+
+export type CampaignView = { mode: "PRODUCTION" | "REPLAY"; season?: string };
+const campaignCache = new WeakMap<Backend, { at: number; token: string | null; v: CampaignView }>();
+
+/**
+ * Com o relógio de demonstração activo (`replayActive`), o backend grava todas as novas simulações e adesões,
+ * também as da app, na campanha REPLAY com a época do relógio (quotes.service). O portal segue o mesmo relógio:
+ * mostra REPLAY enquanto a demonstração estiver activa e a campanha real fora dela. Sem acesso ao relógio
+ * (Operador), fica na campanha real.
+ */
+export async function campaign(ctx: PortalCtx): Promise<CampaignView> {
+  const hit = campaignCache.get(ctx.be);
+  if (hit && hit.token === ctx.token && Date.now() - hit.at < 10_000) return hit.v;
+  const v: CampaignView = await ctx.be
+    .get<Raw>("/demo/clock", ctx.token)
+    .then((c): CampaignView => (c?.replayActive ? { mode: "REPLAY", season: c.replaySeason ?? undefined } : { mode: "PRODUCTION" }))
+    .catch((): CampaignView => ({ mode: "PRODUCTION" }));
+  campaignCache.set(ctx.be, { at: Date.now(), token: ctx.token, v });
+  return v;
+}
+
+const inCampaign = async (ctx: PortalCtx, path: string) => `${path}?campaignMode=${(await campaign(ctx)).mode}`;
+
 const DAY = 24 * 3600 * 1000;
 const q = (o: Record<string, unknown>) => {
   const s = new URLSearchParams();
@@ -152,7 +176,7 @@ const policyId = (ctx: PortalCtx, id: string) =>
     ctx,
     id,
     async () =>
-      void (await ctx.be.get<Raw[]>("/admin/policies", ctx.token)).forEach(
+      void (await ctx.be.get<Raw[]>(await inCampaign(ctx, "/admin/policies"), ctx.token)).forEach(
         (p) => ctx.ids.label(p.id, p.policyNumber),
       ),
     "esta apólice",
@@ -162,7 +186,7 @@ const claimId = (ctx: PortalCtx, id: string) =>
     ctx,
     id,
     async () =>
-      void (await ctx.be.get<Raw[]>("/admin/claims", ctx.token)).forEach((c) =>
+      void (await ctx.be.get<Raw[]>(await inCampaign(ctx, "/admin/claims"), ctx.token)).forEach((c) =>
         ctx.ids.label(c.id, null, "SN-"),
       ),
     "este sinistro",
@@ -219,7 +243,7 @@ function toProduct(p: Raw, policiesByVersion: Map<string, number>): Product {
 async function policiesByVersion(ctx: PortalCtx) {
   const m = new Map<string, number>();
   for (const p of await ctx.be
-    .get<Raw[]>("/admin/policies", ctx.token)
+    .get<Raw[]>(await inCampaign(ctx, "/admin/policies"), ctx.token)
     .catch(() => [] as Raw[])) {
     m.set(p.productVersionId, (m.get(p.productVersionId) ?? 0) + 1);
   }
@@ -351,7 +375,7 @@ export async function policies(
   ctx: PortalCtx,
   f: { status?: string; municipio?: string; q?: string; page?: number },
 ): Promise<Page<PolicySummary>> {
-  const all = (await ctx.be.get<Raw[]>("/admin/policies", ctx.token)).map((p) =>
+  const all = (await ctx.be.get<Raw[]>(await inCampaign(ctx, "/admin/policies"), ctx.token)).map((p) =>
     toPolicySummary(ctx, p),
   );
   const needle = (f.q ?? "").trim().toLowerCase();
@@ -534,7 +558,7 @@ export async function claims(
   ctx: PortalCtx,
   f: { status?: string; q?: string; page?: number },
 ): Promise<Page<ClaimSummary>> {
-  const all = (await ctx.be.get<Raw[]>("/admin/claims", ctx.token)).map((c) =>
+  const all = (await ctx.be.get<Raw[]>(await inCampaign(ctx, "/admin/claims"), ctx.token)).map((c) =>
     toClaimSummary(ctx, c),
   );
   const needle = (f.q ?? "").trim().toLowerCase();
@@ -768,7 +792,7 @@ function toPayment(
 async function clientNames(ctx: PortalCtx) {
   const m = new Map<string, string>();
   for (const p of await ctx.be
-    .get<Raw[]>("/admin/policies", ctx.token)
+    .get<Raw[]>(await inCampaign(ctx, "/admin/policies"), ctx.token)
     .catch(() => [] as Raw[])) {
     if (p.user?.name) {
       m.set(p.id, p.user.name);
@@ -782,10 +806,13 @@ export async function payments(
   ctx: PortalCtx,
   f: { status?: string; q?: string },
 ): Promise<Payment[]> {
-  const [list, names] = await Promise.all([
+  const [all, names, camp] = await Promise.all([
     ctx.be.get<Raw[]>("/admin/payments", ctx.token),
     clientNames(ctx),
+    campaign(ctx),
   ]);
+  // A rota não filtra por campanha: o front mostra só os da campanha em vista (decisão 154).
+  const list = all.filter((p) => !p.policy?.campaignMode || p.policy.campaignMode === camp.mode);
   // Apólices de repetição (REPLAY) não vêm na carteira: o nome vem do detalhe da apólice.
   const missing = [
     ...new Set(
@@ -946,13 +973,15 @@ export async function ingest(
 /* ---------- Painel (G2) ---------- */
 
 export async function dashboard(ctx: PortalCtx): Promise<Dashboard> {
-  const [d, pols, claimsRaw, pays, cat] = await Promise.all([
-    ctx.be.get<Raw>("/admin/dashboard", ctx.token),
-    ctx.be.get<Raw[]>("/admin/policies", ctx.token).catch(() => [] as Raw[]),
-    ctx.be.get<Raw[]>("/admin/claims", ctx.token).catch(() => [] as Raw[]),
+  const camp = await campaign(ctx);
+  const [d, pols, claimsRaw, paysAll, cat] = await Promise.all([
+    ctx.be.get<Raw>(await inCampaign(ctx, "/admin/dashboard"), ctx.token),
+    ctx.be.get<Raw[]>(await inCampaign(ctx, "/admin/policies"), ctx.token).catch(() => [] as Raw[]),
+    ctx.be.get<Raw[]>(await inCampaign(ctx, "/admin/claims"), ctx.token).catch(() => [] as Raw[]),
     ctx.be.get<Raw[]>("/admin/payments", ctx.token).catch(() => [] as Raw[]),
     ctx.catalog().catch(() => [] as Raw[]),
   ]);
+  const pays = paysAll.filter((p) => !p.policy?.campaignMode || p.policy.campaignMode === camp.mode);
   const active = pols.filter((p) => p.status === "ACTIVA");
   const byMunicipio: Record<Municipio, number> = { Ombadja: 0, Cuanhama: 0 };
   for (const p of active) byMunicipio[municipio(p.farm?.municipality)]++;
@@ -991,7 +1020,8 @@ export async function dashboard(ctx: PortalCtx): Promise<Dashboard> {
   const seasons = [...new Set(pols.map((p) => p.season as string))].sort();
   return {
     headline: `${d.activePoliciesCount ?? 0} apólices activas, ${num0(d.claimsCount)} sinistros avaliados.`,
-    season: seasons.at(-1) ?? "n/d",
+    season: camp.season ?? seasons.at(-1) ?? "n/d",
+    campaign: camp,
     productVersion: versionLabel(latest?.version ?? 1),
     activePolicies: { total: num0(d.activePoliciesCount), byMunicipio },
     exposedCapital: kz(d.exposedCapitalKz),

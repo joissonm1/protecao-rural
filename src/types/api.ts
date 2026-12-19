@@ -324,6 +324,8 @@ export interface Dashboard {
   attention: DashboardAlert[];
   paymentsByStatus: StatusTotal<PaymentStatus>[];
   recentClaims: ClaimSummary[];
+  /** Campanha em vista: REPLAY enquanto o relógio de demonstração estiver activo (decisão 154). */
+  campaign?: { mode: "PRODUCTION" | "REPLAY"; season?: string };
 }
 
 /* ---------- Auditoria ---------- */

@@ -62,6 +62,18 @@ export function DashboardScreen() {
         </Alert>
       ) : (
         <>
+          {d.campaign?.mode === "REPLAY" ? (
+            // Decisão 154: com a demonstração activa, o backend grava também as adesões da app nesta campanha.
+            <Alert tone="warn">
+              <strong>Demonstração activa{d.campaign.season ? ` (época ${d.campaign.season})` : ""}.</strong> O painel mostra os
+              dados de demonstração, e as adesões feitas na app e no USSD também vão para a demonstração. Para voltar à
+              campanha real, use «Repor» no{" "}
+              <Link href="/gestor/demo" className="font-semibold underline">
+                Modo demonstração
+              </Link>
+              .
+            </Alert>
+          ) : null}
           {d.headline ? (
             <Alert tone="info">
               <strong>Em palavras simples:</strong> {d.headline}
