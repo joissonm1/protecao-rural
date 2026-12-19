@@ -6,31 +6,34 @@ import { cn } from "@/lib/utils";
 import type { DashboardAlert, DashboardAlertKind } from "@/types";
 import { PortfolioLimitDialog } from "./portfolio-limit-dialog";
 
+/** Cartões brancos e iguais; a cor do tipo fica só no ícone (decisão 170: menos cores de fundo). */
 const STYLE: Record<DashboardAlertKind, { icon: LucideIcon; cls: string }> = {
-  EXCEPCOES: { icon: Inbox, cls: "bg-info-bg text-info-fg hover:text-info-fg" },
-  FONTE: { icon: TriangleAlert, cls: "bg-warning-bg text-warning-fg hover:text-warning-fg" },
-  PAGAMENTOS: { icon: Wallet, cls: "bg-error-bg text-error-fg hover:text-error-fg" },
-  LIMITE_CARTEIRA: { icon: Lock, cls: "bg-primary-tint text-primary hover:text-primary" },
-  SEGUNDA_OPINIAO: { icon: Sparkles, cls: "bg-primary-tint text-primary hover:text-primary" },
+  EXCEPCOES: { icon: Inbox, cls: "bg-info-bg text-info-fg" },
+  FONTE: { icon: TriangleAlert, cls: "bg-warning-bg text-warning-fg" },
+  PAGAMENTOS: { icon: Wallet, cls: "bg-error-bg text-error-fg" },
+  LIMITE_CARTEIRA: { icon: Lock, cls: "bg-primary-tint text-primary" },
+  SEGUNDA_OPINIAO: { icon: Sparkles, cls: "bg-primary-tint text-primary" },
 };
 
 const itemCls =
-  "flex w-full items-center gap-3 rounded-control p-3 text-left no-underline transition-shadow hover:shadow-card";
+  "group flex w-full items-center gap-3 rounded-control border border-border bg-surface p-3 text-left text-text no-underline transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-px hover:border-primary/40 hover:text-text hover:shadow-card motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 function Body({ a }: { a: DashboardAlert }) {
-  const { icon: Icon } = STYLE[a.kind];
+  const { icon: Icon, cls } = STYLE[a.kind];
   return (
     <>
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-tile bg-surface/70">
+      <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-tile", cls)}>
         <Icon className="size-5" strokeWidth={1.75} aria-hidden />
       </span>
       <span className="flex-1 text-sm">
-        <strong>{a.title}</strong>
+        <strong className="text-text">{a.title}</strong>
         <br />
-        {a.detail}
-        {a.rule ? ` (${a.rule})` : null}
+        <span className="text-text-2">
+          {a.detail}
+          {a.rule ? ` (${a.rule})` : null}
+        </span>
       </span>
-      <ChevronRight className="size-[18px] shrink-0" aria-hidden />
+      <ChevronRight className="size-[18px] shrink-0 text-text-2 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
     </>
   );
 }
@@ -49,12 +52,12 @@ export function AttentionCard({ alerts }: { alerts: DashboardAlert[] }) {
             <li key={`${a.kind}-${a.title}`}>
               {a.kind === "LIMITE_CARTEIRA" && a.caseId ? (
                 <PortfolioLimitDialog alert={a} caseId={a.caseId}>
-                  <button type="button" className={cn(itemCls, "cursor-pointer", STYLE[a.kind].cls)}>
+                  <button type="button" className={cn(itemCls, "cursor-pointer")}>
                     <Body a={a} />
                   </button>
                 </PortfolioLimitDialog>
               ) : (
-                <Link href={a.href} className={cn(itemCls, STYLE[a.kind].cls)}>
+                <Link href={a.href} className={itemCls}>
                   <Body a={a} />
                 </Link>
               )}

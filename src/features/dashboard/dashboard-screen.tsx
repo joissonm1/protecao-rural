@@ -10,6 +10,7 @@ import { useDashboard, useDemoProduct } from "@/lib/api";
 import { DEMO_MODE } from "@/lib/demo-mode";
 import { currentSeason } from "@/lib/season";
 import { AttentionCard } from "./attention-card";
+import { HeadlineBand } from "./headline-band";
 import { KpiRow } from "./kpi-row";
 import { PaymentsCard } from "./payments-card";
 import { RainCard } from "./rain-card";
@@ -74,11 +75,7 @@ export function DashboardScreen() {
               .
             </Alert>
           ) : null}
-          {d.headline ? (
-            <Alert tone="info">
-              <strong>Em palavras simples:</strong> {d.headline}
-            </Alert>
-          ) : null}
+          <HeadlineBand d={d} />
           <KpiRow d={d} />
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
             <RainCard d={d} />
