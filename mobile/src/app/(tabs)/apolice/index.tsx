@@ -1,4 +1,5 @@
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Animated, Easing, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { ArrowRight, CloudRain, ShieldCheck, ShieldOff } from "@/components/icons";
@@ -13,7 +14,7 @@ import { useTopInset } from "@/components/shell/insets";
 import { formatDateWat, formatDayMonthLong, formatDayMonthShort, seasonLabel } from "@/lib/dates";
 import { formatDecimal, formatKzApp } from "@/lib/money";
 import { paySide, productHeading } from "@shared/lib/copy/direction";
-import { colors, fonts, radius, contentColumn } from "@/theme";
+import { colors, fonts, radius, contentColumn, useReducedMotion } from "@/theme";
 
 /**
  * C5 · A minha apólice + PDF (decisões 141, 144 e 145). Cabeçalho verde e, por cima dele, um bilhete de areia:
@@ -123,6 +124,15 @@ function Ticket({ policy: p }: { policy: ClientPolicy }) {
   const active = p.status === "ACTIVA";
   const total = p.premium.farmer + p.premium.sponsor;
   const farmerShare = total > 0 ? p.premium.farmer / total : 0;
+  // A barra do prémio cresce da esquerda ao abrir (0,45 s, uma vez; decisão 169).
+  const reduced = useReducedMotion();
+  const [grow] = useState(() => new Animated.Value(reduced ? 1 : 0));
+  useEffect(() => {
+    if (reduced) return grow.setValue(1);
+    const a = Animated.timing(grow, { toValue: 1, duration: 450, delay: 200, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    a.start();
+    return () => a.stop();
+  }, [grow, reduced]);
   return (
     <View style={styles.ticket}>
       <View style={styles.ticketTop}>
@@ -156,15 +166,15 @@ function Ticket({ policy: p }: { policy: ClientPolicy }) {
         <Text style={styles.caps}>Pode receber até</Text>
         <Text style={styles.money}>{formatKzApp(p.capital)}</Text>
 
-        <View
-          style={styles.split}
+        <Animated.View
+          style={[styles.split, { transformOrigin: "left", transform: [{ scaleX: grow }] }]}
           accessible
           accessibilityRole="image"
           accessibilityLabel={`Prémio: você paga ${formatKzApp(p.premium.farmer)}, o patrocinador paga ${formatKzApp(p.premium.sponsor)}.`}
         >
           <View style={[styles.splitPart, { flex: farmerShare, backgroundColor: colors.primary }]} />
           <View style={[styles.splitPart, { flex: 1 - farmerShare, backgroundColor: colors.primaryDeep }]} />
-        </View>
+        </Animated.View>
         <View style={styles.splitLegend}>
           <View style={styles.flex}>
             <Text style={styles.legendValue}>{formatKzApp(p.premium.farmer)}</Text>

@@ -1,4 +1,5 @@
 "use client";
+import { useChartMotion } from "@/lib/use-reduced-motion";
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, XAxis } from "recharts";
 import { statusLabel } from "@/components/shared";
 import { formatInt } from "@/lib/format";
@@ -9,6 +10,7 @@ type LabelProps = { x?: number | string; y?: number | string; width?: number | s
 
 /** Gráfico de barras de "Pagamentos por estado": barras neutras e uma destacada (a maior), com balão em cima. */
 export function PaymentsBars({ rows }: { rows: StatusTotal<PaymentStatus>[] }) {
+  const chartMotion = useChartMotion();
   const data = rows.map((r) => ({ name: statusLabel("payment", r.status), count: r.count }));
   const top = data.reduce((best, r, i) => (r.count > data[best].count ? i : best), 0);
 
@@ -37,7 +39,7 @@ export function PaymentsBars({ rows }: { rows: StatusTotal<PaymentStatus>[] }) {
             axisLine={false}
             tick={{ fontSize: 11, fill: colors.text2, fontFamily: "var(--font-sans)" }}
           />
-          <Bar dataKey="count" radius={[14, 14, 4, 4]} maxBarSize={48} minPointSize={5} isAnimationActive={false}>
+          <Bar dataKey="count" radius={[14, 14, 4, 4]} maxBarSize={48} minPointSize={5} {...chartMotion}>
             {data.map((r, i) => (
               <Cell key={r.name} fill={i === top ? colors.chartRain : colors.border} />
             ))}

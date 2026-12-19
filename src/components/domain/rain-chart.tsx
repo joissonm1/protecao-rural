@@ -1,4 +1,5 @@
 "use client";
+import { useChartMotion } from "@/lib/use-reduced-motion";
 import {
   Area,
   CartesianGrid,
@@ -79,6 +80,7 @@ export function RainChart({
   /** Decisão 59 (revista na 117): área de cor única e translúcida sob a linha, sem gradiente (`false` = linha simples). */
   soft?: boolean;
 }) {
+  const chartMotion = useChartMotion();
   const hasLimits = triggerMm != null && exitMm != null;
   const last = [...data].reverse().find((p) => p.measured != null);
   const label =
@@ -139,7 +141,7 @@ export function RainChart({
               strokeWidth={2}
               strokeDasharray="5 4"
               dot={false}
-              isAnimationActive={false}
+              {...chartMotion}
             />
             {soft ? (
               <Area
@@ -149,7 +151,7 @@ export function RainChart({
                 fill={c.rain}
                 fillOpacity={0.1}
                 connectNulls={false}
-                isAnimationActive={false}
+                {...chartMotion}
                 activeDot={false}
               />
             ) : null}
@@ -170,7 +172,7 @@ export function RainChart({
               dot={false}
               activeDot={soft ? { r: 6, fill: c.rain, stroke: colors.surface, strokeWidth: 3 } : undefined}
               connectNulls={false}
-              isAnimationActive={false}
+              {...chartMotion}
             />
             {markers?.map((date) => {
               const p = data.find((x) => x.date === date);

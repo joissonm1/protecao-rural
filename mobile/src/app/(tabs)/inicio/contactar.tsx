@@ -2,7 +2,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { Bell, ChevronRight, MessageSquareText, Smartphone, Sprout, type LucideIcon } from "@/components/icons";
 import { CONTACT, RESPONSIBLE } from "@shared/lib/legal/docs";
-import { ScreenHeader } from "@/components/ui";
+import { Reveal, ScreenHeader } from "@/components/ui";
 import { colors, fonts, radius, contentColumn } from "@/theme";
 
 /**
@@ -22,30 +22,38 @@ export default function Contactar() {
           <Text style={styles.text}>Escolha a forma mais fácil para si. As respostas aparecem nos seus Avisos.</Text>
         </View>
 
+        <Reveal index={0}>
         <Option
           icon={Sprout}
           title="Perguntar ao assistente"
           text="Respostas na hora sobre a chuva, os pagamentos e como usar a app."
           onPress={() => router.push("/inicio/assistente")}
         />
+        </Reveal>
+        <Reveal index={1}>
         <Option
           icon={MessageSquareText}
           title="Escrever uma mensagem"
           text="Dúvida, problema com a apólice ou um pagamento. Fica registado e respondemos por escrito."
           onPress={() => router.navigate("/avisos/reclamacao")}
         />
+        </Reveal>
+        <Reveal index={2}>
         <Option
           icon={Smartphone}
           title="Sem Internet: marque *123#"
           text="Em qualquer telemóvel, mesmo sem dados. Veja a sua protecção e os pagamentos."
           onPress={() => router.push("/ussd")}
         />
+        </Reveal>
+        <Reveal index={3}>
         <Option
           icon={Bell}
           title="Ver os meus avisos"
           text="As respostas às suas mensagens e as novidades da apólice aparecem aqui."
           onPress={() => router.navigate("/avisos")}
         />
+        </Reveal>
 
         <View style={styles.note}>
           <Text style={styles.noteTitle}>Quem responde</Text>
