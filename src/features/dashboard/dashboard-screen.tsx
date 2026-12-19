@@ -4,7 +4,7 @@ import { Play } from "lucide-react";
 import { PageHeader } from "@/components/shared";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { Card } from "@/components/ui/card";
 import { useDashboard, useDemoProduct } from "@/lib/api";
 import { DEMO_MODE } from "@/lib/demo-mode";

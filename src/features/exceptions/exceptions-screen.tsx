@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { PageHeader, RuleTag, StatusBadge } from "@/components/shared";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { Card } from "@/components/ui/card";
 import { TBody, TD, TH, THead, TR, Table } from "@/components/ui/table";
 import { useExceptions } from "@/lib/api";

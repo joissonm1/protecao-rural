@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Download, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { ApiRequestError, downloadOfficialPdf } from "@/lib/api";
 import { MOCKING_ENABLED } from "@/lib/api/config";
 import { cn } from "@/lib/utils";

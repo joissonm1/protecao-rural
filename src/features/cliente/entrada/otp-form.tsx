@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Clock, FlaskConical } from "lucide-react";
 import { useFarms, useRequestOtp, useVerifyOtp } from "@/lib/api";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { cn } from "@/lib/utils";
 import { CLIENT_DEMO, ErrorDetails, SmsInbox, apiError, errorMessage, formatPhone } from "../shared";
 import { safeNext } from "./safe-next";

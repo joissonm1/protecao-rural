@@ -2,10 +2,15 @@
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
 
 /**
- * Backend real (../protecao-rural-backend), na mesma origem através do rewrite `/backend` do Next
- * (next.config.ts → BACKEND_URL). Assim funciona também noutro aparelho da rede, sem CORS.
+ * Base para chamadas feitas no browser: usa o rewrite do Next para evitar CORS.
  */
 export const BACKEND_BASE = process.env.NEXT_PUBLIC_BACKEND_BASE ?? "/backend/api/v1";
+
+/**
+ * Base absoluta para chamadas server-side (route handlers e AI tools).
+ * O fetch do Node.js não aceita caminhos relativos como /backend/api/v1.
+ */
+export const SERVER_BACKEND_BASE = `${(process.env.BACKEND_URL ?? "http://localhost:4000").replace(/\/$/, "")}/api/v1`;
 
 /**
  * MSW (dados fictícios) só com `NEXT_PUBLIC_API_MOCKING=enabled`. Por defeito a web fala com o backend real

@@ -4,7 +4,7 @@ import { CircleCheck, Play, TriangleAlert, Zap, Info } from "lucide-react";
 import { payoutKz } from "@/components/domain/payout";
 import { Alert } from "@/components/ui/alert";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { Card } from "@/components/ui/card";
 import { useProducts, useReplayStatus, useRunEvaluation, useStartReplay } from "@/lib/api";
 import { formatKz, formatMm } from "@/lib/format";

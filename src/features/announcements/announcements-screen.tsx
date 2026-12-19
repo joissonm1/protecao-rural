@@ -4,7 +4,7 @@ import { CheckCircle2, CircleOff, Megaphone, Pencil, Plus, Trash2 } from "lucide
 import { PageHeader } from "@/components/shared";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input, Select } from "@/components/ui/input";
@@ -49,20 +49,20 @@ export function AnnouncementsScreen() {
     setEditing(
       a
         ? {
-            id: a.id,
-            form: {
-              title: a.title,
-              body: a.body,
-              tag: a.tag,
-              imageKey: a.imageKey,
-              linkLabel: a.link?.label ?? "",
-              linkUrl: a.link?.url ?? "",
-              isActive: a.isActive,
-              startsAt: a.startsAt,
-              endsAt: a.endsAt,
-              sortOrder: a.sortOrder,
-            },
-          }
+          id: a.id,
+          form: {
+            title: a.title,
+            body: a.body,
+            tag: a.tag,
+            imageKey: a.imageKey,
+            linkLabel: a.link?.label ?? "",
+            linkUrl: a.link?.url ?? "",
+            isActive: a.isActive,
+            startsAt: a.startsAt,
+            endsAt: a.endsAt,
+            sortOrder: a.sortOrder,
+          },
+        }
         : { form: { ...EMPTY } },
     );
   }

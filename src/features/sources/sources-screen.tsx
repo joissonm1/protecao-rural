@@ -4,7 +4,7 @@ import { RainChart } from "@/components/domain/rain-chart";
 import { HashText, PageHeader, RuleTag } from "@/components/shared";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { Card } from "@/components/ui/card";
 import { TBody, TD, TH, THead, TR, Table } from "@/components/ui/table";
 import { useIngest, useObservations, useSourceComparison, useSources } from "@/lib/api";
@@ -24,7 +24,7 @@ export function SourcesScreen() {
   // Forçar recolha: pede, para cada fonte com acesso, tudo o que falta desde a última recolha até ao relógio simulado.
   const active = (sources.data ?? []).filter((s) => s.status !== "A_PEDIR_ACESSO");
   const forceIngest = async () => {
-    for (const s of active) await ingest.mutateAsync({ sourceId: s.id, from: (s.lastIngestAt ?? today).slice(0, 10), to: today }).catch(() => {});
+    for (const s of active) await ingest.mutateAsync({ sourceId: s.id, from: (s.lastIngestAt ?? today).slice(0, 10), to: today }).catch(() => { });
   };
 
   const points = comparison.data ?? [];

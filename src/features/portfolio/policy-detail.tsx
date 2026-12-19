@@ -5,7 +5,7 @@ import { FarmProfileCard } from "@/components/domain/farm-profile-card";
 import { Timeline } from "@/components/domain/timeline";
 import { StatusBadge } from "@/components/shared";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { Card } from "@/components/ui/card";
 import { usePolicy } from "@/lib/api";
 import { formatInt, formatKz, formatNumber } from "@/lib/format";

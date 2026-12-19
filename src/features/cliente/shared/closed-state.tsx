@@ -4,7 +4,7 @@ import { CalendarX } from "lucide-react";
 import type { ActiveProduct } from "@/types";
 import { formatDate } from "@/lib/format";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { ddmm, monthName, plusOneYear } from "./format";
 import { StateScreen } from "./state-screen";
 

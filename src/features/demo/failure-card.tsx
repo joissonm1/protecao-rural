@@ -3,7 +3,7 @@ import { useId, useState } from "react";
 import Link from "next/link";
 import { CircleX, TriangleAlert } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button-custom";
 import { Card } from "@/components/ui/card";
 import { useInjectFailure } from "@/lib/api";
 import { cn } from "@/lib/utils";
