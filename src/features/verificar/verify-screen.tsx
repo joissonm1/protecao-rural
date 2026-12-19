@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button-custom";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
-import { Textarea } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { useVerifyReceipt } from "@/lib/api";
 import { formatDayMonth, formatKz, formatMm, formatNumber } from "@/lib/format";
 import { parseReceipt, readReceipt, receiptText, takeHandedOffReceipt, type ReceiptView } from "@/lib/receipt";
