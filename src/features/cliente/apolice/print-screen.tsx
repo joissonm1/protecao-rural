@@ -1,86 +1,78 @@
 "use client";
+import { useMemo, useRef } from "react";
 import Link from "next/link";
-import { ArrowLeft, Printer } from "lucide-react";
-import { useClientPolicy } from "@/lib/api";
-import { formatDate, formatDateTime, formatKz, formatNumber } from "@/lib/format";
-import { productHeading, triggerMax, triggerShort } from "@/lib/copy/direction";
+import { ArrowLeft, Download } from "lucide-react";
+import { useClientPolicy, usePolicyExplanation } from "@/lib/api";
+import { MOCKING_ENABLED } from "@/lib/api/config";
 import { useSession } from "@/stores/session";
-import { BrandMark } from "@/components/shared/brand";
 import { Button } from "@/components/ui/button-custom";
-import { ErrorAlert, formatPhone, seasonOf } from "../shared";
-import { provinciaOf } from "@/lib/geo/coverage";
+import { certificateHtml } from "@/lib/pdf/certificate";
+import { qrMatrix } from "@/lib/pdf/qr";
+import { ErrorAlert, formatPhone } from "../shared";
 
 /**
- * Versão para imprimir da apólice. "Descarregar PDF" = imprimir do navegador e "Guardar como PDF" (decisão 52)
- * até a API gerar o PDF. Em @media print a faixa, o cabeçalho e os separadores escondem-se.
+ * C5 · Certificado da apólice (decisão 166): o mesmo modelo da app (src/lib/pdf/certificate.ts), mostrado numa
+ * moldura do tamanho de uma folha A4. «Descarregar PDF» abre a impressão da moldura, com «Guardar como PDF».
  */
 export function PrintScreen({ id }: { id: string }) {
   const policy = useClientPolicy(id);
+  const explanation = usePolicyExplanation(id);
   const farmer = useSession((s) => s.farmer);
+  const frame = useRef<HTMLIFrameElement>(null);
   const p = policy.data;
-  const rows: [string, string][] = p
-    ? [
-      ["Titular", farmer?.name ?? "n/d"],
-      ["Documento", farmer?.documentMasked ?? "n/d"],
-      ["Telefone", farmer ? `+244 ${formatPhone(farmer.phone)}` : "n/d"],
-      ["Estado", p.status === "ACTIVA" ? "Activa" : p.status === "PENDENTE_PAGAMENTO" ? "Pendente pagamento" : p.status === "EM_ANALISE" ? "Em análise" : p.status === "CANCELADA" ? "Cancelada" : "Encerrada"],
-      ["Campanha", seasonOf(p.windowStart)],
-      ["Produto", `${productHeading(p.direction, p.crop)} · versão ${p.productVersion}`],
-      ["Lavra", `${p.farm.municipio}, ${provinciaOf(p.farm.municipio)} · ${formatNumber(p.farm.areaHa, 2)} ha · ${formatNumber(p.farm.lat, 4)}, ${formatNumber(p.farm.lon, 4)} · píxel ${p.farm.pixel}`],
-      ["Capital seguro", formatKz(p.capital)],
-      ["Prémio total", formatKz(p.premium.total)],
-      ["Parte do agricultor", `${formatKz(p.premium.farmer)} · ${p.premium.farmerPaid ? "paga" : "por pagar"}`],
-      ["Parte do patrocinador", `${formatKz(p.premium.sponsor)} · ${p.premium.sponsorPaid ? "paga" : "a receber"}`],
-      ["Cobertura", `${formatDate(p.windowStart)} a ${formatDate(p.windowEnd)}`],
-      ["Limite", `${triggerShort(p.direction, p.triggerMm)}; ${triggerMax(p.direction, p.exitMm)}.`],
-      ["Fontes de dados", `${p.primarySource}, confirmado com ${p.confirmationSource}`],
-      ["Emitida em", p.issuedAt ? formatDateTime(p.issuedAt) : "n/d"],
-      ["Condições aceites", p.acceptance ? `${formatDateTime(p.acceptance.at)} · versão ${p.acceptance.termsVersion}` : "n/d"],
-    ]
-    : [];
+
+  const html = useMemo(() => {
+    if (!p || typeof window === "undefined") return null;
+    const verifyUrl = `${window.location.origin}/verificar?apolice=${encodeURIComponent(p.id)}`;
+    return certificateHtml({
+      policy: p,
+      holder: {
+        name: farmer?.name ?? "",
+        phone: farmer ? `+244 ${formatPhone(farmer.phone)}` : null,
+        document: farmer?.documentMasked ?? null,
+      },
+      explanation: explanation.data ?? null,
+      qr: qrMatrix(verifyUrl),
+      verifyUrl,
+      logoSrc: `${window.location.origin}/assets/logo_nossa_corte.webp`,
+      demo: MOCKING_ENABLED,
+    });
+  }, [p, farmer, explanation.data]);
+
+  function download() {
+    const w = frame.current?.contentWindow;
+    if (!w) return;
+    w.focus();
+    w.print();
+  }
+
   return (
-    <div className="mx-auto w-full max-w-[760px] px-4 pt-4 pb-12 print:max-w-none print:p-0">
-      <div className="mb-6 flex flex-wrap items-center gap-3 print:hidden">
-        <Link href={`/apolices/${id}`} className="inline-flex min-h-12 items-center gap-2 font-semibold">
+    <div className="mx-auto w-full max-w-[880px] px-4 pt-4 pb-12">
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <Link href={`/apolices/${encodeURIComponent(id)}`} className="inline-flex min-h-12 items-center gap-2 font-semibold">
           <ArrowLeft className="size-5" aria-hidden />
           Voltar à apólice
         </Link>
-        <Button className="ml-auto" onClick={() => window.print()} disabled={!p}>
-          <Printer aria-hidden />
-          Imprimir ou guardar em PDF
+        <Button className="ml-auto" onClick={download} disabled={!html}>
+          <Download aria-hidden />
+          Descarregar PDF
         </Button>
       </div>
+      <p className="mb-4 text-small text-text-2">Na janela de impressão, escolha «Guardar como PDF».</p>
       <ErrorAlert error={policy.error} />
-      {p ? (
-        <article className="flex flex-col gap-6 rounded-[24px] bg-surface-muted p-8 print:border-0 print:p-0">
-          <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
-            <BrandMark />
-            <div className="text-right">
-              <div className="label-caps">Apólice</div>
-              <h1 className="font-display text-[24px] font-extrabold text-primary tabular">{p.id}</h1>
-            </div>
-          </header>
-          <dl className="grid grid-cols-[minmax(0,180px)_1fr] gap-x-6 gap-y-3 text-[15px]">
-            {rows.map(([k, v]) => (
-              <div key={k} className="contents">
-                <dt className="font-semibold text-text-2">{k}</dt>
-                <dd className="m-0 tabular">{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <section className="flex flex-col gap-2 text-[15px] leading-normal">
-            <h2 className="text-section font-bold">Quando não recebe</h2>
-            <p>
-              Se chover {p.triggerMm} mm ou mais. Pragas, doenças, cheias, roubo e gado não estão cobertos. O seguro mede a chuva da zona,
-              não a da lavra. Se perder a colheita e não receber, pode reclamar e o caso é analisado.
-            </p>
-          </section>
-          <p className="border-t border-border pt-4 text-small text-text-2">
-            Dados fictícios de demonstração · Hackathon NOSSA Seguros · ITEL 2026 · Protótipo.
-          </p>
-        </article>
+      {html ? (
+        <div className="landing-rise overflow-auto rounded-card bg-surface-muted p-3 shadow-[0_24px_48px_-28px_rgba(20,48,87,.45)] sm:p-6">
+          <iframe
+            ref={frame}
+            title={`Certificado da apólice ${id}`}
+            srcDoc={html}
+            width={794}
+            height={1123}
+            className="mx-auto block h-[1123px] w-[794px] max-w-none rounded-[6px] bg-white"
+          />
+        </div>
       ) : (
-        <div className="h-96 animate-pulse rounded-card bg-primary-tint" />
+        <div className="aspect-[210/297] w-full animate-pulse rounded-card bg-primary-tint motion-reduce:animate-none" />
       )}
     </div>
   );

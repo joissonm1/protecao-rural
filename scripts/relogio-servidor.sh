@@ -8,7 +8,13 @@ API="${API_URL:-https://api.13.140.175.150.sslip.io/api/v1}"
 EMAIL="${GESTOR_EMAIL:-gestor@nossa.ao}"
 ALVO="${1:-2026-10-15}"
 
-read -r -s -p "Palavra-passe do Gestor (${EMAIL}): " PASS; echo
+# A palavra-passe lê-se do terminal (/dev/tty). Sem terminal (ex.: «!» no Claude Code), avisa em vez de sair calado.
+if ! { exec 3</dev/tty; } 2>/dev/null; then
+  echo "Este script precisa de um terminal para pedir a palavra-passe." >&2
+  echo "Abra a app Terminal do Mac e corra: bash $0 ${ALVO}" >&2
+  exit 1
+fi
+read -r -s -u 3 -p "Palavra-passe do Gestor (${EMAIL}): " PASS; echo; exec 3<&-
 TOKEN=$(curl -sf -X POST "$API/auth/login" -H "Content-Type: application/json" \
   --data "$(E="$EMAIL" P="$PASS" python3 -c 'import json,os; print(json.dumps({"email":os.environ["E"],"password":os.environ["P"]}))')" \
   | python3 -c 'import json,sys; print(json.load(sys.stdin)["accessToken"])') || { echo "Entrada falhou: confirme a palavra-passe."; exit 1; }

@@ -226,6 +226,11 @@ export interface ClientPolicy {
   windowEnd: IsoDate;
   triggerMm: Mm;
   exitMm: Mm;
+  /** Curva e escalões do produto congelado (para a tabela do certificado). Sem eles, linear com 4 níveis. */
+  curve?: ActiveProduct["curve"];
+  curveSteps?: number;
+  /** Referência de emissão do backend (`externalIssuanceRef`), impressa no certificado. */
+  issuanceRef?: string;
   primarySource: string;
   confirmationSource: string;
   issuedAt: IsoDate | null;

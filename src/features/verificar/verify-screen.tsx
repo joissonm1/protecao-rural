@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CircleCheck, CircleX, FileUp, FlaskConical, RotateCcw, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CircleCheck, CircleX, FileCheck2, FileUp, FlaskConical, RotateCcw, ShieldCheck } from "lucide-react";
 import { RuralBrand } from "@/components/shared/rural-brand";
 import { LegalLinks } from "@/features/landing/legal-links";
 import { Alert } from "@/components/ui/alert";
@@ -35,6 +35,12 @@ export function VerifyScreen() {
   const [inputError, setInputError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  // Chegou pelo QR do certificado da apólice (decisão 166): ?apolice=NS-PAR-…
+  const [fromPolicy, setFromPolicy] = useState<string | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("apolice");
+    if (id && /^[A-Z0-9-]{6,40}$/.test(id)) setFromPolicy(id);
+  }, []);
   const resultRef = useRef<HTMLDivElement>(null);
 
   function run(raw: string, tampered = false) {
@@ -120,6 +126,16 @@ export function VerifyScreen() {
             depois de emitido e que a conta está certa. Não precisa de conta. O recibo não tem nome nem telefone.
           </p>
         </div>
+
+        {fromPolicy ? (
+          <div className="flex gap-3 rounded-card bg-info-bg p-4 text-info-fg" role="note">
+            <FileCheck2 className="mt-0.5 size-5 shrink-0" aria-hidden />
+            <p className="m-0 text-body">
+              Veio do certificado da apólice <strong className="tabular">{fromPolicy}</strong>. Esta página confirma os pagamentos: quando esta
+              apólice pagar, o recibo que chega com o pagamento pode ser conferido aqui.
+            </p>
+          </div>
+        ) : null}
 
         <ol className="grid gap-3 sm:grid-cols-3" aria-label="Como funciona">
           {[

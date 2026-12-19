@@ -2,33 +2,24 @@ import { useState } from "react";
 import { Platform } from "react-native";
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
-import { File, Paths } from "expo-file-system";
 import { FileDown } from "@/components/icons";
-import type { ClientPolicy, OfficialPdfLink } from "@shared/types";
-import { API_MOCKING, get, useSession } from "@/api";
-import { getToken } from "@/api/session";
+import type { ClientPolicy } from "@shared/types";
+import { certificateHtml } from "@shared/lib/pdf/certificate";
+import { API_MOCKING, useSession, usePolicyExplanation } from "@/api";
+import { SITE_URL } from "@/api/config";
 import { Alert, Button, type ButtonVariant } from "@/components/ui";
-import { policyHtml } from "@/lib/policy-pdf";
+import { NOSSA_LOGO_DATA_URI } from "@/lib/nossa-logo";
+import { formatAoPhone } from "@/lib/phone";
+import { qrMatrix } from "@/lib/qr";
 import { colors } from "@/theme";
 
 /**
- * PDF oficial da apólice (o certificado que o backend emite, com a referência de emissão): descarrega-o
- * para a cache com o token da sessão e abre a partilha do sistema (guardar, enviar por WhatsApp…).
- * Com a API simulada não há backend: gera o PDF no telemóvel (expo-print), como antes.
+ * C5 · Certificado da apólice em PDF (decisão 166): o mesmo modelo da web (src/lib/pdf/certificate.ts), gerado no
+ * telemóvel com o expo-print e aberto na partilha do sistema (guardar, enviar por WhatsApp…).
  */
-async function officialPdf(policyId: string): Promise<string> {
-  const link = await get<OfficialPdfLink>(`/policies/${encodeURIComponent(policyId)}/pdf-link`);
-  const token = await getToken();
-  const file = new File(Paths.cache, link.filename);
-  await File.downloadFileAsync(link.url, file, { headers: token ? { Authorization: `Bearer ${token}` } : {}, idempotent: true });
-  // Um erro do servidor (sessão expirada, sem acesso) também chega como ficheiro: só aceita um PDF a sério.
-  const head = new Uint8Array(await file.arrayBuffer()).slice(0, 4);
-  if (String.fromCharCode(...head) !== "%PDF") throw new Error("not a pdf");
-  return file.uri;
-}
-
 export function PolicyPdfButton({ policy, label = "Descarregar apólice (PDF)", variant = "secondary" }: { policy: ClientPolicy; label?: string; variant?: ButtonVariant }) {
   const session = useSession();
+  const explanation = usePolicyExplanation(policy.id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -36,21 +27,27 @@ export function PolicyPdfButton({ policy, label = "Descarregar apólice (PDF)", 
     setBusy(true);
     setError(null);
     try {
-      if (!API_MOCKING && Platform.OS !== "web") {
-        const uri = await officialPdf(policy.id);
-        await Sharing.shareAsync(uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf", dialogTitle: policy.id });
-        return;
-      }
-      const html = policyHtml(policy, session?.farmer ?? null);
+      const farmer = session?.farmer ?? null;
+      const verifyUrl = `${SITE_URL}/verificar?apolice=${encodeURIComponent(policy.id)}`;
+      const html = certificateHtml({
+        policy,
+        holder: { name: farmer?.name ?? "", phone: farmer ? `+244 ${formatAoPhone(farmer.phone)}` : null, document: farmer?.documentMasked ?? null },
+        explanation: explanation.data ?? null,
+        qr: qrMatrix(verifyUrl),
+        verifyUrl,
+        logoSrc: NOSSA_LOGO_DATA_URI,
+        demo: API_MOCKING,
+      });
       if (Platform.OS === "web") {
         await Print.printAsync({ html });
+        return;
+      }
+      // A4 em pontos (595 × 842): o modelo já tem @page A4 sem margens.
+      const { uri } = await Print.printToFileAsync({ html, width: 595, height: 842 });
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf", dialogTitle: `Apólice ${policy.id}` });
       } else {
-        const { uri } = await Print.printToFileAsync({ html });
-        if (await Sharing.isAvailableAsync()) {
-          await Sharing.shareAsync(uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf", dialogTitle: policy.id });
-        } else {
-          await Print.printAsync({ uri });
-        }
+        await Print.printAsync({ uri });
       }
     } catch {
       setError("Não foi possível criar o PDF. Tente de novo.");

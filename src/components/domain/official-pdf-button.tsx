@@ -30,7 +30,9 @@ export function OfficialPdfButton({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (MOCKING_ENABLED) {
+  // Cliente (C5, emitida): o certificado do front, com a identidade da NOSSA (decisão 166). O portal (G4) continua
+  // com o PDF do backend.
+  if (MOCKING_ENABLED || !showRule) {
     return (
       <Button asChild variant={variant} size={size} className={className}>
         <Link href={`/apolices/${policyId}/imprimir`}>
