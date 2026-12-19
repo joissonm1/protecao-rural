@@ -23,8 +23,7 @@ type Transport = (req: TransportRequest) => Promise<TransportResponse>;
  */
 const mockTransport: Transport | null =
   process.env.EXPO_PUBLIC_API_MOCKING === "enabled"
-    ? // eslint-disable-next-line @typescript-eslint/no-require-imports
-      (require("./mock-transport") as typeof import("./mock-transport")).mockTransport
+    ? (require("./mock-transport") as typeof import("./mock-transport")).mockTransport
     : null;
 
 /**

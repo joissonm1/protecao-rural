@@ -1,5 +1,8 @@
 import type { LanguageModelV4Middleware } from '@ai-sdk/provider';
 
+type MiddlewareParams = Parameters<NonNullable<LanguageModelV4Middleware['transformParams']>>[0]['params'];
+type MiddlewarePrompt = MiddlewareParams['prompt'];
+
 const fakeDocuments = [
     {
         id: 'doc-1',
@@ -67,7 +70,7 @@ function simulateSearch(query: string) {
 
 // --- Funções Auxiliares para Manipulação do Prompt ---
 
-function getLastUserMessageText({ prompt }: { prompt: any[] }): string | null {
+function getLastUserMessageText({ prompt }: { prompt: MiddlewarePrompt }): string | null {
     const lastMessage = prompt[prompt.length - 1];
     if (!lastMessage || lastMessage.role !== 'user') return null;
 
@@ -77,28 +80,35 @@ function getLastUserMessageText({ prompt }: { prompt: any[] }): string | null {
 
     if (Array.isArray(lastMessage.content)) {
         return lastMessage.content
-            .filter((part: any) => part.type === 'text')
-            .map((part: any) => part.text)
+            .filter((part) => part.type === 'text')
+            .map((part) => part.text)
             .join(' ');
     }
 
     return null;
 }
 
-function addToLastUserMessage({ params, text }: { params: any; text: string }) {
-    const newPrompt = [...params.prompt];
-    const lastMessage = { ...newPrompt[newPrompt.length - 1] };
+function addToLastUserMessage({ params, text }: { params: MiddlewareParams; text: string }) {
+    const lastIndex = params.prompt.length - 1;
+    const lastMessage = params.prompt[lastIndex];
 
-    if (typeof lastMessage.content === 'string') {
-        lastMessage.content = `${text}\n\nPergunta do utilizador: ${lastMessage.content}`;
-    } else if (Array.isArray(lastMessage.content)) {
-        lastMessage.content = [
-            ...lastMessage.content,
-            { type: 'text', text: `\n\n${text}` }
-        ];
+    if (!lastMessage || lastMessage.role !== 'user') {
+        return params;
     }
 
-    newPrompt[newPrompt.length - 1] = lastMessage;
+    // Após validar o role, o conteúdo é tipado pelo SDK como texto/ficheiro.
+    // Acrescentamos apenas uma parte de texto, preservando anexos existentes.
+    const updatedMessage = {
+        ...lastMessage,
+        content: [
+            ...lastMessage.content,
+            { type: 'text' as const, text: `\n\n${text}` },
+        ],
+    };
+
+    const newPrompt = [...params.prompt];
+    newPrompt[lastIndex] = updatedMessage;
+
     return { ...params, prompt: newPrompt };
 }
 

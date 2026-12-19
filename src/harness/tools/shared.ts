@@ -1,5 +1,4 @@
 // Estruturas devolvidas pela API variam por endpoint.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Raw = Record<string, any>;
 
 type ToolResult = Record<string, unknown>;

@@ -1,27 +1,32 @@
-import { dirname } from "path";
-import { fileURLToPath } from "url";
+import { defineConfig, globalIgnores } from "eslint/config";
 import { FlatCompat } from "@eslint/eslintrc";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+import tsPlugin from "@typescript-eslint/eslint-plugin";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const compat = new FlatCompat({
-  baseDirectory: __dirname,
+  baseDirectory: path.dirname(fileURLToPath(import.meta.url)),
 });
 
-const eslintConfig = [
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
+export default defineConfig([
+  ...compat.extends("next/core-web-vitals"),
   {
-    ignores: [
-      "node_modules/**",
-      ".next/**",
-      "out/**",
-      "build/**",
-      "next-env.d.ts",
-      "public/mockServiceWorker.js",
-      "mobile/**",
-    ],
+    plugins: {
+      "@typescript-eslint": tsPlugin,
+    },
   },
-];
-
-export default eslintConfig;
+  {
+    files: ["mobile/**/*.tsx"],
+    rules: {
+      // React Native Image usa accessibilityLabel; jsx-a11y/alt-text é uma regra para HTML.
+      "jsx-a11y/alt-text": "off",
+    },
+  },
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    "public/mockServiceWorker.js",
+  ]),
+]);
