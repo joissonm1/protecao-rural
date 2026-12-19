@@ -229,7 +229,7 @@ export function AdesaoScreen({ quoteId }: { quoteId: string }) {
           <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-info">
             Ler as condições completas ({terms.data.version})
           </summary>
-          <div className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4 text-[15px] leading-normal">
+          <div className="flex flex-col gap-2 rounded-[24px] bg-surface-muted p-4 text-[15px] leading-normal">
             {terms.data.sections.map((s) => (
               <p key={s.id}>
                 <strong>{s.title}.</strong> {s.body}
@@ -246,7 +246,7 @@ export function AdesaoScreen({ quoteId }: { quoteId: string }) {
         </details>
       ) : null}
       {q ? (
-        <div className="flex flex-col gap-1.5 rounded-card border border-border bg-surface p-4">
+        <div className="flex flex-col gap-1.5 rounded-[24px] bg-surface-muted p-4">
           <div className="flex justify-between">
             <span className="text-text-2">Capital seguro</span>
             <strong className="tabular">{formatKz(q.capital)}</strong>
@@ -261,7 +261,7 @@ export function AdesaoScreen({ quoteId }: { quoteId: string }) {
           </div>
         </div>
       ) : null}
-      <label className="flex cursor-pointer items-start gap-3 rounded-card border border-border bg-surface p-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-info">
+      <label className="flex cursor-pointer items-start gap-3 rounded-[24px] bg-surface-muted p-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--focus)]">
         <input
           type="checkbox"
           checked={agreed}

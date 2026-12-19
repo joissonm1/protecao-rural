@@ -29,7 +29,7 @@ export function EmitidaScreen() {
               Pagamento de <strong className="text-text tabular">{formatKz(p.premium.farmer)}</strong> recebido. Enviámos um SMS com o
               número da apólice.
             </p>
-            <div className="flex w-full flex-col gap-2 rounded-card border border-border bg-surface p-4 text-left">
+            <div className="flex w-full flex-col gap-2 rounded-[24px] bg-surface-muted p-4 text-left">
               <div className="label-caps">Apólice</div>
               <div className="font-display text-[20px] font-extrabold text-primary tabular">{p.id}</div>
               <div className="flex flex-wrap gap-2">

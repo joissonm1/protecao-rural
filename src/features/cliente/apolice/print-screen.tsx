@@ -51,7 +51,7 @@ export function PrintScreen({ id }: { id: string }) {
       </div>
       <ErrorAlert error={policy.error} />
       {p ? (
-        <article className="flex flex-col gap-6 rounded-card border border-border bg-surface p-8 print:border-0 print:p-0">
+        <article className="flex flex-col gap-6 rounded-[24px] bg-surface-muted p-8 print:border-0 print:p-0">
           <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
             <BrandMark />
             <div className="text-right">

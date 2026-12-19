@@ -20,14 +20,14 @@ import { useT } from "@/i18n";
 type Errors = Partial<Record<"name" | "phone" | "documentId" | "consent", string>>;
 
 /**
- * Cabeçalho com fotografia (decisão 141): lavra com bois (Unsplash, assets/fotos/CREDITOS.md), o símbolo próprio
+ * Cabeçalho com fotografia (decisão 141): lavra com agricultoras de costas, sem rostos (Unsplash, assets/fotos/CREDITOS.md), o símbolo próprio
  * e a língua. A NOSSA aparece só como selo.
  */
 function PhotoHeader({ top }: { top: number }) {
   const { t } = useT();
   return (
     <View style={styles.photoWrap}>
-      <Image source={require("../../../assets/fotos/bois.jpg")} style={styles.photo} resizeMode="cover" accessibilityLabel="Agricultor a lavrar a terra com bois" />
+      <Image source={require("../../../assets/fotos/lavoura.jpg")} style={styles.photo} resizeMode="cover" accessibilityLabel="Agricultoras a plantar numa lavra, de costas" />
       <View style={[styles.photoTop, { paddingTop: top + 8 }]}>
         <View style={styles.brandChip} accessible accessibilityRole="image" accessibilityLabel="Protecção Rural">
           <Symbol size={22} tone="onDark" />

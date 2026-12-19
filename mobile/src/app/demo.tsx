@@ -43,7 +43,7 @@ export default function Demo() {
 
         <View accessibilityRole="radiogroup" accessibilityLabel="Fase do relógio da demonstração" style={styles.group}>
           <Text style={styles.caps}>Fase do relógio</Text>
-          {clock.data ? <Text style={styles.optText}>Data simulada: {formatDateTimeWat(clock.data.now)}</Text> : null}
+          {clock.data ? <Text style={styles.optText}>Data da demonstração: {formatDateTimeWat(clock.data.now)}</Text> : null}
           {PHASES.map((p) => {
             const on = p.id === phase;
             const busy = setClock.isPending && setClock.variables?.phase === p.id;
@@ -82,7 +82,7 @@ export default function Demo() {
           />
           <Button
             variant="secondary"
-            label="Caixa de SMS (simulada)"
+            label="Mensagens SMS"
             icon={<MessageSquareText size={20} color={colors.primary} strokeWidth={1.75} />}
             onPress={() => setSmsOpen(true)}
             disabled={!API_MOCKING}
@@ -102,7 +102,7 @@ export default function Demo() {
         ) : null}
       </ScrollView>
 
-      <Sheet visible={smsOpen} title="Caixa de SMS (simulada)" onClose={() => setSmsOpen(false)}>
+      <Sheet visible={smsOpen} title="Mensagens SMS" onClose={() => setSmsOpen(false)}>
         <SmsInbox phone={phone} />
       </Sheet>
     </View>

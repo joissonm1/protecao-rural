@@ -242,7 +242,7 @@ function RainBlock({
             </View>
             <View style={styles.legendRow}>
               <View style={styles.swatchLimit} />
-              <Text style={[styles.small, { color: colors.earth, fontFamily: fonts.bodyBold }]}>{t("home.limitLegend", { mm: limit })}</Text>
+              <Text style={[styles.small, { color: colors.error, fontFamily: fonts.bodyBold }]}>{t("home.limitLegend", { mm: limit })}</Text>
             </View>
           </View>
         </View>

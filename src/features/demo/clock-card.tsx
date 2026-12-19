@@ -40,7 +40,7 @@ export function ClockCard() {
       <p className="tabular font-display text-[34px] font-extrabold text-primary" aria-live="polite">
         {formatDate(simulated)}
       </p>
-      <p className="text-small text-text-2">Data simulada · real: {formatDate(real)}</p>
+      <p className="text-small text-text-2">Data da demonstração · real: {formatDate(real)}</p>
       <Field id="dt" label="Fixar data" error={error}>
         <div className="flex gap-2">
           <Input

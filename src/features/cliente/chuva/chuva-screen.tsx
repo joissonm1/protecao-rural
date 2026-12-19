@@ -5,7 +5,6 @@ import { useClientPolicy, usePolicyClaims, useRainIndex } from "@/lib/api";
 import { formatDate, formatDateTime, formatKz } from "@/lib/format";
 import { resultNone, resultRain } from "@/lib/copy/direction";
 import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ClientPage, ErrorAlert, NormalDiffBadge, RainGauge, StateScreen, dayMonthLong, mmValue, useClientNow } from "../shared";
 import { DekadChart } from "./dekad-chart";
@@ -51,7 +50,7 @@ export function ChuvaScreen({ policyId }: { policyId: string }) {
     <ClientPage
       title="Chuva na minha zona"
       back={`/apolices/${policyId}`}
-      extra={r?.simulated ? <Badge tone="warn">SIMULADO</Badge> : null}
+      extra={null}
     >
       <ErrorAlert error={idx.error} />
       {r && p ? (
@@ -72,10 +71,10 @@ export function ChuvaScreen({ policyId }: { policyId: string }) {
               </p>
             ) : null}
           </div>
-          <div className="rounded-card border border-border bg-surface px-4 py-4">
+          <div className="rounded-[24px] bg-surface-muted px-4 py-4">
             <RainGauge accumulatedMm={r.accumulatedMm} triggerMm={r.triggerMm} exitMm={r.exitMm} direction={p.direction} />
           </div>
-          <div className="rounded-card border border-border bg-surface px-3 pt-4 pb-2">
+          <div className="rounded-[24px] bg-surface-muted px-3 pt-4 pb-2">
             <DekadChart dekads={r.dekads} />
           </div>
           <div aria-live="polite">
@@ -101,7 +100,7 @@ export function ChuvaScreen({ policyId }: { policyId: string }) {
               <Alert tone="info">O resultado da época está a ser calculado.</Alert>
             )}
           </div>
-          <div className="flex flex-col gap-2 rounded-card border border-border bg-surface px-4 py-3.5">
+          <div className="flex flex-col gap-2 rounded-[24px] bg-surface-muted px-4 py-3.5">
             <div className="flex items-center gap-2.5">
               <Satellite className="size-5 text-primary" aria-hidden />
               <span>

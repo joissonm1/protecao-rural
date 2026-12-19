@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUp, Menu, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { nav } from "./copy";
-import { RuralBrand } from "./landing-symbol";
+import { RuralBrand } from "@/components/shared/rural-brand";
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -49,7 +49,7 @@ export function Reveal({
 }) {
   const [ref, inView] = useInView<HTMLElement>();
   return (
-    <Tag ref={ref} data-in={inView} className={cn("reveal", className)} style={{ "--d": `${Math.min(delay, 360)}ms` } as React.CSSProperties}>
+    <Tag ref={ref} data-in={inView} className={cn("reveal", className)} style={{ "--d": `${Math.min(delay, 150)}ms` } as React.CSSProperties}>
       {children}
     </Tag>
   );

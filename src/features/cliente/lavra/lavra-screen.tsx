@@ -213,7 +213,7 @@ export function LavraScreen() {
       </div>
       <div>
         <span className="mb-1.5 block text-sm font-semibold">Cultura</span>
-        <div className="flex items-center gap-3 rounded-card border border-border bg-surface px-3.5 py-3">
+        <div className="flex items-center gap-3 rounded-[24px] bg-surface-muted px-3.5 py-3">
           <Sprout className="size-5 text-secondary" aria-hidden />
           <div className="flex-1">
             <div className="font-semibold">Massango (milheto)</div>

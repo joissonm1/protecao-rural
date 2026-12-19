@@ -36,10 +36,6 @@ const F = {
   seca: require("../../../assets/fotos/seca.jpg"),
   gado: require("../../../assets/fotos/gado.jpg"),
   graos: require("../../../assets/fotos/graos.jpg"),
-  bois: require("../../../assets/fotos/bois.jpg"),
-  telefoneCampo: require("../../../assets/fotos/telefone-campo.jpg"),
-  telefoneMulher: require("../../../assets/fotos/telefone-mulher.jpg"),
-  telefoneConversa: require("../../../assets/fotos/telefone-conversa.jpg"),
 } satisfies Record<string, ImageSourcePropType>;
 const PHOTOS: Record<string, ImageSourcePropType> = { campo: F.lavoura, agricultora: F.massango, ...F };
 
@@ -72,7 +68,7 @@ const TIPS: Tip[] = [
   {
     id: "codigo",
     icon: Lock,
-    photo: F.telefoneCampo,
+    photo: F.graos,
     kind: "Proteja-se",
     warn: true,
     title: "O seu código é só seu",
@@ -89,7 +85,7 @@ const TIPS: Tip[] = [
   {
     id: "numero",
     icon: Smartphone,
-    photo: F.telefoneMulher,
+    photo: F.seca,
     kind: "Proteja-se",
     warn: true,
     title: "Mantenha o seu número",
@@ -116,7 +112,7 @@ const TIPS: Tip[] = [
   {
     id: "contactar",
     icon: MessageSquareText,
-    photo: F.telefoneConversa,
+    photo: F.massango,
     kind: "Dica",
     title: "Tem uma dúvida?",
     text: "Escreva-nos pela app. Respondemos por escrito nos seus Avisos.",

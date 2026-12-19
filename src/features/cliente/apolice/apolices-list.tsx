@@ -43,7 +43,7 @@ export function ApolicesList() {
         <ul className="flex flex-col gap-3">
           {list.map((p) => (
             <li key={p.id}>
-              <Link href={`/apolices/${p.id}`} className="flex min-h-12 flex-col gap-2 rounded-card border border-border bg-surface p-4 text-text no-underline hover:border-primary hover:text-text">
+              <Link href={`/apolices/${p.id}`} className="flex min-h-12 flex-col gap-2 rounded-[24px] bg-surface-muted p-4 text-text no-underline hover:border-primary hover:text-text">
                 <span className="flex flex-wrap items-center justify-between gap-2">
                   <strong className="font-display text-[18px] text-primary tabular">{p.id}</strong>
                   <StatusBadge kind="policy" status={p.status} />

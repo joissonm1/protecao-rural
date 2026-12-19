@@ -13,7 +13,7 @@ import { HEADER_NAV, isOn } from "./nav";
 export function ClientHeader({ name, unread, onLogout }: { name: string; unread: number; onLogout: () => void }) {
   const pathname = usePathname();
   return (
-    <header className="border-b border-border bg-surface print:hidden">
+    <header className="bg-bg print:hidden">
       <div className="mx-auto flex max-w-[1200px] items-center gap-4 px-4 py-3 md:gap-6 md:px-6">
         {/* Nome visível + "Início" (WCAG 2.5.3: o nome acessível contém o texto visível); alvo de 48 px. */}
         <Link href="/cliente" className="flex min-h-12 items-center rounded-control">
@@ -28,11 +28,11 @@ export function ClientHeader({ name, unread, onLogout }: { name: string; unread:
                 key={n.href}
                 href={n.href}
                 aria-current={on ? "page" : undefined}
-                className={cn(buttonVariants({ variant: "tertiary", size: "md" }), "min-h-12 text-base", on && "bg-primary-tint")}
+                className={cn(buttonVariants({ variant: "tertiary", size: "md" }), "min-h-12 text-base", on && "bg-primary text-white hover:bg-primary hover:text-white")}
               >
                 {n.label}
                 {"badge" in n && unread > 0 ? (
-                  <Badge tone="info" className="h-5" aria-label={`${unread} por ler`}>
+                  <Badge tone="neu" className="h-5 bg-accent text-primary" aria-label={`${unread} por ler`}>
                     {unread}
                   </Badge>
                 ) : null}

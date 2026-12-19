@@ -106,8 +106,8 @@ export function RainGauge({
           </>
         ) : null}
         {/* limite, a terra */}
-        <Line x1={tubeX - 2} x2={tubeW + 18} y1={y(triggerMm)} y2={y(triggerMm)} stroke={colors.earth} strokeWidth={3} strokeLinecap="round" />
-        <SvgText x={tubeW + 22} y={y(triggerMm) + 5} fill={colors.earth} fontSize={14} fontFamily={fonts.bodyBold}>
+        <Line x1={tubeX - 2} x2={tubeW + 18} y1={y(triggerMm)} y2={y(triggerMm)} stroke={colors.error} strokeWidth={3} strokeLinecap="round" />
+        <SvgText x={tubeW + 22} y={y(triggerMm) + 5} fill={colors.error} fontSize={14} fontFamily={fonts.bodyBold}>
           {Math.round(triggerMm)}
         </SvgText>
       </Svg>

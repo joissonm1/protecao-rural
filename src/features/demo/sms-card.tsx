@@ -45,7 +45,6 @@ export function SmsCard() {
           <MessageSquare className="size-5 text-primary" aria-hidden /> SMS
           enviados
         </h2>
-        <Badge tone="warn">SIMULADO</Badge>
       </div>
       <p className="text-sm leading-normal text-text-2">
         Nenhum SMS chega ao telemóvel. O código de acesso que o agricultor pede

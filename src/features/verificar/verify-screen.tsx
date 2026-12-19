@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CircleCheck, CircleX, FileUp, FlaskConical, RotateCcw, ShieldCheck, TriangleAlert } from "lucide-react";
-import { NossaBrand } from "@/features/landing/landing-brand";
+import { ArrowLeft, CircleCheck, CircleX, FileUp, FlaskConical, RotateCcw, ShieldCheck } from "lucide-react";
+import { RuralBrand } from "@/components/shared/rural-brand";
 import { LegalLinks } from "@/features/landing/legal-links";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -103,7 +103,7 @@ export function VerifyScreen() {
       <header className="bg-primary-deep">
         <div className="mx-auto flex w-full max-w-[1040px] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-8">
           <Link href="/" aria-label="NOSSA · Protecção Rural, página inicial">
-            <NossaBrand />
+            <RuralBrand />
           </Link>
           <Link href="/" className="inline-flex min-h-10 items-center gap-2 rounded-control px-3 text-small font-semibold text-white ring-1 ring-white/30 hover:bg-white/10 hover:text-white">
             <ArrowLeft className="size-4" aria-hidden /> Voltar ao site
@@ -127,7 +127,7 @@ export function VerifyScreen() {
             ["2", "O servidor refaz tudo", "Confere o selo digital e volta a fazer a conta com a chuva e as regras do recibo."],
             ["3", "Veja o resultado", "Se alguém mudou um número, a diferença aparece aqui."],
           ].map(([n, t, d]) => (
-            <li key={n} className="flex gap-3 rounded-card border border-border bg-surface p-4">
+            <li key={n} className="flex gap-3 rounded-[24px] bg-surface-muted p-4">
               <span aria-hidden className="tabular flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-tint font-bold text-primary">
                 {n}
               </span>
@@ -235,11 +235,6 @@ function Verdict({ r }: { r: Result }) {
   return (
     <Card className={cn("flex flex-col gap-4 border-2 p-[22px]", ok ? "border-success" : "border-error")} aria-labelledby="veredicto-h">
       <div className="flex flex-wrap items-center gap-2">
-        {r.simulated ? (
-          <Badge tone="warn">
-            <TriangleAlert aria-hidden /> SIMULADO · dados de demonstração
-          </Badge>
-        ) : null}
         {r.tampered ? <Badge tone="gray">Recibo alterado por si, para teste</Badge> : null}
       </div>
       <h2 id="veredicto-h" className={cn("flex items-center gap-2.5 font-display text-[24px] font-extrabold leading-tight", ok ? "text-success" : "text-error")}>

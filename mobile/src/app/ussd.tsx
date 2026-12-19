@@ -4,7 +4,7 @@ import { Delete } from "@/components/icons";
 import { DEMO_CLIENT_PHONE as SEED_PHONE } from "@shared/lib/cliente-constants";
 import { useSession, useUssd } from "@/api";
 import { SmsInbox } from "@/components/domain/SmsInbox";
-import { Badge, Button, Card, ScreenHeader, TextField } from "@/components/ui";
+import { Button, Card, ScreenHeader, TextField } from "@/components/ui";
 import { formatAoPhone, isValidAoPhone, normalizeAoPhone } from "@/lib/phone";
 import { USSD_KEYS, USSD_SERVICE_CODE, USSD_SESSION_SEC, isServiceCode, newSessionId, nextText, parseUssd, secondsLeft } from "@/lib/ussd";
 import { colors, fonts, radius, contentColumn } from "@/theme";
@@ -134,12 +134,12 @@ export default function Ussd() {
 
   return (
     <View style={styles.root}>
-      <ScreenHeader title="Simulador USSD" back right={<Badge label="Simulado" tone="warn" />} />
+      <ScreenHeader title="Menu USSD *123#" back />
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: 32 + insets.bottom }, contentColumn]} keyboardShouldPersistTaps="handled">
         <Text style={styles.lead}>O mesmo seguro, pela mesma API, num telefone simples. Cada ecrã cabe em 160 caracteres, sem acentos; a sessão expira em 180 segundos.</Text>
 
         <TextField
-          label="Telefone simulado"
+          label="Telefone"
           prefix="+244"
           value={formatAoPhone(phone)}
           onChangeText={(t) => setPhone(normalizeAoPhone(t))}

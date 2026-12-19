@@ -77,10 +77,7 @@ export default function Chuva() {
           {r.phase !== "ANTES_DA_EPOCA" && diff !== 0 ? (
             <View style={styles.badges}>
               <Badge label={`${Math.abs(diff)} mm ${diff < 0 ? "abaixo" : "acima"} do normal`} tone={diff < 0 ? "warn" : "ok"} icon={diff < 0 ? TrendingDown : TrendingUp} />
-              {r.simulated ? <Badge label="Dados simulados" tone="warn" /> : null}
             </View>
-          ) : r.simulated ? (
-            <Badge label="Dados simulados" tone="warn" />
           ) : null}
 
           <Card style={styles.chart}>

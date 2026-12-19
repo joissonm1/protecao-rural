@@ -36,7 +36,6 @@ export function LandingSimulator() {
   const pay = payoutKz(cap, r, p.triggerMm, p.exitMm, p.curve, p.curveSteps);
   // A taxa só é conhecida numa simulação (POST /quotes); sem ela a landing não adivinha o prémio.
   const prem = p.ratePct !== null ? premium(cap, p.ratePct, p.subsidyPct) : null;
-  const pct = (v: number) => `${Math.min(100, Math.max(0, (v / max) * 100))}%`;
 
   return (
     <div id="simulador" className="rounded-[28px] bg-bg p-6 text-text shadow-[0_40px_80px_-30px_rgba(0,0,0,.6)] sm:p-7">
@@ -52,7 +51,7 @@ export function LandingSimulator() {
             <label
               key={c}
               className={cn(
-                "flex min-h-12 cursor-pointer items-center justify-center rounded-[14px] px-2 text-center font-display text-[15px] font-extrabold tabular-nums transition-colors duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-info sm:text-base",
+                "flex min-h-12 cursor-pointer items-center justify-center rounded-[14px] px-2 text-center font-display text-[15px] font-extrabold tabular-nums transition-colors duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--focus)] sm:text-base",
                 c === cap ? "bg-primary text-white" : "bg-surface text-primary hover:bg-primary-tint",
               )}
             >
@@ -68,7 +67,13 @@ export function LandingSimulator() {
           <span>2. Se chover na época</span>
           <span className="font-display text-[20px] font-extrabold tabular-nums text-chart-rain">{formatInt(r)} mm</span>
         </label>
+        {/* Régua com a linha vermelha do limite (decisão 149). A posição segue o centro do cursor (16 px). */}
         <div className="relative mt-3">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -top-2 bottom-[-8px] w-[3px] -translate-x-1/2 rounded-full bg-error"
+            style={{ left: `calc(8px + (100% - 16px) * ${Math.min(1, p.triggerMm / max)})` }}
+          />
           <input
             id="landing-rain"
             type="range"
@@ -77,12 +82,17 @@ export function LandingSimulator() {
             step={5}
             value={r}
             onChange={(e) => setRain(Number(e.target.value))}
-            className="w-full accent-[var(--color-chart-rain)]"
+            aria-describedby="landing-rain-limit"
+            className="relative w-full accent-[var(--color-chart-rain)]"
           />
         </div>
-        <div className="relative mt-1 h-5 text-caption tabular-nums" aria-hidden>
-          <span className="absolute -translate-x-1/2 font-bold text-earth" style={{ left: pct(p.triggerMm) }}>
-            limite {p.triggerMm}
+        <div className="relative mt-2 h-5 text-caption tabular-nums">
+          <span
+            id="landing-rain-limit"
+            className="absolute -translate-x-1/2 whitespace-nowrap font-bold text-error"
+            style={{ left: `calc(8px + (100% - 16px) * ${Math.min(1, p.triggerMm / max)})` }}
+          >
+            limite {p.triggerMm} mm
           </span>
         </div>
       </div>

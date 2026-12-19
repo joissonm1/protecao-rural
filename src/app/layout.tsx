@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 // Fontes locais (sem Google Fonts em runtime nem no build): o protótipo tem de correr sem Internet.
-import "@fontsource-variable/inter";
-import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/atkinson-hyperlegible-next";
 import "./globals.css";
 import { Providers } from "./providers";
 import { CookieNotice } from "@/components/shared/cookie-notice";

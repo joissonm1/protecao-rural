@@ -19,7 +19,7 @@ export function UssdScreen() {
 
       <div className="flex w-full max-w-[560px] min-w-0 flex-[1_1_420px] flex-col gap-4">
         <div>
-          <span className="label-caps">Canal USSD / SMS · simulador</span>
+          <span className="label-caps">Canal USSD / SMS</span>
           <h1 className="mt-1.5 font-display text-page-title font-extrabold">Para quem não tem smartphone</h1>
           <p className="mt-2 text-body leading-[1.55] text-text-2">
             O mesmo seguro, pela mesma API, num telefone simples. Cada ecrã cabe em 160 caracteres, sem acentos; a sessão expira em 180

@@ -1,15 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, FileSearch, Satellite, ShieldCheck, UserRound } from "lucide-react";
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource-variable/atkinson-hyperlegible-next";
-import heroImg from "../../../public/landing/hero.jpg";
+import heroImg from "../../../public/landing/chuva.jpg";
 import massangoImg from "../../../public/landing/massango.jpg";
-import telefoneImg from "../../../public/landing/telefone.jpg";
 import { faq, institutions, steps3, trust } from "./copy";
 import { LandingHistory, LandingProducts, LandingSimulator } from "./landing-live";
 import { BackToTop, FaqItem, LandingNav, Reveal } from "./landing-motion";
-import { RuralBrand } from "./landing-symbol";
+import { RuralBrand } from "@/components/shared/rural-brand";
 import { LegalLinks } from "./legal-links";
 
 const container = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
@@ -165,8 +162,30 @@ export function LandingPage() {
         {/* Sem smartphone */}
         <section id="sem-smartphone" className="scroll-mt-16 bg-surface py-24 sm:py-28">
           <div className={`${container} grid items-center gap-14 lg:grid-cols-[1fr_1fr]`}>
-            <Reveal className="order-2 lg:order-1">
-              <Image src={telefoneImg} alt="Agricultora a usar o telemóvel" placeholder="blur" sizes="(min-width: 1024px) 520px, 100vw" className="aspect-[4/5] w-full max-w-[480px] rounded-[28px] object-cover" />
+            {/* Telefone simples desenhado, com o menu USSD verdadeiro do protótipo (sem fotografias de pessoas, decisão 149). */}
+            <Reveal className="order-2 flex justify-center lg:order-1">
+              <div aria-hidden className="w-[280px] rounded-[36px] bg-primary-deep p-5 shadow-overlay">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-text-on-dark">
+                  <span>Unitel</span>
+                  <span>*123#</span>
+                </div>
+                <div className="mt-3 rounded-[14px] bg-[#dde5c6] p-4 font-mono text-[13px] leading-relaxed text-primary-ink">
+                  <p>NOSSA RURAL - Seguro de Seca</p>
+                  <p className="mt-2">1. Simular</p>
+                  <p>2. Aderir</p>
+                  <p>3. Minha apolice</p>
+                  <p>4. Pagamentos</p>
+                  <p>0. Sair</p>
+                  <p className="mt-2">&gt; 1</p>
+                </div>
+                <div className="mt-4 grid grid-cols-3 gap-2">
+                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"].map((k) => (
+                    <span key={k} className="flex h-10 items-center justify-center rounded-full bg-white/10 font-display text-lg font-bold text-bg">
+                      {k}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </Reveal>
             <div className="order-1 lg:order-2">
               <SectionHead title="Funciona em qualquer telemóvel." lead="Com smartphone, a app mostra a chuva da sua zona e os avisos. Sem smartphone, marque *123#: simula, adere e vê os pagamentos. Os avisos chegam por SMS." />
@@ -222,7 +241,7 @@ export function LandingPage() {
               <p className="mt-5 max-w-[300px] text-small leading-relaxed">Seguro de seca para o massango do Cunene. Decide pela chuva medida, paga no telemóvel.</p>
             </div>
             <FooterCol title="Produto" links={[["#simulador", "Simular"], ["#como", "Como funciona"], ["#confianca", "Confiança"], ["#perguntas", "Perguntas"]]} />
-            <FooterCol title="Acesso" links={[["/ussd", "Simulador USSD"], ["/verificar", "Verificar um recibo"], ["/entrar", "Portal da equipa (demo)"]]} />
+            <FooterCol title="Acesso" links={[["/ussd", "Menu USSD *123#"], ["/verificar", "Verificar um recibo"], ["/entrar", "Portal da equipa (demo)"]]} />
             <FooterCol
               title="Legal"
               links={[

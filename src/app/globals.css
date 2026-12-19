@@ -7,29 +7,29 @@
  */
 @theme {
   /* Marca */
-  --color-primary: #003573;
-  --color-primary-hover: #002a5c;
-  --color-primary-tint: #dbe7f6;
-  --color-primary-deep: #00183a; /* hero e secções escuras da landing (SPEC §2.1) */
-  --color-primary-ink: #00112b; /* rodapé da landing */
-  --color-text-on-dark: #c9d8ee;
-  --color-accent: #00c800; /* só sobre azul; nunca texto sobre branco */
-  --color-secondary: #2f6b3a;
-  /* Terra (só a landing a usa, decisão 148) */
+  --color-primary: #1e4d2b; /* verde-massango (decisão 149: a identidade da app em toda a web) */
+  --color-primary-hover: #173d22;
+  --color-primary-tint: #e4eedc;
+  --color-primary-deep: #12301b; /* secções escuras */
+  --color-primary-ink: #0b2012; /* rodapé */
+  --color-text-on-dark: #d9e7cf;
+  --color-accent: #e8b04a; /* ouro do grão: sobre verde ou como fundo; nunca texto sobre areia */
+  --color-secondary: #4e8a3e;
+  /* Terra: limite e alertas suaves (decisões 148–149) */
   --color-earth: #9c4f23;
 
   /* Superfícies e bordas */
-  --color-bg: #f3f8fb;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f8fafc;
-  --color-border: #d5dee8;
-  --color-border-subtle: #edf1f5;
+  --color-bg: #f6f1e7; /* areia */
+  --color-surface: #fdfbf6;
+  --color-surface-muted: #ede9de;
+  --color-border: #d6d2c2;
+  --color-border-subtle: #e6e1d4;
 
   /* Texto */
-  --color-text: #1f3047;
-  --color-text-2: #5b6676;
-  --color-text-3: #646f7d; /* era #7a8594 (3,9:1 sobre branco); agora ≥ 4,5:1 (AA) */
-  --color-text-nav: #3a4a5e;
+  --color-text: #1e4d2b;
+  --color-text-2: #496e51;
+  --color-text-3: #5a6b5c; /* ≥ 4,5:1 sobre areia */
+  --color-text-nav: #2f5a39;
 
   /* Semânticas: base · fundo · texto sobre fundo */
   --color-success: #12803c;
@@ -42,22 +42,22 @@
   --color-error: #b42318;
   --color-error-bg: #fdecea;
   --color-error-fg: #7a1a12;
-  --color-info: #1d63c7;
-  --color-info-bg: #e8f1fc;
-  --color-info-fg: #173e7a;
-  --color-neutral-bg: #eef2f6;
+  --color-info: #2f6b3a; /* informação em verde (decisão 149); o foco continua azul, ver --focus */
+  --color-info-bg: #e4eedc;
+  --color-info-fg: #1e4d2b;
+  --color-neutral-bg: #ede9de;
 
   /* Desactivado */
-  --color-disabled-bg: #e6ebf1;
-  --color-disabled-fg: #7a8594;
+  --color-disabled-bg: #e6e1d4;
+  --color-disabled-fg: #7d7a6c;
 
   /* Gráficos */
   --color-chart-rain: #2b7bd8;
   --color-chart-normal: #8a97a8; /* só tracejado */
 
   /* Tipografia (@fontsource-variable, importadas em layout.tsx) */
-  --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans Variable", "Inter Variable", sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --text-display: 44px;
@@ -70,18 +70,18 @@
   --text-number: 28px;
 
   /* Raios */
-  --radius-card: 12px;
-  --radius-control: 10px; /* botões e inputs */
+  --radius-card: 16px;
+  --radius-control: 12px; /* botões e inputs */
   --radius-nav: 8px; /* itens do menu lateral (só nas telas, não no DS) */
   --radius-chip: 999px;
   --radius-panel: 24px; /* painéis flutuantes e cartões "soft" (decisão 98) */
   --radius-tile: 14px; /* pastilha de ícone */
 
   /* Sombras: design plano, só popover/modal */
-  --shadow-card: 0 1px 2px rgba(0, 30, 70, 0.04), 0 8px 24px rgba(0, 30, 70, 0.06);
-  --shadow-card-hover: 0 2px 4px rgba(0, 30, 70, 0.05), 0 14px 32px rgba(0, 30, 70, 0.1);
-  --shadow-overlay: 0 12px 24px rgba(0, 30, 70, 0.2);
-  --shadow-focus-soft: 0 0 0 3px #dbe7f6;
+  --shadow-card: 0 1px 2px rgba(18, 48, 27, 0.04), 0 8px 24px rgba(18, 48, 27, 0.06);
+  --shadow-card-hover: 0 2px 4px rgba(18, 48, 27, 0.05), 0 14px 32px rgba(18, 48, 27, 0.1);
+  --shadow-overlay: 0 12px 24px rgba(18, 48, 27, 0.2);
+  --shadow-focus-soft: 0 0 0 3px #e4eedc;
 
   /* Espaçamento: escala 4·8·12·16·24·32·48·64 (base 4px do Tailwind) */
   --spacing: 4px;
@@ -97,7 +97,19 @@
   --scrollbar-thumb-hover: var(--color-text-3);
   --background: var(--color-bg);
   --foreground: var(--color-text);
-  --ring: var(--color-info);
+  --ring: #1d63c7;
+  --focus: #1d63c7;
+  /* Botão principal: verde no portal; ouro em pastilha no cliente, como na app (decisão 149). */
+  --btn-bg: var(--color-primary);
+  --btn-bg-hover: var(--color-primary-hover);
+  --btn-fg: #ffffff;
+  --btn-radius: var(--radius-control);
+}
+.cliente-root {
+  --btn-bg: #e8b04a;
+  --btn-bg-hover: #d99f36;
+  --btn-fg: #1e4d2b;
+  --btn-radius: 999px;
 }
 
 /* Em @layer base para as classes utilitárias poderem sobrepor-se (ex.: h1 branco no G1, links do menu). */
@@ -125,14 +137,15 @@
   }
 
   a {
-    color: var(--color-info);
+    color: var(--color-primary);
+    text-underline-offset: 3px;
   }
   a:hover {
-    color: var(--color-primary);
+    color: var(--color-primary-hover);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-info);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
 
@@ -195,7 +208,7 @@
 /* Portal do Gestor e do Operador: cantos moderados (o cliente mantém os raios do DS). */
 .portal-staff {
   --radius-panel: 14px;
-  --radius-card: 12px;
+  --radius-card: 16px;
   --radius-control: 10px;
   --radius-tile: 10px;
   --radius-nav: 10px;
@@ -206,10 +219,10 @@
    animações em ciclo, excepto o carrossel lento das instituições (118). Tudo desligado com prefers-reduced-motion. */
 /* Movimento moderado (decisão 119, revê a 117): entradas com subida e fade de ~0,7 s, escalonadas;
    a fotografia do hero entra com um zoom muito leve (1,04 → 1) uma vez. Nada em ciclo além do carrossel. */
-@keyframes landing-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-.landing-rise { animation: landing-rise .7s cubic-bezier(.22, 1, .36, 1) both; animation-delay: var(--d, 0ms); }
-@keyframes landing-settle { from { opacity: .6; transform: scale(1.04); } to { opacity: 1; transform: none; } }
-.landing-settle { animation: landing-settle 1.6s cubic-bezier(.22, 1, .36, 1) both; }
+/* Movimento curto e calmo (decisão 149): 0,3 s, 6 px, só uma vez. */
+@keyframes landing-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.landing-rise { animation: landing-rise .3s ease-out both; animation-delay: var(--d, 0ms); }
+.landing-settle { }
 
 /* Carrossel das instituições (decisão 118): lento, pára ao passar o rato, sem gradiente nas pontas. */
 @keyframes landing-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -217,8 +230,8 @@
 .landing-marquee-wrap:hover .landing-marquee, .landing-marquee-wrap:focus-within .landing-marquee { animation-play-state: paused; }
 
 /* Revelar ao entrar no ecrã (Reveal em landing-motion.tsx) */
-.reveal { opacity: 0; transform: translateY(22px);
-  transition: opacity .7s cubic-bezier(.22, 1, .36, 1), transform .7s cubic-bezier(.22, 1, .36, 1);
+.reveal { opacity: 0; transform: translateY(6px);
+  transition: opacity .3s ease-out, transform .3s ease-out;
   transition-delay: var(--d, 0ms); }
 .reveal[data-in="true"] { opacity: 1; transform: none; }
 
@@ -239,25 +252,6 @@
  * continua com as cores da NOSSA.
  */
 .landing-root {
-  --color-primary: #1e4d2b;
-  --color-primary-hover: #173d22;
-  --color-primary-tint: #e4eedc;
-  --color-primary-deep: #12301b;
-  --color-primary-ink: #0b2012;
-  --color-text-on-dark: #d9e7cf;
-  --color-accent: #e8b04a;
-  --color-secondary: #4e8a3e;
-  --color-bg: #f6f1e7;
   --color-surface: #ede9de;
   --color-surface-muted: #e6e1d4;
-  --color-border: #d6d2c2;
-  --color-border-subtle: #e0ddd0;
-  --color-text: #1e4d2b;
-  --color-text-2: #496e51;
-  --color-text-3: #496e51;
-  --color-earth: #9c4f23;
-  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
-  font-family: var(--font-sans);
 }
-.landing-root h1, .landing-root h2, .landing-root h3 { font-family: var(--font-display); }

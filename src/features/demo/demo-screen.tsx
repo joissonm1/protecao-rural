@@ -14,7 +14,7 @@ export function DemoScreen() {
     <>
       <PageHeader title="Modo demonstração" />
       <Alert tone="warn">
-        Tudo neste ecrã é <strong>SIMULADO</strong>. Os dados de repetição ficam marcados e nunca se misturam com dados reais no backtest
+        Este ecrã serve para a demonstração. Os dados de repetição ficam marcados e nunca se misturam com dados reais no backtest
         (RN-37).
       </Alert>
       <div className="flex flex-wrap items-stretch gap-4">

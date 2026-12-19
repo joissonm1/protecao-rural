@@ -24,7 +24,7 @@ export function PlainExplanationBlock({
   return (
     <section
       aria-label={title ?? "Explicação"}
-      className={cn("flex flex-col gap-2.5", !bare && "rounded-card border border-border bg-surface p-[18px]", className)}
+      className={cn("flex flex-col gap-2.5", !bare && "rounded-[24px] bg-surface-muted p-[18px]", className)}
     >
       {title ? <div className="label-caps">{title}</div> : null}
       <p className="text-[15px] leading-normal">{tidyPlainText(explanation.summary)}</p>

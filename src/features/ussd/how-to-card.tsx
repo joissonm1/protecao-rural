@@ -29,7 +29,7 @@ export function HowToCard() {
   const current = clock.data?.phase;
 
   return (
-    <section aria-labelledby="howto-title" className="flex flex-col gap-3 rounded-card border border-border bg-surface p-[18px]">
+    <section aria-labelledby="howto-title" className="flex flex-col gap-3 rounded-[24px] bg-surface-muted p-[18px]">
       <h2 id="howto-title" className="text-base font-bold">
         Como testar
       </h2>
@@ -51,7 +51,7 @@ export function HowToCard() {
       <div className="flex flex-col gap-2 border-t border-border-subtle pt-3">
         <h3 id="phase-title" className="flex items-center gap-2 text-small font-bold">
           <Clock className="size-4 text-primary" aria-hidden />
-          Fase da demonstração · SIMULADO
+          Fase da campanha
         </h3>
         <p className="text-small text-text-2">
           As respostas dependem da fase do relógio: na Adesão aberta pode aderir; na Época vê a chuva até hoje; no Resultado vê a
@@ -80,7 +80,7 @@ export function HowToCard() {
         <p className="text-caption text-text-2" aria-live="polite">
           {clock.data ? (
             <>
-              Data simulada: <span className="tabular">{formatDate(clock.data.now)}</span>
+              Data: <span className="tabular">{formatDate(clock.data.now)}</span>
             </>
           ) : clock.isError ? (
             "Não foi possível ler o relógio da demonstração."

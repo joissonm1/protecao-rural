@@ -5,11 +5,11 @@ import { cn } from "@/lib/utils";
 
 /** Botões do DS: principal, secundário, terciário, recusar (danger). Normal 48 px, sm 40 px. */
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-control border border-transparent font-semibold leading-none whitespace-nowrap no-underline cursor-pointer transition-colors disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-fg disabled:border-transparent [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 rounded-[var(--btn-radius)] border border-transparent font-semibold leading-none whitespace-nowrap no-underline cursor-pointer transition-colors disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-fg disabled:border-transparent [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-primary text-white hover:bg-primary-hover hover:text-white",
+        primary: "bg-[var(--btn-bg)] text-[var(--btn-fg)] font-bold hover:bg-[var(--btn-bg-hover)] hover:text-[var(--btn-fg)]",
         secondary: "bg-surface text-primary border-primary hover:bg-primary-tint hover:text-primary",
         tertiary: "bg-transparent text-primary hover:bg-primary-tint hover:text-primary",
         danger: "bg-error text-white hover:text-white",
