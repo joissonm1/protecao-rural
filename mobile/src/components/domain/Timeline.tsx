@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },
   dotDone: { backgroundColor: colors.primary, borderColor: colors.primary },
   /** Hoje: disco ouro com anel ouro claro, sem pulsar (decisão 145). */
-  dotCurrent: { backgroundColor: colors.accent, borderColor: "rgba(232,176,74,0.35)", borderWidth: 6, width: 28, height: 28, borderRadius: 14, marginLeft: -2 },
+  dotCurrent: { backgroundColor: colors.accent, borderColor: "rgba(154,201,62,0.35)", borderWidth: 6, width: 28, height: 28, borderRadius: 14, marginLeft: -2 },
   line: { flex: 1, width: 2, minHeight: 18, backgroundColor: colors.border },
   body: { flex: 1, paddingTop: 2 },
   label: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.text },

@@ -49,9 +49,9 @@ export function LandingAssistant() {
       {open ? (
         <section
           aria-label="Assistente Nossa Protecção Rural"
-          className="mb-3 flex h-[min(680px,calc(100dvh-112px))] w-[min(390px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-[#d5dee8] bg-white text-[#1f3047] shadow-[0_12px_40px_rgba(0,20,50,0.28)]"
+          className="mb-3 flex h-[min(680px,calc(100dvh-112px))] w-[min(390px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-border bg-white text-text shadow-[0_12px_40px_rgba(0,20,50,0.28)]"
         >
-          <header className="flex items-center gap-3 bg-[#003573] px-4 py-3 text-white">
+          <header className="flex items-center gap-3 bg-primary px-4 py-3 text-white">
             <span className="flex size-10 items-center justify-center rounded-xl bg-white/15"><Bot className="size-5" /></span>
             <div className="min-w-0 flex-1">
               <p className="font-semibold">Assistente Nossa</p>
@@ -61,17 +61,17 @@ export function LandingAssistant() {
           </header>
 
           <MessageScrollerProvider>
-            <MessageScroller className="min-h-0 flex-1 bg-[#f8fafc]">
+            <MessageScroller className="min-h-0 flex-1 bg-surface-muted">
               <MessageScrollerViewport className="px-3 py-4 sm:px-4">
                 <MessageScrollerContent className="gap-3">
                   {messages.length === 0 ? (
                     <MessageScrollerItem className="my-auto flex min-h-full flex-col items-center justify-center px-3 py-6 text-center">
-                      <span className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-[#dbe7f6] text-[#003573]"><MessageCircle className="size-6" /></span>
-                      <h2 className="font-semibold text-[#1f3047]">Como podemos ajudar?</h2>
-                      <p className="mt-1 text-sm leading-relaxed text-[#5b6676]">Esclareça dúvidas sobre o seguro agrícola ou peça ajuda para iniciar uma adesão.</p>
+                      <span className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-primary-tint text-primary"><MessageCircle className="size-6" /></span>
+                      <h2 className="font-semibold text-text">Como podemos ajudar?</h2>
+                      <p className="mt-1 text-sm leading-relaxed text-text-2">Esclareça dúvidas sobre o seguro agrícola ou peça ajuda para iniciar uma adesão.</p>
                       <div className="mt-5 grid w-full gap-2">
                         {["Como funciona a Protecção Rural?", "Quero solicitar uma apólice"].map((suggestion) => (
-                          <button key={suggestion} type="button" disabled={busy} onClick={() => send(suggestion)} className="rounded-xl border border-[#d5dee8] bg-white px-3 py-2.5 text-left text-sm text-[#1f3047] transition-colors hover:border-[#003573]/40 hover:bg-[#003573]/5 disabled:opacity-50">{suggestion}</button>
+                          <button key={suggestion} type="button" disabled={busy} onClick={() => send(suggestion)} className="rounded-xl border border-border bg-white px-3 py-2.5 text-left text-sm text-text transition-colors hover:border-primary/40 hover:bg-primary/5 disabled:opacity-50">{suggestion}</button>
                         ))}
                       </div>
                     </MessageScrollerItem>
@@ -83,7 +83,7 @@ export function LandingAssistant() {
                       return (
                         <MessageScrollerItem key={message.id}>
                           <div className={`flex ${user ? "justify-end" : "justify-start"}`}>
-                            <div className={`max-w-[90%] min-w-0 break-words rounded-2xl px-3.5 py-2.5 ${user ? "rounded-br-md bg-[#003573] text-white [&_p]:text-white [&_code]:bg-white/15" : "rounded-bl-md border border-[#d5dee8] bg-white text-[#1f3047] [&_p]:text-[#1f3047] [&_code]:bg-[#eef2f7]"}`}>
+                            <div className={`max-w-[90%] min-w-0 break-words rounded-2xl px-3.5 py-2.5 ${user ? "rounded-br-md bg-primary text-white [&_p]:text-white [&_code]:bg-white/15" : "rounded-bl-md border border-border bg-white text-text [&_p]:text-text [&_code]:bg-surface-muted"}`}>
                               <Markdown className="[&_p]:text-sm [&_p]:leading-6 [&_p]:sm:text-sm [&_pre]:max-w-full" >{text}</Markdown>
                             </div>
                           </div>
@@ -91,7 +91,7 @@ export function LandingAssistant() {
                       );
                     })
                   )}
-                  {busy && <MessageScrollerItem><div className="flex items-center gap-2 self-start rounded-xl border border-[#d5dee8] bg-white px-3 py-2 text-xs text-[#5b6676]"><LoaderCircle className="size-3.5 animate-spin" />A preparar resposta...</div></MessageScrollerItem>}
+                  {busy && <MessageScrollerItem><div className="flex items-center gap-2 self-start rounded-xl border border-border bg-white px-3 py-2 text-xs text-text-2"><LoaderCircle className="size-3.5 animate-spin" />A preparar resposta...</div></MessageScrollerItem>}
                   {error && <MessageScrollerItem><p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">Não foi possível enviar a mensagem. Tente novamente.</p></MessageScrollerItem>}
                 </MessageScrollerContent>
               </MessageScrollerViewport>
@@ -99,14 +99,14 @@ export function LandingAssistant() {
             </MessageScroller>
           </MessageScrollerProvider>
 
-          <form onSubmit={(event) => { event.preventDefault(); send(); }} className="flex items-end gap-2 border-t border-[#d5dee8] bg-white p-3">
-            <textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(); } }} placeholder="Escreva a sua mensagem..." rows={1} disabled={busy} aria-label="Escreva a sua mensagem" className="max-h-28 min-h-11 flex-1 resize-none rounded-xl border border-input bg-background px-3 py-3 text-sm outline-none placeholder:text-[#5b6676] focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 disabled:opacity-60" />
-            <button type="submit" disabled={!draft.trim() || busy} aria-label="Enviar mensagem" className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#003573] text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"><Send className="size-4" /></button>
+          <form onSubmit={(event) => { event.preventDefault(); send(); }} className="flex items-end gap-2 border-t border-border bg-white p-3">
+            <textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(); } }} placeholder="Escreva a sua mensagem..." rows={1} disabled={busy} aria-label="Escreva a sua mensagem" className="max-h-28 min-h-11 flex-1 resize-none rounded-xl border border-input bg-background px-3 py-3 text-sm outline-none placeholder:text-text-2 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 disabled:opacity-60" />
+            <button type="submit" disabled={!draft.trim() || busy} aria-label="Enviar mensagem" className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"><Send className="size-4" /></button>
           </form>
-          <p className="border-t border-border bg-background px-3 pb-2 text-center text-[10px] text-[#5b6676]">Assistente virtual · Informação orientativa, não é confirmação de contratação.</p>
+          <p className="border-t border-border bg-background px-3 pb-2 text-center text-[10px] text-text-2">Assistente virtual · Informação orientativa, não é confirmação de contratação.</p>
         </section>
       ) : null}
-      <button type="button" onClick={() => setOpen((value) => !value)} aria-label={open ? "Fechar assistente" : "Abrir assistente"} aria-expanded={open} className="ml-auto flex size-14 items-center justify-center rounded-full bg-[#003573] text-white shadow-lg ring-4 ring-white transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30">
+      <button type="button" onClick={() => setOpen((value) => !value)} aria-label={open ? "Fechar assistente" : "Abrir assistente"} aria-expanded={open} className="ml-auto flex size-14 items-center justify-center rounded-full bg-primary text-white shadow-lg ring-4 ring-white transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30">
         {open ? <X className="size-6" /> : <MessageCircle className="size-6" />}
       </button>
     </div>

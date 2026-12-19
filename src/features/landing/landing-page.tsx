@@ -115,7 +115,7 @@ export function LandingPage() {
               <ol className="mt-12 grid gap-8">
                 {steps3.map((s, i) => (
                   <Reveal as="li" key={s.title} delay={i * 120} className="flex gap-5">
-                    <span className="font-display text-[44px] font-extrabold leading-none tabular-nums text-accent">{i + 1}</span>
+                    <span className="font-display text-[44px] font-extrabold leading-none tabular-nums text-primary">{i + 1}</span>
                     <div>
                       <h3 className="font-display text-[22px] font-extrabold text-primary">{s.title}</h3>
                       <p className="mt-1.5 max-w-[460px] text-[17px] leading-relaxed text-text-2">{s.text}</p>
@@ -131,7 +131,7 @@ export function LandingPage() {
         </section>
 
         {/* Confiança */}
-        <section id="confianca" className="scroll-mt-16 bg-primary py-24 sm:py-28">
+        <section id="confianca" className="scroll-mt-16 bg-primary-deep py-24 sm:py-28">
           <div className={container}>
             <SectionHead dark title="Regras claras. Contas que qualquer um pode verificar." />
             <div className="mt-14 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
@@ -139,7 +139,7 @@ export function LandingPage() {
                 const Icon = [Satellite, UserRound, FileSearch, ShieldCheck][i];
                 return (
                   <Reveal key={t.title} delay={i * 90}>
-                    <span className="flex size-12 items-center justify-center rounded-full bg-accent text-primary">
+                    <span className="flex size-12 items-center justify-center rounded-full bg-accent text-primary-deep">
                       <Icon className="size-6" aria-hidden />
                     </span>
                     <h3 className="mt-5 font-display text-[20px] font-extrabold text-white">{t.title}</h3>
@@ -148,7 +148,7 @@ export function LandingPage() {
                 );
               })}
             </div>
-            <Reveal className="mt-14 flex flex-col gap-4 rounded-[24px] bg-primary-deep p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <Reveal className="mt-14 flex flex-col gap-4 rounded-[24px] bg-white/5 p-6 ring-1 ring-white/10 sm:flex-row sm:items-center sm:justify-between sm:p-8">
               <p className="max-w-[640px] text-[17px] leading-relaxed text-text-on-dark">
                 Cada pagamento traz um recibo com a chuva, a regra e o valor. Tem um número e pode ser confirmado por qualquer pessoa.
               </p>
@@ -205,7 +205,7 @@ export function LandingPage() {
               <SectionHead title="Funciona em qualquer telemóvel." lead="Com smartphone, a app mostra a chuva da sua zona e os avisos. Sem smartphone, marque *123#: simula, adere e vê os pagamentos. Os avisos chegam por SMS." />
               <Reveal delay={150} className="mt-8 flex flex-wrap items-center gap-4">
                 <Link href="/ussd" className="inline-flex min-h-[56px] items-center gap-3 rounded-[16px] bg-primary px-6 text-[17px] font-bold text-white no-underline hover:bg-primary-hover hover:text-white">
-                  <span className="font-mono text-accent">*123#</span>
+                  <span className="font-mono">*123#</span>
                   Experimentar
                   <ArrowRight className="size-5" aria-hidden />
                 </Link>

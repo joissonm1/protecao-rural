@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
     left: 70,
     right: 0,
     height: 1,
-    backgroundColor: "rgba(30,77,43,0.1)",
+    backgroundColor: "rgba(20,48,87,0.1)",
   },
   noteIcon: {
     width: 40,
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderTopWidth: 1,
-    borderTopColor: "rgba(30,77,43,0.1)",
+    borderTopColor: "rgba(20,48,87,0.1)",
   },
   moreText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text },
   links: { gap: 10, marginTop: 6 },

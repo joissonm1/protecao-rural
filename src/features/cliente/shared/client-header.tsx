@@ -32,7 +32,7 @@ export function ClientHeader({ name, unread, onLogout }: { name: string; unread:
               >
                 {n.label}
                 {"badge" in n && unread > 0 ? (
-                  <Badge tone="neu" className="h-5 bg-accent text-primary" aria-label={`${unread} por ler`}>
+                  <Badge tone="neu" className="h-5 bg-accent text-primary-deep" aria-label={`${unread} por ler`}>
                     {unread}
                   </Badge>
                 ) : null}

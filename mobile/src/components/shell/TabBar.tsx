@@ -49,7 +49,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
               style={({ pressed }) => [styles.item, focused && styles.itemActive, pressed && { opacity: 0.8 }]}
             >
               <TabIcon focused={focused} reduced={reduced}>
-                <Icon size={24} color={focused ? colors.primary : colors.sand} weight={focused ? "fill" : "duotone"} />
+                <Icon size={24} color={focused ? colors.primaryDeep : colors.sand} weight={focused ? "fill" : "duotone"} />
                 {badge ? (
                   <View style={[styles.badge, focused && { borderColor: colors.accent }]}>
                     <Text style={styles.badgeText}>{badge}</Text>
@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
   item: { flex: 1, height: 52, alignItems: "center", justifyContent: "center", gap: 2, borderRadius: radius.pill },
   itemActive: { flex: 1.7, flexDirection: "row", gap: 8, backgroundColor: colors.accent },
   label: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 15, color: colors.sand },
-  labelActive: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 18, color: colors.primary },
+  labelActive: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 18, color: colors.primaryDeep },
   badge: {
     position: "absolute",
     top: -5,

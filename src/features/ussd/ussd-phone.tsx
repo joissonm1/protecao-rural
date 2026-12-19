@@ -264,7 +264,7 @@ export function UssdPhone({ phone }: { phone: string }) {
             onClick={primary}
             disabled={pending}
             className={cn(
-              "flex h-13 cursor-pointer items-center justify-center gap-2 rounded-[14px] bg-accent text-body font-extrabold text-primary focus-visible:outline-white",
+              "flex h-13 cursor-pointer items-center justify-center gap-2 rounded-[14px] bg-accent text-body font-extrabold text-primary-deep focus-visible:outline-white",
               "disabled:cursor-wait disabled:opacity-70",
             )}
           >

@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   chevOpen: { transform: [{ rotate: "180deg" }] },
   detail: { gap: 0, paddingHorizontal: 16, paddingBottom: 14 },
   row: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 10 },
-  rowLine: { borderTopWidth: 1, borderStyle: "dashed", borderTopColor: "rgba(30,77,43,0.2)" },
+  rowLine: { borderTopWidth: 1, borderStyle: "dashed", borderTopColor: "rgba(20,48,87,0.2)" },
   rowLabel: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 20, color: colors.text2 },
   rowValue: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: colors.text, fontVariant: ["tabular-nums"], textAlign: "right", flexShrink: 1 },
   formula: { fontFamily: fonts.mono, fontSize: 13, lineHeight: 19, color: colors.text, backgroundColor: colors.surface, borderRadius: radius.xs, padding: 12, marginTop: 6 },

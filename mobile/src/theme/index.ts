@@ -29,8 +29,8 @@ export const radius = { xs: 8, sm: 16, md: 24, lg: 32, pill: 999, card: 24, cont
 
 /** Sombra só no que flutua (barra de separadores, folhas). */
 export const shadow = {
-  float: { shadowColor: "#1e4d2b", shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 10 },
-  modal: { shadowColor: "#1e4d2b", shadowOpacity: 0.2, shadowRadius: 32, shadowOffset: { width: 0, height: 16 }, elevation: 16 },
+  float: { shadowColor: "#143057", shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 10 },
+  modal: { shadowColor: "#143057", shadowOpacity: 0.2, shadowRadius: 32, shadowOffset: { width: 0, height: 16 }, elevation: 16 },
 } as const;
 
 /** Área de toque mínima no cliente (skill §8). */

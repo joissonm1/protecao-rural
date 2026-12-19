@@ -7,8 +7,8 @@ import { LegalLinks } from "@/features/landing/legal-links";
 /** Layout simples sem sidebar (G1): fotografia sem pessoas com onboarding à esquerda (54%), formulário à direita (verde, decisão 149). */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-full flex-col bg-primary lg:flex-row">
-      <section className="relative hidden overflow-hidden bg-primary lg:flex lg:w-[54%] lg:flex-col lg:justify-between lg:gap-8 lg:px-14 lg:py-12">
+    <div className="flex min-h-full flex-col bg-primary-deep lg:flex-row">
+      <section className="relative hidden overflow-hidden bg-primary-deep lg:flex lg:w-[54%] lg:flex-col lg:justify-between lg:gap-8 lg:px-14 lg:py-12">
         <Image
           src="/landing/chuva.jpg"
           alt="Nuvens de chuva sobre a savana"
@@ -24,7 +24,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <p className="text-small text-white/80">Hackathon NOSSA Seguros · ITEL 2026 · Protótipo</p>
         </div>
       </section>
-      <section className="flex flex-1 flex-col gap-10 bg-primary px-6 py-10 text-white [&_:focus-visible]:outline-white lg:items-center lg:justify-center lg:px-14">
+      <section className="flex flex-1 flex-col gap-10 bg-primary-deep px-6 py-10 text-white [&_:focus-visible]:outline-white lg:items-center lg:justify-center lg:px-14">
         <BrandMark inverse className="lg:hidden" />
         <div className="flex w-full max-w-[420px] flex-1 flex-col justify-center lg:flex-none">{children}</div>
         <LegalLinks className="w-full max-w-[420px] text-small" />

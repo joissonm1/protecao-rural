@@ -53,7 +53,7 @@ export function Sidebar({
   return (
     <aside
       className={cn(
-        "w-full flex-col gap-2 rounded-panel bg-primary p-4 text-text-on-dark shadow-card lg:w-[248px] lg:shrink-0 lg:overflow-hidden",
+        "w-full flex-col gap-2 rounded-panel bg-primary-deep p-4 text-text-on-dark shadow-card lg:w-[248px] lg:shrink-0 lg:overflow-hidden",
         className,
       )}
     >
@@ -82,14 +82,14 @@ export function Sidebar({
               className={cn(
                 "flex h-12 items-center gap-3 rounded-control px-2 text-sm no-underline transition-colors",
                 active
-                  ? "bg-accent font-bold text-primary hover:text-primary"
+                  ? "bg-accent font-bold text-primary-deep hover:text-primary-deep"
                   : "font-medium text-text-on-dark hover:bg-white/10 hover:text-white",
               )}
             >
               <span
                 className={cn(
                   "flex size-8 shrink-0 items-center justify-center rounded-tile transition-colors",
-                  active ? "bg-primary text-accent" : "bg-white/10 text-text-on-dark",
+                  active ? "bg-primary-deep text-accent" : "bg-white/10 text-text-on-dark",
                 )}
               >
                 <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden />
@@ -107,7 +107,7 @@ export function Sidebar({
       </nav>
 
       <div className="mt-auto flex shrink-0 items-center gap-2.5 rounded-control bg-white/10 p-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-small font-bold text-primary">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-small font-bold text-primary-deep">
           {initials(user.name)}
         </span>
         <div className="min-w-0 flex-1 leading-tight">

@@ -57,6 +57,6 @@ export function ListenButton({ text, tone = "onLight" }: { text: string; tone?: 
 const styles = StyleSheet.create({
   btn: { flexDirection: "row", alignItems: "center", gap: 8, height: 48, paddingHorizontal: 18, borderRadius: radius.pill, alignSelf: "flex-start" },
   light: { backgroundColor: colors.primary },
-  dark: { backgroundColor: "rgba(246,241,231,0.14)" },
+  dark: { backgroundColor: "rgba(255,255,255,0.14)" },
   label: { fontFamily: fonts.bodyBold, fontSize: 15 },
 });

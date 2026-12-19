@@ -10,7 +10,7 @@ export function BottomTabs({ unread }: { unread: number }) {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-20 flex h-[68px] gap-1 rounded-full bg-primary p-2 shadow-overlay md:hidden print:hidden"
+      className="fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-20 flex h-[68px] gap-1 rounded-full bg-primary-deep p-2 shadow-overlay md:hidden print:hidden"
     >
       {TABS.map((t) => {
         const on = isOn(pathname, t.match);
@@ -22,13 +22,13 @@ export function BottomTabs({ unread }: { unread: number }) {
             aria-current={on ? "page" : undefined}
             className={cn(
               "relative flex items-center justify-center gap-2 rounded-full text-small font-bold no-underline transition-[flex-grow,background-color] duration-200 motion-reduce:transition-none",
-              on ? "flex-[1.7] bg-accent text-primary hover:text-primary" : "flex-1 flex-col gap-0.5 text-text-on-dark hover:text-white",
+              on ? "flex-[1.7] bg-accent text-primary-deep hover:text-primary-deep" : "flex-1 flex-col gap-0.5 text-text-on-dark hover:text-white",
             )}
           >
             <span className="relative">
               <Icon className="size-[22px]" strokeWidth={on ? 2.25 : 1.75} aria-hidden />
               {"badge" in t && unread > 0 ? (
-                <span className="absolute -top-1.5 -right-2.5 flex size-[18px] items-center justify-center rounded-full bg-accent text-[11px] font-bold text-primary ring-2 ring-primary">
+                <span className="absolute -top-1.5 -right-2.5 flex size-[18px] items-center justify-center rounded-full bg-accent text-[11px] font-bold text-primary-deep ring-2 ring-primary-deep">
                   {unread}
                   <span className="sr-only"> por ler</span>
                 </span>

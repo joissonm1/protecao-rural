@@ -98,7 +98,7 @@ export function LandingSimulator() {
       </div>
 
       <div className={cn("mt-4 rounded-[20px] p-5 transition-colors duration-300", pay > 0 ? "bg-primary text-white" : "bg-surface text-text")} aria-live="polite">
-        <div className={cn("text-small font-bold", pay > 0 ? "text-accent" : "text-text-2")}>{pay > 0 ? "Recebe" : "Não há pagamento"}</div>
+        <div className={cn("text-small font-bold", pay > 0 ? "text-white" : "text-text-2")}>{pay > 0 ? "Recebe" : "Não há pagamento"}</div>
         <div className="font-display text-[34px] font-extrabold leading-tight tabular-nums">{formatKz(pay)}</div>
         <div className={cn("text-small", pay > 0 ? "text-text-on-dark" : "text-text-2")}>
           {pay > 0 ? `${triggerShort(p.direction, p.triggerMm)}. Sem peritagem.` : noPay(p.direction, p.triggerMm)}
@@ -134,11 +134,11 @@ export function LandingProducts() {
         ? [0, 1].map((i) => <div key={i} className="h-64 animate-pulse rounded-[24px] bg-surface" />)
         : items.map((p) => (
             <article key={p.id} className={cn("flex flex-col rounded-[24px] p-7", p.pilot ? "bg-primary text-white" : "bg-surface text-text")}>
-              <span className={cn("flex items-center gap-2 text-small font-bold", p.pilot ? "text-accent" : "text-text-2")}>
+              <span className={cn("flex items-center gap-2 text-small font-bold", p.pilot ? "text-white" : "text-text-2")}>
                 <span aria-hidden className={cn("size-2 rounded-full", p.pilot ? "bg-accent" : "bg-text-2")} />
                 {p.pilot ? "Piloto activo" : "Em preparação"}
               </span>
-              <Wheat className={cn("mt-6 size-8", p.pilot ? "text-accent" : "text-primary")} aria-hidden />
+              <Wheat className={cn("mt-6 size-8", p.pilot ? "text-white" : "text-primary")} aria-hidden />
               <h3 className={cn("mt-4 font-display text-[22px] font-extrabold leading-tight", p.pilot ? "text-white" : "text-primary")}>{p.name}</h3>
               <p className={cn("mt-2 text-small", p.pilot ? "text-text-on-dark" : "text-text-2")}>
                 {p.region} · {p.crop} · {p.windowLabel}

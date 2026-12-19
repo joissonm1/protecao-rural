@@ -41,12 +41,12 @@ export function BrandIntro() {
         <Symbol size={96} tone="onDark" />
       </Animated.View>
       <Animated.View style={[styles.textWrap, { opacity: text, transform: [{ translateY: text.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }]}>
+        {/* Logótipo da NOSSA: «NOSSA» no verde-lima, «SEGUROS» espaçado (decisão 156). */}
+        <Text style={styles.nossa}>NOSSA</Text>
+        <Text style={styles.seguros}>SEGUROS</Text>
         <Text style={styles.brand}>Protecção Rural</Text>
         <Text style={styles.product}>A chuva falha, a sua colheita não fica sem nada.</Text>
       </Animated.View>
-      <View style={styles.foot}>
-        <Text style={styles.footText}>um produto NOSSA Seguros</Text>
-      </View>
     </Animated.View>
   );
 }
@@ -54,8 +54,8 @@ export function BrandIntro() {
 const styles = StyleSheet.create({
   root: { backgroundColor: colors.primaryDeep, alignItems: "center", justifyContent: "center", zIndex: 100 },
   textWrap: { alignItems: "center", marginTop: 20 },
-  brand: { fontFamily: fonts.displayBold, fontSize: 32, color: colors.surface },
+  nossa: { fontFamily: fonts.displayBold, fontSize: 40, letterSpacing: 1, color: colors.accent },
+  seguros: { fontFamily: fonts.bodySemibold, fontSize: 13, letterSpacing: 7, color: colors.surface, marginTop: 2, marginLeft: 7 },
+  brand: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.surface, marginTop: 18 },
   product: { fontFamily: fonts.body, fontSize: 15, color: colors.textOnDark, marginTop: 8, textAlign: "center", paddingHorizontal: 40 },
-  foot: { position: "absolute", bottom: 56 },
-  footText: { fontFamily: fonts.body, fontSize: 13, color: colors.textOnDark },
 });
