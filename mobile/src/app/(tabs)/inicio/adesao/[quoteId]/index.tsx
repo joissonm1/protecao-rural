@@ -77,14 +77,25 @@ export default function Adesao() {
       {
         onSuccess: (policy) => payPolicy(policy.id),
         onError: async (e) => {
-          if (isApiClientError(e) && e.code === "APOLICE_DUPLICADA" && e.policyId) {
-            // Apólice desta lavra ainda por pagar (ex.: "Pagar mais tarde"): paga-se essa.
-            const existing = await queryClient
-              .fetchQuery({ queryKey: qk.policy(e.policyId), queryFn: () => get<ClientPolicy>(`/policies/${encodeURIComponent(e.policyId!)}`) })
-              .catch(() => null);
-            if (existing?.status === "PENDENTE_PAGAMENTO") return payPolicy(existing.id);
-            setDupId(e.policyId);
-            return;
+          if (isApiClientError(e) && e.code === "APOLICE_DUPLICADA") {
+            // O backend real não devolve o id da apólice que já existe: procura-se na lista, pela lavra.
+            let id = e.policyId;
+            if (!id) {
+              const farmId = quote.data?.farmId;
+              const list = await queryClient
+                .fetchQuery({ queryKey: qk.policies, queryFn: () => get<ClientPolicy[]>("/policies") })
+                .catch(() => [] as ClientPolicy[]);
+              id = list.find((x) => x.farm.id === farmId && x.status !== "ENCERRADA" && x.status !== "CANCELADA")?.id;
+            }
+            if (id) {
+              // Apólice desta lavra ainda por pagar (ex.: "Pagar mais tarde"): paga-se essa.
+              const existing = await queryClient
+                .fetchQuery({ queryKey: qk.policy(id), queryFn: () => get<ClientPolicy>(`/policies/${encodeURIComponent(id!)}`) })
+                .catch(() => null);
+              if (existing?.status === "PENDENTE_PAGAMENTO") return payPolicy(existing.id);
+              setDupId(id);
+              return;
+            }
           }
           setFailure(e);
         },

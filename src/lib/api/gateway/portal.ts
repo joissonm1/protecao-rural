@@ -340,8 +340,16 @@ export async function catalogItems(
       crop: cfg.inamet?.crop ?? "n/d",
       direction: cfg.direction,
       windowLabel: `${fmt(cfg.windowStart)} a ${fmt(cfg.windowEnd)}`,
-      limitsLabel: `T ${cfg.triggerMm} mm · E ${cfg.exitMm} mm`,
-      note: p.active ? "Publicado" : "Não publicado",
+      // Frase simples, como no contrato (mocks): sem «T/E», que são siglas do portal.
+      limitsLabel:
+        cfg.direction === "EXCESSO"
+          ? `Começa a pagar acima de ${cfg.triggerMm} mm; paga tudo com ${cfg.exitMm} mm ou mais`
+          : `Começa a pagar abaixo de ${cfg.triggerMm} mm; paga tudo com ${cfg.exitMm} mm ou menos`,
+      note: p.isPilot
+        ? "Produto piloto da plataforma."
+        : p.active
+          ? "Disponível para adesão nesta zona."
+          : "Ainda não está disponível para adesão.",
     };
   });
 }

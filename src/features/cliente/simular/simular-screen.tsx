@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Sprout } from "lucide-react";
 import type { Kz } from "@/types";
-import { useActiveProduct, useCreateQuote, useFarms } from "@/lib/api";
+import { useActiveProduct, useClientPolicies, useCreateQuote, useFarms } from "@/lib/api";
 import { formatDate, formatInt, formatNumber } from "@/lib/format";
 import { payoutKz } from "@/components/domain/payout";
 import { cropName, explain, moreLess, previewMax, previewNoPay } from "@/lib/copy/direction";
@@ -40,7 +40,11 @@ export function SimularScreen() {
   const farms = useFarms();
   const createQuote = useCreateQuote();
   const now = useClientNow();
-  const farm = farms.data?.length ? [...farms.data].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]! : null;
+  const policies = useClientPolicies();
+  // A lavra mais recente ainda sem apólice nesta campanha (RN-05); só se todas estiverem protegidas, a mais recente.
+  const sorted = [...(farms.data ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const covered = (id: string) => policies.data?.some((x) => x.farm.id === id && x.status !== "ENCERRADA" && x.status !== "CANCELADA");
+  const farm = sorted.find((f) => !covered(f.id)) ?? sorted[0] ?? null;
   // O produto é o da zona da lavra (Cunene: seca; Huíla: excesso de chuva; decisão 159).
   const product = useActiveProduct(farm?.id);
   const p = product.data;

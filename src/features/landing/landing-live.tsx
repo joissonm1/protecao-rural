@@ -7,7 +7,10 @@ import { payoutKz } from "@/components/domain/payout";
 import { useActiveProduct, useProductCatalog } from "@/lib/api";
 import { formatDate, formatInt, formatKz } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { noPay, payWhen, triggerMax } from "@/lib/copy/direction";
+import { cropName, noPay, payWhen, triggerMax } from "@/lib/copy/direction";
+
+/** Os nomes da API trazem travessões («Seca — Massango»); no site usa-se o ponto médio (D-030). */
+const noDash = (t: string) => t.replace(/\s*[—–]\s*/g, " · ");
 
 /** Prémio, como no backend: Kz inteiros, por defeito (RN-57). */
 function premium(capital: number, ratePct: number, subsidyPct: number) {
@@ -140,9 +143,9 @@ export function LandingProducts() {
               )}
             >
               <Wheat className={cn("size-7", p.pilot ? "text-accent" : "text-primary")} aria-hidden />
-              <h3 className={cn("mt-4 font-display text-xl font-extrabold", p.pilot ? "text-white" : "text-primary")}>{p.name}</h3>
+              <h3 className={cn("mt-4 font-display text-xl font-extrabold", p.pilot ? "text-white" : "text-primary")}>{noDash(p.name)}</h3>
               <p className={cn("mt-1 text-small", p.pilot ? "text-text-on-dark" : "text-text-2")}>
-                {p.region} · {p.crop} · {p.windowLabel}
+                {noDash(p.region)} · {cropName(p.crop)} · chuva medida de {p.windowLabel}
               </p>
               <p className={cn("mt-4 text-body", p.pilot ? "text-white" : "text-text")}>{p.limitsLabel}</p>
               <p className={cn("mt-auto pt-4 text-caption", p.pilot ? "text-text-on-dark" : "text-text-2")}>{p.note}</p>
