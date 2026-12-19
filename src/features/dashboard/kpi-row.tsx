@@ -11,7 +11,7 @@ export function KpiRow({ d }: { d: Dashboard }) {
         label="Apólices activas"
         icon={<Shield aria-hidden />}
         value={formatInt(d.activePolicies.total)}
-        detail={`Ombadja ${formatInt(d.activePolicies.byMunicipio.Ombadja)} · Cuanhama ${formatInt(d.activePolicies.byMunicipio.Cuanhama)}`}
+        detail={(Object.entries(d.activePolicies.byMunicipio) as [string, number][]).filter(([m, n]) => n > 0 || m === "Ombadja" || m === "Cuanhama").map(([m, n]) => `${m} ${formatInt(n)}`).join(" · ")}
       />
       <StatCard
         label="Capital exposto"

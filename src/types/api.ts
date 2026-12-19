@@ -132,7 +132,9 @@ export interface Product {
  * `EM_ANALISE` é só do mock antigo do portal (no backend o «em análise» é do sinistro): a retirar ao ligar à API.
  */
 export type PolicyStatus = "ACTIVA" | "PENDENTE_PAGAMENTO" | "EM_ANALISE" | "ENCERRADA" | "CANCELADA";
-export type Municipio = "Ombadja" | "Cuanhama";
+/** Municípios com seguro (decisão 159): Cunene (Produto A, seca) e Huíla (Produto B, excesso de chuva). */
+export type Municipio = "Ombadja" | "Cuanhama" | "Matala" | "Quipungo";
+export type Provincia = "Cunene" | "Huíla";
 
 export interface PolicySummary {
   id: string; // "NS-PAR-2018-000123"

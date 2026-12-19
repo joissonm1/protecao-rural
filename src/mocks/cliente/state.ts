@@ -163,6 +163,7 @@ export function createState(): ClientState {
     areaHa: 1.5,
     crop: "MASSANGO",
     municipio: "Ombadja",
+    provincia: "Cunene",
     pixel: "AGO-CUN-1187",
     createdAt: iso(issuedMs - 20 * 60_000),
   };
@@ -210,6 +211,7 @@ export function createState(): ClientState {
         areaHa: f.areaHa,
         crop: "MASSANGO",
         municipio: municipioAt(f.lat, f.lon) ?? "Ombadja",
+        provincia: "Cunene",
         pixel: pixelAt(f.lat, f.lon),
         createdAt: x.createdAt,
       });

@@ -21,13 +21,14 @@ import { colors, fonts, contentColumn, useSideGutter } from "@/theme";
 export default function Simular() {
   const gutter = useSideGutter(); // iPad: botões do rodapé alinhados com a coluna
   const { farmId } = useLocalSearchParams<{ farmId?: string }>();
-  const product = useActiveProduct();
   const farms = useFarms();
   const quote = useCreateQuote();
   const [capital, setCapital] = useState<Kz | null>(null);
   const lastKey = useRef("");
 
   const farm = farms.data?.find((f) => f.id === farmId) ?? farms.data?.at(-1);
+  // O produto é o da zona da lavra (Cunene: seca; Huíla: excesso de chuva; decisão 159).
+  const product = useActiveProduct(farm?.id);
   const chosen = capital ?? product.data?.capitalOptions.at(-1) ?? null;
 
   useEffect(() => {
@@ -63,7 +64,7 @@ export default function Simular() {
           <Card style={styles.farm}>
             <Wheat size={22} color={colors.secondary} strokeWidth={1.75} />
             <Text style={styles.farmText}>
-              <Text style={styles.strong}>Lavra em {farm.municipio}</Text> · {formatDecimal(farm.areaHa)} ha · massango
+              <Text style={styles.strong}>Lavra em {farm.municipio}</Text> · {formatDecimal(farm.areaHa)} ha · {farm.crop}
             </Text>
             <Pressable accessibilityRole="link" accessibilityLabel="Mudar de lavra" hitSlop={12} onPress={() => router.push("/inicio/lavras")}>
               <Text style={styles.link}>Mudar</Text>

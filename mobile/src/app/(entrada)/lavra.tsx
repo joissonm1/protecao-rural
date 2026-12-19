@@ -7,6 +7,7 @@ import { hasCode, useCreateFarm, useFarms, useRegions } from "@/api";
 import { FarmMap } from "@/components/farm/FarmMap";
 import { Alert, ApiErrorAlert, Button, ErrorState, ScreenHeader, Skeleton, TextField } from "@/components/ui";
 import { centroid, formatCoord, regionAt } from "@/lib/geo";
+import { COVERAGE_TEXT, provinciaOf } from "@shared/lib/geo/coverage";
 import { formatDecimal, parseDecimal } from "@/lib/money";
 import { colors, fonts, radius, contentColumn } from "@/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -42,7 +43,8 @@ export default function Lavra() {
   // Valores iniciais: a última lavra registada, se houver.
   const shownPoint = point ?? (last ? { lat: last.lat, lon: last.lon } : null);
   const areaValue = area ?? (last ? formatDecimal(last.areaHa) : "");
-  const center = useMemo(() => (regions.data?.[0] ? centroid(regions.data[0].polygon) : { lat: -17.2, lon: 15.1 }), [regions.data]);
+  // Centro de todas as zonas cobertas (Cunene e Huíla), para se verem as duas províncias.
+  const center = useMemo(() => (regions.data?.length ? centroid(regions.data.flatMap((r) => r.polygon)) : { lat: -16, lon: 15 }), [regions.data]);
   const municipio = shownPoint && regions.data ? regionAt(shownPoint.lat, shownPoint.lon, regions.data) : null;
 
   function choose(p: Point) {
@@ -123,7 +125,7 @@ export default function Lavra() {
           text={
             notifyAsked
               ? "Pedido registado. Avisamos por SMS quando o seguro chegar à sua zona."
-              : "Por agora o seguro só cobre Ombadja e Cuanhama, no Cunene. Pode guardar a lavra e avisamos quando chegar à sua zona."
+              : `Por agora o seguro só cobre ${COVERAGE_TEXT}. Pode guardar a lavra e avisamos quando chegar à sua zona.`
           }
           primary={{ label: "Mudar o ponto no mapa", onPress: () => setOutside(false) }}
           secondary={notifyAsked ? undefined : { label: "Avisar-me quando houver", onPress: () => setNotifyAsked(true) }}
@@ -162,11 +164,11 @@ export default function Lavra() {
           {shownPoint ? (
             municipio ? (
               <Alert tone="success" title="Dentro da zona coberta.">
-                {`${municipio}, Cunene · ${formatCoord(shownPoint.lat)} · ${formatCoord(shownPoint.lon)}`}
+                {`${municipio}, ${provinciaOf(municipio)} · ${formatCoord(shownPoint.lat)} · ${formatCoord(shownPoint.lon)}`}
               </Alert>
             ) : (
               <Alert tone="error" title="Região ainda não coberta.">
-                {`Por agora o seguro só cobre Ombadja e Cuanhama, no Cunene. · ${formatCoord(shownPoint.lat)} · ${formatCoord(shownPoint.lon)}`}
+                {`Por agora o seguro só cobre ${COVERAGE_TEXT}. · ${formatCoord(shownPoint.lat)} · ${formatCoord(shownPoint.lon)}`}
               </Alert>
             )
           ) : (

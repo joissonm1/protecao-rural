@@ -37,7 +37,7 @@ export default function LavraMap({
       if (cancelled || !box.current || map.current) return;
       const Lf = (mod.default ?? mod) as typeof L;
       lib.current = Lf;
-      const m = Lf.map(box.current, { zoomControl: true, attributionControl: true }).setView(regionsCenter(regions), 8);
+      const m = Lf.map(box.current, { zoomControl: true, attributionControl: true }).setView(regionsCenter(regions), 7);
       m.attributionControl.setPrefix(false);
       let loaded = 0;
       let failed = 0;

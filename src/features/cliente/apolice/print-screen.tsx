@@ -8,6 +8,7 @@ import { useSession } from "@/stores/session";
 import { BrandMark } from "@/components/shared/brand";
 import { Button } from "@/components/ui/button-custom";
 import { ErrorAlert, formatPhone, seasonOf } from "../shared";
+import { provinciaOf } from "@/lib/geo/coverage";
 
 /**
  * Versão para imprimir da apólice. "Descarregar PDF" = imprimir do navegador e "Guardar como PDF" (decisão 52)
@@ -25,7 +26,7 @@ export function PrintScreen({ id }: { id: string }) {
       ["Estado", p.status === "ACTIVA" ? "Activa" : p.status === "PENDENTE_PAGAMENTO" ? "Pendente pagamento" : p.status === "EM_ANALISE" ? "Em análise" : p.status === "CANCELADA" ? "Cancelada" : "Encerrada"],
       ["Campanha", seasonOf(p.windowStart)],
       ["Produto", `${productHeading(p.direction, p.crop)} · versão ${p.productVersion}`],
-      ["Lavra", `${p.farm.municipio}, Cunene · ${formatNumber(p.farm.areaHa, 2)} ha · ${formatNumber(p.farm.lat, 4)}, ${formatNumber(p.farm.lon, 4)} · píxel ${p.farm.pixel}`],
+      ["Lavra", `${p.farm.municipio}, ${provinciaOf(p.farm.municipio)} · ${formatNumber(p.farm.areaHa, 2)} ha · ${formatNumber(p.farm.lat, 4)}, ${formatNumber(p.farm.lon, 4)} · píxel ${p.farm.pixel}`],
       ["Capital seguro", formatKz(p.capital)],
       ["Prémio total", formatKz(p.premium.total)],
       ["Parte do agricultor", `${formatKz(p.premium.farmer)} · ${p.premium.farmerPaid ? "paga" : "por pagar"}`],

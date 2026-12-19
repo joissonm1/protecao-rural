@@ -37,11 +37,12 @@ import { farmLabelOf } from "./farm-label";
 /** C3: escolher o capital e ver prémio, resumo em duas camadas da API (RN-89), tabela "se chover → recebe", histórico e risco de base (RN-10 a RN-13). */
 export function SimularScreen() {
   const router = useRouter();
-  const product = useActiveProduct();
   const farms = useFarms();
   const createQuote = useCreateQuote();
   const now = useClientNow();
   const farm = farms.data?.length ? [...farms.data].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]! : null;
+  // O produto é o da zona da lavra (Cunene: seca; Huíla: excesso de chuva; decisão 159).
+  const product = useActiveProduct(farm?.id);
   const p = product.data;
   const [capital, setCapital] = useState<Kz | null>(null);
   const [rain, setRain] = useState<number | null>(null);
@@ -102,7 +103,7 @@ export function SimularScreen() {
         <div className="flex items-center gap-3 rounded-[24px] bg-surface-muted px-3.5 py-3">
           <Sprout className="size-5 text-secondary" aria-hidden />
           <div className="flex-1 text-sm">
-            <strong>Lavra em {farm.municipio}</strong> · {farmLabelOf(farm.areaHa)} ha · massango
+            <strong>Lavra em {farm.municipio}</strong> · {farmLabelOf(farm.areaHa)} ha · {farm.crop}
           </div>
           <Link href="/lavra" className="flex min-h-12 items-center px-1 text-sm font-semibold">
             Mudar

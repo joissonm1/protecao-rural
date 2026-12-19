@@ -983,7 +983,7 @@ export async function dashboard(ctx: PortalCtx): Promise<Dashboard> {
   ]);
   const pays = paysAll.filter((p) => !p.policy?.campaignMode || p.policy.campaignMode === camp.mode);
   const active = pols.filter((p) => p.status === "ACTIVA");
-  const byMunicipio: Record<Municipio, number> = { Ombadja: 0, Cuanhama: 0 };
+  const byMunicipio: Record<Municipio, number> = { Ombadja: 0, Cuanhama: 0, Matala: 0, Quipungo: 0 };
   for (const p of active) byMunicipio[municipio(p.farm?.municipality)]++;
   const pilot = cat.find((p) => p.isPilot) ?? cat[0];
   const latest =

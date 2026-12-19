@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { ClientPage, ErrorAlert, StateScreen, apiError, errorMessage, parseDecimal } from "../shared";
 import type { Point } from "./lavra-map";
 import { municipioOf } from "./region";
+import { COVERAGE_TEXT, provinciaOf } from "@/lib/geo/coverage";
 
 const LavraMap = dynamic(() => import("./lavra-map"), {
   ssr: false,
@@ -22,7 +23,7 @@ const LavraMap = dynamic(() => import("./lavra-map"), {
 const fmtCoord = (v: number) => formatNumber(v, 2);
 const toText = (v: number) => String(v).replace(".", ",");
 
-/** C2: marcar a lavra no mapa (ou à mão), área e cultura (massango). A API decide a região (RN-02). */
+/** C2: marcar a lavra no mapa (ou à mão) e a área. A cultura segue o produto da zona; a API decide a região (RN-02). */
 export function LavraScreen() {
   const router = useRouter();
   const regionsQ = useCoverageRegions();
@@ -130,7 +131,7 @@ export function LavraScreen() {
             </>
           }
         >
-          <p>Por agora o seguro só cobre Ombadja e Cuanhama, no Cunene. Pode guardar a lavra e avisamos quando chegar à sua zona.</p>
+          <p>Por agora o seguro só cobre {COVERAGE_TEXT}. Pode guardar a lavra e avisamos quando chegar à sua zona.</p>
         </StateScreen>
       </ClientPage>
     );
@@ -170,7 +171,7 @@ export function LavraScreen() {
         {point ? (
           municipio ? (
             <Alert tone="ok" className="py-2.5">
-              <strong>Dentro da zona coberta.</strong> {municipio}, Cunene ·{" "}
+              <strong>Dentro da zona coberta.</strong> {municipio}, {provinciaOf(municipio)} ·{" "}
               <span className="tabular">
                 {fmtCoord(point.lat)} · {fmtCoord(point.lon)}
               </span>

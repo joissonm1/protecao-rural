@@ -100,7 +100,12 @@ export function useCreateFarm() {
 
 /* ---------- C3 · Produto e simulação ---------- */
 
-export const useActiveProduct = () => useQuery({ queryKey: qk.product, queryFn: () => get<ActiveProduct>("/products/active") });
+/** Produto activo; com `farmId`, o produto da zona dessa lavra (decisão 159). */
+export const useActiveProduct = (farmId?: string | null) =>
+  useQuery({
+    queryKey: [...qk.product, farmId ?? null],
+    queryFn: () => get<ActiveProduct>(farmId ? `/products/active?farm_id=${encodeURIComponent(farmId)}` : "/products/active"),
+  });
 
 export function useCreateQuote() {
   const qc = useQueryClient();

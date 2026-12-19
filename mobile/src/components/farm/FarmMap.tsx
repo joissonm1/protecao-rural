@@ -28,7 +28,7 @@ export function FarmMap({ regions, point, center, onChange, height }: FarmMapPro
     <View style={{ height }} accessibilityLabel="Mapa da lavra. Toque no mapa para marcar a lavra, ou escreva as coordenadas à mão.">
       <MapView
         style={StyleSheet.absoluteFill}
-        initialRegion={{ ...toLatLng(c.lat, c.lon), latitudeDelta: 1.6, longitudeDelta: 1.6 }}
+        initialRegion={{ ...toLatLng(c.lat, c.lon), latitudeDelta: point ? 1.6 : 3.6, longitudeDelta: point ? 1.6 : 3.6 }}
         onPress={(e) => onChange({ lat: e.nativeEvent.coordinate.latitude, lon: e.nativeEvent.coordinate.longitude })}
         mapType="standard"
         showsUserLocation={false}

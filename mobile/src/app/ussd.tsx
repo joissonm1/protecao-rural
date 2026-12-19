@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Delete } from "@/components/icons";
-import { DEMO_CLIENT_PHONE as SEED_PHONE } from "@shared/lib/cliente-constants";
-import { useSession, useUssd } from "@/api";
+import { BACKEND_DEMO_PHONE, DEMO_CLIENT_PHONE } from "@shared/lib/cliente-constants";
+import { API_MOCKING, useSession, useUssd } from "@/api";
 import { SmsInbox } from "@/components/domain/SmsInbox";
 import { Button, Card, ScreenHeader, TextField } from "@/components/ui";
 import { formatAoPhone, isValidAoPhone, normalizeAoPhone } from "@/lib/phone";
 import { USSD_KEYS, USSD_SERVICE_CODE, USSD_SESSION_SEC, isServiceCode, newSessionId, nextText, parseUssd, secondsLeft } from "@/lib/ussd";
 import { colors, fonts, radius, contentColumn } from "@/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+const SEED_PHONE = API_MOCKING ? DEMO_CLIENT_PHONE : BACKEND_DEMO_PHONE;
 
 type Status = "idle" | "active" | "ended" | "expired" | "cancelled" | "error";
 

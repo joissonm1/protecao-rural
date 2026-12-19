@@ -35,6 +35,11 @@ export function protectHeadline(d: RiskDirection, crop: string): string {
   return `Proteja o seu ${crop.toLowerCase()} contra ${what}`;
 }
 
+/** «A sua lavra de massango está protegida» (serve a qualquer cultura do produto, decisão 159). */
+export function cropProtected(crop: string): string {
+  return `A sua lavra de ${crop.toLowerCase()} está protegida`;
+}
+
 /** «chover menos de 310 mm» · «chover mais de 600 mm» */
 export function payWhen(d: RiskDirection, triggerMm: N): string {
   return `chover ${isExcess(d) ? "mais" : "menos"} de ${triggerMm} mm`;

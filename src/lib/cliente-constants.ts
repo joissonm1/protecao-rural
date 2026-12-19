@@ -18,6 +18,12 @@ export const USSD_SERVICE_CODE = "*123#";
 export const DEMO_CLIENT_PHONE = "923456123";
 
 /**
+ * Conta de demonstração que o seed do backend real cria (Dona Ndapandula (Demo Fictício), +244900000003;
+ * `prisma/seed.ts`). Os simuladores USSD usam-na com a API real (decisão 157); o 923456123 só existe nos mocks.
+ */
+export const BACKEND_DEMO_PHONE = "900000003";
+
+/**
  * Contas da demonstração (decisão 97): uma por parte do percurso, para não ter de registar um número novo.
  * Só telefones e o que cada uma mostra; os dados vivem no backend fictício (`src/mocks/cliente/state.ts`).
  */

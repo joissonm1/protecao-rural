@@ -43,7 +43,7 @@ ${API_MOCKING ? `<p class="demo">Simulado · valores de demonstração</p>` : ""
 <h2>Segurado</h2>
 <table>
 ${farmer ? row("Nome", farmer.name) + row("Telefone", `+244 ${farmer.phone}`) + row("Documento", farmer.documentMasked) : ""}
-${row("Lavra", `${p.farm.municipio} · ${formatDecimal(p.farm.areaHa)} ha · massango`)}
+${row("Lavra", `${p.farm.municipio} · ${formatDecimal(p.farm.areaHa)} ha · ${p.crop.toLowerCase()}`)}
 ${row("Coordenadas", `${formatDecimal(p.farm.lat, 4)}, ${formatDecimal(p.farm.lon, 4)} · píxel ${p.farm.pixel}`)}
 </table>
 

@@ -6,7 +6,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { ArrowRight, Broadcast, Clock, CurrencyCircle, Lifebuoy, MapPinArea, Plant, ShieldCheck } from "@/components/icons";
 import type { LucideIcon } from "@/components/icons";
 import { usePolicies, useRainIndex, useSession } from "@/api";
-import { BiText, ListenButton, Skeleton } from "@/components/ui";
+import { ApiErrorAlert, BiText, Button, ListenButton, Skeleton } from "@/components/ui";
 import { TipsCarousel } from "@/components/domain/TipsCarousel";
 import { RainGauge } from "@/components/domain/RainGauge";
 import { LanguagePicker } from "@/components/brand/LanguagePicker";
@@ -51,7 +51,7 @@ export default function Inicio() {
   });
 
   const farm = (active ?? pending)?.farm;
-  const meta = farm ? `${farm.municipio} · ${String(farm.areaHa).replace(".", ",")} ha · massango` : null;
+  const meta = farm ? `${farm.municipio} · ${String(farm.areaHa).replace(".", ",")} ha · ${farm.crop}` : null;
 
   const actions: { icon: LucideIcon; label: MsgKey; onPress: () => void }[] = [
     { icon: Plant, label: "home.act.simulate", onPress: () => router.push("/inicio/simular") },
@@ -93,7 +93,7 @@ export default function Inicio() {
 
         <View style={[styles.heroText, contentColumn]}>
           <Text style={styles.hello}>{first ? t("home.hello", { name: first }) : t("home.helloAnon")}</Text>
-          {policies.isLoading ? null : active ? (
+          {policies.isLoading || policies.error ? null : active ? (
             <>
               <StatusTag icon={ShieldCheck} k="home.protected" tone="gold" />
               <Text style={styles.heroTitle}>{t("home.protectedTitle", { place: active.farm.municipio })}</Text>
@@ -115,8 +115,21 @@ export default function Inicio() {
         <Animated.View style={[contentColumn, styles.sheetInner, rise(0)]}>
           {policies.isLoading ? (
             <Skeleton height={240} rounded={24} />
+          ) : policies.error && !policies.data ? (
+            // Sem apólices por erro (sem rede, servidor em baixo): não se mostra o convite para aderir como se não houvesse apólice.
+            <View style={styles.block}>
+              <ApiErrorAlert error={policies.error} />
+              <Button label="Tentar de novo" variant="secondary" onPress={() => void policies.refetch()} loading={policies.isFetching} />
+            </View>
           ) : active ? (
-            <RainBlock policyId={active.id} windowStart={active.windowStart} windowEnd={active.windowEnd} rain={rain.data} loading={rain.isLoading} />
+            rain.error && !rain.data ? (
+              <View style={styles.block}>
+                <ApiErrorAlert error={rain.error} />
+                <Button label="Tentar de novo" variant="secondary" onPress={() => void rain.refetch()} loading={rain.isFetching} />
+              </View>
+            ) : (
+              <RainBlock policyId={active.id} windowStart={active.windowStart} windowEnd={active.windowEnd} rain={rain.data} loading={rain.isLoading} />
+            )
           ) : pending ? (
             <View style={styles.block}>
               <Text style={styles.body}>{t("home.pendingText", { place: pending.farm.municipio })}</Text>

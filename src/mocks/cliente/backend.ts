@@ -55,7 +55,7 @@ import { product } from "../data";
 import { MOCK_DIRECTION, createClock, mdShort, phaseFor, publishedParams, seasonDates, windowMonthsLabel } from "./clock";
 import { noPay, paySide } from "../../lib/copy/direction";
 import { seasonNotices, smsTexts, texts, toNotification, type DerivedNotice } from "./notices";
-import { COVERAGE_REGIONS, municipioAt, pixelAt } from "./regions";
+import { COVERAGE_REGIONS, COVERAGE_TEXT, municipioAt, pixelAt, provinciaOf } from "./regions";
 import { rainIndexAt, seasonTotalMm } from "./rain";
 import { arrivalOf, inboxFor, pushSms } from "./sms";
 import { SEED_FARMER_ID, SEED_POLICY_ID, createState, type ClientState, type FarmerRec, type PolicyRec } from "./state";
@@ -453,8 +453,8 @@ export function createClientBackend(opts: ClientBackendOptions = {}) {
         return fail(422, "COORDENADAS_INVALIDAS", "Coordenadas inválidas.", "RN-02");
       const municipio = municipioAt(lat, lon);
       if (!municipio)
-        return fail(422, "FORA_DA_REGIAO", "Região ainda não coberta. Por agora o seguro só cobre Ombadja e Cuanhama, no Cunene.", "RN-02");
-      const farm: Farm = { id: nextId("farm", "LV-"), lat, lon, areaHa: area, crop: "MASSANGO", municipio, pixel: pixelAt(lat, lon), createdAt: now() };
+        return fail(422, "FORA_DA_REGIAO", `Região ainda não coberta. Por agora o seguro só cobre ${COVERAGE_TEXT}.`, "RN-02");
+      const farm: Farm = { id: nextId("farm", "LV-"), lat, lon, areaHa: area, crop: "MASSANGO", municipio, provincia: provinciaOf(municipio), pixel: pixelAt(lat, lon), createdAt: now() };
       s.farms.push({ ...farm, farmerId: f.farmer.id });
       return ok(farm, 201);
     });

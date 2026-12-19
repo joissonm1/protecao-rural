@@ -4,13 +4,15 @@ import { router } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { LogOut, MessageSquareText, Smartphone } from "@/components/icons";
 import type { ClientDemoPhase } from "@shared/types";
-import { DEMO_CLIENT_PHONE as SEED_PHONE } from "@shared/lib/cliente-constants";
+import { BACKEND_DEMO_PHONE, DEMO_CLIENT_PHONE } from "@shared/lib/cliente-constants";
 import { API_MOCKING, logout, useClientClock, useSession, useSetClientClock } from "@/api";
 import { SmsInbox } from "@/components/domain/SmsInbox";
 import { Alert, ApiErrorAlert, Button, Card, ScreenHeader, Sheet } from "@/components/ui";
 import { formatDateTimeWat } from "@/lib/dates";
 import { colors, fonts, radius, TOUCH_MIN, contentColumn } from "@/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+const SEED_PHONE = API_MOCKING ? DEMO_CLIENT_PHONE : BACKEND_DEMO_PHONE;
 
 const PHASES: { id: ClientDemoPhase; title: string; text: string }[] = [
   { id: "ADESAO", title: "Adesão", text: "Janela de subscrição aberta: simular, aceitar e pagar." },

@@ -44,7 +44,7 @@ export default function Lavras() {
                   <View style={styles.flex}>
                     <Text style={styles.title}>Lavra em {f.municipio}</Text>
                     <Text style={styles.text}>
-                      {formatDecimal(f.areaHa)} ha · massango
+                      {formatDecimal(f.areaHa)} ha · {f.crop}
                     </Text>
                   </View>
                   {policy ? <Badge label="Protegida" tone="ok" icon={Shield} /> : <Badge label="Sem seguro" tone="gray" />}

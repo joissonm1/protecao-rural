@@ -6,7 +6,7 @@ import massangoImg from "../../../../public/landing/massango.jpg";
 import { useRouter } from "next/navigation";
 import { useActiveProduct, useFarms, usePolicyClaims, useRainIndex } from "@/lib/api";
 import { formatKz } from "@/lib/format";
-import { advanceText, explain, payWhen, protectHeadline, resultNone, resultRain } from "@/lib/copy/direction";
+import { advanceText, cropProtected, explain, payWhen, protectHeadline, resultNone, resultRain } from "@/lib/copy/direction";
 import { useSession } from "@/stores/session";
 import type { ClientPolicy } from "@/types";
 import { Alert } from "@/components/ui/alert";
@@ -95,7 +95,7 @@ export function InicioScreen() {
           <span aria-hidden className="absolute inset-0 -z-10 bg-primary-deep/60" />
           <p className="font-semibold text-text-on-dark">{hello}</p>
           <h1 className="mt-1 text-[26px] leading-tight font-extrabold text-white md:text-[30px]">
-            {policy?.status === "PENDENTE_PAGAMENTO" ? "Falta pagar o prémio" : "O seu massango está protegido"}
+            {policy?.status === "PENDENTE_PAGAMENTO" ? "Falta pagar o prémio" : policy ? cropProtected(policy.crop) : "A sua lavra está protegida"}
           </h1>
         </div>
         <ErrorAlert error={error} />
