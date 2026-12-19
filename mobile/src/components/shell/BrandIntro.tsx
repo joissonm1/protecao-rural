@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, Image, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from "react-native";
+import { Symbol } from "@/components/brand/Symbol";
 import { colors, fonts } from "@/theme";
 
 /**
- * Abertura animada (decisão 114): símbolo da NOSSA cresce e aparece, depois o nome, e o ecrã desvanece
- * para a app. ~1,4 s. Com "Reduzir movimento" ligado, não aparece.
+ * Abertura animada (decisões 114 e 141): o símbolo próprio (gota + espiga) cresce e aparece, depois o nome,
+ * e o ecrã desvanece para a app. ~1,4 s. A NOSSA aparece só como selo («um produto NOSSA Seguros»). Com "Reduzir movimento" ligado, não aparece.
  */
 export function BrandIntro() {
   const [done, setDone] = useState(false);
@@ -37,16 +38,14 @@ export function BrandIntro() {
   return (
     <Animated.View style={[StyleSheet.absoluteFill, styles.root, { opacity: out }]} pointerEvents="none" accessibilityElementsHidden>
       <Animated.View style={{ opacity: mark, transform: [{ scale: mark.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }] }}>
-        <Image source={require("../../../assets/nossa-mark.png")} style={styles.mark} accessibilityLabel="Símbolo da NOSSA Protecção Rural" />
+        <Symbol size={96} tone="onDark" />
       </Animated.View>
       <Animated.View style={[styles.textWrap, { opacity: text, transform: [{ translateY: text.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }]}>
-        <Text style={styles.brand}>
-          NOSSA <Text style={styles.brandSoft}>Seguros</Text>
-        </Text>
-        <Text style={styles.product}>Protecção Rural</Text>
+        <Text style={styles.brand}>Protecção Rural</Text>
+        <Text style={styles.product}>A chuva falha, a sua colheita não fica sem nada.</Text>
       </Animated.View>
       <View style={styles.foot}>
-        <Text style={styles.footText}>Seguro agrícola paramétrico</Text>
+        <Text style={styles.footText}>um produto NOSSA Seguros</Text>
       </View>
     </Animated.View>
   );
@@ -54,11 +53,9 @@ export function BrandIntro() {
 
 const styles = StyleSheet.create({
   root: { backgroundColor: colors.primaryDeep, alignItems: "center", justifyContent: "center", zIndex: 100 },
-  mark: { width: 88, height: 88, borderRadius: 20 },
   textWrap: { alignItems: "center", marginTop: 20 },
-  brand: { fontFamily: fonts.displayBold, fontSize: 24, color: colors.surface, letterSpacing: 1 },
-  brandSoft: { fontFamily: fonts.display, color: colors.accent },
-  product: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.textOnDark, marginTop: 4 },
+  brand: { fontFamily: fonts.displayBold, fontSize: 32, color: colors.surface },
+  product: { fontFamily: fonts.body, fontSize: 15, color: colors.textOnDark, marginTop: 8, textAlign: "center", paddingHorizontal: 40 },
   foot: { position: "absolute", bottom: 56 },
   footText: { fontFamily: fonts.body, fontSize: 13, color: colors.textOnDark },
 });

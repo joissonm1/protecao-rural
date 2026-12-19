@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { WifiOff } from "lucide-react-native";
+import { WifiOff } from "@/components/icons";
 import { colors, fonts } from "@/theme";
 import { formatSavedAt } from "@/lib/dates";
 

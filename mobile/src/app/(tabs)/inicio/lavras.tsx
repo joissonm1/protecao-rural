@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { MapPin, MapPinPlus, Shield, Wheat } from "lucide-react-native";
+import { MapPin, MapPinPlus, Shield, Wheat } from "@/components/icons";
 import { useFarms, usePolicies } from "@/api";
 import { Badge, Button, Card, ErrorState, ScreenHeader, Skeleton } from "@/components/ui";
 import { formatDecimal } from "@/lib/money";

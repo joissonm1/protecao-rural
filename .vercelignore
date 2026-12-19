@@ -1,0 +1,16 @@
+# Deploy da web (Next.js na raiz) com `npx vercel --prod`: só vai o que o build precisa.
+# A app Expo (mobile/) tem node_modules, ios/ e android/ com vários GB e não entra na web.
+mobile/
+node_modules/
+.next/
+# .env locais podem ter senhas de teste; as variáveis de produção estão no projecto Vercel.
+.env
+.env.local
+.env.*.local
+.env.production
+# Material de trabalho
+design/
+graphify-out/
+.claude/
+coverage/
+tsconfig.tsbuildinfo

@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
-import { MessageSquareText } from "lucide-react-native";
+import { MessageSquareText } from "@/components/icons";
 import { useSmsInbox } from "@/api";
-import { Badge, EmptyState, Skeleton } from "@/components/ui";
+import { EmptyState, Skeleton } from "@/components/ui";
 import { formatDateTimeWat } from "@/lib/dates";
 import { formatAoPhone } from "@/lib/phone";
 import { colors, fonts, radius } from "@/theme";
@@ -14,7 +14,6 @@ export function SmsInbox({ phone }: { phone: string }) {
     <View style={styles.wrap}>
       <View style={styles.head}>
         <Text style={styles.to}>SMS recebidos · +244 {formatAoPhone(phone)}</Text>
-        <Badge label="Simulado" tone="warn" />
       </View>
       {isLoading ? (
         <Skeleton height={64} />

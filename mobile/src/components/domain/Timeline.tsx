@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { Check } from "lucide-react-native";
+import { Check } from "@/components/icons";
 import type { ClientPolicy } from "@shared/types";
 import { formatDateWat } from "@/lib/dates";
 import { colors, fonts } from "@/theme";
@@ -19,7 +19,7 @@ export function Timeline({ steps }: { steps: ClientPolicy["timeline"] }) {
               <View style={[styles.dot, done && styles.dotDone, current && styles.dotCurrent]}>
                 {done ? <Check size={14} color={colors.surface} strokeWidth={3} /> : null}
               </View>
-              {!last ? <View style={[styles.line, done && { backgroundColor: colors.success }]} /> : null}
+              {!last ? <View style={[styles.line, done && { backgroundColor: colors.primary }]} /> : null}
             </View>
             <View style={[styles.body, !last && { paddingBottom: 14 }]}>
               <Text style={[styles.label, s.state === "POR_FAZER" && { color: colors.text2 }]}>{s.label}</Text>
@@ -36,8 +36,9 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: 12 },
   rail: { alignItems: "center" },
   dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },
-  dotDone: { backgroundColor: colors.success, borderColor: colors.success },
-  dotCurrent: { borderColor: colors.primary, borderWidth: 3 },
+  dotDone: { backgroundColor: colors.primary, borderColor: colors.primary },
+  /** Hoje: disco ouro com anel ouro claro, sem pulsar (decisão 145). */
+  dotCurrent: { backgroundColor: colors.accent, borderColor: "rgba(232,176,74,0.35)", borderWidth: 6, width: 28, height: 28, borderRadius: 14, marginLeft: -2 },
   line: { flex: 1, width: 2, minHeight: 18, backgroundColor: colors.border },
   body: { flex: 1, paddingTop: 2 },
   label: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.text },

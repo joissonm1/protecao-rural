@@ -14,7 +14,7 @@ const sub = (p: ClientPolicy, t: ClientPolicy["timeline"][number]) => {
 export function ProcessTimeline({ policy }: { policy: ClientPolicy }) {
   const items = policy.timeline;
   return (
-    <section aria-label="Estado do processo" className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4">
+    <section aria-label="Estado do processo" className="flex flex-col gap-3 rounded-[24px] bg-surface-muted p-4">
       <h2 className="label-caps font-sans">Onde estamos</h2>
       <ol className="flex flex-col">
         {items.map((t, i) => {

@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Delete } from "lucide-react-native";
+import { Delete } from "@/components/icons";
 import { DEMO_CLIENT_PHONE as SEED_PHONE } from "@shared/lib/cliente-constants";
 import { useSession, useUssd } from "@/api";
 import { SmsInbox } from "@/components/domain/SmsInbox";
-import { Badge, Button, Card, ScreenHeader, TextField } from "@/components/ui";
+import { Button, Card, ScreenHeader, TextField } from "@/components/ui";
 import { formatAoPhone, isValidAoPhone, normalizeAoPhone } from "@/lib/phone";
 import { USSD_KEYS, USSD_SERVICE_CODE, USSD_SESSION_SEC, isServiceCode, newSessionId, nextText, parseUssd, secondsLeft } from "@/lib/ussd";
-import { colors, fonts, radius, TOUCH_MIN, contentColumn } from "@/theme";
+import { colors, fonts, radius, contentColumn } from "@/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Status = "idle" | "active" | "ended" | "expired" | "cancelled" | "error";
@@ -134,12 +134,12 @@ export default function Ussd() {
 
   return (
     <View style={styles.root}>
-      <ScreenHeader title="Simulador USSD" back right={<Badge label="Simulado" tone="warn" />} />
+      <ScreenHeader title="Menu USSD *123#" back />
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: 32 + insets.bottom }, contentColumn]} keyboardShouldPersistTaps="handled">
         <Text style={styles.lead}>O mesmo seguro, pela mesma API, num telefone simples. Cada ecrã cabe em 160 caracteres, sem acentos; a sessão expira em 180 segundos.</Text>
 
         <TextField
-          label="Telefone simulado"
+          label="Telefone"
           prefix="+244"
           value={formatAoPhone(phone)}
           onChangeText={(t) => setPhone(normalizeAoPhone(t))}
@@ -169,9 +169,11 @@ export default function Ussd() {
             ))}
           </View>
           <View style={styles.actions}>
-            <Button variant="secondary" size="sm" label="Cancelar" style={styles.flex} block={false} onPress={cancel} />
+            <Pressable accessibilityRole="button" onPress={cancel} style={({ pressed }) => [styles.soft, styles.flex, pressed && styles.keyPressed]}>
+              <Text style={styles.softText}>Cancelar</Text>
+            </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel="Apagar" onPress={backspace} style={({ pressed }) => [styles.del, pressed && styles.keyPressed]}>
-              <Delete size={22} color={colors.text} />
+              <Delete size={22} color={colors.sand} />
             </Pressable>
             <Button
               size="sm"
@@ -195,22 +197,25 @@ export default function Ussd() {
   );
 }
 
+/** Telefone simples (decisão 147): corpo verde quase negro, teclas em areia translúcida, ecrã LCD esverdeado. */
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   body: { padding: 20, gap: 18, paddingBottom: 32 },
   lead: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.text2 },
-  phone: { gap: 12, padding: 16, borderRadius: 24, backgroundColor: colors.text },
-  lcd: { minHeight: 200, padding: 12, gap: 10, borderRadius: radius.control, backgroundColor: colors.successBg },
+  phone: { gap: 14, padding: 18, borderRadius: 32, backgroundColor: colors.primaryInk },
+  lcd: { minHeight: 200, padding: 14, gap: 10, borderRadius: 16, backgroundColor: "#dde5c6" },
   lcdTop: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
-  lcdSmall: { fontFamily: fonts.mono, fontSize: 12, color: colors.successFg },
-  lcdText: { flex: 1, fontFamily: fonts.mono, fontSize: 15, lineHeight: 21, color: colors.successFg },
-  lcdTyped: { fontFamily: fonts.mono, fontSize: 15, color: colors.successFg },
-  keys: { flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "space-between" },
-  key: { width: "31%", minHeight: TOUCH_MIN, borderRadius: radius.control, backgroundColor: colors.textNav, alignItems: "center", justifyContent: "center" },
-  keyPressed: { backgroundColor: colors.text2 },
-  keyText: { fontFamily: fonts.bodyBold, fontSize: 20, color: colors.surface },
+  lcdSmall: { fontFamily: fonts.mono, fontSize: 12, color: "#3d4a2a" },
+  lcdText: { flex: 1, fontFamily: fonts.mono, fontSize: 15, lineHeight: 21, color: colors.primaryInk },
+  lcdTyped: { fontFamily: fonts.mono, fontSize: 15, color: colors.primaryInk },
+  keys: { flexDirection: "row", flexWrap: "wrap", gap: 10, justifyContent: "space-between" },
+  key: { width: "31%", minHeight: 52, borderRadius: radius.pill, backgroundColor: "rgba(246,241,231,0.1)", alignItems: "center", justifyContent: "center" },
+  keyPressed: { backgroundColor: "rgba(246,241,231,0.24)" },
+  keyText: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.sand },
   actions: { flexDirection: "row", gap: 8, alignItems: "center" },
   flex: { flex: 1 },
-  del: { width: TOUCH_MIN, height: TOUCH_MIN, borderRadius: radius.control, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },
-  hint: { fontFamily: fonts.body, fontSize: 13, color: colors.border, textAlign: "center" },
+  soft: { minHeight: 48, borderRadius: radius.pill, backgroundColor: "rgba(246,241,231,0.1)", alignItems: "center", justifyContent: "center" },
+  softText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.sand },
+  del: { width: 48, height: 48, borderRadius: 24, backgroundColor: "rgba(246,241,231,0.1)", alignItems: "center", justifyContent: "center" },
+  hint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: "rgba(246,241,231,0.75)", textAlign: "center" },
 });

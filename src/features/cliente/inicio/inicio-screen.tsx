@@ -1,6 +1,8 @@
 "use client";
 import { useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import massangoImg from "../../../../public/landing/massango.jpg";
 import { useRouter } from "next/navigation";
 import { useActiveProduct, useFarms, usePolicyClaims, useRainIndex } from "@/lib/api";
 import { formatKz } from "@/lib/format";
@@ -87,15 +89,18 @@ export function InicioScreen() {
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-wrap gap-6 px-4 pt-6 pb-28 md:px-6 md:pt-8 md:pb-12">
       <div className="flex min-w-0 flex-[2_1_560px] flex-col gap-5">
-        <div>
-          <p className="text-text-2">{hello}</p>
-          <h1 className="mt-1 text-[28px] leading-tight font-extrabold md:text-[32px]">
+        {/* Cabeçalho com fotografia, como na app (decisão 149): véu verde de cor única para o texto ter contraste. */}
+        <div className="relative isolate flex min-h-[200px] flex-col justify-end overflow-hidden rounded-[24px] bg-primary-deep p-6 md:min-h-[230px] md:p-7">
+          <Image src={massangoImg} alt="" fill priority placeholder="blur" sizes="(min-width: 768px) 760px, 100vw" className="-z-20 object-cover object-[center_35%]" />
+          <span aria-hidden className="absolute inset-0 -z-10 bg-primary-deep/60" />
+          <p className="font-semibold text-text-on-dark">{hello}</p>
+          <h1 className="mt-1 text-[26px] leading-tight font-extrabold text-white md:text-[30px]">
             {policy?.status === "PENDENTE_PAGAMENTO" ? "Falta pagar o prémio" : "O seu massango está protegido"}
           </h1>
         </div>
         <ErrorAlert error={error} />
         {policy && policy.status === "ACTIVA" ? (
-          <section aria-label="Chuva na sua zona" className="flex flex-col gap-4 rounded-card border border-border bg-surface p-5 md:p-6">
+          <section aria-label="Chuva na sua zona" className="flex flex-col gap-4 rounded-[24px] bg-surface-muted p-5 md:p-6">
             <RainSummary policy={policy} large />
             <Outcome policy={policy} />
           </section>
@@ -110,7 +115,7 @@ export function InicioScreen() {
           <div className="h-48 animate-pulse rounded-card bg-primary-tint" />
         )}
         {rows.length ? (
-          <section aria-label="Se a época acabasse assim" className="flex flex-col gap-3 rounded-card border border-border bg-surface p-5 md:p-6">
+          <section aria-label="Se a época acabasse assim" className="flex flex-col gap-3 rounded-[24px] bg-surface-muted p-5 md:p-6">
             <h2 className="text-[20px] font-bold">Quanto pode receber</h2>
             <PayoutTableWithRain policy={policy!} rows={rows} />
           </section>
@@ -119,7 +124,7 @@ export function InicioScreen() {
       <aside className="flex flex-[1_1_320px] flex-col gap-4">
         {policy ? <PolicyAside policy={policy} /> : null}
         {policy ? (
-          <section className="flex flex-col gap-2.5 rounded-card border border-border bg-surface p-5">
+          <section className="flex flex-col gap-2.5 rounded-[24px] bg-surface-muted p-5">
             <h2 className="text-base font-bold">Quando não recebe</h2>
             <p className="text-sm leading-normal text-text-2">
               Se chover {policy.triggerMm} mm ou mais. Pragas, doenças, cheias, roubo e gado não estão cobertos. O seguro mede a chuva da zona,

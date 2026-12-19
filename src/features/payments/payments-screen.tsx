@@ -157,7 +157,7 @@ export function PaymentsScreen() {
           </Table>
         )}
       </Card>
-      <p className="text-caption text-text-2">Pagamentos simulados. Nenhuma transferência real é feita no protótipo.</p>
+      <p className="text-caption text-text-2">Nenhuma transferência real é feita no protótipo.</p>
     </>
   );
 }

@@ -79,7 +79,7 @@ export function ReclamacaoScreen() {
             <label
               key={r.value}
               className={cn(
-                "flex min-h-12 cursor-pointer items-center gap-3 rounded-card bg-surface p-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-info",
+                "flex min-h-12 cursor-pointer items-center gap-3 rounded-card bg-surface p-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--focus)]",
                 reason === r.value ? "border-2 border-primary" : "border border-border",
               )}
             >

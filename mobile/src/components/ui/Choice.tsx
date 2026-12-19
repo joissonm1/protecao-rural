@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Check } from "lucide-react-native";
+import { Check } from "@/components/icons";
 import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
 
 /** Opção de rádio em cartão (C4 "Pagar com", C8 "O que aconteceu?"). */

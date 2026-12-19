@@ -33,7 +33,7 @@ export function FailureCard() {
           <label
             key={k.value}
             className={cn(
-              "flex cursor-pointer items-start gap-2.5 rounded-card bg-surface p-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-info",
+              "flex cursor-pointer items-start gap-2.5 rounded-card bg-surface p-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--focus)]",
               k.value === kind ? "border-2 border-primary" : "border border-border",
             )}
           >

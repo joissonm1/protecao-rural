@@ -86,7 +86,7 @@ function ClaimBody({ c, variant, readOnly }: { c: Claim; variant: "panel" | "pag
         ) : null}
         {c.replay ? (
           <Badge tone="warn" size="lg">
-            <TriangleAlert aria-hidden /> Dados de repetição {c.season ?? ""} · SIMULADO <RuleTag rule="RN-37" className="text-inherit" />
+            <TriangleAlert aria-hidden /> Dados de repetição {c.season ?? ""} <RuleTag rule="RN-37" className="text-inherit" />
           </Badge>
         ) : null}
         {!page ? (

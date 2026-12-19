@@ -33,7 +33,7 @@ export function PhonePicker({
   const isSeed = phone === seedPhone;
 
   return (
-    <section aria-labelledby="phone-title" className="flex flex-col gap-3 rounded-card border border-border bg-surface p-[18px]">
+    <section aria-labelledby="phone-title" className="flex flex-col gap-3 rounded-[24px] bg-surface-muted p-[18px]">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="phone-title" className="text-base font-bold">
           Telefone

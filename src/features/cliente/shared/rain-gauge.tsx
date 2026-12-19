@@ -39,8 +39,8 @@ export function RainGauge({
         {normalMm !== undefined ? (
           <span className="absolute -inset-y-1 w-0.5 bg-text-2" style={{ left: pct(normalMm) }} />
         ) : null}
-        <span className="absolute -inset-y-1 w-[3px] bg-error" style={{ left: pct(exitMm) }} />
-        <span className="absolute -inset-y-1 w-[3px] bg-warning" style={{ left: pct(triggerMm) }} />
+        <span className="absolute -inset-y-1 w-0 border-l-[3px] border-dashed border-earth" style={{ left: pct(exitMm) }} />
+        <span className="absolute -inset-y-1.5 w-[3px] rounded-full bg-error" style={{ left: pct(triggerMm) }} />
       </div>
       <div aria-hidden className={cn("flex justify-between gap-2 text-text-2 tabular", large ? "text-small" : "text-caption")}>
         <span>{large ? "0 mm" : "0"}</span>
@@ -51,8 +51,10 @@ export function RainGauge({
           {exitLabel}
         </span>
         <span>
-          {fmt(triggerMm)}
-          {large ? " · " : " mm · "}limite
+          <span className="font-bold text-error">
+            {fmt(triggerMm)}
+            {large ? " · " : " mm · "}limite
+          </span>
         </span>
         <span>{large ? `${max} mm` : max}</span>
       </div>

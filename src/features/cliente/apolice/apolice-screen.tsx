@@ -40,7 +40,7 @@ export function ApoliceScreen({ id }: { id: string }) {
               </Link>
             </Alert>
           ) : (
-            <Link href={`/chuva/${p.id}`} className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 text-text no-underline hover:border-primary hover:text-text">
+            <Link href={`/chuva/${p.id}`} className="flex flex-col gap-3 rounded-[24px] bg-surface-muted p-4 text-text no-underline hover:border-primary hover:text-text">
               <span className="flex items-center justify-between">
                 <span className="label-caps">Chuva na sua zona</span>
                 <ChevronRight className="size-5 text-primary" aria-hidden />

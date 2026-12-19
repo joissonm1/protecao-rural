@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { Wallet } from "lucide-react-native";
+import { Wallet } from "@/components/icons";
 import type { ClientPolicy } from "@shared/types";
 import { useClaims, usePolicies } from "@/api";
 import { ApiErrorAlert, Badge, Card, EmptyState, ScreenHeader, Skeleton, StatusBadge } from "@/components/ui";

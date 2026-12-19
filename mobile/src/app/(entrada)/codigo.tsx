@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputInstance } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { Clock, MessageSquareText } from "lucide-react-native";
+import { Clock, MessageSquareText } from "@/components/icons";
 import { API_MOCKING, hasCode, isApiClientError, useRequestOtp, useVerifyOtp } from "@/api";
 import { SmsInbox } from "@/components/domain/SmsInbox";
 import { Alert, ApiErrorAlert, Button, ScreenHeader, Sheet } from "@/components/ui";
@@ -218,10 +218,10 @@ export default function Codigo() {
             <View style={styles.demoRow}>
               <MessageSquareText size={20} color={colors.warning} strokeWidth={1.75} />
               <Text style={styles.demoText}>
-                <Text style={styles.demoStrong}>Demonstração:</Text> o código aparece na caixa de SMS simulada.
+                O código também aparece nas mensagens SMS.
               </Text>
             </View>
-            <Button variant="secondary" size="sm" label="Abrir a caixa de SMS (simulada)" onPress={() => setSmsOpen(true)} />
+            <Button variant="secondary" size="sm" label="Ver as mensagens SMS" onPress={() => setSmsOpen(true)} />
           </View>
         ) : null}
 
@@ -236,7 +236,7 @@ export default function Codigo() {
         </View>
       </ScrollView>
 
-      <Sheet visible={smsOpen} title="Caixa de SMS (simulada)" onClose={() => setSmsOpen(false)}>
+      <Sheet visible={smsOpen} title="Mensagens SMS" onClose={() => setSmsOpen(false)}>
         <SmsInbox phone={phone} />
       </Sheet>
     </KeyboardAvoidingView>

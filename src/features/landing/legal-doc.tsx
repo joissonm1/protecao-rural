@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { NossaBrand } from "./landing-brand";
+import { RuralBrand } from "@/components/shared/rural-brand";
 import { LegalLinks } from "./legal-links";
 
 // Constantes dos textos legais: agora em src/lib/legal (partilhadas com a app, decisão 132).
@@ -28,7 +28,7 @@ export function LegalDoc({
       <header className="bg-primary-deep">
         <div className="mx-auto flex w-full max-w-[1040px] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-8">
           <Link href="/" aria-label="NOSSA · Protecção Rural, página inicial">
-            <NossaBrand />
+            <RuralBrand />
           </Link>
           <Link href="/" className="inline-flex min-h-10 items-center gap-2 rounded-control px-3 text-small font-semibold text-white ring-1 ring-white/30 hover:bg-white/10 hover:text-white">
             <ArrowLeft className="size-4" aria-hidden /> Voltar ao site

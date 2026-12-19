@@ -3,7 +3,7 @@ import { Platform } from "react-native";
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
 import { File, Paths } from "expo-file-system";
-import { FileDown } from "lucide-react-native";
+import { FileDown } from "@/components/icons";
 import type { ClientPolicy, OfficialPdfLink } from "@shared/types";
 import { API_MOCKING, get, useSession } from "@/api";
 import { getToken } from "@/api/session";

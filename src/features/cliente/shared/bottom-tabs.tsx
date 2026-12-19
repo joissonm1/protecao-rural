@@ -10,7 +10,7 @@ export function BottomTabs({ unread }: { unread: number }) {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-0 z-20 flex h-[72px] border-t border-border bg-surface md:hidden print:hidden"
+      className="fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-20 flex h-[68px] gap-1 rounded-full bg-primary p-2 shadow-overlay md:hidden print:hidden"
     >
       {TABS.map((t) => {
         const on = isOn(pathname, t.match);
@@ -21,21 +21,20 @@ export function BottomTabs({ unread }: { unread: number }) {
             href={t.href}
             aria-current={on ? "page" : undefined}
             className={cn(
-              "relative flex flex-1 flex-col items-center justify-center gap-1 text-small font-semibold",
-              on ? "text-primary" : "text-text-2",
+              "relative flex items-center justify-center gap-2 rounded-full text-small font-bold no-underline transition-[flex-grow,background-color] duration-200 motion-reduce:transition-none",
+              on ? "flex-[1.7] bg-accent text-primary hover:text-primary" : "flex-1 flex-col gap-0.5 text-text-on-dark hover:text-white",
             )}
           >
-            {on ? <span aria-hidden className="absolute inset-x-[30%] top-0 h-[3px] rounded-b bg-primary" /> : null}
             <span className="relative">
-              <Icon className="size-6" strokeWidth={1.75} aria-hidden />
+              <Icon className="size-[22px]" strokeWidth={on ? 2.25 : 1.75} aria-hidden />
               {"badge" in t && unread > 0 ? (
-                <span className="absolute -top-1 -right-2 flex size-[18px] items-center justify-center rounded-full bg-info text-[11px] font-bold text-white">
+                <span className="absolute -top-1.5 -right-2.5 flex size-[18px] items-center justify-center rounded-full bg-accent text-[11px] font-bold text-primary ring-2 ring-primary">
                   {unread}
                   <span className="sr-only"> por ler</span>
                 </span>
               ) : null}
             </span>
-            <span>{t.label}</span>
+            <span className={on ? "" : "text-[12px] font-semibold"}>{t.label}</span>
           </Link>
         );
       })}

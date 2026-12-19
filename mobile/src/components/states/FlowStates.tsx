@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { CalendarX, Hourglass, ShieldCheck } from "lucide-react-native";
+import { CalendarX, Hourglass, ShieldCheck } from "@/components/icons";
 import type { ActiveProduct } from "@shared/types";
 import { StateView } from "@/components/ui";
 import { addYears, formatDateWat, formatDayMonth, monthName } from "@/lib/dates";

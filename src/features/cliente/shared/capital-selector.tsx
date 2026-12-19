@@ -15,7 +15,7 @@ export function CapitalSelector({ options, value, onChange }: { options: Kz[]; v
             <label
               key={v}
               className={cn(
-                "flex min-h-[76px] cursor-pointer flex-col items-start gap-1 rounded-card bg-surface px-4 py-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-info",
+                "flex min-h-[76px] cursor-pointer flex-col items-start gap-1 rounded-card bg-surface px-4 py-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--focus)]",
                 on ? "border-2 border-primary shadow-focus-soft" : "border border-text-3",
               )}
             >

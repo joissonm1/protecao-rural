@@ -21,7 +21,7 @@ import {
   UserPen,
   Wheat,
   type LucideIcon,
-} from "lucide-react-native";
+} from "@/components/icons";
 import { logout, useSession } from "@/api";
 import { ScreenHeader, Switch } from "@/components/ui";
 import { ensureNotificationPermission, notificationPermission } from "@/lib/local-notify";

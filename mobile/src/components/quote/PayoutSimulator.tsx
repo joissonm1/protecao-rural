@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Minus, Plus } from "lucide-react-native";
+import { Minus, Plus } from "@/components/icons";
 import type { ActiveProduct, Kz, PayoutRow } from "@shared/types";
 import { payoutKz, payoutPct } from "@shared/components/domain/payout";
 import { formatKzApp } from "@/lib/money";
@@ -68,7 +68,7 @@ export function PayoutSimulator({ product, capital, table }: { product: ActivePr
       </View>
       <View style={styles.scale}>
         <Text style={styles.scaleText}>{MIN} mm</Text>
-        <Text style={styles.scaleText}>Limite {T} mm</Text>
+        <Text style={[styles.scaleText, { color: colors.error, fontFamily: fonts.bodyBold }]}>Limite {T} mm</Text>
         <Text style={styles.scaleText}>{MAX} mm</Text>
       </View>
 
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.primaryTint },
   track: { flex: 1, height: 10, borderRadius: 999, backgroundColor: colors.primaryTint, overflow: "hidden" },
   fill: { height: 10, backgroundColor: colors.primary },
-  tick: { position: "absolute", top: 0, bottom: 0, width: 2, backgroundColor: colors.warning },
+  tick: { position: "absolute", top: 0, bottom: 0, width: 3, borderRadius: 2, backgroundColor: colors.error },
   scale: { flexDirection: "row", justifyContent: "space-between", paddingHorizontal: TOUCH_MIN + 10 },
   scaleText: { fontFamily: fonts.body, fontSize: 12, color: colors.text2, fontVariant: ["tabular-nums"] },
   out: { gap: 4, paddingVertical: 14, paddingHorizontal: 16, borderRadius: radius.card },
