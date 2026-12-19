@@ -260,6 +260,13 @@
   transition: clip-path .45s var(--ease-landing); }
 .reveal.reveal-photo[data-in="true"] { clip-path: inset(0 0 0 0 round 0); }
 
+/* Assistente (decisão 168): o painel abre a partir do botão e as mensagens entram por baixo. */
+@keyframes assistant-pop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+.assistant-pop { animation: assistant-pop .22s cubic-bezier(.22, .61, .36, 1) both; transform-origin: bottom right; }
+@keyframes assistant-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.assistant-in { animation: assistant-in .25s cubic-bezier(.22, .61, .36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .assistant-pop, .assistant-in { animation: none; } }
+
 /* Texto só com contorno (rodapé) */
 .landing-outline { color: transparent; -webkit-text-stroke: 1px rgba(217, 231, 207, .28); }
 

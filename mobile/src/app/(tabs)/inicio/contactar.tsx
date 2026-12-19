@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { Bell, ChevronRight, MessageSquareText, Smartphone, type LucideIcon } from "@/components/icons";
+import { Bell, ChevronRight, MessageSquareText, Smartphone, Sprout, type LucideIcon } from "@/components/icons";
 import { CONTACT, RESPONSIBLE } from "@shared/lib/legal/docs";
 import { ScreenHeader } from "@/components/ui";
 import { colors, fonts, radius, contentColumn } from "@/theme";
@@ -22,6 +22,12 @@ export default function Contactar() {
           <Text style={styles.text}>Escolha a forma mais fácil para si. As respostas aparecem nos seus Avisos.</Text>
         </View>
 
+        <Option
+          icon={Sprout}
+          title="Perguntar ao assistente"
+          text="Respostas na hora sobre a chuva, os pagamentos e como usar a app."
+          onPress={() => router.push("/inicio/assistente")}
+        />
         <Option
           icon={MessageSquareText}
           title="Escrever uma mensagem"
