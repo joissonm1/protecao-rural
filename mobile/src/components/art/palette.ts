@@ -2,7 +2,7 @@ import { colors } from "@/theme";
 
 /**
  * Paleta das ilustrações e dos ícones próprios (decisão 130). Parte das cores da marca (tokens) e junta os
- * tons que uma cena do Cunene pede: céu, savana, terra, sol, pele e o pano da agricultora.
+ * tons que uma cena do campo angolano pede: céu, savana, terra, sol, pele e o pano da agricultora.
  * Excepção à regra "a app não define hex próprios": estas cores só servem para desenhos, nunca para texto,
  * fundos de ecrã ou estados. Cores chapadas, sem gradientes (D-030); o volume faz-se com um segundo tom.
  */

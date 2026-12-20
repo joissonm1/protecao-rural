@@ -5,13 +5,12 @@ import type { ActiveProduct, Kz, PayoutRow } from "@shared/types";
 import { payoutKz, payoutPct } from "@shared/components/domain/payout";
 import { formatKzApp } from "@/lib/money";
 import { moreLess, previewMax, previewNoPay } from "@shared/lib/copy/direction";
+import { isStepTable, pctOfNormalText, stepRowIndex } from "@shared/lib/payout-steps";
 import { colors, fonts, radius, TOUCH_MIN } from "@/theme";
 
 /** Nomes simples dos níveis (RN-14). */
 const SEVERITY = { LEVE: "leve", MODERADA: "moderada", SEVERA: "severa", MAXIMA: "máxima" } as const;
 
-const MIN = 100;
-const MAX = 450;
 const STEP = 10;
 
 /** Linha da tabela que corresponde à chuva escolhida (destacada). */
@@ -27,17 +26,36 @@ function rowFor(rows: PayoutRow[], rain: number, T: number, E: number): number {
 
 /**
  * C3 "Quanto pode receber": experimentar uma chuva (botões − / + em vez de régua deslizante, mais fáceis
- * de acertar com o dedo) → valor calculado com a curva partilhada (payout.ts) + tabela da API.
+ * de acertar com o dedo) → valor da tabela da API. Com degraus do Anexo A.5 (decisão 174), o valor sai da linha da
+ * tabela, com a regra do motor; sem degraus, da curva partilhada (payout.ts). T e E são os da simulação (estação da
+ * lavra), porque com limites em % da normal o produto não os sabe antes de haver lavra.
  */
-export function PayoutSimulator({ product, capital, table }: { product: ActiveProduct; capital: Kz; table: PayoutRow[] }) {
-  const T = product.triggerMm;
-  const E = product.exitMm;
+export function PayoutSimulator({
+  product,
+  capital,
+  table,
+  triggerMm,
+  exitMm,
+}: {
+  product: ActiveProduct;
+  capital: Kz;
+  table: PayoutRow[];
+  triggerMm?: number;
+  exitMm?: number;
+}) {
+  const T = triggerMm || product.triggerMm;
+  const E = exitMm || product.exitMm;
+  const MIN = Math.max(0, Math.floor((Math.min(T, E) * 0.55) / STEP) * STEP);
+  const MAX = Math.ceil((Math.max(T, E) * 1.45) / STEP) * STEP;
   const [rain, setRain] = useState(() => Math.round((T + E) / 2 / STEP) * STEP);
-  const pay = payoutKz(capital, rain, T, E, product.curve, product.curveSteps);
-  const pct = payoutPct(rain, T, E, product.curve, product.curveSteps);
   const d = product.direction;
-  const text = pay === 0 ? previewNoPay(d) : pct >= 1 ? previewMax(d) : moreLess(d);
-  const highlight = rowFor(table, rain, T, E);
+  const steps = isStepTable(table);
+  const stepIdx = steps ? stepRowIndex(table, rain, d === "EXCESSO") : -1;
+  const pay = steps ? table[stepIdx]?.payout ?? 0 : payoutKz(capital, rain, T, E, product.curve, product.curveSteps);
+  const full = steps ? stepIdx === table.length - 1 : payoutPct(rain, T, E, product.curve, product.curveSteps) >= 1;
+  const text = pay === 0 ? previewNoPay(d) : full ? previewMax(d) : moreLess(d);
+  const highlight = steps ? stepIdx : rowFor(table, rain, T, E);
+  const fmt = (mm: number) => (Number.isInteger(mm) ? String(mm) : mm.toFixed(1).replace(".", ","));
   const set = (v: number) => setRain(Math.min(MAX, Math.max(MIN, v)));
 
   return (
@@ -68,7 +86,7 @@ export function PayoutSimulator({ product, capital, table }: { product: ActivePr
       </View>
       <View style={styles.scale}>
         <Text style={styles.scaleText}>{MIN} mm</Text>
-        <Text style={[styles.scaleText, { color: colors.error, fontFamily: fonts.bodyBold }]}>Limite {T} mm</Text>
+        <Text style={[styles.scaleText, { color: colors.error, fontFamily: fonts.bodyBold }]}>Limite {fmt(T)} mm</Text>
         <Text style={styles.scaleText}>{MAX} mm</Text>
       </View>
 
@@ -87,6 +105,7 @@ export function PayoutSimulator({ product, capital, table }: { product: ActivePr
           <View key={r.label} style={[styles.tr, i === highlight && styles.trOn]} accessible accessibilityLabel={`Se chover ${r.label}, recebe ${formatKzApp(r.payout)}`}>
             <View style={styles.tdCol}>
               <Text style={styles.td}>{r.label}</Text>
+              {r.pctOfNormal !== undefined ? <Text style={styles.sev}>{pctOfNormalText(r.pctOfNormal)}</Text> : null}
               {r.severity && r.severity !== "SEM_EVENTO" ? <Text style={styles.sev}>Severidade {SEVERITY[r.severity]}</Text> : null}
             </View>
             <Text style={[styles.td, styles.right, styles.strong]}>{formatKzApp(r.payout)}</Text>

@@ -2,7 +2,7 @@ import Svg, { Circle, ClipPath, Defs, Ellipse, G, Path, Rect } from "react-nativ
 import { art } from "./palette";
 
 /**
- * Ilustrações próprias da app (decisão 130): cenas do Cunene em cores chapadas, com volume dado por um
+ * Ilustrações próprias da app (decisão 130): cenas do campo angolano em cores chapadas, com volume dado por um
  * segundo tom (sem gradientes, D-030). Decorativas: o texto ao lado diz o mesmo, por isso ficam fora da
  * leitura do ecrã. Todas em viewBox 320 × 260, menos as dos estados vazios (200 × 160).
  */

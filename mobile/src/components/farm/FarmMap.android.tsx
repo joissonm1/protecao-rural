@@ -13,7 +13,7 @@ import { LEAFLET_CSS, LEAFLET_JS } from "./leaflet-inline";
  * Assim também funciona em telemóveis sem Google Play. O Leaflet vai dentro da app (leaflet-inline.ts),
  * sem CDN. iOS continua com o Apple Maps (FarmMap.tsx); a web com FarmMap.web.tsx.
  *
- * Regiões cobertas a verde massango, pino arrastável, tocar no mapa move o pino.
+ * Zonas cobertas a verde (as em breve a cinzento), pino arrastável, tocar no mapa move o pino.
  */
 
 // Os tipos de react-native-webview 14 juntam as props de iOS, Android e Windows numa interseção que, com o
@@ -27,7 +27,7 @@ const BASE_URL = "https://protecao-rural.vercel.app/";
 type MapState = { regions: FarmMapProps["regions"]; point: FarmMapProps["point"] };
 
 function buildHtml(center: { lat: number; lon: number }) {
-  const cfg = JSON.stringify({ center: [center.lat, center.lon], green: colors.secondary, pin: colors.primary, bg: colors.bg, surface: colors.surface });
+  const cfg = JSON.stringify({ center: [center.lat, center.lon], green: colors.secondary, muted: colors.text2, pin: colors.primary, bg: colors.bg, surface: colors.surface });
   return `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>${LEAFLET_CSS}
@@ -53,7 +53,8 @@ html,body,#m{margin:0;padding:0;width:100%;height:100%;background:var(--bg)}
   window.__setState=function(s){
     regions.clearLayers();
     (s.regions||[]).forEach(function(r){
-      L.polygon(r.polygon,{color:cfg.green,weight:2,dashArray:'6 5',fillColor:cfg.green,fillOpacity:0.15,interactive:false}).addTo(regions);
+      var soon=r.status==='EM_BREVE';
+      L.polygon(r.polygon,{color:soon?cfg.muted:cfg.green,weight:2,dashArray:'6 5',fillColor:soon?cfg.muted:cfg.green,fillOpacity:soon?0.06:0.15,interactive:false}).addTo(regions);
     });
     if(!s.point){ if(marker){marker.remove();marker=null;} return; }
     var ll=[s.point.lat,s.point.lon];

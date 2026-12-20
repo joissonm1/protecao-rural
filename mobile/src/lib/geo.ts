@@ -11,9 +11,16 @@ export function pointInPolygon(lat: number, lon: number, polygon: [number, numbe
   return inside;
 }
 
-/** Município coberto que contém o ponto (só para orientar; quem decide é a API, RN-02). */
+/** Zona (activa primeiro, depois em breve) que contém o ponto. Só orienta; quem decide é a API (RN-02). */
+export function zoneAt(lat: number, lon: number, regions: CoverageRegion[]): CoverageRegion | null {
+  const hit = regions.filter((r) => pointInPolygon(lat, lon, r.polygon));
+  return hit.find((r) => r.status === "ACTIVA") ?? hit[0] ?? null;
+}
+
+/** Município coberto (zona activa) que contém o ponto. */
 export function regionAt(lat: number, lon: number, regions: CoverageRegion[]): Municipio | null {
-  return regions.find((r) => pointInPolygon(lat, lon, r.polygon))?.municipio ?? null;
+  const z = zoneAt(lat, lon, regions);
+  return z?.status === "ACTIVA" ? z.municipio : null;
 }
 
 /** Centro aproximado de uma região (média dos vértices): ponto inicial do mapa. */

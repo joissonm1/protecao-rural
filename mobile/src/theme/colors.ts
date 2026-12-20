@@ -63,7 +63,7 @@ export const colors = {
   chartNormal: "#8a97a8",
 
   /* Só da app */
-  /** Terra vermelha do Cunene: destaques quentes, fundos de secção. Texto branco por cima (5,9:1). */
+  /** Terra vermelha: destaques quentes, fundos de secção. Texto branco por cima (5,9:1). */
   earth: "#143057",
   earthTint: "#dbe7f6",
   /** Céu e chuva em ilustrações e fundos de estado. */

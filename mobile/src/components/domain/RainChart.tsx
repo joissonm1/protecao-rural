@@ -85,7 +85,7 @@ export function RainChart({ index }: { index: RainIndex }) {
             />
             <Line x1={left} x2={width} y1={y(index.triggerMm)} y2={y(index.triggerMm)} stroke={colors.warning} strokeWidth={2} strokeDasharray="6 4" />
             <SvgText x={width - 4} y={y(index.triggerMm) - 6} textAnchor="end" fontSize={11} fontWeight="600" fill={colors.warning} fontFamily={fonts.bodySemibold}>
-              {`Limite ${index.triggerMm} mm`}
+              {`Limite ${Math.round(index.triggerMm)} mm`}
             </SvgText>
             <Line x1={left} x2={width} y1={y(index.exitMm)} y2={y(index.exitMm)} stroke={colors.error} strokeWidth={2} strokeDasharray="2 4" />
             <SvgText x={width - 4} y={y(index.exitMm) - 6} textAnchor="end" fontSize={11} fontWeight="600" fill={colors.error} fontFamily={fonts.bodySemibold}>

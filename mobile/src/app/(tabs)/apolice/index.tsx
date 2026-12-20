@@ -236,7 +236,9 @@ function MoreDetails({ policy: p }: { policy: ClientPolicy }) {
       <SeeMoreRow k="N.º da apólice" v={p.id} />
       <SeeMoreRow k="Cobertura" v={`${formatDayMonthShort(p.windowStart)} – ${formatDayMonthShort(p.windowEnd)}`} />
       <SeeMoreRow k="Lavra" v={`${p.farm.municipio} · ${formatDecimal(p.farm.areaHa)} ha`} />
-      <SeeMoreRow k={`Recebe ${paySide(p.direction)} de`} v={`${p.triggerMm} mm`} />
+      <SeeMoreRow k={`Recebe ${paySide(p.direction)} de`} v={`${String(Math.round(p.triggerMm * 10) / 10).replace(".", ",")} mm`} />
+      {p.normalMm ? <SeeMoreRow k="Chuva normal da estação" v={`${Math.round(p.normalMm)} mm`} /> : null}
+      {p.farm.referencePoint ? <SeeMoreRow k="Estação de referência" v={p.farm.referencePoint} /> : null}
       {rain ? <SeeMoreRow k="Fontes" v={`${rain.source} · confirmado com ${rain.confirmationSource}`} /> : null}
       {rain ? <SeeMoreRow k="Actualizado" v={formatDateWat(rain.updatedAt)} /> : null}
     </SeeMore>

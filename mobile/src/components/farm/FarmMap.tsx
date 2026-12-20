@@ -19,7 +19,7 @@ const toLatLng = (lat: number, lon: number): LatLng => ({ latitude: lat, longitu
  */
 
 /**
- * Mapa da lavra (C2, nativo): regiões cobertas sombreadas a verde massango, pino arrastável,
+ * Mapa da lavra (C2, nativo): zonas cobertas sombreadas a verde (as em breve a cinzento), pino arrastável,
  * tocar no mapa move o pino. As coordenadas à mão e "Usar a minha localização" continuam na tela.
  */
 export function FarmMap({ regions, point, center, onChange, height }: FarmMapProps) {
@@ -34,12 +34,12 @@ export function FarmMap({ regions, point, center, onChange, height }: FarmMapPro
         showsUserLocation={false}
         toolbarEnabled={false}
       >
-        {regions.map((r) => (
+        {regions.map((r, i) => (
           <Polygon
-            key={r.municipio}
+            key={`${r.municipio}-${i}`}
             coordinates={r.polygon.map(([lat, lon]) => toLatLng(lat, lon))}
-            fillColor={`${colors.secondary}26`}
-            strokeColor={colors.secondary}
+            fillColor={r.status === "EM_BREVE" ? `${colors.text2}10` : `${colors.secondary}26`}
+            strokeColor={r.status === "EM_BREVE" ? colors.text2 : colors.secondary}
             strokeWidth={2}
             lineDashPattern={[6, 5]}
             tappable={false}

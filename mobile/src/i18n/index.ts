@@ -4,7 +4,8 @@ import { kj } from "./kj";
 import { umb } from "./umb";
 
 /**
- * Línguas da app (decisão 142): português (completo), oshikwanyama (Cunene) e umbundu (Huíla e Planalto).
+ * Línguas da app (decisão 142): português (completo) e umbundu (Planalto e parte do Cuanza Sul). O oshikwanyama
+ * (Cunene) saiu da lista com a viragem para o Cuanza Sul (decisão 174); quem o tinha escolhido vê o português.
  * As locais estão **por rever**: só têm as frases que conseguimos verificar; o resto cai para português, e
  * o ecrã mostra «Tradução por rever» até um falante validar. Os textos da API (frase simples e «Ver cálculo»)
  * continuam em português até o backend os traduzir.
@@ -14,7 +15,6 @@ export type MsgKey = keyof Dict;
 
 export const LANGS: { id: Lang; label: string; native: string; reviewed: boolean }[] = [
   { id: "pt", label: "Português", native: "Português", reviewed: true },
-  { id: "kj", label: "Oshikwanyama", native: "Oshikwanyama", reviewed: false },
   { id: "umb", label: "Umbundu", native: "Umbundu", reviewed: false },
 ];
 
@@ -34,7 +34,7 @@ export function translate(lang: Lang, key: MsgKey, vars?: Vars) {
 /** `t("home.hello", { name })`. Muda logo que a língua muda nas preferências. */
 export function useT() {
   const { language } = usePrefs();
-  const lang: Lang = language ?? "pt";
+  const lang: Lang = language === "umb" ? "umb" : "pt";
   const t = (key: MsgKey, vars?: Vars) => translate(lang, key, vars);
   /**
    * Duas línguas lado a lado (decisão 147): `main` na língua escolhida e `pt` com o português, só quando há

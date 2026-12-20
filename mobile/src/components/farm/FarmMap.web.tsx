@@ -7,7 +7,7 @@ import type { FarmMapProps } from "./FarmMap";
 
 /**
  * Versão web da app (decisão 110): Leaflet (BSD-2, sem react-leaflet) com mosaicos OpenStreetMap e
- * atribuição visível. Regiões cobertas a verde massango; tocar no mapa move o ponto da lavra.
+ * atribuição visível. Zonas cobertas a verde (as em breve a cinzento); tocar no mapa move o ponto da lavra.
  */
 export function FarmMap({ regions, point, center, onChange, height }: FarmMapProps) {
   const el = useRef<HTMLDivElement | null>(null);
@@ -40,9 +40,11 @@ export function FarmMap({ regions, point, center, onChange, height }: FarmMapPro
     const layers = regions.map((r) =>
       L.polygon(
         r.polygon.map(([lat, lon]) => [lat, lon] as [number, number]),
-        { color: colors.secondary, weight: 2, fillColor: colors.secondary, fillOpacity: 0.12 },
+        r.status === "EM_BREVE"
+          ? { color: colors.text2, weight: 2, dashArray: "6 6", fillColor: colors.text2, fillOpacity: 0.06 }
+          : { color: colors.secondary, weight: 2, fillColor: colors.secondary, fillOpacity: 0.12 },
       )
-        .bindTooltip(r.municipio)
+        .bindTooltip(r.status === "EM_BREVE" ? `${r.provincia} · em breve` : `${r.municipio} · ${r.referencePoint ?? r.provincia}`)
         .addTo(m),
     );
     return () => layers.forEach((l) => l.remove());

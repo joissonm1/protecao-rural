@@ -7,15 +7,15 @@ export type CoopStatus = "protected" | "pending" | "paid";
 export type CoopMember = { id: string; name: string; village: string; status: CoopStatus; smartphone: boolean };
 
 export const COOP_DEMO = {
-  name: "Cooperativa Ondjila (demo)",
-  zone: "Ombadja, Cunene",
+  name: "Cooperativa Kissanga (demo)",
+  zone: "Cela, Cuanza Sul",
   members: [
-    { id: "m1", name: "Ndapewa Shikongo", village: "Xangongo", status: "protected", smartphone: false },
-    { id: "m2", name: "Tuyeni Haufiku", village: "Mucope", status: "protected", smartphone: true },
-    { id: "m3", name: "Penda Nangolo", village: "Naulila", status: "pending", smartphone: false },
-    { id: "m4", name: "Helena Kaulinge", village: "Xangongo", status: "paid", smartphone: false },
-    { id: "m5", name: "João Tchipa", village: "Humbe", status: "protected", smartphone: false },
-    { id: "m6", name: "Fátima Nghifikwa", village: "Mucope", status: "pending", smartphone: true },
-    { id: "m7", name: "Pedro Hamukwaya", village: "Naulila", status: "protected", smartphone: false },
+    { id: "m1", name: "Rosa Kalunga", village: "Waku Kungo", status: "protected", smartphone: false },
+    { id: "m2", name: "Manuel Sapalo", village: "Sanga", status: "protected", smartphone: true },
+    { id: "m3", name: "Teresa Ngueve", village: "Kassamba", status: "pending", smartphone: false },
+    { id: "m4", name: "Helena Chitula", village: "Waku Kungo", status: "paid", smartphone: false },
+    { id: "m5", name: "João Kapinga", village: "Sanga", status: "protected", smartphone: false },
+    { id: "m6", name: "Fátima Muhongo", village: "Kassamba", status: "pending", smartphone: true },
+    { id: "m7", name: "Pedro Kambundo", village: "Waku Kungo", status: "protected", smartphone: false },
   ] satisfies CoopMember[],
 };

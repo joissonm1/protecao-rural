@@ -35,17 +35,19 @@ export default function Simular() {
     farms.data?.find((f) => f.id === farmId) ?? [...(farms.data ?? [])].reverse().find((f) => !policyOf(f.id)) ?? farms.data?.at(-1);
   const covered = farm ? policyOf(farm.id) : undefined;
   const protectedFarm = covered && covered.status !== "PENDENTE_PAGAMENTO" ? covered : undefined;
-  // O produto é o da zona da lavra (Cunene: seca; Huíla: excesso de chuva; decisão 159).
-  const product = useActiveProduct(farm?.id);
+  // O produto é o da zona e da cultura da lavra; com duas épocas (feijão), escolhe-se aqui (decisão 174).
+  const [productId, setProductId] = useState<string | null>(null);
+  const product = useActiveProduct(farm?.id, productId);
   const chosen = capital ?? product.data?.capitalOptions.at(-1) ?? null;
+  const pid = product.data?.id ?? null;
 
   useEffect(() => {
-    if (!farm || !chosen) return;
-    const key = `${farm.id}:${chosen}`;
+    if (!farm || !chosen || !pid) return;
+    const key = `${farm.id}:${pid}:${chosen}`;
     if (lastKey.current === key) return;
     lastKey.current = key;
-    quote.mutate({ farmId: farm.id, capital: chosen });
-  }, [farm, chosen, quote]);
+    quote.mutate({ farmId: farm.id, capital: chosen, productId: pid });
+  }, [farm, chosen, pid, quote]);
 
   // Sem lavra: primeiro registar a lavra (C2).
   useEffect(() => {
@@ -78,6 +80,7 @@ export default function Simular() {
             <Wheat size={22} color={colors.secondary} strokeWidth={1.75} />
             <Text style={styles.farmText}>
               <Text style={styles.strong}>Lavra em {farm.municipio}</Text> · {formatDecimal(farm.areaHa)} ha · {cropName(farm.crop)}
+              {farm.referencePoint ? `\nChuva medida na estação ${farm.referencePoint}` : ""}
             </Text>
             <Pressable accessibilityRole="link" accessibilityLabel="Mudar de lavra" hitSlop={12} onPress={() => router.push("/inicio/lavras")}>
               <Text style={styles.link}>Mudar</Text>
@@ -88,6 +91,26 @@ export default function Simular() {
         )}
 
         {product.error ? <ApiErrorAlert error={product.error} /> : null}
+        {p?.alternatives && p.alternatives.length > 1 ? (
+          <View style={styles.epochs} accessibilityRole="radiogroup" accessibilityLabel="Que época quer proteger?">
+            <Text style={styles.epochTitle}>Que época quer proteger?</Text>
+            {p.alternatives.map((a) => {
+              const on = a.id === p.id;
+              return (
+                <Pressable
+                  key={a.id}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: on }}
+                  onPress={() => setProductId(a.id)}
+                  style={[styles.epoch, on ? styles.epochOn : null]}
+                >
+                  <Text style={styles.strongText}>{a.name}</Text>
+                  {a.windowLabel ? <Text style={styles.small}>{a.windowLabel}</Text> : null}
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
         {p ? (
           <CapitalSelector options={p.capitalOptions} value={chosen} onChange={setCapital} />
         ) : (
@@ -123,9 +146,16 @@ export default function Simular() {
                 {formatDayMonthLong(p.windowStart)} a {formatDayMonthLong(p.windowEnd)}
               </Text>
               .
+              {q?.normalMm
+                ? ` Num ano normal chovem ${Math.round(q.normalMm)} mm${q.referencePoint ? ` na estação ${q.referencePoint}` : ""}.`
+                : ""}
             </Text>
           ) : null}
-          {p && q ? <PayoutSimulator product={p} capital={q.capital} table={q.table} /> : <Skeleton height={220} />}
+          {p && q ? (
+            <PayoutSimulator key={`${p.id}:${q.triggerMm}`} product={p} capital={q.capital} table={q.table} triggerMm={q.triggerMm} exitMm={q.exitMm} />
+          ) : (
+            <Skeleton height={220} />
+          )}
         </Card>
 
         <Alert tone="warn" title="Atenção:" icon={<TriangleAlert size={20} color={colors.warningFg} strokeWidth={1.75} />}>
@@ -136,6 +166,15 @@ export default function Simular() {
             <SeeMoreRow k="Você paga" v={`${formatKzApp(q.premium.farmer)} (${Math.round((q.premium.farmer / q.premium.total) * 100)}%)`} />
             <SeeMoreRow k="Patrocinador paga" v={`${formatKzApp(q.premium.sponsor)} (${Math.round((q.premium.sponsor / q.premium.total) * 100)}%)`} />
             <SeeMoreRow k="Prémio total" v={`${formatKzApp(q.premium.total)} (${formatPct((q.premium.total / q.capital) * 100)}% do capital)`} />
+            {q.breakdown ? (
+              <>
+                <SeeMoreRow k="Perda média por ano" v={`${formatPct(q.breakdown.expectedLossPct)}% do capital`} />
+                <SeeMoreRow k="Prémio puro" v={formatKzApp(q.breakdown.pure)} />
+                {q.breakdown.risk !== undefined ? <SeeMoreRow k="Com margem para anos maus" v={formatKzApp(q.breakdown.risk)} /> : null}
+                {q.breakdown.expensesPct !== undefined ? <SeeMoreRow k="Custos da seguradora" v={`${formatPct(q.breakdown.expensesPct)}%`} /> : null}
+                <SeeMoreRow k="Taxa" v={`${formatPct(q.breakdown.commercialRatePct)}%`} />
+              </>
+            ) : null}
             <SeeMoreRow k="Simulação válida até" v={formatDateWat(q.validUntil)} />
             <Text style={styles.caps}>Nos anos passados</Text>
             {(q ?? p).history.totalYears > 0 ? <HistoryGrid history={(q ?? p).history} source={p.primarySource} /> : null}
@@ -183,5 +222,10 @@ const styles = StyleSheet.create({
   splitText: { fontFamily: fonts.body, fontSize: 14, color: colors.text, fontVariant: ["tabular-nums"] },
   small: { fontFamily: fonts.body, fontSize: 14, color: colors.text2, fontVariant: ["tabular-nums"] },
   text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: colors.text },
+  epochs: { gap: 8 },
+  epochTitle: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.text },
+  epoch: { minHeight: 56, justifyContent: "center", gap: 2, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  epochOn: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryTint },
+  strongText: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.text },
   footer: { paddingTop: 12, paddingHorizontal: 20, paddingBottom: 16, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
 });

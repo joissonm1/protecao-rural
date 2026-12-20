@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import * as Location from "expo-location";
-import { Check, LocateFixed, MapPinOff, Wheat } from "@/components/icons";
-import { hasCode, useCreateFarm, useFarms, useRegions } from "@/api";
+import { Check, Clock, LocateFixed, MapPinOff, Wheat } from "@/components/icons";
+import { hasCode, useCreateFarm, useCrops, useFarms, useRegions } from "@/api";
 import { FarmMap } from "@/components/farm/FarmMap";
 import { Alert, ApiErrorAlert, Button, ErrorState, ScreenHeader, Skeleton, TextField } from "@/components/ui";
-import { centroid, formatCoord, regionAt } from "@/lib/geo";
-import { COVERAGE_TEXT, provinciaOf } from "@shared/lib/geo/coverage";
+import { centroid, formatCoord, zoneAt } from "@/lib/geo";
+import { COVERAGE_TEXT, SOON_TEXT } from "@shared/lib/geo/coverage";
 import { formatDecimal, parseDecimal } from "@/lib/money";
 import { colors, fonts, radius, contentColumn } from "@/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,10 +16,12 @@ type Point = { lat: number; lon: number };
 
 /** Área mínima da lavra (SPEC §4, C2). */
 const MIN_AREA_HA = 0.25;
-/** Culturas ainda sem produto publicado: aparecem desactivadas, com "Em breve" (SPEC §4, D-004). */
-const SOON_CROPS = ["Milho", "Feijão"];
+const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-/** C2 · A minha lavra (RN-02, RN-03, RN-06). Textos de design/screens/C2-Lavra.dc.html e C-Estados. */
+/**
+ * C2 · A minha lavra (RN-02, RN-03, RN-06). O agricultor marca o ponto, a área e a cultura, entre as que têm seguro
+ * publicado na província do ponto (decisão 174). Textos de design/screens/C2-Lavra.dc.html e C-Estados.
+ */
 export default function Lavra() {
   const insets = useSafeAreaInsets();
   const { from } = useLocalSearchParams<{ from?: string }>();
@@ -37,15 +39,25 @@ export default function Lavra() {
   const [coordError, setCoordError] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const [locError, setLocError] = useState<string | null>(null);
-  const [outside, setOutside] = useState(false);
+  const [outside, setOutside] = useState<null | "FORA" | "EM_BREVE">(null);
+  const [crop, setCrop] = useState<string | null>(null);
   const [notifyAsked, setNotifyAsked] = useState(false);
 
   // Valores iniciais: a última lavra registada, se houver.
   const shownPoint = point ?? (last ? { lat: last.lat, lon: last.lon } : null);
   const areaValue = area ?? (last ? formatDecimal(last.areaHa) : "");
-  // Centro de todas as zonas cobertas (Cunene e Huíla), para se verem as duas províncias.
-  const center = useMemo(() => (regions.data?.length ? centroid(regions.data.flatMap((r) => r.polygon)) : { lat: -16, lon: 15 }), [regions.data]);
-  const municipio = shownPoint && regions.data ? regionAt(shownPoint.lat, shownPoint.lon, regions.data) : null;
+  // Centro das zonas onde já há seguro (as estações do Cuanza Sul).
+  const center = useMemo(() => {
+    const active = (regions.data ?? []).filter((r) => r.status !== "EM_BREVE");
+    return active.length ? centroid(active.flatMap((r) => r.polygon)) : { lat: -10.9, lon: 15.1 };
+  }, [regions.data]);
+  const zone = shownPoint && regions.data ? zoneAt(shownPoint.lat, shownPoint.lon, regions.data) : null;
+  const active = zone?.status === "ACTIVA" ? zone : null;
+  const municipio = active?.municipio ?? null;
+  const crops = useCrops(active?.provincia ?? null);
+  const options = active ? crops.data ?? [] : [];
+  const wanted = crop ?? last?.crop ?? null;
+  const chosen = options.find((o) => wanted && norm(o.crop) === norm(wanted)) ?? options[0] ?? null;
 
   function choose(p: Point) {
     setPoint(p);
@@ -64,7 +76,7 @@ export default function Lavra() {
       setPoint({ lat: a, lon: b });
       setCoordError(null);
     } else {
-      setCoordError("Escreva a latitude e a longitude com vírgula, por exemplo -17,21 e 15,09.");
+      setCoordError("Escreva a latitude e a longitude com vírgula, por exemplo -11,28 e 15,00.");
     }
   }
 
@@ -100,15 +112,17 @@ export default function Lavra() {
       return;
     }
     if (e) return;
+    if (zone?.status === "EM_BREVE") return setOutside("EM_BREVE");
     create.mutate(
-      { lat: shownPoint.lat, lon: shownPoint.lon, areaHa: ha, crop: "MASSANGO" },
+      { lat: shownPoint.lat, lon: shownPoint.lon, areaHa: ha, crop: chosen?.crop ?? "" },
       {
         onSuccess: (farm) => {
           if (from === "simular" && router.canGoBack()) router.back();
           else router.replace({ pathname: "/inicio/simular", params: { farmId: farm.id } });
         },
         onError: (err) => {
-          if (hasCode(err, "FORA_DA_REGIAO")) setOutside(true);
+          if (hasCode(err, "FORA_DA_REGIAO")) setOutside("FORA");
+          if (hasCode(err, "EM_BREVE")) setOutside("EM_BREVE");
           if (hasCode(err, "AREA_INVALIDA")) setAreaError(err instanceof Error ? err.message : null);
         },
       },
@@ -118,16 +132,18 @@ export default function Lavra() {
   if (outside) {
     return (
       <View style={[styles.root, { paddingBottom: insets.bottom }]}>
-        <ScreenHeader title="A minha lavra" back onBack={() => setOutside(false)} />
+        <ScreenHeader title="A minha lavra" back onBack={() => setOutside(null)} />
         <ErrorState
-          icon={MapPinOff}
-          title="Região ainda não coberta"
+          icon={outside === "EM_BREVE" ? Clock : MapPinOff}
+          title={outside === "EM_BREVE" ? "Em breve na sua zona" : "Região ainda não coberta"}
           text={
             notifyAsked
               ? "Pedido registado. Avisamos por SMS quando o seguro chegar à sua zona."
-              : `Por agora o seguro só cobre ${COVERAGE_TEXT}. Pode guardar a lavra e avisamos quando chegar à sua zona.`
+              : outside === "EM_BREVE"
+                ? `${SOON_TEXT}. Ainda não pode contratar aqui. Avisamos por SMS quando abrir.`
+                : `Por agora o seguro só cobre ${COVERAGE_TEXT}. Pode guardar a lavra e avisamos quando chegar à sua zona.`
           }
-          primary={{ label: "Mudar o ponto no mapa", onPress: () => setOutside(false) }}
+          primary={{ label: "Mudar o ponto no mapa", onPress: () => setOutside(null) }}
           secondary={notifyAsked ? undefined : { label: "Avisar-me quando houver", onPress: () => setNotifyAsked(true) }}
         />
       </View>
@@ -162,9 +178,14 @@ export default function Lavra() {
           {locError ? <Alert tone="warn">{locError}</Alert> : null}
           {regions.error ? <ApiErrorAlert error={regions.error} /> : null}
           {shownPoint ? (
-            municipio ? (
+            active ? (
               <Alert tone="success" title="Dentro da zona coberta.">
-                {`${municipio}, ${provinciaOf(municipio)} · ${formatCoord(shownPoint.lat)} · ${formatCoord(shownPoint.lon)}`}
+                {`${active.municipio}, ${active.provincia} · ${formatCoord(shownPoint.lat)} · ${formatCoord(shownPoint.lon)}`}
+                {active.referencePoint ? `\nA chuva da sua lavra é medida na estação ${active.referencePoint}.` : ""}
+              </Alert>
+            ) : zone?.status === "EM_BREVE" ? (
+              <Alert tone="warn" title="Em breve.">
+                {`${SOON_TEXT}. · ${formatCoord(shownPoint.lat)} · ${formatCoord(shownPoint.lon)}`}
               </Alert>
             ) : (
               <Alert tone="error" title="Região ainda não coberta.">
@@ -197,32 +218,47 @@ export default function Lavra() {
             </View>
           </View>
 
-          <View style={styles.cropWrap}>
+          <View style={styles.cropWrap} accessibilityRole="radiogroup" accessibilityLabel="Cultura">
             <Text style={styles.fl}>Cultura</Text>
-            <View style={styles.crop} accessible accessibilityLabel="Cultura: Massango (milheto). Única cultura coberta nesta campanha.">
-              <Wheat size={22} color={colors.secondary} strokeWidth={1.75} />
-              <View style={styles.flex}>
-                <Text style={styles.cropTitle}>Massango (milheto)</Text>
-                <Text style={styles.cropSub}>Única cultura coberta nesta campanha</Text>
-              </View>
-              <Check size={20} color={colors.secondary} strokeWidth={2.25} />
-            </View>
-            {SOON_CROPS.map((c) => (
-              <View key={c} style={[styles.crop, styles.cropSoon]} accessible accessibilityState={{ disabled: true }} accessibilityLabel={`${c}: em breve, ainda sem seguro`}>
-                <Wheat size={22} color={colors.text2} strokeWidth={1.75} />
-                <Text style={[styles.cropTitle, styles.flex, { color: colors.text2 }]}>{c}</Text>
-                <Text style={styles.soon}>Em breve</Text>
-              </View>
-            ))}
+            {!active ? (
+              <Text style={styles.cropSub}>Marque a lavra no mapa para ver as culturas com seguro na sua zona.</Text>
+            ) : crops.isLoading ? (
+              <Skeleton height={56} />
+            ) : options.length === 0 ? (
+              <Alert tone="warn">Ainda não há um seguro publicado para a sua zona.</Alert>
+            ) : (
+              options.map((o) => {
+                const on = chosen?.crop === o.crop;
+                return (
+                  <Pressable
+                    key={o.crop}
+                    onPress={() => setCrop(o.crop)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: on }}
+                    accessibilityLabel={`${o.label}. ${o.products.length > 1 ? `${o.products.length} épocas` : o.products[0]?.windowLabel ?? ""}`}
+                    style={[styles.crop, !on && styles.cropOff]}
+                  >
+                    <Wheat size={22} color={on ? colors.secondary : colors.text2} strokeWidth={1.75} />
+                    <View style={styles.flex}>
+                      <Text style={styles.cropTitle}>{o.label}</Text>
+                      <Text style={styles.cropSub}>
+                        {o.products.length > 1 ? `${o.products.length} épocas: escolha na simulação` : o.products[0]?.windowLabel ?? ""}
+                      </Text>
+                    </View>
+                    {on ? <Check size={20} color={colors.secondary} strokeWidth={2.25} /> : null}
+                  </Pressable>
+                );
+              })
+            )}
           </View>
 
           {manual || Platform.OS === "web" ? (
             <View style={styles.grid}>
               <View style={styles.flex}>
-                <TextField label="Latitude" value={latText} onChangeText={(t) => applyManual(t, lonText)} keyboardType="numbers-and-punctuation" placeholder="-17,21" />
+                <TextField label="Latitude" value={latText} onChangeText={(t) => applyManual(t, lonText)} keyboardType="numbers-and-punctuation" placeholder="-11,28" />
               </View>
               <View style={styles.flex}>
-                <TextField label="Longitude" value={lonText} onChangeText={(t) => applyManual(latText, t)} keyboardType="numbers-and-punctuation" placeholder="15,09" />
+                <TextField label="Longitude" value={lonText} onChangeText={(t) => applyManual(latText, t)} keyboardType="numbers-and-punctuation" placeholder="15,00" />
               </View>
             </View>
           ) : (
@@ -232,7 +268,13 @@ export default function Lavra() {
 
           {create.error && !hasCode(create.error, "FORA_DA_REGIAO", "AREA_INVALIDA") ? <ApiErrorAlert error={create.error} /> : null}
 
-          <Button label="Guardar lavra" loadingLabel="A guardar a lavra…" loading={create.isPending} onPress={save} />
+          <Button
+            label="Guardar lavra"
+            loadingLabel="A guardar a lavra…"
+            loading={create.isPending}
+            disabled={Boolean(active) && options.length === 0}
+            onPress={save}
+          />
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -267,12 +309,12 @@ const styles = StyleSheet.create({
   },
   readonlyText: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.text },
   cropWrap: { gap: 8 },
-  cropSoon: { borderColor: colors.border, backgroundColor: colors.bg },
-  soon: { fontFamily: fonts.bodySemibold, fontSize: 13, color: colors.text2 },
+  cropOff: { borderColor: colors.border, backgroundColor: colors.surface },
   crop: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
+    minHeight: 56,
     paddingVertical: 12,
     paddingHorizontal: 14,
     borderRadius: radius.card,

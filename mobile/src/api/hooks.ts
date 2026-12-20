@@ -30,6 +30,7 @@ import type {
   UssdRequest,
   Announcement,
   UpdateProfileRequest,
+  CropOption,
 } from "@shared/types";
 import { api, get, post } from "./client";
 import { API_MOCKING } from "./config";
@@ -40,6 +41,7 @@ import { setPref } from "@/lib/prefs";
 /** Chaves das queries (uma por recurso). */
 export const qk = {
   regions: ["farms", "regions"] as const,
+  crops: ["farms", "crops"] as const,
   farms: ["farms"] as const,
   product: ["products", "active"] as const,
   quote: (id: string) => ["quotes", id] as const,
@@ -88,6 +90,14 @@ export async function logout(qc: QueryClient) {
 
 export const useRegions = () => useQuery({ queryKey: qk.regions, queryFn: () => get<CoverageRegion[]>("/farms/regions", { auth: false }), staleTime: Infinity });
 
+/** Culturas com seguro publicado (RN-03), por província. */
+export const useCrops = (province?: string | null) =>
+  useQuery({
+    queryKey: [...qk.crops, province ?? null],
+    queryFn: () => get<CropOption[]>(province ? `/farms/crops?province=${encodeURIComponent(province)}` : "/farms/crops", { auth: false }),
+    staleTime: 5 * 60_000,
+  });
+
 export const useFarms = (enabled = true) => useQuery({ queryKey: qk.farms, queryFn: () => get<Farm[]>("/farms"), enabled });
 
 export function useCreateFarm() {
@@ -100,11 +110,17 @@ export function useCreateFarm() {
 
 /* ---------- C3 · Produto e simulação ---------- */
 
-/** Produto activo; com `farmId`, o produto da zona dessa lavra (decisão 159). */
-export const useActiveProduct = (farmId?: string | null) =>
+/** Produto activo; com `farmId`, o da zona e da cultura dessa lavra; com `productId`, a época escolhida (decisão 174). */
+export const useActiveProduct = (farmId?: string | null, productId?: string | null) =>
   useQuery({
-    queryKey: [...qk.product, farmId ?? null],
-    queryFn: () => get<ActiveProduct>(farmId ? `/products/active?farm_id=${encodeURIComponent(farmId)}` : "/products/active"),
+    queryKey: [...qk.product, farmId ?? null, productId ?? null],
+    queryFn: () => {
+      const q = new URLSearchParams();
+      if (farmId) q.set("farm_id", farmId);
+      if (productId) q.set("product_id", productId);
+      const s = q.toString();
+      return get<ActiveProduct>(s ? `/products/active?${s}` : "/products/active");
+    },
   });
 
 export function useCreateQuote() {
