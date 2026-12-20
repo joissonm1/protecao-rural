@@ -91,6 +91,7 @@ export function LavraScreen() {
     setSeeded(true);
     if (last) {
       setPoint({ lat: last.lat, lon: last.lon });
+      if (last.outline) setOutline(last.outline);
       setLat(toText(last.lat));
       setLon(toText(last.lon));
       setArea(toText(last.areaHa));
@@ -124,6 +125,12 @@ export function LavraScreen() {
   const chosen =
     options.find((o) => crop && norm(o.crop) === norm(crop)) ?? null;
 
+  // Um ponto novo (toque ou arrasto fora do modo de desenho) apaga o contorno, que deixaria de bater certo.
+  const pickPoint = (p: Point) => {
+    setOutline([]);
+    choose(p);
+  };
+
   const changeOutline = (pts: Point[]) => {
     setOutline(pts);
     const c = outlineCentre(pts);
@@ -153,7 +160,7 @@ export function LavraScreen() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setGeo({ busy: false, msg: null });
-        choose({
+        pickPoint({
           lat: Math.round(pos.coords.latitude * 1e4) / 1e4,
           lon: Math.round(pos.coords.longitude * 1e4) / 1e4,
         });
@@ -183,7 +190,13 @@ export function LavraScreen() {
       norm(last.crop) === norm(cropValue);
     if (same) return router.push("/simular");
     createFarm.mutate(
-      { lat: point.lat, lon: point.lon, areaHa, crop: cropValue },
+      {
+        lat: point.lat,
+        lon: point.lon,
+        areaHa,
+        crop: cropValue,
+        ...(outline.length >= 3 ? { outline } : {}),
+      },
       {
         onSuccess: () => router.push("/simular"),
         onError: (e) => {
@@ -287,7 +300,7 @@ export function LavraScreen() {
           <LavraMap
             regions={regions.data}
             value={point}
-            onChange={choose}
+            onChange={pickPoint}
             onTilesFailed={() => setTilesFailed(true)}
             drawing={drawing}
             outline={outline}

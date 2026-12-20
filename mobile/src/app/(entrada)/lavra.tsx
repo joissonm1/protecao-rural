@@ -76,7 +76,9 @@ export default function Lavra() {
   // Decisão 186: desenhar o contorno da lavra (só no iOS, onde o mapa é nativo; o Android e a web marcam um ponto).
   const canDraw = Platform.OS === "ios";
   const [drawing, setDrawing] = useState(false);
-  const [outline, setOutline] = useState<Point[]>([]);
+  // null = ainda não mexeu: mostra o contorno guardado da última lavra (se houver).
+  const [outlineState, setOutline] = useState<Point[] | null>(null);
+  const outline = outlineState ?? last?.outline ?? [];
   const [locError, setLocError] = useState<string | null>(null);
   const [outside, setOutside] = useState<null | "FORA" | "EM_BREVE">(null);
   const [crop, setCrop] = useState<string | null>(null);
@@ -112,6 +114,12 @@ export default function Lavra() {
     setLonText(formatCoord(p.lon));
     setCoordError(null);
     create.reset();
+  }
+
+  /** Um ponto novo (toque fora do modo de desenho ou localização) apaga o contorno, que deixaria de bater certo. */
+  function pickPoint(p: Point) {
+    setOutline([]);
+    choose(p);
   }
 
   function changeOutline(pts: Point[]) {
@@ -155,7 +163,7 @@ export default function Lavra() {
       const pos = await Location.getCurrentPositionAsync({
         accuracy: Location.Accuracy.Balanced,
       });
-      choose({ lat: pos.coords.latitude, lon: pos.coords.longitude });
+      pickPoint({ lat: pos.coords.latitude, lon: pos.coords.longitude });
     } catch {
       setLocError(
         "Não conseguimos saber onde está. Toque no mapa ou escreva as coordenadas.",
@@ -186,6 +194,7 @@ export default function Lavra() {
         lon: shownPoint.lon,
         areaHa: ha,
         crop: chosen?.crop ?? "",
+        ...(outline.length >= 3 ? { outline } : {}),
       },
       {
         onSuccess: (farm) => {
@@ -266,7 +275,7 @@ export default function Lavra() {
               regions={regions.data ?? []}
               point={shownPoint}
               center={center}
-              onChange={choose}
+              onChange={pickPoint}
               height={300}
               drawing={drawing}
               outline={outline}

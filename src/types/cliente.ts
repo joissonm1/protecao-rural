@@ -5,7 +5,22 @@
  * Regras: dinheiro em Kz inteiros (RN-57); datas ISO em UTC; erros no formato ApiError { code, message, rule }.
  * Este ficheiro não pode importar nada de Next, React, MSW ou DOM (a app Expo também o lê).
  */
-import type { ApiError, IsoDate, Kz, Mm, Municipio, Provincia, PctTier, PolicyStatus, ClaimStatus, PaymentStatus, ProductDirection, RuleCode, SeverityLevel, VerificationReceipt } from "./api";
+import type {
+  ApiError,
+  IsoDate,
+  Kz,
+  Mm,
+  Municipio,
+  Provincia,
+  PctTier,
+  PolicyStatus,
+  ClaimStatus,
+  PaymentStatus,
+  ProductDirection,
+  RuleCode,
+  SeverityLevel,
+  VerificationReceipt,
+} from "./api";
 
 /**
  * Erro da API do cliente: ApiError com campos extra opcionais.
@@ -70,6 +85,8 @@ export interface FarmInput {
   areaHa: number;
   /** Cultura escolhida pelo agricultor entre as que têm seguro publicado na zona (`GET /farms/crops`, RN-03). */
   crop: string;
+  /** Contorno desenhado no mapa (decisão 186): cantos da lavra, 3 ou mais. Sem ele, a lavra é só o ponto. */
+  outline?: { lat: number; lon: number }[];
 }
 
 export interface Farm extends FarmInput {
@@ -136,7 +153,11 @@ export interface ActiveProduct {
   primarySource: string;
   confirmationSource: string;
   /** "Em 8 dos últimos 44 anos este seguro teria pago". Com o backend real vem na simulação (só contagens; `seasons` pode vir vazio). */
-  history: { paidYears: number; totalYears: number; seasons: { season: string; rainMm: Mm; wouldPay: boolean }[] };
+  history: {
+    paidYears: number;
+    totalYears: number;
+    seasons: { season: string; rainMm: Mm; wouldPay: boolean }[];
+  };
   /** Indica valores de demonstração (mostrar "Valores de demonstração"). */
   demo: boolean;
   /** Nome do produto (ex.: «Seguro de Seca · Feijão 2.ª época»). */
@@ -281,7 +302,13 @@ export interface ClientPolicy {
   crop: string;
   direction: ProductDirection;
   capital: Kz;
-  premium: { total: Kz; farmer: Kz; farmerPaid: boolean; sponsor: Kz; sponsorPaid: boolean };
+  premium: {
+    total: Kz;
+    farmer: Kz;
+    farmerPaid: boolean;
+    sponsor: Kz;
+    sponsorPaid: boolean;
+  };
   farm: Farm;
   windowStart: IsoDate;
   windowEnd: IsoDate;
@@ -301,7 +328,12 @@ export interface ClientPolicy {
   /** Aceitação registada: quem, quando, que versão do texto (RN-20). */
   acceptance: { at: IsoDate; termsVersion: string } | null;
   /** Linha temporal: apólice → monitorização → avaliação → pagamento. */
-  timeline: { step: "APOLICE" | "MONITORIZACAO" | "AVALIACAO" | "PAGAMENTO"; state: "FEITO" | "ACTUAL" | "POR_FAZER"; at?: IsoDate; label: string }[];
+  timeline: {
+    step: "APOLICE" | "MONITORIZACAO" | "AVALIACAO" | "PAGAMENTO";
+    state: "FEITO" | "ACTUAL" | "POR_FAZER";
+    at?: IsoDate;
+    label: string;
+  }[];
 }
 
 /* ---------- C6 · Chuva (indicador, RN-30 a RN-37) ---------- */
@@ -327,13 +359,23 @@ export interface RainIndex {
   /** ANTES_DA_EPOCA | DURANTE | AVALIADA. Durante a época nunca dizer "vai receber". */
   phase: "ANTES_DA_EPOCA" | "DURANTE" | "AVALIADA";
   /** Dados em confirmação (conflito de fontes ou atraso). */
-  pendingConfirmation: { reason: "CONFLITO_FONTES" | "DADOS_ATRASADOS"; answerBy: IsoDate } | null;
+  pendingConfirmation: {
+    reason: "CONFLITO_FONTES" | "DADOS_ATRASADOS";
+    answerBy: IsoDate;
+  } | null;
   simulated: boolean;
 }
 
 /* ---------- C7 · Avisos e indemnização ---------- */
 
-export type NotificationKind = "APOLICE_EMITIDA" | "MONITORIZACAO" | "ALERTA_CHUVA" | "RESULTADO" | "PAGAMENTO" | "DADOS_EM_CONFIRMACAO" | "RECLAMACAO";
+export type NotificationKind =
+  | "APOLICE_EMITIDA"
+  | "MONITORIZACAO"
+  | "ALERTA_CHUVA"
+  | "RESULTADO"
+  | "PAGAMENTO"
+  | "DADOS_EM_CONFIRMACAO"
+  | "RECLAMACAO";
 
 export interface ClientNotification {
   id: string;
@@ -360,7 +402,12 @@ export interface ClientClaim {
   rainMm: Mm | null;
   amount: Kz | null;
   rule: RuleCode;
-  payment: { id: string; status: PaymentStatus; reference: string | null; at: IsoDate | null } | null;
+  payment: {
+    id: string;
+    status: PaymentStatus;
+    reference: string | null;
+    at: IsoDate | null;
+  } | null;
   /** Duas camadas da API para este pagamento (RN-89). */
   explanation?: PlainExplanation;
   /** Recibo verificável do pagamento (RN-96), para o agricultor descarregar ou verificar em /verificar. */
