@@ -60,5 +60,6 @@
     "doctor": "expo-doctor",
     "smoke": "tsx scripts/smoke-mock.ts"
   },
-  "private": true
+  "private": true,
+  "license": "MIT"
 }

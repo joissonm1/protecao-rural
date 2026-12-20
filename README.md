@@ -12,6 +12,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Expo](https://img.shields.io/badge/Expo-SDK_58-000020?logo=expo&logoColor=white)
 ![Backend](https://img.shields.io/badge/API-NestJS_10-E0234E?logo=nestjs&logoColor=white)
+![Licença](https://img.shields.io/badge/Licença-MIT-3B7A16)
 
 </div>
 
@@ -356,7 +357,7 @@ Simulados, sem chamadas reais: pagamento por carteira móvel, SMS, USSD e emiss�
 
 - **Dependências:** MIT, ISC, BSD, Apache-2.0 e OFL-1.1 (fontes), nada GPL/AGPL. Tabelas em `docs/licencas.md` e `mobile/LICENCAS.md`.
 - **Backend:** MIT (só o código; os dados INAMET ficam de fora).
-- **Este repositório:** licença por confirmar pela equipa (ver `LICENSE` quando existir).
+- **Este repositório:** [MIT](LICENSE), só para o código. Ficam de fora o nome e o logótipo da NOSSA, os logótipos das instituições e os dados INAMET.
 - **Marcas:** «NOSSA Seguros» e o seu logótipo pertencem à NOSSA Seguros. Os logótipos das instituições (ITEL, GGPEN, CHC/UCSB, Copernicus, ECMWF) foram tirados dos sites oficiais e são usados só no âmbito do hackathon.
 
 ---
