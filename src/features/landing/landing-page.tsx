@@ -53,7 +53,7 @@ export function LandingPage() {
           <div className="landing-settle absolute inset-0 -z-20">
             {/* Sem placeholder="blur" (decisão 173): o desfoque é um filtro SVG em ecrã inteiro e prendia o primeiro desenho;
                 por baixo já está o azul do topo. */}
-            <Image src={heroImg} alt="Campo de massango com as espigas maduras" fill priority sizes="100vw" className="object-cover object-center" />
+            <Image src={heroImg} alt="Campo de cereal com as espigas maduras" fill priority sizes="100vw" className="object-cover object-center" />
           </div>
           {/* Véu de cor única (sem gradiente) para o texto ter contraste AA sobre a fotografia. */}
           <div aria-hidden className="absolute inset-0 -z-10 bg-primary-deep/80" />
@@ -219,7 +219,7 @@ export function LandingPage() {
             <div>
               <NossaBrand size="lg" />
               <p className="mt-5 max-w-[300px] text-small leading-relaxed">
-                Seguro agrícola pela chuva medida, no Cunene e na Huíla. Paga no telemóvel.
+                Seguro agrícola pela chuva medida, no Cuanza Sul. Icolo e Bengo em breve. Paga no telemóvel.
               </p>
               <p className="mt-4 text-caption">Protótipo do hackathon.</p>
             </div>

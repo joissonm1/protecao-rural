@@ -90,8 +90,10 @@ export interface paths {
   "/auth/otp/request": Post<C.OtpRequestResponse, C.OtpRequest>;
   "/auth/otp/verify": Post<C.FarmerSession, C.OtpVerifyRequest>;
   "/farms/regions": Get<C.CoverageRegion[]>;
+  /** Culturas com seguro publicado, por província (RN-03). */
+  "/farms/crops": Get<C.CropOption[], { province?: string }>;
   "/farms": Get<C.Farm[]> & Post<C.Farm, C.FarmInput>;
-  "/products/active": Get<C.ActiveProduct, { farm_id?: string }>;
+  "/products/active": Get<C.ActiveProduct, { farm_id?: string; product_id?: string }>;
   "/quotes": Post<C.Quote, C.QuoteRequest>;
   "/quotes/{id}": Get<C.Quote, never, { id: string }>;
   "/terms/current": Get<C.Terms>;

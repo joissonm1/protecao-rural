@@ -9,6 +9,7 @@
  */
 import type { ClientPolicy, PlainExplanation, PolicyStatus } from "../../types";
 import { payoutKz } from "../../components/domain/payout";
+import { pctOfNormalText, stepRowsFromTiers } from "../payout-steps";
 import { COVERAGE_REGIONS, provinciaOf } from "../geo/coverage";
 import { cropName, productHeading } from "../copy/direction";
 
@@ -66,9 +67,19 @@ function date(iso: string | null | undefined, withTime = false): string {
 }
 
 const LEVELS = ["leve", "moderada", "severa", "máxima"] as const;
+const SEVERITY_WORD: Record<string, string> = { SEM_EVENTO: "sem pagamento", LEVE: "leve", MODERADA: "moderada", SEVERA: "severa", MAXIMA: "máxima" };
 
 /** Tabela de indemnização: o limite (0 Kz), os escalões intermédios e o máximo. Seca e excesso. */
 export function certificateTable(p: ClientPolicy): { rain: string; level: string; pay: number }[] {
+  // Anexo A.5: os degraus em % da normal, com os mm da estação da lavra (decisão 174).
+  if (p.pctTiers?.length && p.triggerMm > 0) {
+    const excessT = p.direction === "EXCESSO";
+    return stepRowsFromTiers(p.capital, p.triggerMm, p.pctTiers, excessT).map((r, i) => ({
+      rain: r.pctOfNormal !== undefined ? `${r.label} (${pctOfNormalText(r.pctOfNormal)})` : r.label,
+      level: i === 0 ? "sem pagamento" : (r.severity ? SEVERITY_WORD[r.severity] : LEVELS[Math.min(3, i - 1)]),
+      pay: r.payout,
+    }));
+  }
   const T = p.triggerMm;
   const E = p.exitMm;
   const steps = p.curveSteps && p.curveSteps > 1 ? p.curveSteps : 4;
@@ -101,8 +112,9 @@ function qrSvg(m: boolean[][] | null | undefined, size: number): string {
 
 /** Mapa simples da zona (contornos ilustrativos, decisão 40) com o ponto da lavra. Sem imagens externas. */
 function mapSvg(p: ClientPolicy, w: number, h: number): string {
-  const prov = provinciaOf(p.farm.municipio);
-  const regions = COVERAGE_REGIONS.filter((r) => r.provincia === prov);
+  const prov = p.farm.provincia || provinciaOf(p.farm.municipio);
+  // Só as zonas activas da província (círculos das estações); a província em breve não entra no certificado.
+  const regions = COVERAGE_REGIONS.filter((r) => r.provincia === prov && r.status === "ACTIVA");
   const pts = regions.flatMap((r) => r.polygon).concat([[p.farm.lat, p.farm.lon]]);
   const lats = pts.map((x) => x[0]);
   const lons = pts.map((x) => x[1]);
@@ -115,12 +127,12 @@ function mapSvg(p: ClientPolicy, w: number, h: number): string {
   const Y = (lat: number) => oy + (maxLat - lat) * s;
   const shapes = regions
     .map((r) => {
-      const mine = r.municipio === p.farm.municipio;
+      const mine = r.municipio === p.farm.municipio && (!p.farm.referencePoint || r.referencePoint === p.farm.referencePoint);
       const d = r.polygon.map(([la, lo], i) => `${i ? "L" : "M"}${X(lo).toFixed(1)} ${Y(la).toFixed(1)}`).join("") + "Z";
       const cx = r.polygon.reduce((a, [, lo]) => a + X(lo), 0) / r.polygon.length;
       const cy = r.polygon.reduce((a, [la]) => a + Y(la), 0) / r.polygon.length;
       return `<path d="${d}" fill="${mine ? C.tint : C.bg}" stroke="${mine ? C.green : C.border}" stroke-width="${mine ? 1.5 : 1}"/>
-<text x="${cx.toFixed(1)}" y="${(cy + (mine ? 16 : 4)).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="${mine ? 700 : 400}" fill="${mine ? C.green : C.muted}">${esc(r.municipio)}</text>`;
+<text x="${cx.toFixed(1)}" y="${(cy + (mine ? 16 : 4)).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="${mine ? 700 : 400}" fill="${mine ? C.green : C.muted}">${esc(r.referencePoint ?? r.municipio)}</text>`;
     })
     .join("");
   const fx = X(p.farm.lon);
@@ -145,12 +157,19 @@ export function certificateHtml(input: CertificateInput): string {
   const { policy: p, holder, explanation, demo } = input;
   const excess = p.exitMm > p.triggerMm;
   const heading = productHeading(p.direction, p.crop);
-  const prov = provinciaOf(p.farm.municipio);
+  const prov = p.farm.provincia || provinciaOf(p.farm.municipio);
   const share = p.premium.total > 0 ? Math.round((p.premium.farmer / p.premium.total) * 100) : 0;
+  const tiers = p.pctTiers?.length ? p.pctTiers : null;
   const summary =
     explanation?.summary ??
+    (tiers
+      ? `Se de ${date(p.windowStart)} a ${date(p.windowEnd)} chover ${excess ? "mais" : "menos"} de ${dec(p.triggerMm, 1)} mm (${pctOfNormalText(tiers[0].limitPct)}) na estação de referência da sua lavra, recebe dinheiro no telemóvel, sem pedir nada.`
+      : null) ??
     `Se de ${date(p.windowStart)} a ${date(p.windowEnd)} chover ${excess ? "mais" : "menos"} de ${dec(p.triggerMm, 0)} mm na zona da sua lavra, recebe dinheiro no telemóvel, sem pedir nada. Com ${dec(p.exitMm, 0)} mm ou ${excess ? "mais" : "menos"}, recebe o capital todo.`;
   const formula =
+    (tiers && p.normalMm
+      ? `I = chuva ÷ ${dec(p.normalMm, 0)} mm (normal) × 100 · ${tiers.map((t) => `I ${excess ? ">" : "<"} ${t.limitPct}% → ${t.payoutPct}%`).join(" · ")}`
+      : null) ??
     explanation?.calculation.formula ??
     (excess
       ? `Valor = capital × (chuva − ${dec(p.triggerMm, 0)}) ÷ (${dec(p.exitMm, 0)} − ${dec(p.triggerMm, 0)})`
@@ -265,6 +284,8 @@ export function certificateHtml(input: CertificateInput): string {
             <dt>Área</dt><dd class="tab">${dec(p.farm.areaHa, 1)} ha</dd>
             <dt>Cultura</dt><dd>${esc(cropName(p.crop))}</dd>
             <dt>Ponto</dt><dd class="tab">${dec(p.farm.lat, 4)}, ${dec(p.farm.lon, 4)}</dd>
+            ${p.farm.referencePoint ? `<dt>Estação</dt><dd>${esc(p.farm.referencePoint)}</dd>` : ""}
+            ${p.normalMm ? `<dt>Chuva normal</dt><dd class="tab">${dec(p.normalMm, 0)} mm</dd>` : ""}
           </dl>
         </div>
         ${mapSvg(p, 170, 132)}
@@ -278,12 +299,12 @@ export function certificateHtml(input: CertificateInput): string {
         <thead><tr><th>Se chover na época</th><th>Nível</th><th class="num">Recebe</th></tr></thead>
         <tbody>${table}</tbody>
       </table>
-      <p class="muted" style="margin:6px 0 0">Não cobre pragas, doenças, cheias, roubo nem gado. O seguro mede a chuva da zona, não a da lavra: se perder a colheita e não receber, pode reclamar e o caso é analisado.</p>
+      <p class="muted" style="margin:6px 0 0">Não cobre pragas, doenças, ${p.direction === "SECA" ? "cheias, " : ""}roubo nem gado. O seguro mede a chuva da zona, não a da lavra: se perder a colheita e não receber, pode reclamar e o caso é analisado.</p>
     </section>
 
     <section class="card">
       <div class="label">${I.calc} Ver cálculo e fontes</div>
-      <div class="formula">${esc(formula)}${stepped ? ` · por escalões (${p.curveSteps ?? 4})` : ""} · arredondado ao kwanza por defeito</div>
+      <div class="formula">${esc(formula)}${stepped && !tiers ? ` · por escalões (${p.curveSteps ?? 4})` : ""} · arredondado ao kwanza por defeito</div>
       <div>A chuva que decide vem de <b>${esc(p.primarySource)}</b> e é confirmada pelo <b>${esc(p.confirmationSource)}</b>. Versão do produto: ${esc(p.productVersion)}, fixada na emissão.</div>
     </section>
   </main>

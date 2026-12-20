@@ -12,6 +12,7 @@ import type {
   ClientNotification,
   ClientPolicy,
   Complaint,
+  CropOption,
   ComplaintRequest,
   Farm,
   Farmer,
@@ -23,6 +24,7 @@ import type {
   OtpVerifyRequest,
   PayoutRow,
   PlainExplanation,
+  PremiumBreakdown,
   PremiumPayment,
   PremiumPaymentRequest,
   Quote,
@@ -40,7 +42,7 @@ import type {
   UpdateProfileRequest,
 } from "../../../types";
 import { ANNOUNCEMENT_IMAGE_KEYS } from "../../../types/cliente";
-import { COVERAGE_REGIONS, COVERAGE_TEXT, municipioAt, provinciaOf } from "../../geo/coverage";
+import { COVERAGE_REGIONS, COVERAGE_TEXT, SOON_TEXT, provinciaOf, referencePointName, regionAt } from "../../geo/coverage";
 import { GatewayError, type Backend } from "./http";
 import { parseConfig, versionLabel, type ParsedConfig, type Raw } from "./product";
 import {
@@ -121,10 +123,11 @@ export function toFarm(f: Raw): Farm {
     lat: num(f.lat) ?? 0,
     lon: num(f.lon) ?? 0,
     areaHa: num(f.declaredAreaHa) ?? 0,
-    crop: String(f.declaredCrop ?? "massango").toLowerCase(),
+    crop: String(f.declaredCrop ?? "").toLowerCase(),
     municipio: municipio(f.municipality),
-    provincia: provinciaOf(municipio(f.municipality)),
+    provincia: typeof f.province === "string" && f.province.trim() ? f.province.trim() : provinciaOf(municipio(f.municipality)),
     pixel: f.pixelId ?? "n/d",
+    referencePoint: referencePointName(f.pixelId),
     createdAt: f.createdAt,
   };
 }
@@ -136,15 +139,27 @@ export async function farms(ctx: Ctx): Promise<Farm[]> {
 }
 
 export async function createFarm(ctx: Ctx, b: FarmInput): Promise<Farm> {
-  const m = municipioAt(b.lat, b.lon);
-  if (!m) throw new GatewayError(422, { code: "FORA_DA_REGIAO", message: `Esta lavra fica fora da região coberta (${COVERAGE_TEXT}).`, rule: "RN-02" });
-  const provincia = provinciaOf(m);
-  // A cultura segue o produto publicado para a província (RN-03): massango no Cunene, milho e feijão na Huíla.
-  const cropFor = await cropOfProvince(ctx, provincia);
+  const region = regionAt(b.lat, b.lon);
+  if (region?.status === "EM_BREVE") {
+    throw new GatewayError(422, { code: "EM_BREVE", message: `${SOON_TEXT}. Avisamos quando abrir.`, rule: "RN-02" });
+  }
+  if (!region) throw new GatewayError(422, { code: "FORA_DA_REGIAO", message: `Esta lavra fica fora da região coberta (${COVERAGE_TEXT}).`, rule: "RN-02" });
+  // A cultura tem de ter seguro publicado na província (RN-03). Sem escolha válida, a primeira da lista.
+  const options = await crops(ctx, region.provincia);
+  const chosen = options.find((o) => norm(o.crop) === norm(b.crop ?? "")) ?? options[0];
+  if (!chosen) throw new GatewayError(422, { code: "SEM_PRODUTO", message: "Ainda não há um seguro publicado para a sua zona.", rule: "RN-03" });
   const count = (await ctx.be.get<Raw[]>("/farms", ctx.token)).length;
   const f = await ctx.be.post<Raw>(
     "/farms",
-    { name: `Lavra ${count + 1}`, province: provincia, municipality: m, lat: b.lat, lon: b.lon, declaredAreaHa: b.areaHa, declaredCrop: cropFor ?? b.crop },
+    {
+      name: `Lavra ${count + 1}`,
+      province: region.provincia,
+      municipality: region.municipio,
+      lat: b.lat,
+      lon: b.lon,
+      declaredAreaHa: b.areaHa,
+      declaredCrop: chosen.crop,
+    },
     ctx.token,
   );
   return toFarm(f);
@@ -159,34 +174,73 @@ function capitalOptions(cfg: ParsedConfig): number[] {
   return [...new Set([a, mid, b])].filter((v) => v >= a && v <= b);
 }
 
-/** Cultura do produto publicado para uma província (catálogo público), em minúsculas. */
-async function cropOfProvince(ctx: Ctx, provincia: string): Promise<string | null> {
-  const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+/** Versão em vigor de um produto do catálogo público. */
+const latestVersion = (c: Raw): Raw | undefined =>
+  ((c.versions as Raw[]) ?? []).find((x) => x.id === c.latestVersionId) ?? (c.versions as Raw[])?.[0];
+
+/** «Seguro de Seca — Feijão 1.ª época (Cuanza Sul)» → «Seguro de Seca · Feijão 1.ª época» (sem travessões, D-030). */
+export const productTitle = (name: unknown) =>
+  String(name ?? "")
+    .replace(/\s*\([^)]*\)\s*$/, "")
+    .replace(/\s+[—–-]\s+/g, " · ")
+    .trim();
+
+/**
+ * C2 · Culturas com seguro publicado (RN-03), por província. Só as províncias da cobertura activa: um produto de
+ * uma zona fora do mapa (ex.: o antigo excesso de chuva da Huíla) não aparece ao agricultor.
+ */
+export async function crops(ctx: Ctx, provincia?: string | null): Promise<CropOption[]> {
+  const provinces = [...new Set(COVERAGE_REGIONS.filter((r) => r.status === "ACTIVA").map((r) => r.provincia))].filter(
+    (p) => !provincia || norm(p) === norm(provincia),
+  );
+  const out = new Map<string, CropOption>();
   for (const c of await ctx.catalog()) {
-    const v = ((c.versions as Raw[]) ?? []).find((x) => x.id === c.latestVersionId) ?? (c.versions as Raw[])?.[0];
-    const ip = (v?.configJson as Raw | undefined)?.inametParams as Raw | undefined;
-    if (ip?.regionName && norm(String(ip.regionName)).includes(norm(provincia))) return String(ip.crop ?? "").toLowerCase() || null;
+    if (c.active === false) continue;
+    const v = latestVersion(c);
+    const cfg = parseConfig(v?.configJson);
+    const region = norm(String(cfg.inamet?.regionName ?? ""));
+    const prov = provinces.find((p) => region.includes(norm(p)));
+    const crop = String(cfg.inamet?.crop ?? "").trim();
+    if (!prov || !crop) continue;
+    const key = `${norm(prov)}|${norm(crop)}`;
+    const entry = out.get(key) ?? { crop: crop.toLowerCase(), label: crop, provincia: prov, products: [] };
+    entry.products.push({ id: c.id, name: productTitle(c.name), windowLabel: cfg.windowLabel });
+    out.set(key, entry);
   }
-  return null;
+  return [...out.values()];
 }
 
-export async function activeProduct(ctx: Ctx, farmId?: string | null): Promise<ActiveProduct> {
+export async function activeProduct(ctx: Ctx, farmId?: string | null, productId?: string | null): Promise<ActiveProduct> {
   // Com sessão: os produtos activos para o agricultor (para a lavra, se vier; RN-02). Sem sessão: o catálogo público.
   const q = farmId ? `?farm_id=${encodeURIComponent(farmId)}` : "";
   const list: Raw[] = ctx.token
     ? await ctx.be.get<Raw[]>(`/products/active${q}`, ctx.token)
     : (await ctx.catalog()).map((c) => {
-        const v = ((c.versions as Raw[]) ?? []).find((x) => x.id === c.latestVersionId) ?? (c.versions as Raw[])?.[0] ?? {};
-        return { productId: c.id, isPilot: c.isPilot, version: v.version, configJson: v.configJson };
+        const v = latestVersion(c) ?? {};
+        return { productId: c.id, name: c.name, isPilot: c.isPilot, version: v.version, configJson: v.configJson };
       });
-  const p = (farmId ? list[0] : undefined) ?? list.find((x) => x.isPilot) ?? list[0];
+  const p =
+    (productId ? list.find((x) => x.productId === productId) : undefined) ??
+    (farmId ? list[0] : undefined) ??
+    list.find((x) => x.isPilot) ??
+    list[0];
   if (!p) throw new GatewayError(404, { code: "SEM_PRODUTO", message: "Ainda não há um seguro publicado para a sua zona." });
   const cfg = parseConfig(p.configJson);
   const dates = campaignDates(new Date(), cfg);
+  // Mais de um produto para a mesma lavra (ex.: feijão de 1.ª e de 2.ª época): o agricultor escolhe a época.
+  const alternatives = farmId && list.length > 1
+    ? list.map((x) => ({ id: x.productId as string, name: productTitle(x.name), windowLabel: parseConfig(x.configJson).windowLabel }))
+    : undefined;
   return {
     id: p.productId,
     version: versionLabel(p.version),
-    crop: String(cfg.inamet?.crop ?? "Massango"),
+    name: productTitle(p.name) || undefined,
+    windowLabel: cfg.windowLabel || undefined,
+    pctTiers: cfg.pctTiers,
+    alternatives,
+    crop: String(cfg.inamet?.crop ?? ""),
     direction: cfg.direction,
     capitalOptions: capitalOptions(cfg),
     triggerMm: cfg.triggerMm,
@@ -204,19 +258,67 @@ export async function activeProduct(ctx: Ctx, farmId?: string | null): Promise<A
   };
 }
 
-function payoutTable(q: Raw, T: number, E: number): PayoutRow[] {
+/**
+ * Tabela «se chover → recebe». Dois formatos de `severityTable`:
+ * - degraus do Anexo A.5 (o primeiro degrau já paga, no próprio T): «menos de 552,8 mm → 25 000 Kz». Os limites são
+ *   estritos, como no motor do backend: chover exactamente o limite ainda não paga.
+ * - pontos da curva (o primeiro degrau a seguir a T): «310 mm ou mais», «250 mm», «185 mm ou menos».
+ */
+export function payoutTable(q: Raw, T: number, E: number, tiers?: ActiveProduct["pctTiers"], normalMm?: number): PayoutRow[] {
   const rows = ((q.severityTable as Raw[]) ?? []).map((r) => ({
     rainMm: mm1(r.rainfallMm),
     payout: kz(r.indemnityKz ?? r.payoutKz),
     severity: r.severity as SeverityLevel,
   }));
   const dry = E < T;
+  const stairs = rows.length > 0 && rows.some((r) => Math.abs(r.rainMm - T) < 0.1 && r.payout > 0);
+  if (stairs) {
+    const sorted = [...rows].sort((a, b) => (dry ? b.rainMm - a.rainMm : a.rainMm - b.rainMm));
+    const pctOf = (mm: number, i: number) =>
+      tiers?.[i]?.limitPct ?? (normalMm ? Math.round((mm / normalMm) * 1000) / 10 : undefined);
+    return [
+      { rainMm: T, label: `${mmText(T)} mm ou ${dry ? "mais" : "menos"}`, payout: 0, severity: "SEM_EVENTO", pctOfNormal: pctOf(T, 0) },
+      ...sorted.map((r, i) => ({ ...r, label: `${dry ? "menos de" : "mais de"} ${mmText(r.rainMm)} mm`, pctOfNormal: pctOf(r.rainMm, i) })),
+    ];
+  }
   const label = (mm: number, edge: "T" | "E" | null) =>
     edge === "T" ? `${mm} mm ou ${dry ? "mais" : "menos"}` : edge === "E" ? `${mm} mm ou ${dry ? "menos" : "mais"}` : `${mm} mm`;
   return [
     { rainMm: T, label: label(T, "T"), payout: 0, severity: "SEM_EVENTO" },
     ...rows.map((r) => ({ ...r, label: label(r.rainMm, r.rainMm === E ? "E" : null) })),
   ];
+}
+
+/** 552.8 → "552,8"; 310 → "310" (só para as frases da tabela; os números dos ecrãs usam o formatador). */
+const mmText = (mm: number) => (Number.isInteger(mm) ? String(mm) : mm.toFixed(1).replace(".", ","));
+
+/** `premiumBreakdown` do backend (Anexo A.3) → decomposição do prémio do front. */
+export function toBreakdown(b: Raw | null | undefined): PremiumBreakdown | undefined {
+  if (!b || typeof b !== "object" || b.totalPremiumKz === undefined) return undefined;
+  return {
+    model: String(b.pricingModel ?? ""),
+    paramsVersion: typeof b.pricingParamsVersion === "string" ? b.pricingParamsVersion : undefined,
+    expectedLossPct: num(b.expectedLossPct) ?? 0,
+    sigmaPct: num(b.sigmaPct) ?? undefined,
+    lambda: num(b.lambda) ?? undefined,
+    pure: kz(b.purePremiumKz),
+    risk: num(b.riskPremiumKz) === null ? undefined : kz(b.riskPremiumKz),
+    commercial: num(b.commercialPremiumKz) === null ? undefined : kz(b.commercialPremiumKz),
+    taxes: num(b.taxesKz) === null ? undefined : kz(b.taxesKz),
+    total: kz(b.totalPremiumKz),
+    commercialRatePct: num(b.commercialRatePct) ?? 0,
+    maxCommercialRatePct: num(b.maxCommercialRatePct) ?? undefined,
+    expensesPct: num(b.expensesPct) ?? undefined,
+    seriesYears: num(b.seriesYears) ?? undefined,
+    seriesFilledBySatellite: typeof b.seriesFilledBySatellite === "boolean" ? b.seriesFilledBySatellite : undefined,
+    sellable: typeof b.sellable === "boolean" ? b.sellable : undefined,
+  };
+}
+
+/** Normal da janela principal (mm), da decomposição do prémio (`normalsByWindowId`). */
+function normalOf(b: Raw | null | undefined): number | undefined {
+  const n = b && typeof b.normalsByWindowId === "object" ? Object.values(b.normalsByWindowId as Raw)[0] : undefined;
+  return num(n) ?? undefined;
 }
 
 /* ---------- RN-89 · Duas camadas ---------- */
@@ -265,9 +367,11 @@ export async function policyExplanation(ctx: Ctx, id: string): Promise<PlainExpl
   return toExplanation(await ctx.be.get<Raw>(`/policies/${uuid}/explanation`, ctx.token)) ?? null;
 }
 
-export function toQuote(ctx: Ctx, q: Raw, version?: number): Quote {
+export function toQuote(ctx: Ctx, q: Raw, version?: number, cfg?: ParsedConfig): Quote {
   const T = mm1(q.triggerT);
   const E = mm1(q.exitE);
+  const b = (q.premiumBreakdown ?? q.pricingBreakdownJson) as Raw | undefined;
+  const normalMm = normalOf(b);
   return {
     id: q.id,
     farmId: q.farmId,
@@ -276,24 +380,29 @@ export function toQuote(ctx: Ctx, q: Raw, version?: number): Quote {
     premium: { total: kz(q.totalPremiumKz), farmer: kz(q.farmerShareKz), sponsor: kz(q.sponsorShareKz), sponsorName: "Patrocinador" },
     triggerMm: T,
     exitMm: E,
-    table: payoutTable(q, T, E),
+    table: payoutTable(q, T, E, cfg?.pctTiers, normalMm),
     history: { paidYears: num(q.historicalTriggerCount) ?? 0, totalYears: num(q.historicalTotalYears) ?? 0, seasons: [] },
     validUntil: q.expiresAt,
     createdAt: q.createdAt,
     explanation: toExplanation(q.explanation ?? q.explanationJson ?? q),
+    normalMm,
+    referencePoint: typeof b?.referenceStation === "string" ? b.referenceStation : undefined,
+    breakdown: toBreakdown(b),
   };
 }
 
 export async function createQuote(ctx: Ctx, b: QuoteRequest): Promise<Quote> {
-  const q = await ctx.be.post<Raw>("/quotes", { farmId: b.farmId, capitalKz: b.capital }, ctx.token);
+  const body: Raw = { farmId: b.farmId, capitalKz: b.capital };
+  if (b.productId) body.productId = b.productId;
+  const q = await ctx.be.post<Raw>("/quotes", body, ctx.token);
   const v = await versionConfig(ctx, q.productVersionId);
-  return toQuote(ctx, q, v?.version.version);
+  return toQuote(ctx, q, v?.version.version, v?.cfg);
 }
 
 export async function quote(ctx: Ctx, id: string): Promise<Quote> {
   const q = await ctx.be.get<Raw>(`/quotes/${encodeURIComponent(id)}`, ctx.token);
   const v = await versionConfig(ctx, q.productVersionId);
-  return toQuote(ctx, q, v?.version.version);
+  return toQuote(ctx, q, v?.version.version, v?.cfg);
 }
 
 /* ---------- C4 · Condições, aceitação e pagamento ---------- */
@@ -343,11 +452,24 @@ export async function toClientPolicy(ctx: Ctx, p: Raw, farmsById: Map<string, Ra
   const cfg = v?.cfg ?? parseConfig(null);
   const dates = seasonDates(p.season, cfg.windowStart, cfg.windowEnd);
   const farm = farmsById.get(p.farmId) ?? { ...p.farm, id: p.farmId };
+  // Anexo A.5: os limites em mm são os da estação da lavra, congelados na apólice. Vêm do índice e da simulação.
+  let triggerMm = cfg.triggerMm;
+  let exitMm = cfg.exitMm;
+  let normalMm: number | undefined;
+  if (cfg.pctTiers) {
+    const [ix, q] = await Promise.all([
+      ctx.be.get<Raw>(`/policies/${p.id}/index`, ctx.token).catch(() => null),
+      p.quoteId ? ctx.be.get<Raw>(`/quotes/${p.quoteId}`, ctx.token).catch(() => null) : Promise.resolve(null),
+    ]);
+    triggerMm = mm1(ix?.triggerT ?? q?.triggerT);
+    exitMm = mm1(ix?.exitE ?? q?.exitE);
+    normalMm = normalOf((q?.premiumBreakdown ?? q?.pricingBreakdownJson) as Raw | undefined);
+  }
   return {
     id: ctx.ids.label(p.id, p.policyNumber),
     status: p.status,
     productVersion: versionLabel(v?.version.version ?? p.product?.version ?? 1),
-    crop: cfg.inamet?.crop ?? "Massango",
+    crop: cfg.inamet?.crop ?? toFarm(farm).crop,
     direction: cfg.direction,
     capital: kz(p.capitalKz),
     premium: {
@@ -359,10 +481,12 @@ export async function toClientPolicy(ctx: Ctx, p: Raw, farmsById: Map<string, Ra
     },
     farm: toFarm(farm),
     ...dates,
-    triggerMm: cfg.triggerMm,
-    exitMm: cfg.exitMm,
+    triggerMm,
+    exitMm,
+    pctTiers: cfg.pctTiers,
+    normalMm,
     curve: cfg.curve,
-    curveSteps: cfg.curveSteps,
+    curveSteps: cfg.pctTiers ? cfg.pctTiers.length : cfg.curveSteps,
     issuanceRef: typeof p.externalIssuanceRef === "string" ? p.externalIssuanceRef : undefined,
     primarySource: sourceName(DECISION_SOURCE),
     confirmationSource: sourceName(CONFIRMATION_SOURCE),

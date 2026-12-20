@@ -83,12 +83,32 @@ export function noPay(d: RiskDirection, triggerMm: N): string {
 
 /** `explain`: frase simples do produto (C3, início). */
 export function explain(d: RiskDirection, crop: string, from: string, to: string, triggerMm: N): string {
+  return explainLimit(d, crop, from, to, `${triggerMm} mm`);
+}
+
+/** «chover menos de 75% da chuva normal da sua zona» (limites em % da normal, Anexo A.5). */
+export function payWhenPct(d: RiskDirection, pct: N): string {
+  return `chover ${isExcess(d) ? "mais" : "menos"} de ${pct}% da chuva normal da sua zona`;
+}
+
+/**
+ * Como `explain`, com o limite já escrito com a unidade («552,8 mm») ou em % da normal, quando os mm ainda não
+ * são conhecidos (antes de marcar a lavra). Use `payWhenPct` para o segundo caso.
+ */
+export function explainLimit(d: RiskDirection, crop: string, from: string, to: string, limit: string, pct?: N): string {
   const extra = d === "AMBOS" ? " Também protege contra o excesso de chuva." : "";
+  const when = pct !== undefined ? payWhenPct(d, pct) : `chover ${isExcess(d) ? "mais" : "menos"} de ${limit}`;
+  const what = crop.trim() ? `o seu ${crop.toLowerCase()}` : "a sua lavra";
   return (
-    `Este seguro protege o seu ${crop.toLowerCase()} contra ${riskAgainst(d === "AMBOS" ? "SECA" : d)}. ` +
+    `Este seguro protege ${what} contra ${riskAgainst(d === "AMBOS" ? "SECA" : d)}. ` +
     `Medimos a chuva na sua zona com a estação do INAMET e o satélite, e confirmamos com outra fonte. ` +
-    `Se de ${from} a ${to} ${payWhen(d, triggerMm)}, recebe dinheiro. ${moreLess(d)}${extra}`
+    `Se de ${from} a ${to} ${when}, recebe dinheiro. ${moreLess(d)}${extra}`
   );
+}
+
+/** «Pragas, doenças, roubo e gado não estão cobertos.» (+ cheias, nos seguros de seca). */
+export function notCovered(d: RiskDirection): string {
+  return d === "SECA" ? "Pragas, doenças, cheias, roubo e gado não estão cobertos." : "Pragas, doenças, roubo e gado não estão cobertos.";
 }
 
 /** `result.pay` sem o valor: «Choveu 195 mm, abaixo do limite» (+ « de 310 mm» se `triggerMm`). */

@@ -18,3 +18,4 @@ export * from "./use-main-policy";
 export * from "./closed-state";
 export * from "./rain-summary";
 export * from "./plain-explanation";
+export * from "./premium-breakdown";

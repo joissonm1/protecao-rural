@@ -1,13 +1,23 @@
-import type { ActiveProduct, Kz, Mm, PayoutRow } from "@/types";
+import type { ActiveProduct, Kz, Mm, PayoutRow, PctTier, ProductDirection } from "@/types";
 import { payoutKz } from "@/components/domain/payout";
+import { stepRowsFromTiers } from "@/lib/payout-steps";
 
-type Curve = Pick<ActiveProduct, "triggerMm" | "exitMm" | "curve" | "curveSteps">;
+type Curve = Pick<ActiveProduct, "triggerMm" | "exitMm"> & {
+  curve?: ActiveProduct["curve"];
+  curveSteps?: number;
+  pctTiers?: PctTier[];
+  direction?: ProductDirection;
+};
 
-/** Tabela "Se chover X → recebe Y" a partir de T e E (igual à da simulação): T, 3 pontos a cada 1/4 arredondados a 10 mm, E. */
+/**
+ * Tabela "Se chover X → recebe Y" a partir de T e E (igual à da simulação). Com escalões em % da normal (Anexo A.5),
+ * os degraus da apólice; sem eles, T, 3 pontos a cada 1/4 arredondados a 10 mm, E.
+ */
 export function payoutRows(capital: Kz, p: Curve): PayoutRow[] {
   const T = p.triggerMm;
   const E = p.exitMm;
-  const pay = (mm: Mm) => payoutKz(capital, mm, T, E, p.curve, p.curveSteps);
+  if (p.pctTiers?.length) return stepRowsFromTiers(capital, T, p.pctTiers, p.direction === "EXCESSO");
+  const pay = (mm: Mm) => payoutKz(capital, mm, T, E, p.curve ?? "LINEAR", p.curveSteps ?? 4);
   const mids = [1, 2, 3].map((k) => Math.round((T - (k * (T - E)) / 4) / 10) * 10);
   return [
     { rainMm: T, label: `${T} mm ou mais`, payout: pay(T) },

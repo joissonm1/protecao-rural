@@ -88,6 +88,18 @@ export interface ProductParams {
   settlementModel?: "PARAMETRIC_AUTOMATIC" | "HYBRID_REMOTE_SENSING" | "TRADITIONAL_INDEMNITY";
   /** Pagamento antecipado garantido ligado (RN-95, backend `earlyPayout.enabled`). */
   earlyPayout?: boolean;
+  /**
+   * Limites em % da normal (Anexo A.5, backend `windows[].pctOfNormal.tiers`). Quando existem, T e E não são
+   * números fixos: o backend converte-os em mm com a normal da estação de referência de cada lavra.
+   */
+  pctTiers?: PctTier[];
+}
+
+/** Escalão em % da normal (Anexo A.5): seca «chuva abaixo de 75% da normal → 25% do capital». */
+export interface PctTier {
+  limitPct: number;
+  payoutPct: number;
+  severity: SeverityLevel;
 }
 
 /** Os 8 parâmetros oficiais do INAMET (slide 4 do workshop de 14/11) + zona climática R1–R7. */
@@ -132,9 +144,12 @@ export interface Product {
  * `EM_ANALISE` é só do mock antigo do portal (no backend o «em análise» é do sinistro): a retirar ao ligar à API.
  */
 export type PolicyStatus = "ACTIVA" | "PENDENTE_PAGAMENTO" | "EM_ANALISE" | "ENCERRADA" | "CANCELADA";
-/** Municípios com seguro (decisão 159): Cunene (Produto A, seca) e Huíla (Produto B, excesso de chuva). */
-export type Municipio = "Ombadja" | "Cuanhama" | "Matala" | "Quipungo";
-export type Provincia = "Cunene" | "Huíla";
+/**
+ * Município e província da lavra, tal como o backend os guarda (decisão 174: Cuanza Sul com produto publicado,
+ * Icolo e Bengo em preparação). Texto livre: a lista de municípios cobertos vem da cobertura, não do tipo.
+ */
+export type Municipio = string;
+export type Provincia = string;
 
 export interface PolicySummary {
   id: string; // "NS-PAR-2018-000123"
@@ -583,6 +598,8 @@ export interface ProductCatalogItem {
   windowLabel: string;
   limitsLabel: string;
   note: string;
+  /** A zona do produto está na cobertura activa (o agricultor pode aderir). Sem o campo, conta como disponível. */
+  available?: boolean;
 }
 
 /** `GET/POST /demo/product` (só mock): produto em uso na demonstração (A ou B). */

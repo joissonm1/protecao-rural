@@ -6,7 +6,7 @@ type Slide = { title: string; text: string };
 
 const SLIDES: Slide[] = [
   {
-    title: "Seguro paramétrico de seca para o massango do Cunene",
+    title: "Seguro paramétrico de seca no Cuanza Sul",
     text: "Configure o produto, acompanhe a carteira e as fontes de dados, e decida os casos que o sistema não resolve sozinho.",
   },
   {

@@ -10,7 +10,7 @@ export type Point = { lat: number; lon: number };
 
 /**
  * Mapa da lavra com Leaflet (BSD-2) directo, sem react-leaflet (decisão 40).
- * Mosaicos do OpenStreetMap com atribuição visível; polígonos da região coberta sombreados; pino arrastável.
+ * Mosaicos do OpenStreetMap com atribuição visível; zonas cobertas sombreadas (em breve: tracejadas); pino arrastável.
  * Clicar no mapa põe o pino. `onTilesFailed`: os mosaicos não carregaram (sem Internet) → coordenadas à mão.
  */
 export default function LavraMap({
@@ -38,6 +38,9 @@ export default function LavraMap({
       const Lf = (mod.default ?? mod) as typeof L;
       lib.current = Lf;
       const m = Lf.map(box.current, { zoomControl: true, attributionControl: true }).setView(regionsCenter(regions), 7);
+      // Enquadra todas as zonas (as activas e as em breve), para o agricultor ver onde já há seguro.
+      const all = regions.flatMap((r) => r.polygon);
+      if (all.length) m.fitBounds(Lf.latLngBounds(all), { padding: [16, 16] });
       m.attributionControl.setPrefix(false);
       let loaded = 0;
       let failed = 0;
@@ -52,8 +55,16 @@ export default function LavraMap({
         })
         .addTo(m);
       for (const r of regions) {
-        Lf.polygon(r.polygon, { color: colors.secondary, weight: 2, fillColor: colors.secondary, fillOpacity: 0.15 })
-          .bindTooltip(r.municipio, { sticky: true })
+        const soon = r.status === "EM_BREVE";
+        // Em breve: contorno tracejado e sem cor de fundo forte (o estado também vai em texto na legenda).
+        Lf.polygon(r.polygon, {
+          color: soon ? colors.text2 : colors.secondary,
+          weight: 2,
+          dashArray: soon ? "6 6" : undefined,
+          fillColor: soon ? colors.text2 : colors.secondary,
+          fillOpacity: soon ? 0.06 : 0.15,
+        })
+          .bindTooltip(soon ? `${r.provincia} · em breve` : `${r.municipio} · ${r.referencePoint ?? r.provincia}`, { sticky: true })
           .addTo(m);
       }
       m.on("click", (e: L.LeafletMouseEvent) => cb.current.onChange({ lat: round(e.latlng.lat), lon: round(e.latlng.lng) }));

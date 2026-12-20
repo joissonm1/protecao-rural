@@ -16,9 +16,11 @@ import { cn } from "@/lib/utils";
 import { currentSeason } from "@/lib/season";
 import type { Municipio, PolicyStatus } from "@/types";
 import { PolicyDetail } from "./policy-detail";
+import { ACTIVE_REGIONS } from "@/lib/geo/coverage";
 
 const STATUSES = ["ACTIVA", "PENDENTE_PAGAMENTO", "EM_ANALISE", "ENCERRADA", "CANCELADA"] as const satisfies readonly PolicyStatus[];
-const MUNICIPIOS = ["Ombadja", "Cuanhama", "Matala", "Quipungo"] as const satisfies readonly Municipio[];
+/** Municípios da cobertura activa (decisão 174): a lista sai da cobertura, não de uma constante do produto. */
+const MUNICIPIOS: readonly Municipio[] = [...new Set(ACTIVE_REGIONS.map((r) => r.municipio))];
 
 /** G4 Carteira: filtros, lista de apólices e painel de detalhe. Filtros, página e selecção ficam no URL. */
 export function PortfolioScreen() {

@@ -11,12 +11,20 @@ function inside(lat: number, lon: number, polygon: [number, number][]) {
   return ok;
 }
 
-export const municipioOf = (regions: CoverageRegion[], lat: number, lon: number): Municipio | null =>
-  regions.find((r) => inside(lat, lon, r.polygon))?.municipio ?? null;
+/** Zona que contém o ponto (as activas primeiro). Só para mostrar; quem decide é a API (RN-02). */
+export function regionOf(regions: CoverageRegion[], lat: number, lon: number): CoverageRegion | null {
+  const hit = regions.filter((r) => inside(lat, lon, r.polygon));
+  return hit.find((r) => r.status === "ACTIVA") ?? hit[0] ?? null;
+}
+
+export const municipioOf = (regions: CoverageRegion[], lat: number, lon: number): Municipio | null => {
+  const r = regionOf(regions, lat, lon);
+  return r?.status === "ACTIVA" ? r.municipio : null;
+};
 
 /** Centro aproximado das regiões (enquadramento inicial do mapa). */
 export function regionsCenter(regions: CoverageRegion[]): [number, number] {
   const pts = regions.flatMap((r) => r.polygon);
-  if (!pts.length) return [-16.9, 15.3];
+  if (!pts.length) return [-10.8, 15.0];
   return [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
 }

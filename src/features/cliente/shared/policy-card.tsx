@@ -56,7 +56,7 @@ export function PolicyCard({ policy, heading }: { policy: ClientPolicy; heading?
         </div>
         <div>
           <dt className="text-primary-tint">Recebe {paySide(policy.direction)} de</dt>
-          <dd className="text-base font-bold tabular">{policy.triggerMm} mm</dd>
+          <dd className="text-base font-bold tabular">{formatNumber(policy.triggerMm, policy.triggerMm % 1 ? 1 : 0)} mm</dd>
         </div>
       </dl>
     </section>

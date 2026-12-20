@@ -2,10 +2,12 @@ import type { PayoutRow } from "@/types";
 import { formatKz } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { SEVERITY_LABEL } from "@/components/domain/severity";
+import { pctOfNormalText } from "@/lib/payout-steps";
 
 /**
  * Tabela de indemnização "Se chover → Recebe", com a linha do cenário actual destacada.
- * Quando a API devolve o nível (RN-14), mostra-o com nome simples por baixo do valor da chuva.
+ * Quando a API devolve o nível (RN-14), mostra-o com nome simples por baixo do valor da chuva; nos produtos do Anexo A.5
+ * mostra também o limite em % da chuva normal.
  */
 export function PayoutTable({
   rows,
@@ -38,6 +40,9 @@ export function PayoutTable({
             <tr key={r.label} aria-current={on ? "true" : undefined} className={cn(on && "bg-primary-tint font-bold text-primary")}>
               <td className="border-b border-border-subtle px-2.5 py-2.5">
                 {r.label}
+                {r.pctOfNormal !== undefined ? (
+                  <span className={cn("block text-caption font-normal", on ? "text-primary" : "text-text-2")}>{pctOfNormalText(r.pctOfNormal)}</span>
+                ) : null}
                 {r.severity && r.severity !== "SEM_EVENTO" ? (
                   <span className={cn("block text-caption font-normal", on ? "text-primary" : "text-text-2")}>
                     Severidade {SEVERITY_LABEL[r.severity].toLowerCase()}

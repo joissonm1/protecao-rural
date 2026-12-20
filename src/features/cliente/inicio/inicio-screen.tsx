@@ -5,8 +5,9 @@ import Link from "next/link";
 import massangoImg from "../../../../public/landing/massango.jpg";
 import { useRouter } from "next/navigation";
 import { useActiveProduct, useFarms, usePolicyClaims, useRainIndex } from "@/lib/api";
-import { formatKz } from "@/lib/format";
-import { advanceText, cropProtected, explain, payWhen, protectHeadline, resultNone, resultRain } from "@/lib/copy/direction";
+import { formatKz, formatNumber } from "@/lib/format";
+import { isStepTable, stepRowIndex } from "@/lib/payout-steps";
+import { advanceText, cropProtected, explainLimit, noPay, notCovered, payWhen, protectHeadline, resultNone, resultRain } from "@/lib/copy/direction";
 import { useSession } from "@/stores/session";
 import type { ClientPolicy } from "@/types";
 import { Alert } from "@/components/ui/alert";
@@ -73,7 +74,14 @@ export function InicioScreen() {
         </h1>
         {product.data ? (
           <p className="text-base leading-normal">
-            {explain(product.data.direction, product.data.crop, monthName(product.data.windowStart), monthName(product.data.windowEnd), product.data.triggerMm)}{" "}
+            {explainLimit(
+              product.data.direction,
+              product.data.crop,
+              monthName(product.data.windowStart),
+              monthName(product.data.windowEnd),
+              `${product.data.triggerMm} mm`,
+              product.data.pctTiers?.length && !product.data.triggerMm ? product.data.pctTiers[0].limitPct : undefined,
+            )}{" "}
             Não precisa de chamar ninguém: o pagamento chega ao seu telemóvel.
           </p>
         ) : null}
@@ -85,7 +93,7 @@ export function InicioScreen() {
     );
   }
 
-  const rows = policy && product.data ? payoutRows(policy.capital, product.data) : [];
+  const rows = policy ? payoutRows(policy.capital, policy) : [];
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-wrap gap-6 px-4 pt-6 pb-28 md:px-6 md:pt-8 md:pb-12">
       <div className="flex min-w-0 flex-[2_1_560px] flex-col gap-5">
@@ -127,8 +135,8 @@ export function InicioScreen() {
           <section className="flex flex-col gap-2.5 rounded-[24px] bg-surface-muted p-5">
             <h2 className="text-base font-bold">Quando não recebe</h2>
             <p className="text-sm leading-normal text-text-2">
-              Se chover {policy.triggerMm} mm ou mais. Pragas, doenças, cheias, roubo e gado não estão cobertos. O seguro mede a chuva da zona,
-              não a da lavra.
+              {noPay(policy.direction, formatNumber(policy.triggerMm, policy.triggerMm % 1 ? 1 : 0))} {notCovered(policy.direction)} O seguro mede a
+              chuva da zona, não a da lavra.
             </p>
             <Link href={`/reclamacao?apolice=${encodeURIComponent(policy.id)}`} className="inline-flex min-h-12 items-center text-sm font-semibold">
               Perdi a colheita e não recebi
@@ -146,6 +154,11 @@ export function InicioScreen() {
  */
 function PayoutTableWithRain({ policy, rows }: { policy: ClientPolicy; rows: ReturnType<typeof payoutRows> }) {
   const idx = useRainIndex(policy.id);
-  const at = idx.data?.phase === "AVALIADA" ? rowFor(rows, idx.data.accumulatedMm) : undefined;
+  const at =
+    idx.data?.phase === "AVALIADA"
+      ? isStepTable(rows)
+        ? stepRowIndex(rows, idx.data.accumulatedMm, policy.direction === "EXCESSO")
+        : rowFor(rows, idx.data.accumulatedMm)
+      : undefined;
   return <PayoutTable rows={rows} highlight={at} rainHeader="Se no fim chover" />;
 }

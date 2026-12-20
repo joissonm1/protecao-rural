@@ -8,7 +8,8 @@ const SHADES = ["bg-primary", "bg-primary-deep", "bg-accent", "bg-primary-deep/4
 
 /** Linha de 4 indicadores do G2, cada um com a sua barra de composição (decisão 170). */
 export function KpiRow({ d }: { d: Dashboard }) {
-  const muni = (Object.entries(d.activePolicies.byMunicipio) as [string, number][]).filter(([m, n]) => n > 0 || m === "Ombadja" || m === "Cuanhama");
+  // Todos os municípios da cobertura (o gateway já os põe a zero), do maior para o menor.
+  const muni = (Object.entries(d.activePolicies.byMunicipio) as [string, number][]).sort((a, b) => b[1] - a[1]);
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-6">
       <StatCard

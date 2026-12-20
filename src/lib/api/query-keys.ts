@@ -37,6 +37,7 @@ export const qk = {
   cliente: {
     all: ["cliente"] as const,
     regions: ["cliente", "regions"] as const,
+    crops: ["cliente", "crops"] as const,
     farms: ["cliente", "farms"] as const,
     product: ["cliente", "product"] as const,
     terms: ["cliente", "terms"] as const,

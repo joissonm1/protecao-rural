@@ -17,16 +17,16 @@ export const ticker = [
   "Paga no telemóvel",
   "Estação do INAMET e satélite",
   "Regras públicas",
-  "Adiantamento quando a seca é certa",
+  "Limites pela chuva normal da sua zona",
   "Recibo que qualquer pessoa pode verificar",
 ];
 
 /** Secção 01 · O problema. `source` aparece em legenda por baixo de cada número. */
 export const problem = [
   {
-    value: "5",
-    label: "secas documentadas no Cunene desde 2012",
-    source: "2012/13, 2015/16, 2018/19, 2020/21 e 2023/24 · doc. 00 (v0.2), D-001",
+    value: "4",
+    label: "estações do INAMET de referência no Cuanza Sul",
+    source: "Cela EEAC, Cela Bambuca, Gabela e Mussende (virtual), séries de 1991 a 2025 · Anexo A, decisão 174",
   },
   {
     value: "0",
@@ -36,15 +36,15 @@ export const problem = [
   {
     value: "3",
     label: "canais para aderir e receber: app, web e USSD",
-    source: "A maioria dos agricultores do Cunene não tem smartphone · D-014",
+    source: "Muitos agricultores não têm smartphone · D-014",
   },
 ];
 
 export const steps = [
   { title: "Registe a lavra", text: "Marque o sítio no mapa e diga a área. Leva dois minutos, no telemóvel ou por USSD." },
-  { title: "Escolha a protecção", text: "Escolha o capital. Vê logo quanto paga, quanto paga o patrocinador e quando recebe." },
+  { title: "Escolha a protecção", text: "Escolha a cultura e o capital. Vê logo quanto paga, quanto paga o patrocinador e quando recebe." },
   { title: "Medimos a chuva", text: "Estação do INAMET e satélite, confirmados por outra fonte independente. Pode acompanhar a chuva da sua zona." },
-  { title: "Recebe no telemóvel", text: "Se a chuva passar o limite, o pagamento sai sozinho para a sua carteira móvel." },
+  { title: "Recebe no telemóvel", text: "Comparamos a chuva da época com a chuva normal da sua zona. Se passar o limite, o pagamento sai sozinho para a sua carteira móvel." },
 ];
 
 export const trust = [
@@ -74,6 +74,10 @@ export const faq = [
     a: "Pode acontecer: é o risco de base. Se perder a colheita e não receber, pode reclamar e o caso é analisado por uma pessoa.",
   },
   {
+    q: "Onde já há seguro?",
+    a: "No Cuanza Sul, nas zonas a menos de 20 km das estações do INAMET da Cela, da Gabela (Amboim) e de Mussende: milho, batata-doce e feijão (1.ª e 2.ª época). Em Icolo e Bengo, para a mandioca, a banana e os citrinos contra o excesso de chuva, está em preparação.",
+  },
+  {
     q: "Quanto custa?",
     a: "Depende do capital que escolher. O simulador acima mostra o prémio, a parte do patrocinador e a sua parte, com os valores do produto em vigor.",
   },
@@ -83,7 +87,7 @@ export const faq = [
   },
   {
     q: "Quando recebo?",
-    a: "Depois do fim da época, quando a chuva é avaliada e confirmada: o objectivo é pagar até 10 dias depois. Se a meio da época já for certo que a chuva não chega ao mínimo, pode receber uma parte antes, como adiantamento. O dinheiro vai para a sua carteira móvel e recebe um SMS.",
+    a: "Depois do fim da época: a chuva é avaliada 10 dias depois do fim do período e o pagamento sai logo a seguir, sem pedir papéis. O dinheiro vai para a sua carteira móvel e recebe um SMS.",
   },
 ];
 

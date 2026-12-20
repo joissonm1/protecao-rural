@@ -1,6 +1,9 @@
 import { DEFAULT_STEPS, MAX_STEPS, MIN_STEPS } from "@/components/domain/payout";
 import { RATE_CAP_PCT } from "@/mocks/constants";
-import type { InametParams, ProductParams } from "@/types";
+import type { InametParams, PctTier, ProductParams, SeverityLevel } from "@/types";
+
+/** Níveis dos três escalões do Anexo A.5, pela ordem da tabela. */
+export const TIER_SEVERITIES: SeverityLevel[] = ["LEVE", "MODERADA", "SEVERA"];
 
 /** Valores dos campos do G3 como texto, tal como o Gestor os escreve ("01/12", "50 000", "12,9"). */
 export type FormValues = {
@@ -33,6 +36,17 @@ export type FormValues = {
   mostSensitivePhase: string;
   settlementModel: NonNullable<ProductParams["settlementModel"]>;
   earlyPayout: "SIM" | "NAO";
+  /**
+   * `MM`: T e E em mm fixos para toda a região. `PCT`: limites em % da normal da estação de cada lavra (Anexo A.5),
+   * com três escalões (limite % → pagamento %).
+   */
+  limitMode: "MM" | "PCT";
+  tier1Limit: string;
+  tier1Pay: string;
+  tier2Limit: string;
+  tier2Pay: string;
+  tier3Limit: string;
+  tier3Pay: string;
 };
 
 export type FormErrors = Partial<Record<keyof FormValues, string>>;
@@ -73,7 +87,35 @@ export function toForm(p: ProductParams): FormValues {
     mostSensitivePhase: p.inamet?.mostSensitivePhase ?? "",
     settlementModel: p.settlementModel ?? "PARAMETRIC_AUTOMATIC",
     earlyPayout: p.earlyPayout ? "SIM" : "NAO",
+    limitMode: p.pctTiers?.length ? "PCT" : "MM",
+    ...tierFields(p.pctTiers, p.direction === "EXCESSO"),
   };
+}
+
+/** Escalões em texto; sem escalões, os da tabela A.5 como ponto de partida. */
+function tierFields(t: PctTier[] | undefined, excess: boolean) {
+  const base = t?.length ? t : excess
+    ? [{ limitPct: 140, payoutPct: 25 }, { limitPct: 160, payoutPct: 50 }, { limitPct: 180, payoutPct: 100 }]
+    : [{ limitPct: 75, payoutPct: 25 }, { limitPct: 60, payoutPct: 50 }, { limitPct: 45, payoutPct: 100 }];
+  const f = (i: number, k: "limitPct" | "payoutPct") => (base[i] ? decimals.format(base[i][k]) : "");
+  return {
+    tier1Limit: f(0, "limitPct"),
+    tier1Pay: f(0, "payoutPct"),
+    tier2Limit: f(1, "limitPct"),
+    tier2Pay: f(1, "payoutPct"),
+    tier3Limit: f(2, "limitPct"),
+    tier3Pay: f(2, "payoutPct"),
+  };
+}
+
+/** Escalões lidos do formulário (sem validar). */
+export function formTiers(v: FormValues): PctTier[] {
+  const rows: [string, string][] = [
+    [v.tier1Limit, v.tier1Pay],
+    [v.tier2Limit, v.tier2Pay],
+    [v.tier3Limit, v.tier3Pay],
+  ];
+  return rows.map(([l, p], i) => ({ limitPct: parseNumber(l), payoutPct: parseNumber(p), severity: TIER_SEVERITIES[i] }));
 }
 
 /** "50 000" → 50000, "12,9" → 12.9, "" → NaN */
@@ -114,13 +156,35 @@ export function parseForm(v: FormValues): { params?: ProductParams; errors: Form
   const cycle = parseNumber(v.cycleDurationDays);
   if (!(Number.isInteger(cycle) && cycle > 0)) errors.cycleDurationDays = "Indique o ciclo em dias (número inteiro).";
 
-  if (!(n.t > 0)) errors.triggerMm = "Indique um valor em mm maior que 0.";
-  if (!(n.e >= 0)) errors.exitMm = "Indique um valor em mm (0 ou mais).";
-  else if (n.t > 0 && v.direction === "SECA" && n.e >= n.t) errors.exitMm = "Na seca, o limiar de saída (E) tem de ser menor que o de activação (T).";
-  else if (n.t > 0 && v.direction === "EXCESSO" && n.e <= n.t) errors.exitMm = "No excesso, o limiar de saída (E) tem de ser maior que o de activação (T).";
+  const pctMode = v.limitMode === "PCT";
+  const tiers = formTiers(v);
+  if (pctMode) {
+    // Anexo A.5: seca com limites a descer (75 → 60 → 45), excesso a subir (140 → 160 → 180); pagamentos a subir.
+    const excess = v.direction === "EXCESSO";
+    const keys = [
+      ["tier1Limit", "tier1Pay"],
+      ["tier2Limit", "tier2Pay"],
+      ["tier3Limit", "tier3Pay"],
+    ] as const;
+    tiers.forEach((t, i) => {
+      const [lk, pk] = keys[i];
+      if (!(t.limitPct > 0)) errors[lk] = "Indique o limite em % da normal (maior que 0).";
+      else if (!excess && t.limitPct >= 100) errors[lk] = "Na seca, o limite tem de ficar abaixo de 100% da normal.";
+      else if (excess && t.limitPct <= 100) errors[lk] = "No excesso, o limite tem de ficar acima de 100% da normal.";
+      else if (i > 0 && tiers[i - 1].limitPct > 0 && (excess ? t.limitPct <= tiers[i - 1].limitPct : t.limitPct >= tiers[i - 1].limitPct))
+        errors[lk] = excess ? "Cada escalão tem de ter um limite maior que o anterior." : "Cada escalão tem de ter um limite menor que o anterior.";
+      if (!(t.payoutPct > 0 && t.payoutPct <= 100)) errors[pk] = "Indique um pagamento entre 0 e 100% do capital.";
+      else if (i > 0 && t.payoutPct <= tiers[i - 1].payoutPct) errors[pk] = "Cada escalão tem de pagar mais do que o anterior.";
+    });
+  } else {
+    if (!(n.t > 0)) errors.triggerMm = "Indique um valor em mm maior que 0.";
+    if (!(n.e >= 0)) errors.exitMm = "Indique um valor em mm (0 ou mais).";
+    else if (n.t > 0 && v.direction === "SECA" && n.e >= n.t) errors.exitMm = "Na seca, o limiar de saída (E) tem de ser menor que o de activação (T).";
+    else if (n.t > 0 && v.direction === "EXCESSO" && n.e <= n.t) errors.exitMm = "No excesso, o limiar de saída (E) tem de ser maior que o de activação (T).";
 
-  if (v.curve === "ESCALOES" && !(Number.isInteger(n.steps) && n.steps >= MIN_STEPS && n.steps <= MAX_STEPS))
-    errors.curveSteps = `Indique um número inteiro de escalões entre ${MIN_STEPS} e ${MAX_STEPS}.`;
+    if (v.curve === "ESCALOES" && !(Number.isInteger(n.steps) && n.steps >= MIN_STEPS && n.steps <= MAX_STEPS))
+      errors.curveSteps = `Indique um número inteiro de escalões entre ${MIN_STEPS} e ${MAX_STEPS}.`;
+  }
 
   const wholeKz = (x: number) => Number.isInteger(x) && x > 0;
   if (!wholeKz(n.cMin)) errors.capitalMin = "Indique o capital em kwanzas inteiros (RN-57).";
@@ -146,10 +210,12 @@ export function parseForm(v: FormValues): { params?: ProductParams; errors: Form
       windowEnd: dateIn(v.windowEnd),
       primarySource: v.primarySource.trim(),
       confirmationSource: v.confirmationSource.trim(),
-      triggerMm: n.t,
-      exitMm: n.e,
-      curve: v.curve,
-      curveSteps: v.curve === "ESCALOES" ? n.steps : toDefaultSteps(n.steps),
+      triggerMm: pctMode ? 0 : n.t,
+      exitMm: pctMode ? 0 : n.e,
+      curve: pctMode ? "ESCALOES" : v.curve,
+      curveSteps: pctMode ? tiers.length : v.curve === "ESCALOES" ? n.steps : toDefaultSteps(n.steps),
+      // Lista vazia = limites em mm (o gateway tira a tabela em % da janela).
+      pctTiers: pctMode ? tiers : [],
       capitalMin: n.cMin,
       capitalMax: n.cMax,
       ratePct: n.rate,

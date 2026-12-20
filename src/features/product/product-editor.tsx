@@ -17,11 +17,14 @@ import {
 import type { Product, ProductVersion } from "@/types";
 import { ImpactCard } from "./impact-card";
 import {
+  TIER_SEVERITIES,
+  formTiers,
   parseForm,
   parseNumber,
   toForm,
   type FormValues,
 } from "./product-form-model";
+import { SEVERITY_LABEL } from "@/components/domain/severity";
 import { UnitInput } from "./unit-input";
 import { VersionsCard } from "./versions-card";
 
@@ -83,6 +86,8 @@ export function ProductEditor({
   const e = parseNumber(values.exitMm);
   const steps = parseNumber(values.curveSteps);
   const excess = values.direction === "EXCESSO";
+  const pctMode = values.limitMode === "PCT";
+  const tiers = formTiers(values);
   const curveOk =
     t > 0 &&
     e >= 0 &&
@@ -329,6 +334,59 @@ export function ProductEditor({
               <h2 className="text-section font-bold">
                 Limiares e indemnização
               </h2>
+              <Field
+                id="limitMode"
+                label="Como se definem os limiares"
+                help="Anexo A.5: em % da normal, cada lavra usa a normal da sua estação de referência"
+              >
+                <Select {...field("limitMode")}>
+                  <option value="PCT">Em % da chuva normal da estação (Anexo A.5)</option>
+                  <option value="MM">Em mm, iguais para toda a região</option>
+                </Select>
+              </Field>
+              {pctMode ? (
+                <>
+                  <table className="w-full border-collapse text-sm tabular">
+                    <caption className="pb-2 text-left text-small text-text-2">
+                      Escalões: {excess ? "chuva acima do limite" : "chuva abaixo do limite"} paga a percentagem do capital. Os limites são
+                      estritos: chover exactamente o limite ainda não paga.
+                    </caption>
+                    <thead>
+                      <tr className="text-left text-caption text-text-2 uppercase">
+                        <th scope="col" className="border-b border-border px-2 py-2">Nível</th>
+                        <th scope="col" className="border-b border-border px-2 py-2">Limite (% da normal)</th>
+                        <th scope="col" className="border-b border-border px-2 py-2">Paga (% do capital)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {([1, 2, 3] as const).map((i) => (
+                        <tr key={i}>
+                          <th scope="row" className="border-b border-border-subtle px-2 py-2 text-left font-semibold">
+                            {SEVERITY_LABEL[TIER_SEVERITIES[i - 1]]}
+                          </th>
+                          <td className="border-b border-border-subtle px-2 py-2">
+                            <Field id={`tier${i}Limit`} label={`Limite do nível ${i}`} labelClassName="sr-only" error={err(`tier${i}Limit`)}>
+                              <UnitInput unit="%" inputMode="decimal" {...field(`tier${i}Limit`)} />
+                            </Field>
+                          </td>
+                          <td className="border-b border-border-subtle px-2 py-2">
+                            <Field id={`tier${i}Pay`} label={`Pagamento do nível ${i}`} labelClassName="sr-only" error={err(`tier${i}Pay`)}>
+                              <UnitInput unit="%" inputMode="decimal" {...field(`tier${i}Pay`)} />
+                            </Field>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="tabular rounded-control bg-bg px-4 py-3.5 text-sm">
+                    I = chuva da janela ÷ normal da estação × 100.{" "}
+                    {tiers
+                      .filter((t) => t.limitPct > 0 && t.payoutPct > 0)
+                      .map((t) => `I ${excess ? ">" : "<"} ${String(t.limitPct).replace(".", ",")}% → ${String(t.payoutPct).replace(".", ",")}%`)
+                      .join(" · ")}
+                  </p>
+                </>
+              ) : (
               <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
                 <Field
                   id="triggerMm"
@@ -377,7 +435,8 @@ export function ProductEditor({
                   </Field>
                 ) : null}
               </div>
-              {curveOk ? (
+              )}
+              {pctMode ? null : curveOk ? (
                 <>
                   <p className="tabular rounded-control bg-bg px-4 py-3.5 text-sm">
                     {payoutFormula(t, e, values.curve, steps)}
@@ -530,7 +589,7 @@ export function ProductEditor({
           <VersionsCard versions={product.versions} />
           <ImpactCard
             backtest={product.backtest}
-            triggerMm={t}
+            triggerMm={pctMode ? 0 : t}
             capital={parseNumber(values.capitalMax)}
             ratePct={parseNumber(values.ratePct)}
           />

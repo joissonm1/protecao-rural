@@ -52,6 +52,14 @@ export const useCoverageRegions = () =>
     staleTime: Infinity,
   });
 
+/** Culturas com seguro publicado (RN-03); com `province`, só as dessa província. */
+export const useCrops = (province?: string | null) =>
+  useQuery({
+    queryKey: [...qk.cliente.crops, province ?? null],
+    queryFn: () => unwrap(api.GET("/farms/crops", province ? { params: { query: { province } } } : {})),
+    staleTime: 5 * 60_000,
+  });
+
 export const useFarms = () =>
   useQuery({ queryKey: qk.cliente.farms, queryFn: () => unwrap(api.GET("/farms")) });
 
@@ -64,11 +72,19 @@ export function useCreateFarm() {
 }
 
 /* C3 · Simulação (RN-07, RN-10 a RN-13) */
-/** Produto activo; com `farmId`, o produto da zona dessa lavra (Cunene: seca; Huíla: excesso de chuva; decisão 159). */
-export const useActiveProduct = (farmId?: string | null) =>
+/**
+ * Produto activo; com `farmId`, o produto da zona e da cultura dessa lavra (decisão 174). Com `productId`, um dos
+ * produtos possíveis para a lavra (ex.: a época do feijão); `alternatives` lista-os.
+ */
+export const useActiveProduct = (farmId?: string | null, productId?: string | null) =>
   useQuery({
-    queryKey: [...qk.cliente.product, farmId ?? null],
-    queryFn: () => unwrap(api.GET("/products/active", farmId ? { params: { query: { farm_id: farmId } } } : {})),
+    queryKey: [...qk.cliente.product, farmId ?? null, productId ?? null],
+    queryFn: () => {
+      const query: { farm_id?: string; product_id?: string } = {};
+      if (farmId) query.farm_id = farmId;
+      if (productId) query.product_id = productId;
+      return unwrap(api.GET("/products/active", Object.keys(query).length ? { params: { query } } : {}));
+    },
   });
 
 export function useCreateQuote() {

@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, CloudRain, Wheat } from "lucide-react";
+import { ArrowRight, Clock, CloudRain, Wheat } from "lucide-react";
+import { COVERAGE_REGIONS } from "@/lib/geo/coverage";
 import Link from "next/link";
 import { payoutKz } from "@/components/domain/payout";
 import { useActiveProduct, useProductCatalog } from "@/lib/api";
 import { formatDate, formatInt, formatKz } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { cropName, noPay, payWhen, triggerMax } from "@/lib/copy/direction";
+import { cropName, noPay, payWhen, payWhenPct, triggerMax } from "@/lib/copy/direction";
+import type { PctTier } from "@/types";
 
 /** Os nomes da API trazem travessões («Seca — Massango»); no site usa-se o ponto médio (D-030). */
 const noDash = (t: string) => t.replace(/\s*[—–]\s*/g, " · ");
@@ -17,6 +19,19 @@ function premium(capital: number, ratePct: number, subsidyPct: number) {
   const total = Math.floor((capital * Math.round(ratePct * 100)) / 10_000);
   const sponsor = Math.floor((total * Math.round(subsidyPct * 100)) / 10_000);
   return { total, sponsor, farmer: total - sponsor };
+}
+
+/**
+ * Anexo A.5 sem lavra: a chuva em % da normal e o degrau que se aplica, com a regra do motor (limites estritos).
+ * Seca: o degrau mais fundo com chuva abaixo do limite dele; excesso: o mais alto com chuva acima.
+ */
+function tierPayout(capital: number, rainPct: number, tiers: PctTier[], excess: boolean): number {
+  let pct = 0;
+  for (const t of tiers) {
+    const hit = excess ? rainPct > t.limitPct : rainPct < t.limitPct;
+    if (hit && t.payoutPct > pct) pct = t.payoutPct;
+  }
+  return Math.floor((capital * pct) / 100);
 }
 
 /** Simulador do topo (SPEC §5.1). Valores do produto vêm de `/products/active`; o resultado é indicativo. */
@@ -33,9 +48,15 @@ export function LandingSimulator() {
   }
 
   const cap = capital ?? p.capitalOptions.at(-1) ?? 0;
-  const max = Math.round(p.triggerMm * 1.4);
-  const r = rain ?? Math.round((p.triggerMm + p.exitMm) / 2);
-  const pay = payoutKz(cap, r, p.triggerMm, p.exitMm, p.curve, p.curveSteps);
+  // Limites em % da normal (Anexo A.5): sem lavra não há mm, por isso a régua anda em % da chuva normal.
+  const tiers = !p.triggerMm && p.pctTiers?.length ? p.pctTiers : null;
+  const excess = p.direction === "EXCESSO";
+  const first = tiers?.[0]?.limitPct ?? 0;
+  const deepest = tiers ? (excess ? Math.max(...tiers.map((t) => t.limitPct)) : Math.min(...tiers.map((t) => t.limitPct))) : 0;
+  const max = tiers ? Math.round(Math.max(150, first * 1.4)) : Math.round(p.triggerMm * 1.4);
+  const r = rain ?? (tiers ? Math.round((first + deepest) / 2) : Math.round((p.triggerMm + p.exitMm) / 2));
+  const pay = tiers ? tierPayout(cap, r, tiers, excess) : payoutKz(cap, r, p.triggerMm, p.exitMm, p.curve, p.curveSteps);
+  const unit = tiers ? "% da chuva normal" : " mm";
   // A taxa só é conhecida numa simulação (POST /quotes); sem ela a landing não adivinha o prémio.
   const prem = p.ratePct !== null ? premium(cap, p.ratePct, p.subsidyPct) : null;
 
@@ -84,7 +105,10 @@ export function LandingSimulator() {
           <span className="flex items-center gap-2">
             <CloudRain className="size-4 text-chart-rain" aria-hidden /> Se chover na época
           </span>
-          <span className="tabular-nums">{formatInt(r)} mm</span>
+          <span className="tabular-nums">
+            {formatInt(r)}
+            {unit}
+          </span>
         </label>
         <input
           id="landing-rain"
@@ -97,8 +121,19 @@ export function LandingSimulator() {
           className="mt-3 w-full accent-[var(--color-primary)]"
         />
         <div className="mt-1 flex justify-between text-caption tabular-nums text-text-2">
-          <span>{triggerMax(p.direction, p.exitMm)}</span>
-          <span>limite {p.triggerMm} mm</span>
+          {tiers ? (
+            <>
+              <span>
+                {excess ? "mais de" : "menos de"} {formatInt(deepest)}%: recebe tudo
+              </span>
+              <span>limite {formatInt(first)}% da normal</span>
+            </>
+          ) : (
+            <>
+              <span>{triggerMax(p.direction, p.exitMm)}</span>
+              <span>limite {p.triggerMm} mm</span>
+            </>
+          )}
         </div>
       </div>
 
@@ -109,7 +144,13 @@ export function LandingSimulator() {
         <div className="text-small font-semibold">{pay > 0 ? "Recebe" : "Não há pagamento"}</div>
         <div key={pay} className="landing-tick font-display text-[28px] font-extrabold tabular-nums">{formatKz(pay)}</div>
         <div className="text-small">
-          {pay > 0 ? `Se ${payWhen(p.direction, p.triggerMm)}, o seguro paga sozinho.` : `${noPay(p.direction, p.triggerMm)}.`}
+          {tiers
+            ? pay > 0
+              ? `Se ${payWhenPct(p.direction, formatInt(first))}, o seguro paga sozinho.`
+              : `Se ${excess ? "não passar" : "chegar a"} ${formatInt(first)}% da chuva normal, não há pagamento.`
+            : pay > 0
+              ? `Se ${payWhen(p.direction, p.triggerMm)}, o seguro paga sozinho.`
+              : `${noPay(p.direction, p.triggerMm)}.`}
         </div>
       </div>
 
@@ -128,7 +169,8 @@ export function LandingSimulator() {
 /** Protecções, geradas a partir de `/catalog/products` (D-004). */
 export function LandingProducts() {
   const catalog = useProductCatalog();
-  const items = catalog.data ?? [];
+  // Só as protecções da zona coberta; a província em preparação aparece num cartão à parte (decisão 174).
+  const items = (catalog.data ?? []).filter((p) => p.available !== false);
 
   return (
     <div className="grid gap-5 md:grid-cols-2">
@@ -151,6 +193,17 @@ export function LandingProducts() {
               <p className={cn("mt-auto pt-4 text-caption", p.pilot ? "text-text-on-dark" : "text-text-2")}>{p.note}</p>
             </article>
           ))}
+      {!catalog.isLoading
+        ? COVERAGE_REGIONS.filter((r) => r.status === "EM_BREVE").map((r) => (
+            <article key={r.provincia} className="flex flex-col rounded-[20px] border border-dashed border-text-3 bg-surface p-7 text-text">
+              <Clock className="size-7 text-text-2" aria-hidden />
+              <h3 className="mt-4 font-display text-xl font-extrabold text-primary">{r.provincia} · em breve</h3>
+              <p className="mt-1 text-small text-text-2">{(r.plannedCrops ?? []).join(", ")}</p>
+              <p className="mt-4 text-body">Protecção contra o excesso de chuva e as cheias, em preparação com o INAMET.</p>
+              <p className="mt-auto pt-4 text-caption text-text-2">Ainda não está disponível para adesão.</p>
+            </article>
+          ))
+        : null}
     </div>
   );
 }

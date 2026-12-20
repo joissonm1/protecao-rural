@@ -5,7 +5,7 @@
  * Regras: dinheiro em Kz inteiros (RN-57); datas ISO em UTC; erros no formato ApiError { code, message, rule }.
  * Este ficheiro não pode importar nada de Next, React, MSW ou DOM (a app Expo também o lê).
  */
-import type { ApiError, IsoDate, Kz, Mm, Municipio, Provincia, PolicyStatus, ClaimStatus, PaymentStatus, ProductDirection, RuleCode, SeverityLevel, VerificationReceipt } from "./api";
+import type { ApiError, IsoDate, Kz, Mm, Municipio, Provincia, PctTier, PolicyStatus, ClaimStatus, PaymentStatus, ProductDirection, RuleCode, SeverityLevel, VerificationReceipt } from "./api";
 
 /**
  * Erro da API do cliente: ApiError com campos extra opcionais.
@@ -68,7 +68,7 @@ export interface FarmInput {
   lat: number;
   lon: number;
   areaHa: number;
-  /** Cultura declarada. O gateway troca-a pela cultura do produto da zona (massango no Cunene, milho e feijão na Huíla). */
+  /** Cultura escolhida pelo agricultor entre as que têm seguro publicado na zona (`GET /farms/crops`, RN-03). */
   crop: string;
 }
 
@@ -76,17 +76,36 @@ export interface Farm extends FarmInput {
   id: string;
   municipio: Municipio;
   provincia: Provincia;
-  /** Píxel CHIRPS da lavra (ex.: "AGO-CUN-1187"). */
+  /** Ponto de referência da chuva (backend `pixelId`, ex.: "AO-CSU-CELA-EEAC"). */
   pixel: string;
+  /** Nome legível do ponto de medição (ex.: «Cela EEAC»), quando a cobertura o conhece. */
+  referencePoint?: string;
   createdAt: IsoDate;
 }
 
-/** Polígonos da região coberta, para desenhar no mapa (ILUSTRATIVOS no mock). */
+/**
+ * Zona da cobertura, para desenhar no mapa. `ACTIVA`: há seguro publicado (círculo de 20 km à volta de cada
+ * estação de referência do Cuanza Sul, como no backend). `EM_BREVE`: província anunciada sem produto (Icolo e Bengo).
+ */
 export interface CoverageRegion {
   municipio: Municipio;
   provincia: Provincia;
+  status: "ACTIVA" | "EM_BREVE";
+  /** Nome do ponto de medição da chuva (estação INAMET), nas zonas activas. */
+  referencePoint?: string;
+  /** Culturas anunciadas, só nas zonas em breve (nas activas vêm dos produtos publicados). */
+  plannedCrops?: string[];
   /** [lat, lon][] */
   polygon: [number, number][];
+}
+
+/** Uma cultura com seguro publicado numa província, e os produtos dela (ex.: feijão com duas épocas). */
+export interface CropOption {
+  /** Valor a guardar na lavra (`declaredCrop`), em minúsculas: «milho», «batata-doce», «feijão». */
+  crop: string;
+  label: string;
+  provincia: Provincia;
+  products: { id: string; name: string; windowLabel: string }[];
 }
 
 /* ---------- C3 · Simulação (RN-10 a RN-13) ---------- */
@@ -120,15 +139,52 @@ export interface ActiveProduct {
   history: { paidYears: number; totalYears: number; seasons: { season: string; rainMm: Mm; wouldPay: boolean }[] };
   /** Indica valores de demonstração (mostrar "Valores de demonstração"). */
   demo: boolean;
+  /** Nome do produto (ex.: «Seguro de Seca · Feijão 2.ª época»). */
+  name?: string;
+  /** Período medido, nas palavras do produto (ex.: «Milho: sementeira à colheita (1 Nov – 31 Mar)»). */
+  windowLabel?: string;
+  /**
+   * Limites em % da normal (Anexo A.5). Com eles, `triggerMm` e `exitMm` só ficam certos na simulação, que usa a
+   * normal da estação da lavra; antes disso valem 0 e o ecrã mostra as percentagens.
+   */
+  pctTiers?: PctTier[];
+  /** Outros produtos para a mesma lavra e cultura (ex.: feijão de 1.ª e de 2.ª época). */
+  alternatives?: { id: string; name: string; windowLabel: string }[];
 }
 
 export interface QuoteRequest {
   farmId: string;
   capital: Kz;
+  /** Produto escolhido, quando a cultura tem mais de um (ex.: duas épocas do feijão). */
+  productId?: string;
+}
+
+/** Decomposição do prémio do Anexo A.3 (backend `premiumBreakdown`), para o «Ver cálculo» e o portal. */
+export interface PremiumBreakdown {
+  model: string;
+  paramsVersion?: string;
+  /** Perda esperada (% do capital) e desvio padrão (σ). */
+  expectedLossPct: number;
+  sigmaPct?: number;
+  lambda?: number;
+  /** Prémio puro, de risco, comercial e total, em Kz. */
+  pure: Kz;
+  risk?: Kz;
+  commercial?: Kz;
+  taxes?: Kz;
+  total: Kz;
+  commercialRatePct: number;
+  maxCommercialRatePct?: number;
+  expensesPct?: number;
+  seriesYears?: number;
+  seriesFilledBySatellite?: boolean;
+  sellable?: boolean;
 }
 
 export interface PayoutRow {
   rainMm: Mm;
+  /** Limite em % da normal, quando o produto usa a tabela do Anexo A.5. */
+  pctOfNormal?: number;
   /** "310 mm ou mais", "185 mm ou menos" ou só "250 mm". */
   label: string;
   payout: Kz;
@@ -182,6 +238,11 @@ export interface Quote {
   createdAt: IsoDate;
   /** Duas camadas da API (RN-89). Sem ela, o C3 mostra só os textos por direcção. */
   explanation?: PlainExplanation;
+  /** Chuva normal da janela na estação de referência (mm) e o nome da estação (Anexo A.5). */
+  normalMm?: Mm;
+  referencePoint?: string;
+  /** Decomposição do prémio (Anexo A.3), quando a API a devolve. */
+  breakdown?: PremiumBreakdown;
 }
 
 /* ---------- C4 · Adesão e pagamento do prémio (RN-20 a RN-25) ---------- */
@@ -231,6 +292,9 @@ export interface ClientPolicy {
   curveSteps?: number;
   /** Referência de emissão do backend (`externalIssuanceRef`), impressa no certificado. */
   issuanceRef?: string;
+  /** Limites em % da normal e a normal da estação de referência (Anexo A.5), quando o produto os usa. */
+  pctTiers?: PctTier[];
+  normalMm?: Mm;
   primarySource: string;
   confirmationSource: string;
   issuedAt: IsoDate | null;

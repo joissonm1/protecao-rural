@@ -51,6 +51,7 @@ import type {
   AnnouncementInput,
 } from "../../../types";
 import { claimStatus as clientClaimStatus, toAnnouncement } from "./client";
+import { ACTIVE_REGIONS } from "../../geo/coverage";
 import { GatewayError, type Backend } from "./http";
 import {
   parseConfig,
@@ -332,6 +333,7 @@ export async function catalogItems(
       (p.versions as Raw[])?.[0];
     const cfg = parseConfig(latest?.configJson);
     const fmt = (md: string) => md.split("-").reverse().join("/");
+    const available = p.active !== false && inActiveCoverage(cfg.inamet?.regionName);
     return {
       id: p.id,
       name: p.name,
@@ -341,17 +343,40 @@ export async function catalogItems(
       direction: cfg.direction,
       windowLabel: `${fmt(cfg.windowStart)} a ${fmt(cfg.windowEnd)}`,
       // Frase simples, como no contrato (mocks): sem «T/E», que são siglas do portal.
-      limitsLabel:
-        cfg.direction === "EXCESSO"
-          ? `Começa a pagar acima de ${cfg.triggerMm} mm; paga tudo com ${cfg.exitMm} mm ou mais`
-          : `Começa a pagar abaixo de ${cfg.triggerMm} mm; paga tudo com ${cfg.exitMm} mm ou menos`,
-      note: p.isPilot
-        ? "Produto piloto da plataforma."
-        : p.active
-          ? "Disponível para adesão nesta zona."
-          : "Ainda não está disponível para adesão.",
+      limitsLabel: limitsLabel(cfg),
+      note: !available
+        ? "Fora da zona coberta nesta campanha."
+        : p.isPilot
+          ? "Produto piloto da plataforma."
+          : p.active
+            ? "Disponível para adesão nesta zona."
+            : "Ainda não está disponível para adesão.",
+      available,
     };
   });
+}
+
+/** «Começa a pagar abaixo de 75% da chuva normal; paga tudo abaixo de 45%» ou, em mm, «… abaixo de 310 mm; …». */
+function limitsLabel(cfg: ReturnType<typeof parseConfig>): string {
+  const ex = cfg.direction === "EXCESSO";
+  const t = cfg.pctTiers;
+  if (t?.length) {
+    const first = t[0].limitPct;
+    const full = t.reduce((a, b) => (b.payoutPct >= a.payoutPct ? b : a)).limitPct;
+    return ex
+      ? `Começa a pagar acima de ${first}% da chuva normal; paga tudo acima de ${full}%`
+      : `Começa a pagar abaixo de ${first}% da chuva normal; paga tudo abaixo de ${full}%`;
+  }
+  return ex
+    ? `Começa a pagar acima de ${cfg.triggerMm} mm; paga tudo com ${cfg.exitMm} mm ou mais`
+    : `Começa a pagar abaixo de ${cfg.triggerMm} mm; paga tudo com ${cfg.exitMm} mm ou menos`;
+}
+
+/** O produto é de uma província da cobertura activa (pelo `regionName` do INAMET). */
+function inActiveCoverage(regionName: string | undefined): boolean {
+  const n = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const r = n(regionName ?? "");
+  return ACTIVE_REGIONS.some((a) => r.includes(n(a.provincia)));
 }
 
 export async function demoProduct(ctx: PortalCtx): Promise<DemoProduct> {
@@ -991,8 +1016,12 @@ export async function dashboard(ctx: PortalCtx): Promise<Dashboard> {
   ]);
   const pays = paysAll.filter((p) => !p.policy?.campaignMode || p.policy.campaignMode === camp.mode);
   const active = pols.filter((p) => p.status === "ACTIVA");
-  const byMunicipio: Record<Municipio, number> = { Ombadja: 0, Cuanhama: 0, Matala: 0, Quipungo: 0 };
-  for (const p of active) byMunicipio[municipio(p.farm?.municipality)]++;
+  // Municípios da cobertura activa a zero, mais qualquer outro que apareça nas apólices (decisão 174).
+  const byMunicipio: Record<Municipio, number> = Object.fromEntries([...new Set(ACTIVE_REGIONS.map((r) => r.municipio))].map((m) => [m, 0]));
+  for (const p of active) {
+    const m = municipio(p.farm?.municipality);
+    byMunicipio[m] = (byMunicipio[m] ?? 0) + 1;
+  }
   const pilot = cat.find((p) => p.isPilot) ?? cat[0];
   const latest =
     ((pilot?.versions as Raw[]) ?? []).find(
