@@ -464,9 +464,6 @@ function RainBlock({
             })}
           </Text>
         </View>
-        <Text style={styles.caption}>
-          A chuva é medida sozinha todos os dias: não precisa de fazer nada.
-        </Text>
       </SeeMore>
     </View>
   );

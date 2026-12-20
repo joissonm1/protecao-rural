@@ -4,14 +4,36 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { TriangleAlert, Wheat } from "@/components/icons";
 import type { Kz } from "@shared/types";
-import { hasCode, useActiveProduct, useCreateQuote, useFarms, usePolicies } from "@/api";
+import {
+  hasCode,
+  useActiveProduct,
+  useCreateQuote,
+  useFarms,
+  usePolicies,
+} from "@/api";
 import { HistoryGrid } from "@/components/quote/HistoryGrid";
 import { PlainExplanation } from "@/components/domain/PlainExplanation";
 import { PayoutSimulator } from "@/components/quote/PayoutSimulator";
 import { WindowClosedState } from "@/components/states/FlowStates";
-import { Alert, ApiErrorAlert, Badge, Button, CapitalSelector, Card, ScreenHeader, SeeMore, SeeMoreRow, Skeleton } from "@/components/ui";
+import {
+  Alert,
+  ApiErrorAlert,
+  Badge,
+  Button,
+  CapitalSelector,
+  Card,
+  ScreenHeader,
+  SeeMore,
+  SeeMoreRow,
+  Skeleton,
+} from "@/components/ui";
 import { formatDateWat, formatDayMonthLong } from "@/lib/dates";
-import { formatDecimal, formatKzNumber, formatKzApp, formatPct } from "@/lib/money";
+import {
+  formatDecimal,
+  formatKzNumber,
+  formatKzApp,
+  formatPct,
+} from "@/lib/money";
 import { colors, fonts, contentColumn, useSideGutter } from "@/theme";
 
 /**
@@ -29,12 +51,21 @@ export default function Simular() {
 
   const policies = usePolicies();
   // Apólice desta campanha numa lavra (RN-05: uma por lavra, produto e campanha).
-  const policyOf = (id: string) => policies.data?.find((x) => x.farm.id === id && x.status !== "ENCERRADA" && x.status !== "CANCELADA");
+  const policyOf = (id: string) =>
+    policies.data?.find(
+      (x) =>
+        x.farm.id === id &&
+        x.status !== "ENCERRADA" &&
+        x.status !== "CANCELADA",
+    );
   // Sem lavra escolhida, abre a última lavra ainda sem apólice (antes abria sempre a última, mesmo protegida).
   const farm =
-    farms.data?.find((f) => f.id === farmId) ?? [...(farms.data ?? [])].reverse().find((f) => !policyOf(f.id)) ?? farms.data?.at(-1);
+    farms.data?.find((f) => f.id === farmId) ??
+    [...(farms.data ?? [])].reverse().find((f) => !policyOf(f.id)) ??
+    farms.data?.at(-1);
   const covered = farm ? policyOf(farm.id) : undefined;
-  const protectedFarm = covered && covered.status !== "PENDENTE_PAGAMENTO" ? covered : undefined;
+  const protectedFarm =
+    covered && covered.status !== "PENDENTE_PAGAMENTO" ? covered : undefined;
   // O produto é o da zona e da cultura da lavra; com duas épocas (feijão), escolhe-se aqui (decisão 174).
   const [productId, setProductId] = useState<string | null>(null);
   const product = useActiveProduct(farm?.id, productId);
@@ -68,21 +99,35 @@ export default function Simular() {
 
   return (
     <View style={styles.root}>
-      <ScreenHeader title="Simular o seguro" right={p?.demo ? <Badge label="Valores de demonstração" tone="gray" /> : null} />
+      <ScreenHeader
+        title="Simular o seguro"
+        right={
+          p?.demo ? <Badge label="Valores de demonstração" tone="gray" /> : null
+        }
+      />
       <ScrollView contentContainerStyle={[styles.body, contentColumn]}>
         {protectedFarm ? (
           <Alert tone="info" title="Esta lavra já está protegida.">
-            Só pode ter uma apólice por lavra em cada campanha. Para proteger outra lavra, registe-a primeiro.
+            Só pode ter uma apólice por lavra em cada campanha. Para proteger
+            outra lavra, registe-a primeiro.
           </Alert>
         ) : null}
         {farm ? (
           <Card style={styles.farm}>
             <Wheat size={22} color={colors.secondary} strokeWidth={1.75} />
             <Text style={styles.farmText}>
-              <Text style={styles.strong}>Lavra em {farm.municipio}</Text> · {formatDecimal(farm.areaHa)} ha · {cropName(farm.crop)}
-              {farm.referencePoint ? `\nChuva medida na estação ${farm.referencePoint}` : ""}
+              <Text style={styles.strong}>Lavra em {farm.municipio}</Text> ·{" "}
+              {formatDecimal(farm.areaHa)} ha · {cropName(farm.crop)}
+              {farm.referencePoint
+                ? `\nEstação de referência: ${farm.referencePoint}`
+                : ""}
             </Text>
-            <Pressable accessibilityRole="link" accessibilityLabel="Mudar de lavra" hitSlop={12} onPress={() => router.push("/inicio/lavras")}>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel="Mudar de lavra"
+              hitSlop={12}
+              onPress={() => router.push("/inicio/lavras")}
+            >
               <Text style={styles.link}>Mudar</Text>
             </Pressable>
           </Card>
@@ -92,7 +137,11 @@ export default function Simular() {
 
         {product.error ? <ApiErrorAlert error={product.error} /> : null}
         {p?.alternatives && p.alternatives.length > 1 ? (
-          <View style={styles.epochs} accessibilityRole="radiogroup" accessibilityLabel="Que época quer proteger?">
+          <View
+            style={styles.epochs}
+            accessibilityRole="radiogroup"
+            accessibilityLabel="Que época quer proteger?"
+          >
             <Text style={styles.epochTitle}>Que época quer proteger?</Text>
             {p.alternatives.map((a) => {
               const on = a.id === p.id;
@@ -105,14 +154,20 @@ export default function Simular() {
                   style={[styles.epoch, on ? styles.epochOn : null]}
                 >
                   <Text style={styles.strongText}>{a.name}</Text>
-                  {a.windowLabel ? <Text style={styles.small}>{a.windowLabel}</Text> : null}
+                  {a.windowLabel ? (
+                    <Text style={styles.small}>{a.windowLabel}</Text>
+                  ) : null}
                 </Pressable>
               );
             })}
           </View>
         ) : null}
         {p ? (
-          <CapitalSelector options={p.capitalOptions} value={chosen} onChange={setCapital} />
+          <CapitalSelector
+            options={p.capitalOptions}
+            value={chosen}
+            onChange={setCapital}
+          />
         ) : (
           <Skeleton height={110} />
         )}
@@ -122,11 +177,15 @@ export default function Simular() {
           {q ? (
             <>
               <View style={styles.bigRow}>
-                <Text style={styles.big}>{formatKzNumber(q.premium.farmer)}</Text>
+                <Text style={styles.big}>
+                  {formatKzNumber(q.premium.farmer)}
+                </Text>
                 <Text style={styles.bigUnit}>Kz</Text>
                 <Text style={styles.once}>uma vez</Text>
               </View>
-              <Text style={styles.splitText}>O patrocinador paga o resto. Não há mais nada a pagar.</Text>
+              <Text style={styles.splitText}>
+                O patrocinador paga o resto. Não há mais nada a pagar.
+              </Text>
             </>
           ) : quote.error ? (
             <ApiErrorAlert error={quote.error} />
@@ -135,67 +194,147 @@ export default function Simular() {
           )}
         </Card>
 
-        {q?.explanation ? <PlainExplanation explanation={q.explanation} /> : null}
+        {q?.explanation ? (
+          <PlainExplanation explanation={q.explanation} />
+        ) : null}
 
         <Card style={styles.section} accessibilityLabel="Quanto pode receber">
           <Text style={styles.caps}>Quanto pode receber</Text>
           {p ? (
             <Text style={styles.text}>
-              Medimos a chuva na sua zona de{" "}
+              Conta a chuva de{" "}
               <Text style={styles.strong}>
-                {formatDayMonthLong(p.windowStart)} a {formatDayMonthLong(p.windowEnd)}
+                {formatDayMonthLong(p.windowStart)} a{" "}
+                {formatDayMonthLong(p.windowEnd)}
               </Text>
-              .
+              {q?.referencePoint ? ` na estação ${q.referencePoint}` : ""}.
               {q?.normalMm
-                ? ` Num ano normal chovem ${Math.round(q.normalMm)} mm${q.referencePoint ? ` na estação ${q.referencePoint}` : ""}.`
+                ? ` Num ano normal chovem ${Math.round(q.normalMm)} mm.`
                 : ""}
             </Text>
           ) : null}
           {p && q ? (
-            <PayoutSimulator key={`${p.id}:${q.triggerMm}`} product={p} capital={q.capital} table={q.table} triggerMm={q.triggerMm} exitMm={q.exitMm} />
+            <PayoutSimulator
+              key={`${p.id}:${q.triggerMm}`}
+              product={p}
+              capital={q.capital}
+              table={q.table}
+              triggerMm={q.triggerMm}
+              exitMm={q.exitMm}
+            />
           ) : (
             <Skeleton height={220} />
           )}
         </Card>
 
-        <Alert tone="warn" title="Atenção:" icon={<TriangleAlert size={20} color={colors.warningFg} strokeWidth={1.75} />}>
-          o seguro olha para a chuva da zona, não para a sua lavra. Pode chover pouco na sua lavra e mais na zona medida. Se isso acontecer, pode reclamar e o caso é analisado.
+        <Alert
+          tone="warn"
+          title="Atenção:"
+          icon={
+            <TriangleAlert
+              size={20}
+              color={colors.warningFg}
+              strokeWidth={1.75}
+            />
+          }
+        >
+          o seguro olha para a chuva da zona, não para a sua lavra. Pode chover
+          pouco na sua lavra e mais na zona medida. Se isso acontecer, pode
+          reclamar e o caso é analisado.
         </Alert>
         {q && p ? (
           <SeeMore>
-            <SeeMoreRow k="Você paga" v={`${formatKzApp(q.premium.farmer)} (${Math.round((q.premium.farmer / q.premium.total) * 100)}%)`} />
-            <SeeMoreRow k="Patrocinador paga" v={`${formatKzApp(q.premium.sponsor)} (${Math.round((q.premium.sponsor / q.premium.total) * 100)}%)`} />
-            <SeeMoreRow k="Prémio total" v={`${formatKzApp(q.premium.total)} (${formatPct((q.premium.total / q.capital) * 100)}% do capital)`} />
+            <SeeMoreRow
+              k="Você paga"
+              v={`${formatKzApp(q.premium.farmer)} (${Math.round((q.premium.farmer / q.premium.total) * 100)}%)`}
+            />
+            <SeeMoreRow
+              k="Patrocinador paga"
+              v={`${formatKzApp(q.premium.sponsor)} (${Math.round((q.premium.sponsor / q.premium.total) * 100)}%)`}
+            />
+            <SeeMoreRow
+              k="Prémio total"
+              v={`${formatKzApp(q.premium.total)} (${formatPct((q.premium.total / q.capital) * 100)}% do capital)`}
+            />
             {q.breakdown ? (
               <>
-                <SeeMoreRow k="Perda média por ano" v={`${formatPct(q.breakdown.expectedLossPct)}% do capital`} />
+                <SeeMoreRow
+                  k="Perda média por ano"
+                  v={`${formatPct(q.breakdown.expectedLossPct)}% do capital`}
+                />
                 <SeeMoreRow k="Prémio puro" v={formatKzApp(q.breakdown.pure)} />
-                {q.breakdown.risk !== undefined ? <SeeMoreRow k="Com margem para anos maus" v={formatKzApp(q.breakdown.risk)} /> : null}
-                {q.breakdown.expensesPct !== undefined ? <SeeMoreRow k="Custos da seguradora" v={`${formatPct(q.breakdown.expensesPct)}%`} /> : null}
-                <SeeMoreRow k="Taxa" v={`${formatPct(q.breakdown.commercialRatePct)}%`} />
+                {q.breakdown.risk !== undefined ? (
+                  <SeeMoreRow
+                    k="Com margem para anos maus"
+                    v={formatKzApp(q.breakdown.risk)}
+                  />
+                ) : null}
+                {q.breakdown.expensesPct !== undefined ? (
+                  <SeeMoreRow
+                    k="Custos da seguradora"
+                    v={`${formatPct(q.breakdown.expensesPct)}%`}
+                  />
+                ) : null}
+                <SeeMoreRow
+                  k="Taxa"
+                  v={`${formatPct(q.breakdown.commercialRatePct)}%`}
+                />
               </>
             ) : null}
-            <SeeMoreRow k="Simulação válida até" v={formatDateWat(q.validUntil)} />
+            <SeeMoreRow
+              k="Simulação válida até"
+              v={formatDateWat(q.validUntil)}
+            />
             <Text style={styles.caps}>Nos anos passados</Text>
-            {(q ?? p).history.totalYears > 0 ? <HistoryGrid history={(q ?? p).history} source={p.primarySource} /> : null}
+            {(q ?? p).history.totalYears > 0 ? (
+              <HistoryGrid
+                history={(q ?? p).history}
+                source={p.primarySource}
+              />
+            ) : null}
           </SeeMore>
         ) : null}
       </ScrollView>
 
-      <View style={[styles.footer, gutter ? { paddingHorizontal: 20 + gutter } : null]}>
+      <View
+        style={[
+          styles.footer,
+          gutter ? { paddingHorizontal: 20 + gutter } : null,
+        ]}
+      >
         {protectedFarm ? (
           <View style={styles.footerRow}>
-            <Button variant="secondary" label="Ver a apólice" onPress={() => router.navigate({ pathname: "/apolice", params: { policyId: protectedFarm.id } })} />
-            <Button label="Registar outra lavra" onPress={() => router.push({ pathname: "/lavra", params: { from: "inicio" } })} />
+            <Button
+              variant="secondary"
+              label="Ver a apólice"
+              onPress={() =>
+                router.navigate({
+                  pathname: "/apolice",
+                  params: { policyId: protectedFarm.id },
+                })
+              }
+            />
+            <Button
+              label="Registar outra lavra"
+              onPress={() =>
+                router.push({ pathname: "/lavra", params: { from: "inicio" } })
+              }
+            />
           </View>
         ) : (
-        <Button
-          label="Continuar para aderir"
-          disabled={!q}
-          loading={quote.isPending}
-          loadingLabel="A calcular…"
-          onPress={() => q && router.push({ pathname: "/inicio/adesao/[quoteId]", params: { quoteId: q.id } })}
-        />
+          <Button
+            label="Continuar para aderir"
+            disabled={!q}
+            loading={quote.isPending}
+            loadingLabel="A calcular…"
+            onPress={() =>
+              q &&
+              router.push({
+                pathname: "/inicio/adesao/[quoteId]",
+                params: { quoteId: q.id },
+              })
+            }
+          />
         )}
       </View>
     </View>
@@ -206,26 +345,106 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   body: { padding: 20, gap: 18, paddingBottom: 32 },
   footerRow: { gap: 10 },
-  farm: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
-  farmText: { flex: 1, fontFamily: fonts.body, fontSize: 15, color: colors.text },
+  farm: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+  },
+  farmText: {
+    flex: 1,
+    fontFamily: fonts.body,
+    fontSize: 15,
+    color: colors.text,
+  },
   link: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.info },
   strong: { fontFamily: fonts.bodyBold },
   section: { padding: 18, gap: 12 },
-  caps: { fontFamily: fonts.bodySemibold, fontSize: 12, letterSpacing: 0.72, textTransform: "uppercase", color: colors.text2 },
+  caps: {
+    fontFamily: fonts.bodySemibold,
+    fontSize: 12,
+    letterSpacing: 0.72,
+    textTransform: "uppercase",
+    color: colors.text2,
+  },
   bigRow: { flexDirection: "row", alignItems: "baseline", gap: 8 },
-  big: { fontFamily: fonts.displayBold, fontSize: 36, color: colors.primary, fontVariant: ["tabular-nums"] },
-  bigUnit: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.primary },
+  big: {
+    fontFamily: fonts.displayBold,
+    fontSize: 36,
+    color: colors.primary,
+    fontVariant: ["tabular-nums"],
+  },
+  bigUnit: {
+    fontFamily: fonts.bodySemibold,
+    fontSize: 16,
+    color: colors.primary,
+  },
   once: { fontFamily: fonts.body, fontSize: 14, color: colors.text2 },
-  bar: { height: 10, borderRadius: 999, backgroundColor: colors.primaryTint, overflow: "hidden" },
+  bar: {
+    height: 10,
+    borderRadius: 999,
+    backgroundColor: colors.primaryTint,
+    overflow: "hidden",
+  },
   barFill: { height: 10, backgroundColor: colors.primary },
-  split: { flexDirection: "row", justifyContent: "space-between", flexWrap: "wrap", gap: 6 },
-  splitText: { fontFamily: fonts.body, fontSize: 14, color: colors.text, fontVariant: ["tabular-nums"] },
-  small: { fontFamily: fonts.body, fontSize: 14, color: colors.text2, fontVariant: ["tabular-nums"] },
-  text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: colors.text },
+  split: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: 6,
+  },
+  splitText: {
+    fontFamily: fonts.body,
+    fontSize: 14,
+    color: colors.text,
+    fontVariant: ["tabular-nums"],
+  },
+  small: {
+    fontFamily: fonts.body,
+    fontSize: 14,
+    color: colors.text2,
+    fontVariant: ["tabular-nums"],
+  },
+  text: {
+    fontFamily: fonts.body,
+    fontSize: 16,
+    lineHeight: 23,
+    color: colors.text,
+  },
   epochs: { gap: 8 },
-  epochTitle: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.text },
-  epoch: { minHeight: 56, justifyContent: "center", gap: 2, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  epochOn: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryTint },
-  strongText: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.text },
-  footer: { paddingTop: 12, paddingHorizontal: 20, paddingBottom: 16, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
+  epochTitle: {
+    fontFamily: fonts.displayBold,
+    fontSize: 18,
+    color: colors.text,
+  },
+  epoch: {
+    minHeight: 56,
+    justifyContent: "center",
+    gap: 2,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  epochOn: {
+    borderWidth: 2,
+    borderColor: colors.primary,
+    backgroundColor: colors.primaryTint,
+  },
+  strongText: {
+    fontFamily: fonts.bodySemibold,
+    fontSize: 16,
+    color: colors.text,
+  },
+  footer: {
+    paddingTop: 12,
+    paddingHorizontal: 20,
+    paddingBottom: 16,
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
 });
