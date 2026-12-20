@@ -4,6 +4,9 @@
  * (lista vazia, "n/d") e nunca é inventado (regra 11 do CLAUDE.md).
  */
 import type {
+  BasisRiskEvidence,
+  Quadrant,
+  QuadrantPair,
   StationAnnualRow,
   StationMonthlyRow,
   StationPrecipitation,
@@ -55,7 +58,7 @@ import type {
   AnnouncementInput,
 } from "../../../types";
 import { claimStatus as clientClaimStatus, toAnnouncement } from "./client";
-import { ACTIVE_REGIONS } from "../../geo/coverage";
+import { ACTIVE_REGIONS, REFERENCE_POINTS } from "../../geo/coverage";
 import { GatewayError, type Backend } from "./http";
 import {
   parseConfig,
@@ -704,6 +707,15 @@ export function toClaim(ctx: PortalCtx, c: Raw, policyRow: Raw | null): Claim {
       ? ctx.ids.label(c.paymentOrder.id, null, "PG-")
       : undefined,
     evidence,
+    neighbour: c.neighbourStationId
+      ? {
+          station:
+            REFERENCE_POINTS.find((p) => p.id === c.neighbourStationId)?.name ?? String(c.neighbourStationId),
+          rainMm: num(c.neighbourRainfallMm),
+          payoutPct: num(c.neighbourPayoutPct),
+          quadrant: QUADRANT[c.basisRiskQuadrant] ?? null,
+        }
+      : undefined,
     checks: rules.map((r) => ({
       label: RULE_LABEL[r] ?? r,
       rule: r as RuleCode,
@@ -741,6 +753,51 @@ export async function runEvaluation(
   };
 }
 
+/** Decisão 197: Q1..Q4 do backend (estação vizinha) para os quadrantes do front. «Perda» = a vizinha pagaria. */
+const QUADRANT: Record<string, Quadrant> = {
+  Q1: "PAGA_COM_PERDA",
+  Q2: "NAO_PAGA_COM_PERDA",
+  Q3: "PAGA_SEM_PERDA",
+  Q4: "NAO_PAGA_SEM_PERDA",
+};
+const WINDOW_LABEL: Record<string, string> = {
+  MILHO_NOV_MAR: "Milho",
+  BATATA_NOV_FEV: "Batata-doce",
+  FEIJAO1_OUT_DEZ: "Feijão, 1.ª época",
+  FEIJAO2_FEV_ABR: "Feijão, 2.ª época",
+  CHEIAS_MAR_ABR: "Mandioca, banana e citrinos",
+};
+const qCounts = (x: Raw = {}): Record<Quadrant, number> => ({
+  PAGA_COM_PERDA: num0(x.Q1),
+  NAO_PAGA_COM_PERDA: num0(x.Q2),
+  PAGA_SEM_PERDA: num0(x.Q3),
+  NAO_PAGA_SEM_PERDA: num0(x.Q4),
+});
+
+export function toQuadrantPair(p: Raw, i: number): QuadrantPair {
+  return {
+    id: `${p.reference?.pixelId ?? i}:${p.neighbour?.pixelId ?? ""}:${p.windowId ?? ""}`,
+    province: String(p.province ?? ""),
+    windowLabel: WINDOW_LABEL[p.windowId] ?? String(p.windowId ?? ""),
+    direction: p.direction === "EXCESSO" || p.direction === "AMBOS" ? p.direction : "SECA",
+    reference: String(p.reference?.stationName ?? "n/d"),
+    neighbour: String(p.neighbour?.stationName ?? "n/d"),
+    distanceKm: num(p.neighbour?.distanceKm),
+    total: num0(p.totalSeasons),
+    counts: qCounts(p.quadrants),
+    agreementPct: num(p.agreementPct),
+    missedLossRatePct: num(p.missedLossRatePct),
+    seasons: ((p.seasons as Raw[]) ?? []).map((s) => ({
+      season: String(s.season),
+      referenceMm: num(s.referenceRainfallMm),
+      neighbourMm: num(s.neighbourRainfallMm),
+      referencePct: num0(s.referencePayoutPct),
+      neighbourPct: num0(s.neighbourPayoutPct),
+      quadrant: QUADRANT[s.quadrant] ?? "NAO_PAGA_SEM_PERDA",
+    })),
+  };
+}
+
 export async function quadrants(
   ctx: PortalCtx,
   f: { product_id?: string; season?: string },
@@ -749,18 +806,24 @@ export async function quadrants(
     `/admin/quadrants${q({ product_id: f.product_id && isUuid(f.product_id) ? f.product_id : undefined, season: f.season })}`,
     ctx.token,
   );
+  const pairs = ((r.pairs as Raw[]) ?? []).map(toQuadrantPair);
   return {
+    status: r.status,
+    method: r.method ? { label: String(r.method.label ?? ""), limitation: String(r.method.limitation ?? "") } : undefined,
+    pairs,
     productId: r.productId ?? "",
-    pixelName: "n/d",
+    pixelName: r.reference?.stationName ?? "n/d",
     lossThresholdPct: 0,
-    counts: {
-      PAGA_COM_PERDA: num0(r.truePositive),
-      PAGA_SEM_PERDA: num0(r.falsePositive),
-      NAO_PAGA_COM_PERDA: num0(r.falseNegative),
-      NAO_PAGA_SEM_PERDA: num0(r.trueNegative),
-    },
+    counts: r.quadrants
+      ? qCounts(r.quadrants)
+      : {
+          PAGA_COM_PERDA: num0(r.truePositive),
+          PAGA_SEM_PERDA: num0(r.falsePositive),
+          NAO_PAGA_COM_PERDA: num0(r.falseNegative),
+          NAO_PAGA_SEM_PERDA: num0(r.trueNegative),
+        },
     seasons: [],
-    note: `${num0(r.totalSeasons)} épocas comparadas (${r.ruleCode ?? "RN-88"}). Conflito entre fontes em ${r.conflictRatePct ?? "0"}% das épocas.`,
+    note: `${num0(r.totalSeasons)} épocas comparadas (${r.ruleCode ?? "RN-88"}).`,
   };
 }
 
@@ -1231,6 +1294,24 @@ function toCase(ctx: PortalCtx, e: Raw): ExceptionCase {
     dueAt:
       e.deadlineAt ?? new Date(Date.parse(e.createdAt) + 5 * DAY).toISOString(),
     readOnly: e.reason === "LIMITE_CARTEIRA",
+    ...(e.reason === "RISCO_DE_BASE" ? { basisRisk: toBasisRisk(e.evidenceJson ?? {}) } : {}),
+  };
+}
+
+/** Decisão 197: evidência do RISCO_DE_BASE (estação de referência e vizinha), vinda do backend. */
+function toBasisRisk(ev: Raw): BasisRiskEvidence {
+  const ref = REFERENCE_POINTS.find((s) => s.id === ev.referenceStationId);
+  return {
+    referenceStation: ref?.name ?? String(ev.referenceStationName ?? ev.referenceStationId ?? "estação de referência"),
+    referenceMm: num(ev.decisionRainfallMm),
+    referencePct: num(ev.decisionPayoutPct),
+    neighbourStation:
+      REFERENCE_POINTS.find((s) => s.id === ev.neighbourStationId)?.name ??
+      String(ev.neighbourStationName ?? ev.neighbourStationId ?? "estação vizinha"),
+    neighbourDistanceKm: num(ev.neighbourDistanceKm),
+    neighbourMm: num(ev.neighbourRainfallMm),
+    neighbourPct: num(ev.neighbourPayoutPct),
+    season: typeof ev.season === "string" ? ev.season : null,
   };
 }
 
@@ -1277,6 +1358,7 @@ export async function decide(
       chosenSourceCode: b.sourceId,
       justification: b.justification,
       deadlineAt: b.waitUntil,
+      ...(b.clientReply ? { clientReply: b.clientReply } : {}),
     },
     ctx.token,
   );

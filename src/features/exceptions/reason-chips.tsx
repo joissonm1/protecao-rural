@@ -11,6 +11,7 @@ export const REASONS = [
   "RECLAMACAO",
   "LIMITE_CARTEIRA",
   "SEGUNDA_OPINIAO",
+  "RISCO_DE_BASE",
 ] as const satisfies readonly ExceptionReason[];
 
 /** Filtros da fila por motivo, com a contagem de cada um: "Todos · 14", "Conflito de fontes · 9"… */

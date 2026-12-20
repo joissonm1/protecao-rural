@@ -77,6 +77,28 @@ function Notice({ d }: { d: ExceptionDetail }) {
           nem valores.
         </Alert>
       );
+    case "RISCO_DE_BASE": {
+      const b = d.basisRisk;
+      const mm = (v: number | null) => (v == null ? "n/d" : `${formatNumber(v)} mm`);
+      const pct = (v: number | null, would: boolean) =>
+        v ? `${would ? "pagaria" : "paga"} ${formatNumber(v)}%` : would ? "não pagaria" : "não paga";
+      return (
+        <Alert tone="warn">
+          Possível perda sem pagamento (RN-88).{" "}
+          {b ? (
+            <>
+              {b.season ? `Na época ${b.season}, ` : ""}a estação de referência, {b.referenceStation}, mediu{" "}
+              <strong>{mm(b.referenceMm)}</strong> e {pct(b.referencePct, false)}. A estação vizinha, {b.neighbourStation}
+              {b.neighbourDistanceKm != null ? `, a ${formatNumber(b.neighbourDistanceKm)} km` : ""}, mediu{" "}
+              <strong>{mm(b.neighbourMm)}</strong> e {pct(b.neighbourPct, true)}.{" "}
+            </>
+          ) : (
+            <>{d.evidence} </>
+          )}
+          O valor não muda (RN-82). <strong>Analise e responda ao agricultor</strong> em linguagem simples.
+        </Alert>
+      );
+    }
     case "LIMITE_CARTEIRA":
       return (
         <Alert tone="info">

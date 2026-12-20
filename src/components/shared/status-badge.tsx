@@ -11,6 +11,7 @@ import {
   Lock,
   MessageSquareWarning,
   Pencil,
+  Scale,
   Send,
   Sparkles,
   type LucideIcon,
@@ -69,6 +70,7 @@ const STATUS = {
     RECLAMACAO: { label: "Reclamação", tone: "neu", icon: MessageSquareWarning },
     LIMITE_CARTEIRA: { label: "Limite de carteira", tone: "err", icon: Lock },
     SEGUNDA_OPINIAO: { label: "Segunda opinião", tone: "neu", icon: Sparkles },
+    RISCO_DE_BASE: { label: "Risco de base", tone: "warn", icon: Scale },
   } satisfies Record<ExceptionReason, Entry>,
 };
 

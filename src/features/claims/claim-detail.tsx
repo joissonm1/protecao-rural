@@ -112,6 +112,8 @@ function ClaimBody({ c, variant, readOnly }: { c: Claim; variant: "panel" | "pag
         <Agreement c={c} className={page ? "flex-[1_1_260px]" : undefined} />
       </section>
 
+      {c.neighbour ? <NeighbourCheck c={c} /> : null}
+
       <SecondOpinionPanel claimId={c.id} policyId={c.policyId} />
 
       {page && principal?.rainMm != null ? <Calculation c={c} rainMm={principal.rainMm} /> : null}
@@ -337,6 +339,36 @@ function Calculation({ c, rainMm }: { c: Claim; rainMm: number }) {
         </span>
         <span className="tabular font-display text-[26px] font-extrabold">{formatKz(c.amount ?? (linear ? paid : principal.payout))}</span>
       </div>
+    </Card>
+  );
+}
+
+/** Decisão 197 · RN-88: o que a estação vizinha teria decidido. Só informa; o valor sai da estação de referência. */
+function NeighbourCheck({ c }: { c: Claim }) {
+  const n = c.neighbour!;
+  // O quadrante vem da API; sem ele, compara o valor decidido com o que a vizinha pagaria.
+  const paysHere = n.quadrant ? n.quadrant.startsWith("PAGA") : (c.amount ?? 0) > 0;
+  const paysThere = (n.payoutPct ?? 0) > 0;
+  const same = paysHere === paysThere;
+  const missed = !paysHere && paysThere;
+  return (
+    <Card className="flex flex-col gap-2 p-[18px]" aria-label="Estação vizinha">
+      <h3 className="flex items-center gap-2 font-semibold">
+        Estação vizinha <RuleTag rule="RN-88" />
+      </h3>
+      <p className="tabular text-sm">
+        {n.station}: {n.rainMm != null ? formatMm(n.rainMm) : "n/d"},{" "}
+        {paysThere ? `pagaria ${formatNumber(n.payoutPct!)}%` : "não pagaria"}.
+      </p>
+      <Badge tone={same ? "ok" : missed ? "err" : "warn"} className="self-start">
+        {same ? <CircleCheck aria-hidden /> : <TriangleAlert aria-hidden />}
+        {same
+          ? "As duas estações decidem o mesmo"
+          : missed
+            ? "Não pagou e a vizinha pagaria: vai ao Operador"
+            : "Pagou e a vizinha não pagaria: o contrato paga"}
+      </Badge>
+      <p className="text-caption text-text-2">Só informa: o valor sai da estação de referência (RN-82).</p>
     </Card>
   );
 }

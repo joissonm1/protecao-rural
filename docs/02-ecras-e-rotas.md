@@ -41,7 +41,7 @@ Web e app têm o mesmo percurso. A app tem ainda boas-vindas, perfil, contactar,
 | G6 | `/gestor/pagamentos` | Indemnizações e adiantamentos, repetir pagamentos falhados, tarefas automáticas | `GET /admin/payments`, `POST /admin/payments/{id}/retry`, `GET /admin/jobs`, `POST /admin/jobs/{code}/run` |
 | G7 | `/gestor/fontes` | Hierarquia e comparação das fontes, observações com versão e hash, modelo de previsão | `GET /admin/sources`, `GET /admin/sources/hierarchy`, `GET /admin/sources/comparison`, `GET /admin/observations`, `POST /admin/observations/ingest`, `GET /admin/indicators`, `GET /admin/sources/rain-outlook` |
 | G8 | `/gestor/auditoria` | Registo de auditoria e verificação da cadeia de hashes | `GET /admin/audit`, `GET /admin/audit/verify` |
-| G9 | `/gestor/demo` | Demonstração: repetir uma época com e sem activação, simular falhas de dados, repor | `/demo/*`, `POST /admin/evaluations/run` |
+| G9 | `/gestor/demo` | Demonstração: repetir uma época com activação (2016/17), sem activação (1999/00) ou com risco de base que vai ao Operador (2013/14), simular falhas de dados, repor | `/demo/*`, `POST /admin/evaluations/run` |
 | G11 | `/gestor/novidades` | Novidades mostradas ao agricultor | `GET/POST/PATCH/DELETE /admin/announcements` |
 | — | `/gestor/pedidos`, `/[id]` | Pedidos de apólice da cooperativa (chamada directa, fora do gateway) | `GET/PATCH /policy-requests`, `GET /policy-requests/{id}` |
 | — | `/gestor/chat` | Assistente interno, só leitura; a rota do servidor Next (`/api/assistent`) confirma a sessão no backend | `GET /me` |
@@ -50,8 +50,8 @@ Web e app têm o mesmo percurso. A app tem ainda boas-vindas, perfil, contactar,
 
 | Código | Rota | O que faz | API |
 |---|---|---|---|
-| O1 | `/operador` | Fila de excepções: conflito entre fontes, dados insuficientes, casos assinalados pela segunda opinião | `GET /ops/exceptions` |
-| O2 | `/operador/casos/[id]` | Caso com a evidência, a diferença face a δ, a previsão e a decisão (aprovar, recusar, aguardar), com justificação obrigatória. Não altera valores (RN-82) | `GET /ops/exceptions/{id}`, `POST /ops/exceptions/{id}/decision` |
+| O1 | `/operador` | Fila de excepções: conflito entre fontes, dados insuficientes, casos assinalados pela segunda opinião, risco de base | `GET /ops/exceptions` |
+| O2 | `/operador/casos/[id]` | Caso com a evidência, a diferença face a δ, a previsão e a decisão (aprovar, recusar, aguardar), com justificação obrigatória e, nas reclamações e no risco de base, resposta ao agricultor (RN-83). Não altera valores (RN-82) | `GET /ops/exceptions/{id}`, `POST /ops/exceptions/{id}/decision` |
 | — | `/operador/sinistros`, `/[id]` | Sinistros em modo leitura | `GET /admin/claims`, `GET /admin/claims/{id}` |
 
 ## 5. Navegação entre áreas
@@ -72,7 +72,7 @@ Web e app têm o mesmo percurso. A app tem ainda boas-vindas, perfil, contactar,
 | 3 | Aceitar as condições e pagar o prémio | C4 |
 | 4 | Emitir e consultar a apólice | C5, G4 |
 | 5 | Receber um dado climático externo | G7 (ingestão e observações) |
-| 6 | Cenário sem e com activação | G9 (2016/17 com seca, 1999/00 sem) |
+| 6 | Cenário sem e com activação | G9 (2016/17 com seca, 1999/00 sem, 2013/14 com risco de base para o Operador) |
 | 7 | Calcular a indemnização | G5 e C7 (frase simples e «Ver cálculo») |
 | 8 | Simular o pagamento e notificar | G6, C7, caixa de SMS do `/ussd` |
 | 9 | Evento, regra e evidência no painel | G5, G8 |

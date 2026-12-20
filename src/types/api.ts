@@ -252,6 +252,8 @@ export interface ClaimSummary {
 }
 
 export interface Claim extends ClaimSummary {
+  /** Decisão 197: o que a estação vizinha teria decidido nesta janela (null sem vizinha). */
+  neighbour?: { station: string; rainMm: Mm | null; payoutPct: number | null; quadrant: Quadrant | null };
   productVersion: string;
   /** Época da apólice do sinistro ("2018/19"). */
   season?: string;
@@ -415,7 +417,7 @@ export interface DemoClock {
 }
 
 /** Épocas de demonstração que o backend aceita (`REPLAY_SEASONS`, estação Cela EEAC). */
-export type ReplaySeason = "2016/17" | "1999/00";
+export type ReplaySeason = "2016/17" | "1999/00" | "2013/14";
 
 export interface ReplayStatus {
   season: ReplaySeason | null;
@@ -435,7 +437,21 @@ export type ExceptionReason =
   | "RECLAMACAO"
   | "LIMITE_CARTEIRA"
   /** v0.3 (RN-85): sinalização da IA de apoio. Abre excepção, nunca altera o valor. */
-  | "SEGUNDA_OPINIAO";
+  | "SEGUNDA_OPINIAO"
+  /** RN-88 (decisão 197): a estação de referência não paga e a vizinha pagaria (possível perda sem pagamento). */
+  | "RISCO_DE_BASE";
+
+/** Evidência de um caso RISCO_DE_BASE: as duas estações, a chuva e o que cada uma pagaria. */
+export interface BasisRiskEvidence {
+  referenceStation: string;
+  referenceMm: Mm | null;
+  referencePct: number | null;
+  neighbourStation: string;
+  neighbourDistanceKm: number | null;
+  neighbourMm: Mm | null;
+  neighbourPct: number | null;
+  season: string | null;
+}
 
 export interface ExceptionCase {
   id: string;
@@ -448,6 +464,8 @@ export interface ExceptionCase {
   readOnly: boolean;
   /** Evidência de apoio ("Verificação extra" do O2): não activa pagamentos sozinha. */
   extraCheck?: { text: string; hint: string };
+  /** Só em RISCO_DE_BASE. */
+  basisRisk?: BasisRiskEvidence;
 }
 
 /** `GET /ops/exceptions/{id}`: o caso e o sinistro com as evidências por fonte. */
@@ -463,6 +481,8 @@ export interface DecisionRequest {
   waitUntil?: IsoDate;
   /** ≥ 20 caracteres (RN-81). */
   justification: string;
+  /** Resposta ao agricultor, em linguagem simples (RN-83, RN-89). Obrigatória em RECLAMACAO e RISCO_DE_BASE, excepto AGUARDAR. */
+  clientReply?: string;
 }
 
 /* ---------- v0.3 (19/11): segunda opinião, quadrantes, carteira em stress, fontes, campo e produtos ---------- */
@@ -509,8 +529,39 @@ export interface QuadrantSeason {
   quadrant: Quadrant;
 }
 
+/** Decisão 197: uma época comparada entre a estação de referência e a vizinha. */
+export interface QuadrantPairSeason {
+  season: string;
+  referenceMm: Mm | null;
+  neighbourMm: Mm | null;
+  referencePct: number;
+  neighbourPct: number;
+  quadrant: Quadrant;
+}
+
+/** Decisão 197: quadrantes de risco de base para um par de estações e uma janela (cultura). */
+export interface QuadrantPair {
+  id: string;
+  province: string;
+  /** Cultura ou produtos da janela, em linguagem simples. */
+  windowLabel: string;
+  direction: "SECA" | "EXCESSO" | "AMBOS";
+  reference: string;
+  neighbour: string;
+  distanceKm: number | null;
+  total: number;
+  counts: Record<Quadrant, number>;
+  agreementPct: number | null;
+  missedLossRatePct: number | null;
+  seasons: QuadrantPairSeason[];
+}
+
 /** `GET /admin/quadrants` (demo 6). */
 export interface QuadrantsReport {
+  /** Decisão 197: CALCULADO (estação vizinha), SEM_DADOS ou PENDENTE. */
+  status?: "CALCULADO" | "SEM_DADOS" | "PENDENTE";
+  method?: { label: string; limitation: string };
+  pairs?: QuadrantPair[];
   productId: string;
   pixelName: string;
   /** Há perda quando a anomalia do NDVI fica igual ou abaixo deste valor (%). */

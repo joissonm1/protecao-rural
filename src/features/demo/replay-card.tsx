@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { CircleCheck, Play, TriangleAlert, Zap } from "lucide-react";
+import { CircleCheck, Play, TriangleAlert, UserCheck, Zap } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button-custom";
@@ -14,10 +14,23 @@ import type { ReplaySeason } from "@/types";
  * Épocas que o backend aceita (`REPLAY_SEASONS` em `demo.dto.ts`), as duas da estação Cela EEAC (milho do Cuanza Sul).
  * Sem valores aqui: a chuva e o resultado aparecem depois de correr a época, como a API os calcula (regra 1).
  */
-const SEASONS: { season: ReplaySeason; label: string; hint: string; activates: boolean }[] = [
-  { season: "2016/17", label: "seca", hint: "Ano seco na Cela: deve activar", activates: true },
-  { season: "1999/00", label: "normal", hint: "Ano com chuva normal: não deve activar", activates: false },
+type Scenario = "ACTIVA" | "NAO_ACTIVA" | "OPERADOR";
+const SEASONS: { season: ReplaySeason; label: string; hint: string; scenario: Scenario }[] = [
+  { season: "2016/17", label: "seca", hint: "Ano seco na Cela: deve activar", scenario: "ACTIVA" },
+  { season: "1999/00", label: "normal", hint: "Ano com chuva normal: não deve activar", scenario: "NAO_ACTIVA" },
+  // Decisão 197: caso real de risco de base. Cela EEAC não paga; a Cela Bambuca, a 18,5 km, pagaria 25%.
+  {
+    season: "2013/14",
+    label: "risco de base",
+    hint: "Na Cela EEAC não activa, mas na estação vizinha activaria: vai ao Operador",
+    scenario: "OPERADOR",
+  },
 ];
+const SCENARIO: Record<Scenario, { tone: NonNullable<BadgeProps["tone"]>; text: string }> = {
+  ACTIVA: { tone: "warn", text: "Cenário com activação" },
+  NAO_ACTIVA: { tone: "ok", text: "Cenário sem activação" },
+  OPERADOR: { tone: "info", text: "Vai para o Operador" },
+};
 
 /** G9 · Repetir uma época histórica e avaliar a janela. O resultado sai do motor da API, com o produto em vigor. */
 export function ReplayCard() {
@@ -34,9 +47,9 @@ export function ReplayCard() {
       </h2>
 
       <div role="group" aria-label="Épocas" className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
-        {SEASONS.map(({ season, label, hint, activates }) => {
+        {SEASONS.map(({ season, label, hint, scenario }) => {
           const on = s?.season === season;
-          const tone: BadgeProps["tone"] = activates ? "warn" : "ok";
+          const sc = SCENARIO[scenario];
           return (
             <button
               key={season}
@@ -53,9 +66,15 @@ export function ReplayCard() {
                 {season} · {label}
               </strong>
               <span className="text-small text-text-2">{hint}</span>
-              <Badge tone={tone}>
-                {activates ? <TriangleAlert aria-hidden /> : <CircleCheck aria-hidden />}
-                {activates ? "Cenário com activação" : "Cenário sem activação"}
+              <Badge tone={sc.tone}>
+                {scenario === "ACTIVA" ? (
+                  <TriangleAlert aria-hidden />
+                ) : scenario === "OPERADOR" ? (
+                  <UserCheck aria-hidden />
+                ) : (
+                  <CircleCheck aria-hidden />
+                )}
+                {sc.text}
               </Badge>
             </button>
           );

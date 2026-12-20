@@ -13,6 +13,16 @@ import { formatKz, formatNumber } from "@/lib/format";
 import type { DecisionKind, ExceptionDetail } from "@/types";
 
 const MIN_JUSTIFICATION = 20; // RN-81
+/** Palavras proibidas no texto para o agricultor (RN-89); a API recusa-as com PLAIN_LANGUAGE_VIOLATION. */
+const FORBIDDEN = ["limiar", "indicador", "sinistro", "evento"];
+const plain = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** Rascunho da resposta ao agricultor nos casos de risco de base (decisão 197); o Operador revê antes de enviar. */
+function draftReply(d: ExceptionDetail): string {
+  const b = d.basisRisk;
+  if (d.reason !== "RISCO_DE_BASE" || !b) return "";
+  return `Na época ${b.season ?? "passada"}, a chuva na estação ${b.referenceStation}, que conta para o seu seguro, ficou dentro do normal, por isso não houve pagamento. Numa estação perto, a chuva foi menor. Registámos o seu caso para melhorar o seguro na sua zona.`;
+}
 
 /** Decisão do operador (O2): aprovar com uma fonte, recusar ou aguardar. Justificação ≥ 20 caracteres (RN-81). */
 export function DecisionForm({ detail, onDone }: { detail: ExceptionDetail; onDone: () => void }) {
@@ -24,22 +34,28 @@ export function DecisionForm({ detail, onDone }: { detail: ExceptionDetail; onDo
   const [sourceId, setSourceId] = useState(sources.find((s) => s.role === "PRINCIPAL")?.sourceId ?? sources[0]?.sourceId ?? "");
   const [waitUntil, setWaitUntil] = useState(detail.dueAt.slice(0, 10));
   const [justification, setJustification] = useState("");
+  // RN-83: reclamações e risco de base levam resposta escrita ao agricultor (não em AGUARDAR).
+  const needsReply = (detail.reason === "RECLAMACAO" || detail.reason === "RISCO_DE_BASE") && decision !== "AGUARDAR";
+  const [clientReply, setClientReply] = useState(() => draftReply(detail));
   const [tried, setTried] = useState(false);
   const decide = useDecide(detail.id);
 
   const short = justification.trim().length < MIN_JUSTIFICATION;
   const missingDate = decision === "AGUARDAR" && !waitUntil;
+  const missingReply = needsReply && clientReply.trim().length < MIN_JUSTIFICATION;
+  const badWord = needsReply ? FORBIDDEN.find((w) => plain(clientReply).includes(w)) : undefined;
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setTried(true);
-    if (short || missingDate) return;
+    if (short || missingDate || missingReply || badWord) return;
     decide.mutate(
       {
         decision,
         justification: justification.trim(),
         sourceId: decision === "APROVAR" ? sourceId : undefined,
         waitUntil: decision === "AGUARDAR" ? waitUntil : undefined,
+        clientReply: needsReply ? clientReply.trim() : undefined,
       },
       { onSuccess: onDone },
     );
@@ -78,6 +94,23 @@ export function DecisionForm({ detail, onDone }: { detail: ExceptionDetail; onDo
         >
           <Textarea className="h-[110px] resize-y leading-[1.45]" value={justification} onChange={(e) => setJustification(e.target.value)} />
         </Field>
+
+        {needsReply ? (
+          <Field
+            id="resposta"
+            label="Resposta ao agricultor (obrigatória, vai por SMS e aviso)"
+            help="Frases curtas, sem «limiar», «indicador», «sinistro» nem «evento». O valor não muda."
+            error={
+              tried && missingReply
+                ? "Escreva pelo menos 20 caracteres para o agricultor (RN-83)."
+                : badWord
+                  ? `Troque a palavra «${badWord}» por linguagem simples (RN-89).`
+                  : undefined
+            }
+          >
+            <Textarea className="h-[110px] resize-y leading-[1.45]" value={clientReply} onChange={(e) => setClientReply(e.target.value)} />
+          </Field>
+        ) : null}
 
         {apiError ? <Alert tone="err">{apiError}</Alert> : null}
 
