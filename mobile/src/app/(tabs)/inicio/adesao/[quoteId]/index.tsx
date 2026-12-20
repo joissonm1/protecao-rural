@@ -73,7 +73,7 @@ export default function Adesao() {
     if (policyId) return payPolicy(policyId);
     if (!terms.data) return;
     accept.mutate(
-      { quoteId, termsVersion: terms.data.version },
+      { quoteId, termsVersion: terms.data.version, basisRiskAccepted: agreed },
       {
         onSuccess: (policy) => payPolicy(policy.id),
         onError: async (e) => {
@@ -185,7 +185,7 @@ export default function Adesao() {
           <Skeleton height={110} />
         )}
 
-        <Checkbox label="Li e aceito as condições. Sei que o seguro mede a chuva da zona." checked={agreed} onChange={setAgreed} />
+        <Checkbox label="Li e aceito as condições. Sei que o seguro paga pela chuva da estação da zona, não pelo que acontece na minha lavra." checked={agreed} onChange={setAgreed} />
 
         <View accessibilityRole="radiogroup" accessibilityLabel="Pagar com" style={styles.payWith}>
           <Text style={styles.fl}>Pagar com</Text>

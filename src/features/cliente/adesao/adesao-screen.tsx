@@ -81,7 +81,7 @@ export function AdesaoScreen({ quoteId }: { quoteId: string }) {
     if (policyId) return doPay(policyId);
     if (!terms.data) return;
     accept.mutate(
-      { quoteId, termsVersion: terms.data.version },
+      { quoteId, termsVersion: terms.data.version, basisRiskAccepted: agreed },
       {
         onSuccess: (policy) => {
           setPolicyId(policy.id);
@@ -269,7 +269,7 @@ export function AdesaoScreen({ quoteId }: { quoteId: string }) {
           className="mt-0.5 size-[22px] shrink-0 accent-primary"
           aria-describedby="aceito-help"
         />
-        <span className="text-[15px] leading-[1.4]">Li e aceito as condições. Sei que o seguro mede a chuva da zona.</span>
+        <span className="text-[15px] leading-[1.4]">Li e aceito as condições. Sei que o seguro paga pela chuva da estação da zona, não pelo que acontece na minha lavra.</span>
       </label>
       {!agreed ? (
         <p id="aceito-help" className="-mt-3 text-small text-text-2">

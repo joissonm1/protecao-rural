@@ -276,6 +276,8 @@ export interface Terms {
 
 export interface AcceptQuoteRequest {
   termsVersion: string;
+  /** RN-20: o agricultor marcou que o pagamento segue a chuva da estação da zona, não a perda na lavra (risco de base). */
+  basisRiskAccepted?: boolean;
 }
 
 export interface PremiumPaymentRequest {

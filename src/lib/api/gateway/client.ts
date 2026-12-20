@@ -802,7 +802,7 @@ export async function acceptQuote(
 ): Promise<ClientPolicy> {
   const p = await ctx.be.post<Raw>(
     `/quotes/${encodeURIComponent(quoteId)}/accept`,
-    { acceptedTermsVersion: b.termsVersion, acceptBasisRisk: true },
+    { acceptedTermsVersion: b.termsVersion, acceptBasisRisk: b.basisRiskAccepted === true },
     ctx.token,
   );
   return policy(ctx, p.id);
