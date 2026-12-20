@@ -9,7 +9,7 @@ Regras para quem escreve código ou texto no front. As regras completas, que nã
 - **Indicador não é decisão.** Durante a época: «até hoje choveu X mm; o limite é T mm». «Vai receber Y Kz» só depois de a API decidir. A única previsão é o bloco «Previsão», sempre com essa etiqueta e o aviso de que o pagamento sai da chuva medida.
 - **Duas camadas (RN-89).** Frase simples (`summary`) e «Ver cálculo» (`calculation`), as duas vindas da API.
 - **Dados fictícios marcados.** Pessoas, telefones e apólices são de demonstração; nunca apresentados como estatísticas da NOSSA.
-- **Dados licenciados.** Séries do INAMET nunca no código, no bundle, em páginas públicas ou em exemplos (licença só para o desafio).
+- **Dados licenciados.** Séries brutas do INAMET nunca no código, em páginas públicas ou em exemplos (licença só para o desafio). Os resumos já tratados por estação (acumulado anual e média mensal) estão em `src/data/datasets` e só aparecem no G2, para o Gestor (decisão 199).
 
 ## 2. Formatação
 

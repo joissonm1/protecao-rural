@@ -38,7 +38,7 @@ Em 20/12/2026 as **67 chamadas** do gateway existem todas na API de produção (
 - Erros da API: o agricultor vê `message`; o portal vê também `rule` (RN-xx).
 - Nas mutações, invalidar a cache pela raiz do recurso.
 - Dinheiro em Kz inteiros; o front não faz contas de dinheiro além da pré-visualização que segue a fórmula da API.
-- Dados licenciados (séries do INAMET) só chegam pela API, só ao Gestor e nunca ficam no bundle (decisão 193).
+- Séries brutas do INAMET só pela API. O G2 usa os resumos já tratados por estação, em `src/data/datasets/{cuanza-sul,Icolo-e-Bengo}`, só no painel do Gestor (decisão 199, que repõe o que a 193 tinha retirado).
 
 ## 4. Acrescentar uma rota
 

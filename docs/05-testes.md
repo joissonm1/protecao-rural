@@ -24,7 +24,7 @@ Testes do front. Os testes do motor, da API, do risco de base e as 10 demonstra�
 | Build Next.js | Compila |
 | App iOS (Release) | Compila e instala no iPhone 13 Pro Max e no iPad |
 | Segredos no repositório | Nenhum: só `.env.example`, `mobile/.env.example` e `.env.development` sem valores |
-| Séries do INAMET no bundle | Nenhuma depois da decisão 193 (o bundle só tem nomes e coordenadas das estações) |
+| Séries do INAMET no bundle | Só os resumos tratados por estação, no G2 (decisão 199); séries brutas, nenhuma |
 
 ## 3. O que está coberto
 

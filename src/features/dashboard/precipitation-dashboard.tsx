@@ -3,13 +3,21 @@
 import { useMemo, useState } from "react";
 import ReactECharts from "echarts-for-react";
 import type { EChartsOption } from "echarts";
+import cuanzaAnnual from "@/data/datasets/cuanza-sul/precipitacao_anual_acumulada.json";
+import cuanzaMonthly from "@/data/datasets/cuanza-sul/precipitacao_media_mensal.json";
+import icoloAnnual from "@/data/datasets/Icolo-e-Bengo/precipitacao_anual_acumulada.json";
+import icoloMonthly from "@/data/datasets/Icolo-e-Bengo/precipitacao_media_mensal.json";
 import { Card } from "@/components/ui/card";
-import { useStationPrecipitation } from "@/lib/api";
-import type { PrecipitationProvince, StationAnnualRow, StationMonthlyRow } from "@/types";
 
-type Province = PrecipitationProvince;
-type Dataset = { annual: StationAnnualRow[]; monthly: StationMonthlyRow[] };
-const EMPTY: Dataset = { annual: [], monthly: [] };
+type Province = "Cuanza-Sul" | "Icolo-e-Bengo";
+type AnnualRow = { Year: number; [station: string]: number | null };
+type MonthlyRow = { Month: number; [station: string]: number };
+type Dataset = { annual: AnnualRow[]; monthly: MonthlyRow[] };
+
+const DATASETS: Record<Province, Dataset> = {
+  "Cuanza-Sul": { annual: cuanzaAnnual as AnnualRow[], monthly: cuanzaMonthly as MonthlyRow[] },
+  "Icolo-e-Bengo": { annual: icoloAnnual as AnnualRow[], monthly: icoloMonthly as MonthlyRow[] },
+};
 const MONTHS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 const chartText = "var(--color-text-2)";
 const chartGrid = "var(--color-border-subtle)";
@@ -59,11 +67,9 @@ function chartBase(): Partial<EChartsOption> {
   };
 }
 
-/** G2 · histórico de precipitação das estações (PR #14). Os dados vêm da API, só para o Gestor (decisão 193). */
 export function PrecipitationDashboard() {
-  const [province, setProvince] = useState<Province>("cuanza-sul");
-  const query = useStationPrecipitation(province);
-  const dataset: Dataset = query.data ?? EMPTY;
+  const [province, setProvince] = useState<Province>("Cuanza-Sul");
+  const dataset = DATASETS[province];
 
   const annualOption = useMemo<EChartsOption>(() => ({
     ...chartBase(),
@@ -76,13 +82,12 @@ export function PrecipitationDashboard() {
   const monthlyOption = useMemo<EChartsOption>(() => ({
     ...chartBase(),
     xAxis: { ...chartBase().xAxis, data: MONTHS },
-    yAxis: { ...chartBase().yAxis, name: "mm por mês", nameTextStyle: { color: chartText, padding: [0, 0, 8, 0] } },
+    yAxis: { ...chartBase().yAxis, name: "Valor médio", nameTextStyle: { color: chartText, padding: [0, 0, 8, 0] } },
     series: buildSeries(dataset.monthly as Array<Record<string, number | null>>, "Month"),
   }), [dataset]);
 
-  const latest: StationAnnualRow = dataset.annual[dataset.annual.length - 1] ?? { Year: 0 };
+  const latest = dataset.annual[dataset.annual.length - 1];
   const stationNames = Object.keys(latest).filter((name) => name !== "Year");
-  const ready = dataset.annual.length > 0;
   const latestValues = stationNames.map((station) => latest[station]).filter((value): value is number => typeof value === "number");
   const average = latestValues.length ? latestValues.reduce((sum, value) => sum + value, 0) / latestValues.length : 0;
   const highest = stationNames
@@ -105,18 +110,12 @@ export function PrecipitationDashboard() {
             onChange={(event) => setProvince(event.target.value as Province)}
             className="h-10 min-w-48 rounded-control border border-border bg-surface px-3 text-sm font-medium text-text outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <option value="cuanza-sul">Cuanza Sul</option>
-            <option value="icolo-e-bengo">Icolo e Bengo</option>
+            <option value="Cuanza-Sul">Cuanza-Sul</option>
+            <option value="Icolo-e-Bengo">Icolo e Bengo</option>
           </select>
         </label>
       </div>
 
-      {!ready ? (
-        <Card className="p-5 text-sm text-text-2" role="status">
-          {query.isPending ? "A carregar a chuva das estações…" : "A API ainda não devolve a chuva das estações desta província."}
-        </Card>
-      ) : (
-      <>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Card className="gap-1 p-4">
           <p className="text-caption text-text-2">Último ano disponível</p>
@@ -139,23 +138,21 @@ export function PrecipitationDashboard() {
         <Card className="min-w-0 gap-3 p-4 sm:p-5">
           <div>
             <h3 className="font-semibold">Precipitação anual acumulada</h3>
-            <p className="text-caption text-text-2">Série histórica por estação · {dataset.annual[0]?.Year}–{latest.Year} · mm</p>
+            <p className="text-caption text-text-2">Série histórica por estação · 1991–{latest.Year} · mm</p>
           </div>
           <ReactECharts option={annualOption} notMerge lazyUpdate style={{ height: 320, width: "100%" }} opts={{ renderer: "canvas" }} />
         </Card>
         <Card className="min-w-0 gap-3 p-4 sm:p-5">
           <div>
             <h3 className="font-semibold">Precipitação média mensal</h3>
-            <p className="text-caption text-text-2">Chuva média de cada mês, em mm, por estação. Anos com mais de 10% dos dias em falta ficam de fora.</p>
+            <p className="text-caption text-text-2">Distribuição dos valores médios por estação e mês.</p>
           </div>
           <ReactECharts option={monthlyOption} notMerge lazyUpdate style={{ height: 320, width: "100%" }} opts={{ renderer: "canvas" }} />
         </Card>
       </div>
       <p className="text-caption text-text-2">
-        Fonte: {query.data?.source ?? "INAMET"}, pela API. Uso interno da NOSSA: as séries não são publicadas fora do portal.
+        Fonte: conjuntos históricos locais. Os valores mensais são apresentados exactamente como constam do ficheiro; a unidade não está indicada nos metadados do conjunto.
       </p>
-      </>
-      )}
     </section>
   );
 }

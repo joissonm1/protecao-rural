@@ -102,7 +102,7 @@ Detalhe em [03 · Camada de dados](03-camada-de-dados.md).
 | Redireccionamentos só para o próprio site | `safeNext` (com testes) |
 | Cabeçalhos `nosniff`, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `Referrer-Policy`, `Permissions-Policy` | `next.config.ts` |
 | Sem segredos no repositório; só `.env.example` | Verificado a 20/12 (ver [05](05-testes.md)) |
-| Séries do INAMET nunca no bundle; o G2 lê-as da API, só para o Gestor | Decisão 193 |
+| Séries brutas do INAMET nunca no front; o G2 usa os resumos tratados por estação, só para o Gestor | Decisões 193 e 199 |
 | Sem rastreio nem publicidade; só armazenamento necessário | `/cookies` |
 
 ## 6. Ambientes
