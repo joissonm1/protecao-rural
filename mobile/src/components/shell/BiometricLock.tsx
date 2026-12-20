@@ -34,22 +34,12 @@ export function BiometricLock() {
     void biometricKind().then(setKind);
   }, []);
 
-  // Desligado ou sem sessão: nunca tranca.
-  useEffect(() => {
+  // Desligado ou sem sessão: nunca tranca. Ajusta o estado durante o render (sem efeito em cascata).
+  const [wasEnabled, setWasEnabled] = useState(enabled);
+  if (wasEnabled !== enabled) {
+    setWasEnabled(enabled);
     if (!enabled) setLocked(false);
-  }, [enabled]);
-
-  useEffect(() => {
-    const sub = AppState.addEventListener("change", (st) => {
-      // "inactive" também acontece com a própria pergunta do Face ID; só conta ir mesmo para o fundo.
-      if (st === "background") leftAt.current = Date.now();
-      if (st === "active") {
-        if (enabled && leftAt.current !== null && Date.now() - leftAt.current > LOCK_AFTER_MS) setLocked(true);
-        leftAt.current = null;
-      }
-    });
-    return () => sub.remove();
-  }, [enabled]);
+  }
 
   const unlock = useCallback(async () => {
     if (asking.current) return;
@@ -60,10 +50,31 @@ export function BiometricLock() {
     if (ok) setLocked(false);
   }, []);
 
-  // Pergunta logo que o cadeado aparece.
+  // Ao abrir a app já trancada, pergunta logo (fora do render do efeito, para não encadear estados).
+  const lockedAtStart = useRef(locked);
   useEffect(() => {
-    if (locked) void unlock();
-  }, [locked, unlock]);
+    if (!lockedAtStart.current) return;
+    const t = setTimeout(() => void unlock(), 0);
+    return () => clearTimeout(t);
+  }, [unlock]);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (st) => {
+      // "inactive" também acontece com a própria pergunta do Face ID; só conta ir mesmo para o fundo.
+      if (st === "background") leftAt.current = Date.now();
+      if (st === "active") {
+        if (enabled && leftAt.current !== null && Date.now() - leftAt.current > LOCK_AFTER_MS) {
+          setLocked(true);
+          // Pergunta logo que o cadeado aparece.
+          void unlock();
+        }
+        leftAt.current = null;
+      }
+    });
+    return () => sub.remove();
+  }, [enabled, unlock]);
+
+
 
   if (!locked || !enabled) return null;
 

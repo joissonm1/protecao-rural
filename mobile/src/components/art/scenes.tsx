@@ -81,14 +81,24 @@ function Drop({ x, y, s = 1, color = art.rain }: { x: number; y: number; s?: num
   );
 }
 
-function Massango({ x, y, h = 22 }: { x: number; y: number; h?: number }) {
+/** Pé de milho (decisão 181): caule, folhas compridas em arco, a bandeira no topo e uma maçaroca de lado. */
+function Milho({ x, y, h = 22 }: { x: number; y: number; h?: number }) {
+  const top = y - h;
   return (
     <G>
-      <Path d={`M${x} ${y} V${y - h}`} stroke={art.leafMid} strokeWidth={2.2} strokeLinecap="round" />
-      <Path d={`M${x} ${y - h * 0.35} C${x - 6} ${y - h * 0.5} ${x - 9} ${y - h * 0.5} ${x - 12} ${y - h * 0.42}`} stroke={art.leafMid} strokeWidth={2} strokeLinecap="round" fill="none" />
-      <Path d={`M${x} ${y - h * 0.55} C${x + 6} ${y - h * 0.7} ${x + 9} ${y - h * 0.7} ${x + 12} ${y - h * 0.62}`} stroke={art.leafLight} strokeWidth={2} strokeLinecap="round" fill="none" />
-      <Ellipse cx={x} cy={y - h - 6} rx={3.6} ry={8} fill={art.grain} />
-      <Ellipse cx={x + 1.3} cy={y - h - 5} rx={1.6} ry={6} fill={art.grainDeep} />
+      <Path d={`M${x} ${y} V${top}`} stroke={art.leafMid} strokeWidth={2.2} strokeLinecap="round" />
+      {/* folhas, alternadas e caídas nas pontas */}
+      <Path d={`M${x} ${y - h * 0.25} C${x - 7} ${y - h * 0.45} ${x - 12} ${y - h * 0.42} ${x - 15} ${y - h * 0.22}`} stroke={art.leafMid} strokeWidth={2.2} strokeLinecap="round" fill="none" />
+      <Path d={`M${x} ${y - h * 0.5} C${x + 7} ${y - h * 0.72} ${x + 12} ${y - h * 0.68} ${x + 15} ${y - h * 0.46}`} stroke={art.leafLight} strokeWidth={2.2} strokeLinecap="round" fill="none" />
+      <Path d={`M${x} ${y - h * 0.78} C${x - 5} ${y - h * 0.95} ${x - 9} ${y - h * 0.93} ${x - 11} ${y - h * 0.78}`} stroke={art.leafLight} strokeWidth={2} strokeLinecap="round" fill="none" />
+      {/* bandeira (flor macho) */}
+      <Path d={`M${x} ${top} L${x} ${top - 7} M${x} ${top - 3} L${x - 3.5} ${top - 8} M${x} ${top - 3} L${x + 3.5} ${top - 8}`} stroke={art.grain} strokeWidth={1.4} strokeLinecap="round" />
+      {/* maçaroca com a palha */}
+      <G transform={`rotate(-22 ${x + 2} ${y - h * 0.4})`}>
+        <Ellipse cx={x + 4.5} cy={y - h * 0.4 - 4} rx={2.8} ry={6.2} fill={art.grain} />
+        <Path d={`M${x + 1.6} ${y - h * 0.4 + 2} C${x + 0.5} ${y - h * 0.4 - 4} ${x + 1.5} ${y - h * 0.4 - 8} ${x + 3.6} ${y - h * 0.4 - 10}`} stroke={art.leafLight} strokeWidth={1.8} strokeLinecap="round" fill="none" />
+        <Path d={`M${x + 4.5} ${y - h * 0.4 - 10.5} l0.8 -3`} stroke={art.grainDeep} strokeWidth={1.2} strokeLinecap="round" />
+      </G>
     </G>
   );
 }
@@ -131,7 +141,7 @@ function ShieldBadge({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   );
 }
 
-/** A agricultora, de costas como na foto de referência: lenço, t-shirt e pano, com um molho de massango. */
+/** A agricultora, de costas: lenço, t-shirt e pano, com um molho de maçarocas de milho ao colo. */
 function Farmer({ x, y }: { x: number; y: number }) {
   // (x, y) = centro dos pés. Desenhada para x = 238, y = 236.
   const stalks: [number, number, number][] = [
@@ -159,7 +169,7 @@ function Farmer({ x, y }: { x: number; y: number }) {
       <Path d="M248 118.5 Q255 120 257 127 L260 172 H250 Z" fill={art.shirtShade} />
       {/* braço direito, ao longo do corpo */}
       <Path d="M262 145 L264 168" stroke={art.skin} strokeWidth={8} strokeLinecap="round" />
-      {/* massango */}
+      {/* maçarocas de milho */}
       {stalks.map(([tx, ty]) => (
         <Path key={`s${tx}`} d={`M200 164 L${tx} ${ty + 10}`} stroke={art.leafMid} strokeWidth={2} strokeLinecap="round" />
       ))}
@@ -167,8 +177,11 @@ function Farmer({ x, y }: { x: number; y: number }) {
       <Path d="M202 158 C211 142 219 136 229 132 C221 142 213 150 204 162 Z" fill={art.leafLight} />
       {stalks.map(([tx, ty, rot]) => (
         <G key={`h${tx}`} transform={`rotate(${rot} ${tx} ${ty})`}>
-          <Ellipse cx={tx} cy={ty} rx={4.6} ry={12} fill={art.grain} />
-          <Ellipse cx={tx + 1.6} cy={ty + 1} rx={2} ry={9.5} fill={art.grainDeep} />
+          <Ellipse cx={tx} cy={ty} rx={5.2} ry={11} fill={art.grain} />
+          {/* grãos em filas */}
+          <Path d={`M${tx - 2.4} ${ty - 7} V${ty + 7} M${tx} ${ty - 9} V${ty + 9} M${tx + 2.4} ${ty - 7} V${ty + 7}`} stroke={art.grainDeep} strokeWidth={0.9} strokeDasharray="1.6 1.4" />
+          {/* palha aberta em baixo */}
+          <Path d={`M${tx - 5} ${ty + 6} C${tx - 7} ${ty + 12} ${tx - 4} ${ty + 15} ${tx} ${ty + 13} C${tx + 4} ${ty + 15} ${tx + 7} ${ty + 12} ${tx + 5} ${ty + 6}`} fill={art.leafLight} />
         </G>
       ))}
       {/* braço esquerdo dobrado, a segurar o molho */}
@@ -222,7 +235,7 @@ export function ArtProtectField({ width }: Props) {
   );
 }
 
-/** Introdução 2 · «Nós medimos a chuva»: satélite, nuvem a chover sobre o massango e um gráfico de chuva. */
+/** Introdução 2 · «Nós medimos a chuva»: satélite, nuvem a chover sobre o milho e um gráfico de chuva. */
 export function ArtMeasureRain({ width }: Props) {
   const arcs = [
     "M224.9 91.6 A12 12 0 0 1 216.4 83.1",
@@ -273,7 +286,7 @@ export function ArtMeasureRain({ width }: Props) {
       <Landscape />
       <Acacia x={92} y={172} s={0.85} />
       {[124, 140, 156, 172, 188].map((px, i) => (
-        <Massango key={px} x={px} y={222 - (i % 2) * 3} h={20 + (i % 3) * 3} />
+        <Milho key={px} x={px} y={222 - (i % 2) * 3} h={20 + (i % 3) * 3} />
       ))}
       {/* nuvem grande */}
       <Rect x={96} y={96} width={98} height={24} rx={12} fill={art.cloud} />
@@ -370,7 +383,7 @@ function Small({ width = 200, children }: Props & { children: React.ReactNode })
   );
 }
 
-/** Sem avisos: sino com folhas de massango. */
+/** Sem avisos: sino entre duas folhas de milho. */
 export function ArtNoNotices({ width }: Props) {
   return (
     <Small width={width}>

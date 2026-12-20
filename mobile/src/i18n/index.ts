@@ -1,6 +1,5 @@
 import { usePrefs, setPref, type Prefs } from "@/lib/prefs";
 import { pt, type Dict } from "./pt";
-import { kj } from "./kj";
 import { umb } from "./umb";
 
 /**
@@ -18,7 +17,8 @@ export const LANGS: { id: Lang; label: string; native: string; reviewed: boolean
   { id: "umb", label: "Umbundu", native: "Umbundu", reviewed: false },
 ];
 
-const dicts: Record<Lang, Partial<Dict>> = { pt, kj, umb };
+// «kj» (oshikwanyama) fica no tipo só para quem o tinha guardado: sem dicionário, vê o português.
+const dicts: Record<Lang, Partial<Dict>> = { pt, kj: {}, umb };
 
 type Vars = Record<string, string | number>;
 

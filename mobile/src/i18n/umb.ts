@@ -1,7 +1,7 @@
 import type { Dict } from "./pt";
 
 /**
- * Umbundu (Huíla e Planalto): RASCUNHO, POR REVER por um falante (decisões 142 e 147). Só títulos e botões
+ * Umbundu (Planalto e sul do Cuanza Sul, Cela e Mussende): RASCUNHO, POR REVER por um falante (decisões 142 e 147). Só títulos e botões
  * curtos, mostrados com o português por baixo (`useT().bi`). O que falta aparece só em português.
  * Para rever: docs/traducoes-por-rever.md.
  */

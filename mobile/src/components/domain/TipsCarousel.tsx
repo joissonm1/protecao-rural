@@ -104,7 +104,7 @@ const TIPS: Tip[] = [
   {
     id: "avisos",
     icon: BellRing,
-    photo: F.gado,
+    photo: F.chuva,
     kind: "Dica",
     title: "Ligue os avisos",
     text: "Saiba logo quando houver novidades da chuva ou de um pagamento.",

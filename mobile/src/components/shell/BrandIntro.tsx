@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Animated, Easing, StyleSheet, Text } from "react-native";
 import { Symbol } from "@/components/brand/Symbol";
 import { colors, fonts } from "@/theme";
 
