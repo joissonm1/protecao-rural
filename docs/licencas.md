@@ -33,6 +33,8 @@ Produção: 154 pacotes. MIT (114) · ISC (21) · Apache-2.0 (6) · BSD-3-Clause
 | react | 19.1.0 | MIT | Base |
 | react-dom | 19.1.0 | MIT | Base |
 | recharts | 2.15.4 | MIT | Gráficos (G2, G7, C6) |
+| echarts | 6.1.0 | Apache-2.0 | Gráficos do painel de precipitação do Gestor (PR #14) |
+| echarts-for-react | 3.1.0 | MIT | Ligação do ECharts ao React (PR #14) |
 | tailwind-merge | 3.7.0 | MIT | Junção de classes Tailwind |
 | zustand | 5.1.0 | MIT | Sessão e relógio demo |
 
