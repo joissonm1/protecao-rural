@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, BadgeCheck, FileSearch, MessageCircle, Satellite, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BadgeCheck, FileSearch, MessageCircle, Phone, Satellite, ShieldCheck, UserPlus } from "lucide-react";
 import heroImg from "../../../public/landing/milho-campo.jpg";
 import lavrasImg from "../../../public/landing/lavras.jpg";
 import { faq, institutions, steps, trust } from "./copy";
 import { InstitutionLogo, NossaBrand, StoreBadge } from "./landing-brand";
-import { LandingHistory, LandingProducts, LandingSimulator } from "./landing-live";
+import { LandingHistory, LandingProducts } from "./landing-live";
 import { BackToTop, FaqItem, LandingNav, Marquee, Reveal } from "./landing-motion";
 import { LegalLinks } from "./legal-links";
 import { LandingAssistant } from "./landing-assistant";
@@ -35,8 +35,46 @@ function SectionHead({ label, title, lead, dark = false }: { label: string; titl
   );
 }
 
+/** Entradas no topo (decisão 192): criar conta, entrar, *123# e o portal da equipa. Botões de 48 px, sem pílulas. */
+function LandingEntry() {
+  const primary =
+    "flex min-h-12 items-center justify-between gap-3 rounded-control px-5 py-3 text-base font-semibold no-underline transition-colors";
+  return (
+    <div className="rounded-card bg-surface p-6 text-text shadow-card sm:p-7">
+      <h2 className="font-display text-2xl font-extrabold text-primary">Proteja a sua lavra</h2>
+      <p className="mt-2 text-body leading-relaxed text-text-2">
+        Crie a conta com o seu número de telefone. Na área do agricultor escolhe a lavra, a cultura e o capital, e vê quanto paga.
+      </p>
+      <div className="mt-6 grid gap-3">
+        <Link prefetch={false} href="/cliente/entrar" className={`${primary} bg-primary text-white hover:bg-primary-hover hover:text-white`}>
+          <span className="flex items-center gap-3">
+            <UserPlus className="size-5" aria-hidden /> Criar conta de agricultor
+          </span>
+          <ArrowRight className="size-5" aria-hidden />
+        </Link>
+        <Link prefetch={false} href="/cliente/entrar?modo=entrar" className={`${primary} bg-surface text-primary ring-1 ring-primary/40 hover:bg-primary-tint hover:text-primary`}>
+          <span>Já tenho conta: entrar</span>
+          <ArrowRight className="size-5" aria-hidden />
+        </Link>
+        <Link prefetch={false} href="/ussd" className={`${primary} bg-surface text-primary ring-1 ring-border hover:bg-primary-tint hover:text-primary`}>
+          <span className="flex items-center gap-3">
+            <Phone className="size-5" aria-hidden /> Sem smartphone: *123#
+          </span>
+          <ArrowRight className="size-5" aria-hidden />
+        </Link>
+      </div>
+      <p className="mt-5 border-t border-border pt-4 text-small text-text-2">
+        Trabalha na NOSSA?{" "}
+        <Link prefetch={false} href="/entrar" className="font-semibold text-primary underline underline-offset-4">
+          Portal da equipa
+        </Link>
+      </p>
+    </div>
+  );
+}
+
 /**
- * Landing pública (SPEC §5). Design da versão anterior à 148 (decisão 157) com o simulador de volta ao topo,
+ * Landing pública (SPEC §5). Design da versão anterior à 148 (decisão 157) com as entradas no topo (o simulador saiu na decisão 192),
  * menos secções, sem pastilhas e com duas cores (verde e azul) em vez de verde, ouro e vermelho (decisão 161).
  */
 export function LandingPage() {
@@ -48,7 +86,7 @@ export function LandingPage() {
       <LandingNav sections={sections} />
 
       <main id="conteudo">
-        {/* Topo: a promessa e o simulador ao lado */}
+        {/* Topo: a promessa e, ao lado, as entradas (decisão 192: o simulador saiu, as contas fazem-se na área do agricultor) */}
         <section id="topo" className="relative isolate flex min-h-[100svh] scroll-mt-16 flex-col overflow-hidden bg-primary-deep">
           <div className="landing-settle absolute inset-0 -z-20">
             {/* Sem placeholder="blur" (decisão 173): o desfoque é um filtro SVG em ecrã inteiro e prendia o primeiro desenho;
@@ -65,7 +103,7 @@ export function LandingPage() {
                   Se a chuva falhar, <span className="text-accent">o seguro paga no telemóvel.</span>
                 </h1>
                 <p className="landing-rise mt-5 max-w-[520px] text-[17px] leading-relaxed text-text-on-dark sm:text-lg" style={d(100)}>
-                  Medimos a chuva da sua zona por satélite e na estação do INAMET. Sem peritagem e sem papéis.
+                  A chuva da sua zona vem da estação do INAMET e do satélite. Sem peritagem e sem papéis.
                 </p>
                 <ul className="landing-rise mt-7 grid gap-3 text-[15px] text-white" style={d(180)}>
                   {["Escolha o capital e veja quanto paga", "Recebe sozinho se a chuva passar o limite", "Funciona também por *123#, sem smartphone"].map((t) => (
@@ -76,7 +114,7 @@ export function LandingPage() {
                 </ul>
               </div>
               <div className="landing-rise" style={d(240)}>
-                <LandingSimulator />
+                <LandingEntry />
               </div>
             </div>
           </div>
@@ -219,12 +257,12 @@ export function LandingPage() {
             <div>
               <NossaBrand size="lg" />
               <p className="mt-5 max-w-[300px] text-small leading-relaxed">
-                Seguro agrícola pela chuva medida, no Cuanza Sul e no Icolo e Bengo. Paga no telemóvel.
+                Seguro agrícola pela chuva da sua zona, no Cuanza Sul e no Icolo e Bengo. Paga no telemóvel.
               </p>
               <p className="mt-4 text-caption">Protótipo do hackathon.</p>
             </div>
-            <FooterCol title="Produto" links={[["#topo", "Simular"], ["#como", "Como funciona"], ["#protecoes", "Protecções"], ["#confianca", "Confiança"]]} />
-            <FooterCol title="Acesso" links={[["#app", "App do agricultor"], ["/ussd", "Simulador USSD"], ["/verificar", "Verificar um recibo"], ["/entrar", "Portal da equipa (demo)"]]} />
+            <FooterCol title="Produto" links={[["#topo", "Início"], ["#como", "Como funciona"], ["#protecoes", "Protecções"], ["#confianca", "Confiança"]]} />
+            <FooterCol title="Acesso" links={[["/cliente/entrar", "Criar conta de agricultor"], ["/cliente/entrar?modo=entrar", "Entrar como agricultor"], ["#app", "App do agricultor"], ["/ussd", "Simulador USSD"], ["/verificar", "Verificar um recibo"], ["/entrar", "Portal da equipa (demo)"]]} />
             <FooterCol
               title="Legal"
               links={[

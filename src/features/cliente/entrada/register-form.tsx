@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useRegister, useRequestOtp } from "@/lib/api";
 import { useSession } from "@/stores/session";
 import { BrandMark } from "@/components/shared/brand";
+import { BackHome } from "@/components/shared/back-home";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button-custom";
 import { Field } from "@/components/ui/field";
@@ -82,7 +83,10 @@ export function RegisterForm() {
 
   return (
     <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col gap-6">
-      <BrandMark />
+      <div className="flex items-center justify-between gap-3">
+        <BrandMark />
+        <BackHome className="-mr-2" />
+      </div>
       <div className="mt-2 flex flex-col gap-2">
         <h1 className="text-[28px] leading-[1.2] font-extrabold">Proteja a colheita da sua lavra</h1>
         <p className="text-base leading-normal text-text-2">

@@ -1,5 +1,6 @@
 export { AppShell } from "./app-shell/app-shell";
 export { BrandMark } from "./brand";
+export { BackHome } from "./back-home";
 export { PageHeader, type Crumb } from "./page-header";
 export { StatCard } from "./stat-card";
 export { StatusBadge, statusLabel } from "./status-badge";

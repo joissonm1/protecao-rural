@@ -1,6 +1,6 @@
 import type * as React from "react";
 import Image from "next/image";
-import { BrandMark } from "@/components/shared";
+import { BackHome, BrandMark } from "@/components/shared";
 import { LoginCarousel } from "@/features/auth/login-carousel";
 import { LegalLinks } from "@/features/landing/legal-links";
 
@@ -25,7 +25,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
       </section>
       <section className="flex flex-1 flex-col gap-10 bg-primary-deep px-6 py-10 text-white [&_:focus-visible]:outline-white lg:items-center lg:justify-center lg:px-14">
-        <BrandMark inverse className="lg:hidden" />
+        <div className="flex w-full max-w-[420px] items-center justify-between gap-3">
+          <BrandMark inverse className="lg:hidden" />
+          <BackHome inverse className="-mr-2 lg:ml-auto" />
+        </div>
         <div className="flex w-full max-w-[420px] flex-1 flex-col justify-center lg:flex-none">{children}</div>
         <LegalLinks className="w-full max-w-[420px] text-small" />
       </section>

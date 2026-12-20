@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { Info, LogOut, PanelLeftClose } from "lucide-react";
+import { Globe, Info, LogOut, PanelLeftClose } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Me } from "@/types";
 import { DEMO_MODE } from "@/lib/demo-mode";
@@ -106,7 +106,16 @@ export function Sidebar({
         ) : null}
       </nav>
 
-      <div className="mt-auto flex shrink-0 items-center gap-2.5 rounded-control bg-white/10 p-3">
+      {/* Decisão 192: voltar ao site público. */}
+      <Link
+        href="/"
+        prefetch={false}
+        className="mt-auto mb-2 flex min-h-10 shrink-0 items-center gap-2.5 rounded-nav px-3 text-sm font-semibold text-text-on-dark no-underline hover:bg-white/10 hover:text-white"
+      >
+        <Globe className="size-[18px]" strokeWidth={1.75} aria-hidden />
+        Página inicial do site
+      </Link>
+      <div className="flex shrink-0 items-center gap-2.5 rounded-control bg-white/10 p-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-small font-bold text-primary-deep">
           {initials(user.name)}
         </span>

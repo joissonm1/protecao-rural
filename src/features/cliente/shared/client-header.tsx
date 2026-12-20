@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { Globe, LogOut } from "lucide-react";
 import { BrandMark } from "@/components/shared/brand";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button-custom";
@@ -41,6 +41,11 @@ export function ClientHeader({ name, unread, onLogout }: { name: string; unread:
           })}
         </nav>
         <div className="ml-auto flex items-center gap-2.5 text-sm md:ml-0">
+          {/* Decisão 192: voltar ao site público (a marca leva ao Início do cliente). */}
+          <Link href="/" prefetch={false} aria-label="Página inicial do site" className={cn(buttonVariants({ variant: "tertiary", size: "md" }), "min-h-12 px-3")}>
+            <Globe aria-hidden />
+            <span className="hidden lg:inline">Site</span>
+          </Link>
           <EditNameDialog name={name} />
           <Button variant="tertiary" onClick={onLogout} className="min-h-12">
             <LogOut aria-hidden />

@@ -231,6 +231,12 @@ export function LandingNav({ sections }: { sections: string[] }) {
           <Link prefetch={false} href="/entrar" className="whitespace-nowrap rounded-control px-3 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-white/10 hover:text-white">
             Portal da equipa
           </Link>
+          <Link prefetch={false} href="/cliente/entrar?modo=entrar" className="whitespace-nowrap rounded-control px-4 py-2.5 text-[14px] font-semibold text-white ring-1 ring-white/40 transition-colors hover:bg-white/10 hover:text-white">
+            Entrar
+          </Link>
+          <Link prefetch={false} href="/cliente/entrar" className="whitespace-nowrap rounded-control bg-accent px-4 py-2.5 text-[14px] font-semibold text-primary-deep transition-colors hover:bg-white hover:text-primary-deep">
+            Criar conta
+          </Link>
         </div>
         <button
           ref={openBtn}
@@ -281,6 +287,12 @@ export function LandingNav({ sections }: { sections: string[] }) {
           ))}
         </ul>
         <div className="mt-auto grid gap-3">
+          <Link prefetch={false} href="/cliente/entrar" onClick={() => setOpen(false)} className="rounded-control bg-accent px-4 py-3.5 text-center font-semibold text-primary-deep">
+            Criar conta de agricultor
+          </Link>
+          <Link prefetch={false} href="/cliente/entrar?modo=entrar" onClick={() => setOpen(false)} className="rounded-control px-4 py-3.5 text-center font-semibold text-white ring-1 ring-white/40">
+            Entrar como agricultor
+          </Link>
           <Link prefetch={false} href="/entrar" onClick={() => setOpen(false)} className="rounded-control px-4 py-3.5 text-center font-semibold text-white ring-1 ring-white/25">
             Portal da equipa
           </Link>

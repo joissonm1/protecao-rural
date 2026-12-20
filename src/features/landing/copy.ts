@@ -4,7 +4,7 @@
  */
 
 export const nav = [
-  { href: "#topo", label: "Simular" },
+  { href: "#topo", label: "Início" },
   { href: "#como", label: "Como funciona" },
   { href: "#protecoes", label: "Protecções" },
   { href: "#confianca", label: "Confiança" },
