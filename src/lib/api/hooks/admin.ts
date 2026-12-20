@@ -58,6 +58,32 @@ export const usePolicies = (f: PolicyFilters) =>
     refetchInterval: LIVE,
   });
 
+/** Previsão (RN-85, decisão 175): só informa, nunca decide pagamentos. */
+export const usePortfolioOutlook = () =>
+  useQuery({
+    queryKey: qk.outlook.portfolio,
+    retry: false,
+    staleTime: 5 * 60_000,
+    queryFn: () => unwrap(api.GET("/admin/portfolio/rain-outlook")),
+  });
+
+export const usePolicyOutlook = (id: string | undefined) =>
+  useQuery({
+    queryKey: qk.outlook.policy(id ?? ""),
+    enabled: Boolean(id),
+    retry: false,
+    staleTime: 5 * 60_000,
+    queryFn: () => unwrap(api.GET("/admin/policies/{id}/rain-outlook", { params: { path: { id: id! } } })),
+  });
+
+export const useSourcesOutlook = () =>
+  useQuery({
+    queryKey: qk.outlook.sources,
+    retry: false,
+    staleTime: 10 * 60_000,
+    queryFn: () => unwrap(api.GET("/admin/sources/rain-outlook")),
+  });
+
 export const usePolicy = (id: string | undefined) =>
   useQuery({
     queryKey: qk.policies.one(id ?? ""),

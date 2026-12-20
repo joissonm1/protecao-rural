@@ -2,6 +2,12 @@
 export const qk = {
   me: ["me"] as const,
   dashboard: ["dashboard"] as const,
+  outlook: {
+    portfolio: ["outlook", "portfolio"] as const,
+    policy: (id: string) => ["outlook", "policy", id] as const,
+    client: (id: string) => ["outlook", "client", id] as const,
+    sources: ["outlook", "sources"] as const,
+  },
   products: { all: ["products"] as const, one: (id: string) => ["products", id] as const },
   policies: {
     all: ["policies"] as const,

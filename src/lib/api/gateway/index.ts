@@ -11,6 +11,7 @@
 import type { DecisionRequest, FailureKind, LoginRequest, ProductParams } from "../../../types";
 import * as C from "./client";
 import { GatewayError, createBackend, type GatewayRequest, type GatewayResponse } from "./http";
+import * as O from "./outlook";
 import * as P from "./portal";
 import type { Raw } from "./product";
 import { IdMap } from "./util";
@@ -48,6 +49,7 @@ const ROUTES: Route[] = [
   ["GET", r("/policies"), (c) => C.policies(c)],
   ["GET", r("/policies/{id}"), (c, m) => C.policy(c, m.params[0])],
   ["GET", r("/policies/{id}/index"), (c, m) => C.rainIndex(c, m.params[0])],
+  ["GET", r("/policies/{id}/rain-outlook"), (c, m) => O.clientOutlook(c, m.params[0])],
   ["GET", r("/policies/{id}/pdf-link"), (c, m) => C.policyPdfLink(c, m.params[0])],
   ["GET", r("/policies/{id}/explanation"), (c, m) => C.policyExplanation(c, m.params[0])],
   ["GET", r("/policies/{id}/claims"), (c, m) => C.policyClaims(c, m.params[0])],
@@ -62,6 +64,9 @@ const ROUTES: Route[] = [
 
   /* Gestor G2–G10 */
   ["GET", r("/admin/dashboard"), (c) => P.dashboard(c)],
+  ["GET", r("/admin/portfolio/rain-outlook"), (c) => O.portfolioOutlook(c)],
+  ["GET", r("/admin/policies/{id}/rain-outlook"), (c, m) => O.portalOutlook(c, m.params[0])],
+  ["GET", r("/admin/sources/rain-outlook"), (c) => O.sourcesOutlook(c)],
   ["GET", r("/admin/products"), (c) => P.products(c)],
   ["GET", r("/admin/products/{id}"), (c, m) => P.product(c, m.params[0])],
   ["POST", r("/admin/products/{id}/versions"), (c, m) => P.createVersion(c, m.params[0], m.body as ProductParams)],

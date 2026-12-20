@@ -155,6 +155,16 @@ export const useRainIndex = (policyId: string | undefined) =>
     queryFn: () => unwrap(api.GET("/policies/{id}/index", { params: { path: { id: policyId! } } })),
   });
 
+/** Previsão da chuva até ao fim da época (RN-85, decisão 175): só informa. Sem previsão para a estação, fica vazia. */
+export const useClientOutlook = (policyId: string | undefined, enabled = true) =>
+  useQuery({
+    queryKey: qk.outlook.client(policyId ?? ""),
+    enabled: Boolean(policyId) && enabled,
+    retry: false,
+    staleTime: 5 * 60_000,
+    queryFn: () => unwrap(api.GET("/policies/{id}/rain-outlook", { params: { path: { id: policyId! } } })),
+  });
+
 /* C7 · Avisos e indemnização */
 /** C5 · duas camadas da apólice (RN-89). `null` quando a API ainda não tem texto. */
 export const usePolicyExplanation = (policyId: string | undefined) =>

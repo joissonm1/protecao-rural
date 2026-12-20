@@ -31,6 +31,7 @@ import type {
   Announcement,
   UpdateProfileRequest,
   CropOption,
+  RainOutlook,
 } from "@shared/types";
 import { api, get, post } from "./client";
 import { API_MOCKING } from "./config";
@@ -174,6 +175,16 @@ export const usePolicy = (id: string | undefined) =>
 
 export const useRainIndex = (id: string | undefined) =>
   useQuery({ queryKey: qk.rain(id ?? ""), queryFn: () => get<RainIndex>(`/policies/${enc(id!)}/index`), enabled: Boolean(id) });
+
+/** Previsão até ao fim da época (RN-85, decisão 175): só informa. Sem previsão para a estação, fica em erro e não aparece. */
+export const useRainOutlook = (id: string | undefined) =>
+  useQuery({
+    queryKey: ["rain-outlook", id ?? ""],
+    queryFn: () => get<RainOutlook>(`/policies/${enc(id!)}/rain-outlook`),
+    enabled: Boolean(id),
+    retry: false,
+    staleTime: 5 * 60_000,
+  });
 
 /** C5 · duas camadas da apólice (RN-89). `null` quando a API ainda não tem texto. */
 export const usePolicyExplanation = (id: string | undefined) =>

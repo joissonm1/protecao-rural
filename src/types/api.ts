@@ -609,3 +609,80 @@ export interface DemoProduct {
   active: ProductCatalogItem;
   available: ProductCatalogItem[];
 }
+
+/* ---------- Previsão: chuva esperada até ao fim da época (RN-85, decisão 175). Só informa: nunca decide pagamentos. ---------- */
+
+export type OutlookStatus = "ANTES_DA_JANELA" | "EM_CURSO" | "JANELA_TERMINADA";
+
+export interface OutlookMonth {
+  /** «2027-02». */
+  month: string;
+  expectedMm: Mm;
+  daysRemaining: number;
+}
+
+/** Modelo de chuva esperada (para o «Ver cálculo» e o portal). */
+export interface OutlookSource {
+  model: string;
+  author?: string;
+  station?: string;
+  limitation?: string;
+  fileSha256?: string;
+  generatedAt?: IsoDate;
+}
+
+/** `GET /policies/{id}/rain-outlook` (cliente dono, Gestor, Operador). */
+export interface RainOutlook {
+  /** Relógio da API: SIMULADO na demonstração. */
+  clock: "REAL" | "SIMULADO";
+  asOfDate: string;
+  /** Frase simples da API, já com números formatados. */
+  summary: string;
+  disclaimer: string;
+  status: OutlookStatus;
+  observedMm: Mm;
+  expectedRemainingMm: Mm;
+  projectedMm: Mm;
+  normalMm: Mm;
+  triggerMm: Mm;
+  projectedIndexPct: number;
+  projectedPayoutPct: number;
+  projectedSeverity?: SeverityLevel | "SEM_EVENTO";
+  projectedKz: Kz;
+  rainStillNeededMm?: Mm;
+  windowFrom: string;
+  windowTo: string;
+  months: OutlookMonth[];
+  formula?: string;
+  source: OutlookSource;
+}
+
+/** `GET /admin/portfolio/rain-outlook` (só Gestor). */
+export interface PortfolioOutlook {
+  clock: "REAL" | "SIMULADO";
+  asOfDate: string;
+  summary: string;
+  disclaimer: string;
+  totals: { activePolicies: number; projectedPolicies: number; capitalKz: Kz; reserveKz: Kz; reservePctOfCapital: number };
+  byTier: { payoutPct: number; policies: number; projectedKz: Kz }[];
+  byStation: { station: string; policies: number; capitalKz: Kz; projectedKz: Kz }[];
+  alerts: {
+    policyId: string;
+    productCode: string;
+    station?: string;
+    capitalKz: Kz;
+    projectedIndexPct: number;
+    projectedPayoutPct: number;
+    projectedKz: Kz;
+    status: OutlookStatus;
+  }[];
+  skipped: number;
+  source: OutlookSource;
+}
+
+/** `GET /admin/sources/rain-outlook` (Gestor, Operador). */
+export interface SourcesOutlook {
+  source: OutlookSource & { comparedWith?: string };
+  stations: { pixelId: string; station: string; agreement: { productCode: string; pct: number }[]; monthlyExpectedMm: Record<string, Mm> }[];
+  excluded: { station: string; peakMonth?: string; reason: string }[];
+}

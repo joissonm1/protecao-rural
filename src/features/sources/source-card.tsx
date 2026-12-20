@@ -4,12 +4,18 @@ import { Card } from "@/components/ui/card";
 import { formatDateTime, formatInt } from "@/lib/format";
 import type { DataSource } from "@/types";
 
-const ICON: Record<DataSource["role"], LucideIcon> = { PRINCIPAL: Satellite, CONFIRMACAO: Wind, REFERENCIA: RadioTower };
+const ICON: Record<DataSource["role"], LucideIcon> = {
+  PRINCIPAL: Satellite,
+  CONFIRMACAO: Wind,
+  REFERENCIA: RadioTower,
+};
 
 /** Cartão de uma fonte do G7: estado, última recolha, atraso e dias válidos. */
 export function SourceCard({ s }: { s: DataSource }) {
   const Icon = ICON[s.role];
-  const coverage = s.validDays ? Math.round((s.validDays.valid / s.validDays.total) * 100) : null;
+  const coverage = s.validDays
+    ? Math.round((s.validDays.valid / s.validDays.total) * 100)
+    : null;
   return (
     <Card className="flex flex-[1_1_300px] flex-col gap-3 p-5">
       <div className="flex items-center justify-between gap-2">
@@ -27,12 +33,20 @@ export function SourceCard({ s }: { s: DataSource }) {
       </div>
       <dl className="tabular m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
         <dt className="text-text-2">Última recolha</dt>
-        <dd className="m-0">{s.lastIngestAt ? formatDateTime(s.lastIngestAt) : "n/d"}</dd>
+        <dd className="m-0">
+          {s.lastIngestAt ? formatDateTime(s.lastIngestAt) : "n/d"}
+        </dd>
         <dt className="text-text-2">Atraso</dt>
-        <dd className="m-0">{s.delayDays != null ? `${s.delayDays} ${s.delayDays === 1 ? "dia" : "dias"}` : "n/d"}</dd>
+        <dd className="m-0">
+          {s.delayDays != null
+            ? `${s.delayDays} ${s.delayDays === 1 ? "dia" : "dias"}`
+            : "n/d"}
+        </dd>
         <dt className="text-text-2">Dias válidos</dt>
         <dd className="m-0">
-          {s.validDays && coverage != null ? `${coverage}% (${formatInt(s.validDays.valid)}/${formatInt(s.validDays.total)})` : "n/d"}
+          {s.validDays && coverage != null
+            ? `${coverage}% (${formatInt(s.validDays.valid)}/${formatInt(s.validDays.total)})`
+            : "n/d"}
         </dd>
       </dl>
       <p className="text-small text-text-2">{s.note}</p>

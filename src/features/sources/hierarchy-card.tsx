@@ -19,7 +19,12 @@ const TIER: Record<SourceTier, string> = {
  */
 export function HierarchyCard() {
   const h = useSourceHierarchy();
-  if (h.isError) return <Alert tone="err">Não foi possível carregar a hierarquia das fontes.</Alert>;
+  if (h.isError)
+    return (
+      <Alert tone="err">
+        Não foi possível carregar a hierarquia das fontes.
+      </Alert>
+    );
   if (h.isPending)
     return (
       <Card className="p-5 text-sm text-text-2" aria-busy>
@@ -29,17 +34,28 @@ export function HierarchyCard() {
 
   const d = h.data;
   return (
-    <Card className="flex flex-col gap-3.5 p-[22px]" aria-label="Hierarquia das fontes">
+    <Card
+      className="flex flex-col gap-3.5 p-[22px]"
+      aria-label="Hierarquia das fontes"
+    >
       <h2 className="flex items-center gap-2 text-section font-bold">
-        <Layers className="size-5 text-primary" aria-hidden /> Hierarquia das fontes
+        <Layers className="size-5 text-primary" aria-hidden /> Hierarquia das
+        fontes
       </h2>
       <Alert tone={d.decision.decided ? "ok" : "warn"}>
-        <strong>Fonte de decisão por lavra:</strong> {d.decision.sourceName}. {d.decision.note}
+        <strong>Fonte de decisão por lavra:</strong> {d.decision.sourceName}.{" "}
+        {d.decision.note}
       </Alert>
       <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
         {d.tiers.map((t, i) => (
-          <li key={t.sourceId} className="flex flex-wrap items-start gap-x-3 gap-y-1 rounded-card border border-border p-3.5">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-chip bg-primary-tint text-small font-bold text-primary" aria-hidden>
+          <li
+            key={t.sourceId}
+            className="flex flex-wrap items-start gap-x-3 gap-y-1 rounded-card border border-border p-3.5"
+          >
+            <span
+              className="flex size-7 shrink-0 items-center justify-center rounded-chip bg-primary-tint text-small font-bold text-primary"
+              aria-hidden
+            >
               {i + 1}
             </span>
             <span className="min-w-[200px] flex-1 text-sm">

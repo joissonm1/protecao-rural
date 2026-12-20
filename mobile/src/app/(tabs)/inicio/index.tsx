@@ -6,7 +6,8 @@ import { router, useIsFocused } from "expo-router";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { ArrowRight, Broadcast, Clock, CurrencyCircle, Lifebuoy, MapPinArea, Plant, ShieldCheck } from "@/components/icons";
 import type { LucideIcon } from "@/components/icons";
-import { usePolicies, useRainIndex, useSession } from "@/api";
+import { usePolicies, useRainIndex, useRainOutlook, useSession } from "@/api";
+import { RainOutlookCard } from "@/components/domain/RainOutlookCard";
 import { ApiErrorAlert, BiText, Button, ListenButton, Skeleton } from "@/components/ui";
 import { TipsCarousel } from "@/components/domain/TipsCarousel";
 import { RainGauge } from "@/components/domain/RainGauge";
@@ -32,6 +33,7 @@ export default function Inicio() {
   const active = open.find((p) => p.status === "ACTIVA");
   const pending = open.find((p) => p.status === "PENDENTE_PAGAMENTO");
   const rain = useRainIndex(active?.id);
+  const outlook = useRainOutlook(active?.id);
   const first = session?.farmer.name.split(" ")[0];
   const initials = session?.farmer.name
     .split(" ")
@@ -128,7 +130,10 @@ export default function Inicio() {
                 <Button label="Tentar de novo" variant="secondary" onPress={() => void rain.refetch()} loading={rain.isFetching} />
               </View>
             ) : (
-              <RainBlock policyId={active.id} windowStart={active.windowStart} windowEnd={active.windowEnd} rain={rain.data} loading={rain.isLoading} />
+              <>
+                <RainBlock policyId={active.id} windowStart={active.windowStart} windowEnd={active.windowEnd} rain={rain.data} loading={rain.isLoading} />
+                {outlook.data ? <RainOutlookCard o={outlook.data} /> : null}
+              </>
             )
           ) : pending ? (
             <View style={styles.block}>

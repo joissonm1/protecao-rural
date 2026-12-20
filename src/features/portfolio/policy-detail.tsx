@@ -7,16 +7,37 @@ import { StatusBadge } from "@/components/shared";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button-custom";
 import { Card } from "@/components/ui/card";
-import { usePolicy } from "@/lib/api";
+import { usePolicy, usePolicyOutlook } from "@/lib/api";
+import { RainOutlookCard } from "@/components/domain/rain-outlook";
 import { formatInt, formatKz, formatNumber } from "@/lib/format";
 import type { Policy } from "@/types";
 import { OfficialPdfButton } from "@/components/domain/official-pdf-button";
+
+/** Previsão da apólice (RN-85, decisão 175): só quando a API a tem para a estação da lavra. */
+function PolicyForecast({ id }: { id: string }) {
+  const q = usePolicyOutlook(id);
+  if (!q.data) return null;
+  return (
+    <RainOutlookCard
+      o={q.data}
+      audience="portal"
+      title="Previsão até ao fim da época"
+      className="rounded-card bg-surface-muted p-4"
+    />
+  );
+}
 
 /**
  * Detalhe da apólice (G4). Um único componente: no painel lateral da lista (`panel`)
  * e na página `/gestor/carteira/[id]` (`page`). Só muda o atalho para abrir a página.
  */
-export function PolicyDetail({ id, variant }: { id: string | undefined; variant: "panel" | "page" }) {
+export function PolicyDetail({
+  id,
+  variant,
+}: {
+  id: string | undefined;
+  variant: "panel" | "page";
+}) {
   const { data: p, isPending, isError, error, refetch } = usePolicy(id);
 
   if (!id) {
@@ -28,7 +49,11 @@ export function PolicyDetail({ id, variant }: { id: string | undefined; variant:
   }
   if (isPending) {
     return (
-      <Card className="p-5 text-sm text-text-2" aria-busy aria-label="Detalhe da apólice">
+      <Card
+        className="p-5 text-sm text-text-2"
+        aria-busy
+        aria-label="Detalhe da apólice"
+      >
         A carregar a apólice…
       </Card>
     );
@@ -37,7 +62,11 @@ export function PolicyDetail({ id, variant }: { id: string | undefined; variant:
     return (
       <Alert tone="err">
         {error.message || "Não foi possível carregar a apólice."}{" "}
-        <button type="button" className="cursor-pointer font-semibold underline" onClick={() => refetch()}>
+        <button
+          type="button"
+          className="cursor-pointer font-semibold underline"
+          onClick={() => refetch()}
+        >
           Tentar de novo
         </button>
       </Alert>
@@ -46,12 +75,26 @@ export function PolicyDetail({ id, variant }: { id: string | undefined; variant:
   return <PolicyDetailCard p={p} variant={variant} />;
 }
 
-function PolicyDetailCard({ p, variant }: { p: Policy; variant: "panel" | "page" }) {
+function PolicyDetailCard({
+  p,
+  variant,
+}: {
+  p: Policy;
+  variant: "panel" | "page";
+}) {
   const { premium: pr } = p;
   const rows: [string, React.ReactNode][] = [
     ["Cliente", `${p.clientName} · ${p.clientPhone}`],
-    ["Lavra", `${p.municipio} · ${formatNumber(p.farm.areaHa)} ha · ${formatNumber(p.farm.lat, 2)} / ${formatNumber(p.farm.lon, 2)}`],
-    ["Píxel", <span key="px" className="font-mono text-caption">CHIRPS 0.05° · {p.pixel}</span>],
+    [
+      "Lavra",
+      `${p.municipio} · ${formatNumber(p.farm.areaHa)} ha · ${formatNumber(p.farm.lat, 2)} / ${formatNumber(p.farm.lon, 2)}`,
+    ],
+    [
+      "Píxel",
+      <span key="px" className="font-mono text-caption">
+        CHIRPS 0.05° · {p.pixel}
+      </span>,
+    ],
     ["Capital", formatKz(p.capital)],
     [
       "Prémio",
@@ -67,9 +110,14 @@ function PolicyDetailCard({ p, variant }: { p: Policy; variant: "panel" | "page"
         <StatusBadge kind="policy" status={p.status} />
       </div>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="font-display tabular text-[20px] font-extrabold text-primary">{p.id}</p>
+        <p className="font-display tabular text-[20px] font-extrabold text-primary">
+          {p.id}
+        </p>
         {variant === "panel" ? (
-          <Link href={`/gestor/carteira/${p.id}`} className="text-small font-semibold">
+          <Link
+            href={`/gestor/carteira/${p.id}`}
+            className="text-small font-semibold"
+          >
             Abrir página
           </Link>
         ) : null}
@@ -82,7 +130,12 @@ function PolicyDetailCard({ p, variant }: { p: Policy; variant: "panel" | "page"
           </div>
         ))}
       </dl>
-      <FarmProfileCard policyId={p.id} compact={variant === "panel"} className="bg-surface-muted shadow-none" />
+      <FarmProfileCard
+        policyId={p.id}
+        compact={variant === "panel"}
+        className="bg-surface-muted shadow-none"
+      />
+      {p.status === "ACTIVA" ? <PolicyForecast id={p.id} /> : null}
       <h3 className="mt-1 text-sm font-bold">Histórico de estados</h3>
       <Timeline
         label="Histórico de estados"
@@ -94,9 +147,16 @@ function PolicyDetailCard({ p, variant }: { p: Policy; variant: "panel" | "page"
         }))}
       />
       <div className="flex flex-wrap gap-2">
-        <OfficialPdfButton policyId={p.id} label="PDF da apólice" size="sm" showRule />
+        <OfficialPdfButton
+          policyId={p.id}
+          label="PDF da apólice"
+          size="sm"
+          showRule
+        />
         <Button asChild variant="tertiary" size="sm">
-          <Link href={`/gestor/auditoria?entidade=APOLICE&id=${p.id}`}>Ver na auditoria</Link>
+          <Link href={`/gestor/auditoria?entidade=APOLICE&id=${p.id}`}>
+            Ver na auditoria
+          </Link>
         </Button>
       </div>
     </Card>

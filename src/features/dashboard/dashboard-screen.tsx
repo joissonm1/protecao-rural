@@ -11,11 +11,11 @@ import { DEMO_MODE } from "@/lib/demo-mode";
 import { currentSeason } from "@/lib/season";
 import { AttentionCard } from "./attention-card";
 import { HeadlineBand } from "./headline-band";
+import { OutlookCard } from "./outlook-card";
 import { KpiRow } from "./kpi-row";
 import { PaymentsCard } from "./payments-card";
 import { RainCard } from "./rain-card";
 import { RecentClaimsCard } from "./recent-claims-card";
-
 
 /** G2 Painel da carteira. */
 export function DashboardScreen() {
@@ -26,7 +26,11 @@ export function DashboardScreen() {
     <>
       <PageHeader
         title="Painel da carteira"
-        crumbs={[{ label: `Campanha ${d?.season && d.season !== "n/d" ? d.season : currentSeason()}` }]}
+        crumbs={[
+          {
+            label: `Campanha ${d?.season && d.season !== "n/d" ? d.season : currentSeason()}`,
+          },
+        ]}
         actions={
           <>
             {d ? (
@@ -35,7 +39,10 @@ export function DashboardScreen() {
               </Badge>
             ) : null}
             {demoProduct ? (
-              <Badge tone={demoProduct.active.pilot ? "gray" : "warn"} className="h-8">
+              <Badge
+                tone={demoProduct.active.pilot ? "gray" : "warn"}
+                className="h-8"
+              >
                 {demoProduct.active.name}
               </Badge>
             ) : null}
@@ -57,7 +64,11 @@ export function DashboardScreen() {
       ) : isError ? (
         <Alert tone="err">
           Não foi possível carregar o painel.{" "}
-          <button type="button" className="cursor-pointer font-semibold underline" onClick={() => refetch()}>
+          <button
+            type="button"
+            className="cursor-pointer font-semibold underline"
+            onClick={() => refetch()}
+          >
             Tentar de novo
           </button>
         </Alert>
@@ -66,8 +77,12 @@ export function DashboardScreen() {
           {d.campaign?.mode === "REPLAY" ? (
             // Decisão 154: com a demonstração activa, o backend grava também as adesões da app nesta campanha.
             <Alert tone="warn">
-              <strong>Demonstração activa{d.campaign.season ? ` (época ${d.campaign.season})` : ""}.</strong> O painel mostra os
-              dados de demonstração, e as adesões feitas na app e no USSD também vão para a demonstração. Para voltar à
+              <strong>
+                Demonstração activa
+                {d.campaign.season ? ` (época ${d.campaign.season})` : ""}.
+              </strong>{" "}
+              O painel mostra os dados de demonstração, e as adesões feitas na
+              app e no USSD também vão para a demonstração. Para voltar à
               campanha real, use «Repor» no{" "}
               <Link href="/gestor/demo" className="font-semibold underline">
                 Modo demonstração
@@ -77,6 +92,7 @@ export function DashboardScreen() {
           ) : null}
           <HeadlineBand d={d} />
           <KpiRow d={d} />
+          <OutlookCard />
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
             <RainCard d={d} />
             <PaymentsCard rows={d.paymentsByStatus} />
@@ -87,11 +103,13 @@ export function DashboardScreen() {
           </div>
           {d.campaign?.mode === "REPLAY" ? (
             <p className="text-caption text-text-2">
-              Dados fictícios de demonstração. Não representam estatísticas da NOSSA Seguros.
+              Dados fictícios de demonstração. Não representam estatísticas da
+              NOSSA Seguros.
             </p>
           ) : (
             <p className="text-caption text-text-2">
-              Campanha real do protótipo: adesões feitas na app, na web e no USSD. Não são estatísticas da NOSSA Seguros.
+              Campanha real do protótipo: adesões feitas na app, na web e no
+              USSD. Não são estatísticas da NOSSA Seguros.
             </p>
           )}
         </>

@@ -1,4 +1,5 @@
 "use client";
+import { OutlookModelCard } from "./outlook-model-card";
 import { CircleCheck, CircleX, RefreshCw, TriangleAlert } from "lucide-react";
 import { RainChart } from "@/components/domain/rain-chart";
 import { HashText, PageHeader, RuleTag } from "@/components/shared";
@@ -7,7 +8,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button-custom";
 import { Card } from "@/components/ui/card";
 import { TBody, TD, TH, THead, TR, Table } from "@/components/ui/table";
-import { useIngest, useObservations, useSourceComparison, useSources } from "@/lib/api";
+import {
+  useIngest,
+  useObservations,
+  useSourceComparison,
+  useSources,
+} from "@/lib/api";
 import { formatDate, formatNumber } from "@/lib/format";
 import { useDemoClockStore } from "@/stores/demo-clock";
 import { HierarchyCard } from "./hierarchy-card";
@@ -22,9 +28,18 @@ export function SourcesScreen() {
   const today = useDemoClockStore((s) => s.simulated).slice(0, 10);
 
   // Forçar recolha: pede, para cada fonte com acesso, tudo o que falta desde a última recolha até ao relógio simulado.
-  const active = (sources.data ?? []).filter((s) => s.status !== "A_PEDIR_ACESSO");
+  const active = (sources.data ?? []).filter(
+    (s) => s.status !== "A_PEDIR_ACESSO",
+  );
   const forceIngest = async () => {
-    for (const s of active) await ingest.mutateAsync({ sourceId: s.id, from: (s.lastIngestAt ?? today).slice(0, 10), to: today }).catch(() => { });
+    for (const s of active)
+      await ingest
+        .mutateAsync({
+          sourceId: s.id,
+          from: (s.lastIngestAt ?? today).slice(0, 10),
+          to: today,
+        })
+        .catch(() => {});
   };
 
   const points = comparison.data ?? [];
@@ -39,7 +54,11 @@ export function SourcesScreen() {
         {sources.isError ? (
           <Alert tone="err" className="flex-1">
             Não foi possível carregar as fontes.{" "}
-            <button type="button" className="cursor-pointer font-semibold underline" onClick={() => sources.refetch()}>
+            <button
+              type="button"
+              className="cursor-pointer font-semibold underline"
+              onClick={() => sources.refetch()}
+            >
               Tentar de novo
             </button>
           </Alert>
@@ -52,9 +71,16 @@ export function SourcesScreen() {
 
       <HierarchyCard />
 
-      <Card className="flex flex-col gap-3.5 p-[22px]" aria-label="Comparação de fontes">
+      <OutlookModelCard />
+
+      <Card
+        className="flex flex-col gap-3.5 p-[22px]"
+        aria-label="Comparação de fontes"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-section font-bold">Fonte que decide vs confirmação · por época</h2>
+          <h2 className="text-section font-bold">
+            Fonte que decide vs confirmação · por época
+          </h2>
           <Badge tone="warn">
             <TriangleAlert aria-hidden /> Valores ilustrativos
           </Badge>
@@ -64,7 +90,11 @@ export function SourcesScreen() {
         ) : (
           <RainChart
             height={200}
-            data={points.map((p) => ({ date: p.season, measured: p.principalMm, normal: p.confirmationMm }))}
+            data={points.map((p) => ({
+              date: p.season,
+              measured: p.principalMm,
+              normal: p.confirmationMm,
+            }))}
             tickFormatter={(d) => d}
             allTicks
             measuredLabel="CHIRPS v3"
@@ -78,14 +108,22 @@ export function SourcesScreen() {
 
       <Card className="overflow-hidden" aria-label="Observações">
         <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-[18px] pb-2">
-          <h2 className="text-section font-bold">Últimas observações gravadas</h2>
-          <Button variant="secondary" size="sm" onClick={forceIngest} disabled={ingest.isPending || active.length === 0}>
+          <h2 className="text-section font-bold">
+            Últimas observações gravadas
+          </h2>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={forceIngest}
+            disabled={ingest.isPending || active.length === 0}
+          >
             <RefreshCw aria-hidden /> Forçar recolha
           </Button>
         </div>
         {ingest.isSuccess ? (
           <Alert tone="ok" className="mx-5 mb-2">
-            Recolha pedida para {active.map((s) => s.name).join(" e ")}. Os novos lotes aparecem nesta lista quando a API os gravar.
+            Recolha pedida para {active.map((s) => s.name).join(" e ")}. Os
+            novos lotes aparecem nesta lista quando a API os gravar.
           </Alert>
         ) : null}
         {observations.isError ? (
@@ -109,7 +147,9 @@ export function SourcesScreen() {
               {obs.length === 0 ? (
                 <TR>
                   <TD colSpan={7} className="py-6 text-text-2">
-                    {observations.isPending ? "A carregar…" : "Ainda não há observações gravadas."}
+                    {observations.isPending
+                      ? "A carregar…"
+                      : "Ainda não há observações gravadas."}
                   </TD>
                 </TR>
               ) : null}
@@ -118,7 +158,9 @@ export function SourcesScreen() {
                   <TD>{formatDate(o.date)}</TD>
                   <TD>{o.sourceName}</TD>
                   <TD className="font-mono">{o.pixel}</TD>
-                  <TD className="text-right">{formatNumber(o.mm).replace("-", "−")}</TD>
+                  <TD className="text-right">
+                    {formatNumber(o.mm).replace("-", "−")}
+                  </TD>
                   <TD className="font-mono">{o.version}</TD>
                   <TD>
                     <HashText value={o.batchHash} />
@@ -130,7 +172,13 @@ export function SourcesScreen() {
                       </Badge>
                     ) : (
                       <Badge tone="err">
-                        <CircleX aria-hidden /> Inválido{o.rule ? <> · <RuleTag rule={o.rule} className="text-inherit" /></> : null}
+                        <CircleX aria-hidden /> Inválido
+                        {o.rule ? (
+                          <>
+                            {" "}
+                            · <RuleTag rule={o.rule} className="text-inherit" />
+                          </>
+                        ) : null}
                       </Badge>
                     )}
                   </TD>

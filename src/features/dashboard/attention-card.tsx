@@ -1,6 +1,14 @@
 "use client";
 import Link from "next/link";
-import { ChevronRight, Inbox, Lock, Sparkles, TriangleAlert, Wallet, type LucideIcon } from "lucide-react";
+import {
+  ChevronRight,
+  Inbox,
+  Lock,
+  Sparkles,
+  TriangleAlert,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { DashboardAlert, DashboardAlertKind } from "@/types";
@@ -22,7 +30,12 @@ function Body({ a }: { a: DashboardAlert }) {
   const { icon: Icon, cls } = STYLE[a.kind];
   return (
     <>
-      <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-tile", cls)}>
+      <span
+        className={cn(
+          "flex size-10 shrink-0 items-center justify-center rounded-tile",
+          cls,
+        )}
+      >
         <Icon className="size-5" strokeWidth={1.75} aria-hidden />
       </span>
       <span className="flex-1 text-sm">
@@ -33,7 +46,10 @@ function Body({ a }: { a: DashboardAlert }) {
           {a.rule ? ` (${a.rule})` : null}
         </span>
       </span>
-      <ChevronRight className="size-[18px] shrink-0 text-text-2 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+      <ChevronRight
+        className="size-[18px] shrink-0 text-text-2 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+        aria-hidden
+      />
     </>
   );
 }
@@ -46,13 +62,18 @@ export function AttentionCard({ alerts }: { alerts: DashboardAlert[] }) {
         <h2 id="attention-title" className="text-section font-semibold">
           Precisa de atenção
         </h2>
-        {alerts.length === 0 ? <p className="text-sm text-text-2">Nada a tratar.</p> : null}
+        {alerts.length === 0 ? (
+          <p className="text-sm text-text-2">Nada a tratar.</p>
+        ) : null}
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {alerts.map((a) => (
             <li key={`${a.kind}-${a.title}`}>
               {a.kind === "LIMITE_CARTEIRA" && a.caseId ? (
                 <PortfolioLimitDialog alert={a} caseId={a.caseId}>
-                  <button type="button" className={cn(itemCls, "cursor-pointer")}>
+                  <button
+                    type="button"
+                    className={cn(itemCls, "cursor-pointer")}
+                  >
                     <Body a={a} />
                   </button>
                 </PortfolioLimitDialog>

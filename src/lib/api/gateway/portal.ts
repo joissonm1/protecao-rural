@@ -176,7 +176,7 @@ async function resolve(
   return again;
 }
 
-const policyId = (ctx: PortalCtx, id: string) =>
+export const policyId = (ctx: PortalCtx, id: string) =>
   resolve(
     ctx,
     id,

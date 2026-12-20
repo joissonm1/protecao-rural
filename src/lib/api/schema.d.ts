@@ -34,6 +34,9 @@ export interface paths {
   "/me": Get<T.Me> & Patch<C.Farmer, C.UpdateProfileRequest>;
 
   "/admin/dashboard": Get<T.Dashboard>;
+  "/admin/portfolio/rain-outlook": Get<T.PortfolioOutlook>;
+  "/admin/policies/{id}/rain-outlook": Get<T.RainOutlook, never, { id: string }>;
+  "/admin/sources/rain-outlook": Get<T.SourcesOutlook>;
   "/admin/products": Get<T.Product[]>;
   "/admin/products/{id}": Get<T.Product, never, { id: string }>;
   "/admin/products/{id}/versions": Post<T.ProductVersion, T.ProductParams, { id: string }>;
@@ -102,6 +105,7 @@ export interface paths {
   "/policies": Get<C.ClientPolicy[]>;
   "/policies/{id}": Get<C.ClientPolicy, never, { id: string }>;
   "/policies/{id}/index": Get<C.RainIndex, never, { id: string }>;
+  "/policies/{id}/rain-outlook": Get<T.RainOutlook, never, { id: string }>;
   "/policies/{id}/claims": Get<C.ClientClaim[], never, { id: string }>;
   "/notifications": Get<C.ClientNotification[]>;
   "/notifications/read": Post<{ updated: number; unread: number }, C.NotificationsReadRequest>;
