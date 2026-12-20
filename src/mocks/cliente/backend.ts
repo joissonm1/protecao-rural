@@ -1,5 +1,5 @@
 /**
- * Backend fictício do CLIENTE (decisão 39): uma função por rota do plano (docs/victor/plano.md),
+ * Backend fictício do CLIENTE (decisão 39): uma função por rota do plano (docs/arquivo/victor/plano.md),
  * cada uma devolve `{ status, body }`. Erros no formato ApiError { code, message, rule }.
  * TS puro: a web embrulha-o em MSW (src/mocks/handlers-cliente.ts) e a app Expo num transporte de mock.
  *

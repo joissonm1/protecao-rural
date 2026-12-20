@@ -2,7 +2,7 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 /**
- * Cabeçalhos de segurança mínimos (revisão de QA/segurança, docs/victor/qa-seguranca.md).
+ * Cabeçalhos de segurança mínimos (revisão de QA/segurança, docs/arquivo/victor/qa-seguranca.md).
  * Sem CSP estrita de propósito: o MSW (service worker), os mosaicos do OpenStreetMap (Leaflet) e o Next em dev
  * precisariam de excepções ainda não verificadas. Geolocalização só no próprio site ("Usar a minha localização", C2).
  */

@@ -88,7 +88,7 @@ export function ProvinceSheetBody({ province }: { province: AngolaProvince }) {
       },
       series: [
         {
-          name: "Valor médio",
+          name: "mm por mês",
           type: "bar" as const,
           barMaxWidth: 18,
           itemStyle: { color: PRIMARY, borderRadius: [3, 3, 0, 0] },

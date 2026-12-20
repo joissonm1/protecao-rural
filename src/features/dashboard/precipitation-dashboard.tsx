@@ -76,7 +76,7 @@ export function PrecipitationDashboard() {
   const monthlyOption = useMemo<EChartsOption>(() => ({
     ...chartBase(),
     xAxis: { ...chartBase().xAxis, data: MONTHS },
-    yAxis: { ...chartBase().yAxis, name: "Valor médio", nameTextStyle: { color: chartText, padding: [0, 0, 8, 0] } },
+    yAxis: { ...chartBase().yAxis, name: "mm por mês", nameTextStyle: { color: chartText, padding: [0, 0, 8, 0] } },
     series: buildSeries(dataset.monthly as Array<Record<string, number | null>>, "Month"),
   }), [dataset]);
 
@@ -146,7 +146,7 @@ export function PrecipitationDashboard() {
         <Card className="min-w-0 gap-3 p-4 sm:p-5">
           <div>
             <h3 className="font-semibold">Precipitação média mensal</h3>
-            <p className="text-caption text-text-2">Distribuição dos valores médios por estação e mês.</p>
+            <p className="text-caption text-text-2">Chuva média de cada mês, em mm, por estação. Anos com mais de 10% dos dias em falta ficam de fora.</p>
           </div>
           <ReactECharts option={monthlyOption} notMerge lazyUpdate style={{ height: 320, width: "100%" }} opts={{ renderer: "canvas" }} />
         </Card>

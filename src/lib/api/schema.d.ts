@@ -1,7 +1,7 @@
 /**
  * MANUAL e temporário: imita o formato que `openapi-typescript` gera.
  * Substituir por `npm run api:types` quando a API publicar /openapi.json.
- * Rotas do Gestor e do Operador (doc 10 §2.1, §2.3–2.5) e do cliente, USSD e SMS (docs/victor/plano.md).
+ * Rotas do Gestor e do Operador (doc 10 §2.1, §2.3–2.5) e do cliente, USSD e SMS (docs/arquivo/victor/plano.md).
  */
 import type * as T from "@/types/api";
 import type * as C from "@/types/cliente";

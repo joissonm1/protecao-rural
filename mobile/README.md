@@ -1,7 +1,7 @@
 # Protecção Rural · App do agricultor (Expo)
 
 App móvel do cliente (agricultor) do protótipo NOSSA Seguros · Hackathon ITEL 2026: seguro paramétrico de seca para o massango do Cunene.
-Ecrãs C1–C8 (ver `../design/screens/C*.dc.html`) e simulador USSD no menu de demonstração. Plano: `../docs/victor/plano.md`.
+Ecrãs C1–C8 (ver `../design/screens/C*.dc.html`) e simulador USSD no menu de demonstração. Plano: `../docs/arquivo/victor/plano.md`.
 
 - Expo SDK 58 · React Native 0.88 · Expo Router · TypeScript.
 - Dados: TanStack Query sobre `src/api/client.ts` (único ponto com `fetch`).

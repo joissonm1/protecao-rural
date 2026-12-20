@@ -1396,23 +1396,29 @@ export async function deleteAnnouncement(ctx: PortalCtx, id: string): Promise<{ 
 
 
 /**
- * G2 (decisão 193): chuva das estações por província. O backend devolve por estação
- * `{ name, annual: [{ year, mm }], monthly: [{ month, mm }] }`; aqui vira linhas por ano e por mês para os gráficos.
+ * G2 (decisão 193): chuva das estações por província. O backend devolve
+ * `{ sourceCode, license, provinces: [{ key, stations: [{ name, annual: [{ year, mm, valid }], monthlyMean: [{ month, mm }] }] }] }`,
+ * com `mm` em texto ("1088.7") ou null quando faltam mais de 10% dos dias. Aqui vira linhas por ano e por mês para os gráficos.
  */
 export async function stationPrecipitation(ctx: PortalCtx, province: string): Promise<StationPrecipitation> {
   const raw = await ctx.be.get<Raw>(`/admin/stations/precipitation${q({ province })}`, ctx.token);
-  const list = ((raw.stations as Raw[]) ?? []).filter((s) => typeof s?.name === "string");
+  const prov = ((raw.provinces as Raw[]) ?? []).find((p) => p?.key === province) ?? ((raw.provinces as Raw[]) ?? [])[0];
+  const list = ((prov?.stations as Raw[]) ?? []).filter((s) => typeof s?.name === "string");
   const stations = list.map((s) => s.name as string);
   const years = [...new Set(list.flatMap((s) => ((s.annual as Raw[]) ?? []).map((a) => num0(a.year))))].sort((a, b) => a - b);
   const annual = years.map((Year) => {
     const row: StationAnnualRow = { Year };
-    for (const s of list) row[s.name as string] = num(((s.annual as Raw[]) ?? []).find((a) => num0(a.year) === Year)?.mm);
+    for (const s of list) {
+      const a = ((s.annual as Raw[]) ?? []).find((x) => num0(x.year) === Year);
+      row[s.name as string] = a && a.valid !== false ? num(a.mm) : null;
+    }
     return row;
   });
   const monthly = Array.from({ length: 12 }, (_, i) => {
     const row: StationMonthlyRow = { Month: i + 1 };
-    for (const s of list) row[s.name as string] = num(((s.monthly as Raw[]) ?? []).find((m) => num0(m.month) === i + 1)?.mm);
+    for (const s of list) row[s.name as string] = num(((s.monthlyMean as Raw[]) ?? []).find((m) => num0(m.month) === i + 1)?.mm);
     return row;
   });
-  return { province: province as StationPrecipitation["province"], stations, annual, monthly, source: String(raw.source ?? "INAMET") };
+  const source = [raw.sourceCode, raw.datasetVersion].filter(Boolean).join(" · ") || "INAMET";
+  return { province: province as StationPrecipitation["province"], stations, annual, monthly, source };
 }

@@ -22,6 +22,8 @@
 
 ## Índice
 
+> Documentação técnica completa do front em [`docs/`](docs/README.md): arquitectura, ecrãs e rotas, camada de dados, convenções, testes, custos, continuidade e evolução, com o mapa dos 12 entregáveis do caderno oficial. A do backend está no repositório [`protecao-rural-backend`](https://github.com/pgaspar0/protecao-rural-backend).
+
 1. [O que é](#o-que-é)
 2. [O produto em números](#o-produto-em-números)
 3. [Como o cálculo é feito e verificado](#como-o-cálculo-é-feito-e-verificado)
@@ -129,7 +131,7 @@ O painel está organizado do **resumo para o detalhe**: cada cartão mostra uma 
 
 | Código | Onde | Para quê |
 |---|---|---|
-| G2 | `/gestor` | Painel: apólices activas, chuva nas estações da carteira, sinistros, pagamentos, reserva com a previsão e o que pede atenção |
+| G2 | `/gestor` | Painel: apólices activas, chuva nas estações da carteira, sinistros, pagamentos, reserva com a previsão, o que pede atenção e o histórico de precipitação das estações (lido da API, só para o Gestor) |
 | G3 | `/gestor/produto` | Escolher o produto e editar a versão em rascunho (8 parâmetros do INAMET, zona, direcção do risco, limites, preço). Publicar cria uma versão nova e imutável (RN-23) |
 | G4 | `/gestor/carteira` | Apólices: lavra, estação, capital, prémio, estado e previsão |
 | G10 | `/gestor/carteira/stress` | Carteira em stress por província |
@@ -187,7 +189,7 @@ graph TB
 
 | Fonte | Papel | Acesso |
 |---|---|---|
-| **INAMET** (estações de Cela EEAC, Cela Bambuca, Gabela, Quiminha, Zango) | Fonte que decide quando há estação | Dados cedidos para o desafio; **as séries brutas nunca aparecem em páginas públicas** |
+| **INAMET** (estações de Cela EEAC, Cela Bambuca, Gabela, Mussende, Quiminha, Zango) | Fonte que decide quando há estação | Dados cedidos só para o desafio; **não estão neste repositório nem no site público**: o G2 lê os agregados da API, só para o Gestor (decisão 193) |
 | **CHIRPS v3** (Climate Hazards Center, UCSB) | Fonte que decide quando a estação falha, corrigida para a climatologia da estação | Domínio público; descarregado pelo `data/pipeline/fetch_real_chirps.py` do backend |
 | **ERA5-Land** (ECMWF / Copernicus) | Confirmação independente | Licença Copernicus |
 | **Previsão de precipitação** (RandomForest, 2010–2025) | Bloco «Previsão» até ao fim da época (RN-85). Só informa, nunca decide | Ver abaixo |
@@ -333,7 +335,7 @@ protecao-rural/
 │   ├── mocks/                MSW, só para testes
 │   └── types/                tipos do contrato
 ├── mobile/                   app Expo (iPhone e iPad)
-├── docs/                     SPEC, DECISIONS (produto), decisoes.md (178 decisões de implementação), licencas.md
+├── docs/                     documentação do front (índice em docs/README.md), SPEC, decisões, licenças
 └── public/                   logótipos, fotografias da landing
 ```
 
@@ -341,15 +343,14 @@ protecao-rural/
 
 ## Serviços externos e custos
 
-| Serviço | Para quê | Custo |
-|---|---|---|
-| Vercel (Hobby) | Web | 0 |
-| VPS Contabo + Coolify | API e base de dados | 12 USD/mês |
-| sslip.io | Nome da API sem domínio próprio | 0 |
-| OpenStreetMap | Mosaicos do mapa (uso leve, dentro da política) | 0 |
-| Claude (Anthropic) | Assistência no desenho e no código | 20 USD/mês |
+Quadro único do sistema (front e backend). Detalhe, piloto, produção e fontes dos preços em [`docs/06-custos.md`](docs/06-custos.md); a parte do backend em [`13-custos-e-operacao-backend.md`](https://github.com/pgaspar0/protecao-rural-backend/blob/master/docs/13-custos-e-operacao-backend.md).
 
-Simulados, sem chamadas reais: pagamento por carteira móvel, SMS, USSD e emissão. Em produção seriam precisos um servidor de mosaicos próprio, domínio, cópias de segurança e contratos com operadora e banco.
+| Fase | Front | Backend | Total |
+|---|---|---|---|
+| **Hoje (protótipo)** | 0 (Vercel Hobby, GitHub, conta Apple gratuita, OpenStreetMap) | 12 USD/mês (VPS Contabo com Coolify; sslip.io, TLS e Resend a 0) | **12 USD/mês** de infra-estrutura, mais 20 USD/mês de Claude para a equipa |
+| **Piloto (uma campanha)** | 124 USD no arranque (Apple 99/ano, Google Play 25) + 20 a 40 USD/mês (Vercel Pro, EAS) | Réplica e cópias da base: 1 a 3 vezes o VPS | Mais SMS, USSD e pagamentos, **a confirmar** com a operadora e o fornecedor |
+
+Simulados, sem custo hoje: pagamento por carteira móvel, SMS, USSD e emissão. Os preços de tabela foram consultados a 20/12/2026.
 
 ---
 

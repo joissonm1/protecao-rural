@@ -4,7 +4,7 @@ import { createClientBackend, type ClientBackend } from "./backend";
 import { SEED_FARM_ID, SEED_PHONE, SEED_POLICY_ID } from "./state";
 import { toAscii } from "./util";
 
-/** Revisão de QA e segurança (docs/victor/qa-seguranca.md): autenticação, IDOR, relógios e toAscii. */
+/** Revisão de QA e segurança (docs/arquivo/victor/qa-seguranca.md): autenticação, IDOR, relógios e toAscii. */
 
 let realMs = Date.parse("2026-11-14T10:00:00Z");
 const tick = (ms: number) => (realMs += ms);

@@ -1,7 +1,7 @@
 # Licenças das dependências
 
 Verificado a 14/11/2026 com `npx license-checker-rseidelsohn@4` (sem instalar nada global), na raiz (web) e em `mobile/`.
-Regra do plano (docs/victor/plano.md, regra 7): MIT, BSD, Apache-2.0 ou ISC no código que se entrega; também aceites 0BSD, CC0, OFL-1.1 (fontes) e MPL-2.0 só em ferramentas de build.
+Regra do plano (docs/arquivo/victor/plano.md, regra 7): MIT, BSD, Apache-2.0 ou ISC no código que se entrega; também aceites 0BSD, CC0, OFL-1.1 (fontes) e MPL-2.0 só em ferramentas de build.
 Repetir sempre que se acrescentar uma dependência: `npx license-checker-rseidelsohn@4 --production --summary`.
 
 ## Resultado

@@ -11,10 +11,16 @@ describe("chuva das estações no gateway (decisão 193)", () => {
         get: async (path: string) => {
           asked = path;
           return {
-            source: "INAMET",
-            stations: [
-              { name: "Gabela", annual: [{ year: 2024, mm: 900 }, { year: 2025, mm: "850.5" }], monthly: [{ month: 1, mm: 120 }] },
-              { name: "Mussende", annual: [{ year: 2025, mm: 700 }], monthly: [] },
+            sourceCode: "INAMET",
+            datasetVersion: "v1",
+            provinces: [
+              {
+                key: "cuanza-sul",
+                stations: [
+                  { name: "Gabela", annual: [{ year: 2024, mm: "900.0", valid: true }, { year: 2025, mm: "850.5", valid: true }], monthlyMean: [{ month: 1, mm: "120.3", years: 30 }] },
+                  { name: "Mussende", annual: [{ year: 2024, mm: null, valid: false }, { year: 2025, mm: "700.0", valid: true }], monthlyMean: [] },
+                ],
+              },
             ],
           };
         },
@@ -28,6 +34,7 @@ describe("chuva das estações no gateway (decisão 193)", () => {
       { Year: 2025, Gabela: 850.5, Mussende: 700 },
     ]);
     expect(r.monthly).toHaveLength(12);
-    expect(r.monthly[0]).toEqual({ Month: 1, Gabela: 120, Mussende: null });
+    expect(r.source).toBe("INAMET · v1");
+    expect(r.monthly[0]).toEqual({ Month: 1, Gabela: 120.3, Mussende: null });
   });
 });

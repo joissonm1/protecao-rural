@@ -15,7 +15,7 @@ import { colors, contentColumn, fonts, radius, TOUCH_MIN } from "@/theme";
 /**
  * Modo cooperativa (decisão 143), em DEMONSTRAÇÃO: muitos agricultores não têm smartphone, e a cooperativa
  * (FRESAN, doc 01) é quem os ajuda a aderir (RN-25). Aqui o líder vê os membros e o estado de cada um.
- * Dados fictícios de src/lib/coop-demo.ts; a ligação ao servidor está descrita em docs/cooperativa-app.md.
+ * Dados fictícios de src/lib/coop-demo.ts; a ligação ao servidor está descrita em docs/arquivo/cooperativa-app.md.
  */
 const STATUS: Record<CoopStatus, { label: MsgKey; fg: string; bg: string; Icon: typeof CircleCheck }> = {
   protected: { label: "coop.status.protected", fg: colors.successFg, bg: colors.successBg, Icon: CircleCheck },
