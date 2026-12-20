@@ -31,7 +31,7 @@ type Slide = { photo: ImageSourcePropType; title: MsgKey; text: MsgKey; alt: str
  * em assets/fotos/CREDITOS.md) e um painel verde-escuro com o texto. Sem números nem termos técnicos.
  */
 const slides: Slide[] = [
-  { photo: require("../../assets/fotos/lavoura.jpg"), title: "welcome.1.title", text: "welcome.1.text", alt: "Agricultoras a plantar numa lavra" },
+  { photo: require("../../assets/fotos/lavras.jpg"), title: "welcome.1.title", text: "welcome.1.text", alt: "Lavras de milho e hortícolas em fila" },
   { photo: require("../../assets/fotos/chuva.jpg"), title: "welcome.2.title", text: "welcome.2.text", alt: "Nuvens de chuva sobre a savana" },
   { photo: require("../../assets/fotos/graos.jpg"), title: "welcome.3.title", text: "welcome.3.text", alt: "Mãos com grão colhido" },
 ];

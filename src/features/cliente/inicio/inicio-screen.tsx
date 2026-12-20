@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import massangoImg from "../../../../public/landing/massango.jpg";
+import milhoImg from "../../../../public/landing/milho-campo.jpg";
 import { useRouter } from "next/navigation";
 import {
   useActiveProduct,
@@ -148,7 +148,7 @@ export function InicioScreen() {
         {/* Cabeçalho com fotografia, como na app (decisão 149): véu verde de cor única para o texto ter contraste. */}
         <div className="relative isolate flex min-h-[200px] flex-col justify-end overflow-hidden rounded-[24px] bg-primary-deep p-6 md:min-h-[230px] md:p-7">
           <Image
-            src={massangoImg}
+            src={milhoImg}
             alt=""
             fill
             priority

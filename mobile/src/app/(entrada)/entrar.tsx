@@ -27,7 +27,7 @@ function PhotoHeader({ top }: { top: number }) {
   const { t } = useT();
   return (
     <View style={styles.photoWrap}>
-      <Image source={require("../../../assets/fotos/lavoura.jpg")} style={styles.photo} resizeMode="cover" accessibilityLabel="Agricultoras a plantar numa lavra, de costas" />
+      <Image source={require("../../../assets/fotos/lavras.jpg")} style={styles.photo} resizeMode="cover" accessibilityLabel="Lavras de milho e hortícolas em fila" />
       <View style={[styles.photoTop, { paddingTop: top + 8 }]}>
         <View style={styles.brandChip} accessible accessibilityRole="image" accessibilityLabel="Protecção Rural">
           <Symbol size={22} tone="onDark" />

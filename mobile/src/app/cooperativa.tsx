@@ -35,7 +35,7 @@ export default function Cooperativa() {
     <ScrollView style={styles.root} contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
       <StatusBar style="light" />
       <View style={styles.hero}>
-        <Image source={require("../../assets/fotos/lavoura.jpg")} style={styles.heroPhoto} resizeMode="cover" accessibilityLabel="Membros de uma cooperativa a trabalhar na lavra" />
+        <Image source={require("../../assets/fotos/lavras.jpg")} style={styles.heroPhoto} resizeMode="cover" accessibilityLabel="Lavras de milho e hortícolas em fila" />
         <View style={styles.heroShade} />
         <View style={[styles.heroTop, { paddingTop: top + 8 }]}>
           <Pressable

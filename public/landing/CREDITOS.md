@@ -4,7 +4,6 @@ As fotografias abaixo são do Unsplash, com a [Licença Unsplash](https://unspla
 
 | Ficheiro | Onde se usa | Fotógrafo | Página |
 |---|---|---|---|
-| `massango.jpg` | Início do cliente, novidades | Shu Xiao | https://unsplash.com/photos/foxtail-millet-in-green-field-qDA4JYxEiO8 |
 | `chuva.jpg` | Entrar (G1) | Polina Koroleva | https://unsplash.com/photos/storm-clouds-gather-over-a-vast-grassy-plain-uRfAiEwQyx4 |
 | `graos.jpg` | Landing | Ali Mkumbwa | https://unsplash.com/photos/a-woman-holding-a-handful-of-grain-in-her-hands-s8Kzx7C6yqo |
 | `milho-campo.jpg` | Topo da landing (recortada para 16:9) | Jacob Padilla | https://unsplash.com/photos/a-field-of-green-corn-with-a-blue-sky-in-the-background-3gkNVIMZZDc |

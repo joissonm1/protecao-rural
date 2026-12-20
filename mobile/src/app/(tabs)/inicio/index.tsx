@@ -69,7 +69,7 @@ export default function Inicio() {
 
       {/* Fotografia da lavra, com véu azul só por baixo do texto; sem sombra no topo (decisão 162) */}
       <View style={styles.photoWrap}>
-        <Image source={require("../../../../assets/fotos/massango.jpg")} style={styles.fill} resizeMode="cover" accessibilityLabel="Espiga de cereal na lavra" />
+        <Image source={require("../../../../assets/fotos/milho.jpg")} style={styles.fill} resizeMode="cover" accessibilityLabel="Milharal verde sob céu limpo" />
         <Svg style={styles.veil} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" pointerEvents="none">
           <Defs>
             <LinearGradient id="veu" x1="0" y1="0" x2="0" y2="1">

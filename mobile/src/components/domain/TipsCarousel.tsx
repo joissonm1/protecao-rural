@@ -30,14 +30,15 @@ type Tip = {
 
 /** Fotografias da app (assets/fotos, créditos em CREDITOS.md). As chaves das novidades do Gestor apontam para elas. */
 const F = {
-  lavoura: require("../../../assets/fotos/lavoura.jpg"),
-  massango: require("../../../assets/fotos/massango.jpg"),
+  lavras: require("../../../assets/fotos/lavras.jpg"),
+  milho: require("../../../assets/fotos/milho.jpg"),
   chuva: require("../../../assets/fotos/chuva.jpg"),
   seca: require("../../../assets/fotos/seca.jpg"),
   gado: require("../../../assets/fotos/gado.jpg"),
   graos: require("../../../assets/fotos/graos.jpg"),
 } satisfies Record<string, ImageSourcePropType>;
-const PHOTOS: Record<string, ImageSourcePropType> = { campo: F.lavoura, agricultora: F.massango, ...F };
+// «campo» e «agricultora» são as chaves das novidades do Gestor (G11); «lavoura» e «massango» ficam como nomes antigos.
+const PHOTOS: Record<string, ImageSourcePropType> = { campo: F.milho, agricultora: F.lavras, lavoura: F.lavras, massango: F.milho, ...F };
 
 /** Novidade escrita pelo Gestor (G11, decisão 138) → cartão do carrossel, em azul, à frente das dicas. */
 function fromAnnouncement(a: Announcement): Tip {
@@ -94,7 +95,7 @@ const TIPS: Tip[] = [
   {
     id: "ussd",
     icon: Phone,
-    photo: F.lavoura,
+    photo: F.lavras,
     kind: "Dica",
     title: "Sem Internet? Marque *123#",
     text: "Veja a sua protecção e os pagamentos em qualquer telemóvel.",
@@ -112,7 +113,7 @@ const TIPS: Tip[] = [
   {
     id: "contactar",
     icon: MessageSquareText,
-    photo: F.massango,
+    photo: F.milho,
     kind: "Dica",
     title: "Tem uma dúvida?",
     text: "Escreva-nos pela app. Respondemos por escrito nos seus Avisos.",
