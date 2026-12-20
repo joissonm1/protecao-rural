@@ -138,6 +138,19 @@ export const useJobs = () =>
     queryFn: () => unwrap(api.GET("/admin/jobs")),
   });
 
+/** Corre uma tarefa automática agora (decisão 180; só o Gestor). */
+export function useRunJob() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) => unwrap(api.POST("/admin/jobs/{code}/run", { params: { path: { code } } })),
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: qk.jobs });
+      qc.invalidateQueries({ queryKey: ["observations"] });
+      qc.invalidateQueries({ queryKey: qk.sources });
+    },
+  });
+}
+
 export const useSources = () =>
   useQuery({ queryKey: qk.sources, queryFn: () => unwrap(api.GET("/admin/sources")) });
 

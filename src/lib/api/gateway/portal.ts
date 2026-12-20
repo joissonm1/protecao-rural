@@ -927,6 +927,13 @@ export async function jobs(ctx: PortalCtx): Promise<AutomationJob[]> {
   }));
 }
 
+/** Corre uma tarefa automática já (só o Gestor, no backend). Devolve o estado depois da corrida. */
+export async function runJob(ctx: PortalCtx, code: string): Promise<AutomationJob> {
+  const r = await ctx.be.post<Raw>(`/admin/jobs/${encodeURIComponent(code)}/run`, {}, ctx.token);
+  const [job] = await jobs(ctx).then((all) => all.filter((j) => j.code === code));
+  return job ?? { code, label: String(r?.label ?? code), schedule: "", lastStatus: "OK" };
+}
+
 export async function sources(ctx: PortalCtx): Promise<DataSource[]> {
   return (await ctx.be.get<Raw[]>("/admin/sources", ctx.token)).map((s) => ({
     id: s.code,

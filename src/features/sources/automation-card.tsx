@@ -2,7 +2,8 @@
 import { CircleAlert, CircleCheck, CircleDashed, CircleMinus, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { useJobs } from "@/lib/api";
+import { useJobs, useRunJob } from "@/lib/api";
+import { useSession } from "@/stores/session";
 import { formatDateTime } from "@/lib/format";
 import type { AutomationJob, JobStatus } from "@/types";
 
@@ -20,6 +21,7 @@ const STATUS: Record<JobStatus, { label: string; tone: "ok" | "err" | "warn" | "
  */
 export function AutomationCard({ compact = false }: { compact?: boolean }) {
   const { data, isError } = useJobs();
+  const canRun = useSession((s) => s.user?.role) === "G";
   if (isError || !data?.length) return null;
 
   const failed = data.filter((j) => j.lastStatus === "FALHOU");
@@ -64,17 +66,22 @@ export function AutomationCard({ compact = false }: { compact?: boolean }) {
           <summary className="cursor-pointer text-sm font-semibold text-primary">Ver as tarefas ({data.length})</summary>
           <ul className="mt-3 flex flex-col divide-y divide-border">
             {data.map((j) => (
-              <JobRow key={j.code} j={j} />
+              <JobRow key={j.code} j={j} canRun={canRun} />
             ))}
           </ul>
+          {canRun ? (
+            <p className="mt-2 text-caption text-text-2">«Correr agora» só serve para recuperar uma falha: as tarefas correm sozinhas.</p>
+          ) : null}
         </details>
       )}
     </Card>
   );
 }
 
-function JobRow({ j }: { j: AutomationJob }) {
+function JobRow({ j, canRun }: { j: AutomationJob; canRun: boolean }) {
   const s = STATUS[j.lastStatus];
+  const run = useRunJob();
+  const busy = run.isPending && run.variables === j.code;
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
       <div className="min-w-0">
@@ -86,9 +93,22 @@ function JobRow({ j }: { j: AutomationJob }) {
           {j.lastMessage ? ` · ${j.lastMessage}` : ""}
         </p>
       </div>
-      <Badge tone={s.tone} size="sm">
-        <s.Icon className="size-3" aria-hidden /> {s.label}
-      </Badge>
+      <div className="flex items-center gap-2">
+        <Badge tone={s.tone} size="sm">
+          <s.Icon className="size-3" aria-hidden /> {s.label}
+        </Badge>
+        {canRun ? (
+          <button
+            type="button"
+            onClick={() => run.mutate(j.code)}
+            disabled={run.isPending}
+            className="min-h-10 cursor-pointer rounded-control px-2 text-caption font-semibold text-primary underline disabled:opacity-60"
+          >
+            {busy ? "A correr…" : "Correr agora"}
+          </button>
+        ) : null}
+        {run.isError && run.variables === j.code ? <span className="text-caption text-error">Não correu.</span> : null}
+      </div>
     </li>
   );
 }

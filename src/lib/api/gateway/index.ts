@@ -80,6 +80,7 @@ const ROUTES: Route[] = [
   ["POST", r("/admin/payments/{id}/retry"), (c, m) => P.retryPayment(c, m.params[0])],
   ["GET", r("/admin/sources"), (c) => P.sources(c)],
   ["GET", r("/admin/jobs"), (c) => P.jobs(c)],
+  ["POST", r("/admin/jobs/{code}/run"), (c, m) => P.runJob(c, m.params[0])],
   ["GET", r("/admin/sources/comparison"), (c) => P.comparison(c)],
   ["GET", r("/admin/sources/hierarchy"), (c) => P.hierarchy(c)],
   ["GET", r("/admin/observations"), (c, m) => P.observations(c, qs(m.query))],
