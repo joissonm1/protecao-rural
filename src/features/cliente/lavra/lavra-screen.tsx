@@ -16,6 +16,7 @@ import { regionOf } from "./region";
 import { COVERAGE_TEXT, SOON_TEXT } from "@/lib/geo/coverage";
 import { cn } from "@/lib/utils";
 
+const MapLegend = dynamic(() => import("./lavra-map").then((m) => m.MapLegend), { ssr: false });
 const LavraMap = dynamic(() => import("./lavra-map"), {
   ssr: false,
   loading: () => <div className="h-[280px] w-full animate-pulse bg-primary-tint md:h-[360px] md:rounded-card" />,
@@ -187,6 +188,7 @@ export function LavraScreen() {
           {geo.busy ? "A procurar…" : "Usar a minha localização"}
         </Button>
       </div>
+      <MapLegend />
       <div aria-live="polite" className="flex flex-col gap-3">
         {geo.msg ? <Alert tone="warn">{geo.msg}</Alert> : null}
         {tilesFailed ? <Alert tone="warn">O mapa não carregou. Escreva as coordenadas da lavra à mão.</Alert> : null}
