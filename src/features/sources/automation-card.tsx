@@ -79,6 +79,7 @@ function JobRow({ j }: { j: AutomationJob }) {
     <li className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
       <div className="min-w-0">
         <p className="font-semibold">{j.label}</p>
+        {j.description ? <p className="text-caption text-text-2">{j.description}</p> : null}
         <p className="tabular text-caption text-text-2">
           {j.lastRunAt ? `Última: ${formatDateTime(j.lastRunAt)}` : "Ainda não correu"}
           {j.nextRunAt ? ` · próxima: ${formatDateTime(j.nextRunAt)}` : ""}

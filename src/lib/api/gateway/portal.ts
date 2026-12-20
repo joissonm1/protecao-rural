@@ -918,6 +918,7 @@ export async function jobs(ctx: PortalCtx): Promise<AutomationJob[]> {
   return (await ctx.be.get<Raw[]>("/admin/jobs", ctx.token)).map((j) => ({
     code: String(j.code),
     label: String(j.label ?? j.code),
+    description: j.description ?? undefined,
     schedule: String(j.schedule ?? ""),
     lastRunAt: j.lastRunAt ?? undefined,
     lastStatus: JOB_STATUS.has(j.lastStatus) ? j.lastStatus : j.lastRunAt ? "OK" : "NUNCA",

@@ -695,6 +695,7 @@ export type JobStatus = "OK" | "FALHOU" | "SEM_DADOS" | "NUNCA";
 export interface AutomationJob {
   code: string;
   label: string;
+  description?: string;
   schedule: string;
   lastRunAt?: IsoDate;
   lastStatus: JobStatus;
