@@ -203,7 +203,7 @@ Serviço FastAPI que prevê a **chuva mensal acumulada** por estação. Foi trei
 | GET | `/stations?provincia=` | Estações com altitude (ex.: `CELA_EEAC` 1304 m, `GABELA` 1087 m, `QUIMINHA` 36 m, `ZANGO` 149 m) |
 | POST / GET | `/predict` | `{ provincia, station, month (1–12), altitude? }` → `predicted_precipitation_mm` |
 
-**Como entra na plataforma:** o backend **não chama o modelo em tempo real**. O `data/pipeline/fetch_rain_outlook.py` tira um retrato versionado das previsões (`data/ml/rain_outlook_*.json`, com o SHA-256 de cada resposta). A API só lê esse retrato e soma a chuva já medida, pelo que a demonstração funciona sem o servidor do modelo. O front recebe o resultado em quatro rotas:
+**Como entra na plataforma:** o backend **não chama o modelo em tempo real**. O `data/pipeline/fetch_rain_outlook.py` tira um retrato versionado das previsões (`data/ml/rain_outlook_cuanza_sul.json`, com o SHA-256 de cada resposta e a comparação com a normal INAMET). A API só lê esse retrato e soma a chuva já medida, pelo que a demonstração funciona sem o servidor do modelo. O front recebe o resultado em quatro rotas:
 
 | Rota | Ecrã |
 |---|---|
@@ -212,7 +212,7 @@ Serviço FastAPI que prevê a **chuva mensal acumulada** por estação. Foi trei
 | `GET /admin/portfolio/rain-outlook` | G2 (reserva e alertas antecipados) |
 | `GET /admin/sources/rain-outlook` | G7 (modelo, período de treino, estações) |
 
-Se a previsão não existir para aquela estação (`422 RAIN_OUTLOOK_NOT_AVAILABLE`), o bloco simplesmente não aparece.
+Por agora o retrato (`data/ml/rain_outlook_cuanza_sul.json`) só cobre o **Cuanza Sul**. Para as apólices do Icolo e Bengo, ou para uma estação sem previsão, a API responde `422 RAIN_OUTLOOK_NOT_AVAILABLE` e o bloco simplesmente não aparece.
 
 **Citações:** Funk *et al.* (2015), *Scientific Data* 2, 150066 (CHIRPS) · Muñoz-Sabater *et al.* (2021), *ESSD* 13, 4349–4383 (ERA5-Land) · © OpenStreetMap contributors, ODbL 1.0.
 
