@@ -20,6 +20,14 @@ describe("duas camadas (RN-89)", () => {
     expect(tidyPlainText(FINAL.summary)).toContain(`37${NB}360 Kz`);
   });
 
+  it("aceita o resumo novo do backend, já com espaços nos milhares e vírgula decimal (20/12)", () => {
+    const novo = "Protecção para a sua lavra de Milho contra a seca: se na época chover menos de 552,8 mm, recebe dinheiro. Capital seguro de 100 000 Kz. A sua parte do prémio é de 2 858 Kz.";
+    const t = tidyPlainText(novo);
+    expect(t).toContain("552,8 mm");
+    expect(t).toContain(`100${NB}000 Kz`);
+    expect(t).toContain(`2${NB}858 Kz`);
+  });
+
   it("na simulação não mostra chuva medida, valor nem fórmula", () => {
     const e = toExplanation(QUOTE)!;
     const labels = calculationRows(e).map((r) => r.label);

@@ -444,7 +444,9 @@ export function LavraScreen() {
                 <p className="text-small text-text-2" aria-live="polite">
                   {outline.length < 3
                     ? `Toque em cada canto da lavra, à volta. ${outline.length ? `${outline.length} de pelo menos 3 cantos.` : ""}`
-                    : `Área desenhada: ${areaText(outlineAreaHa(outline))} ha. Arraste os cantos ou use Aumentar e Diminuir para acertar.`}
+                    : outlineAreaHa(outline) > 5
+                      ? `Área desenhada: ${areaText(outlineAreaHa(outline))} ha. O seguro aceita lavras até 5 ha: use Diminuir ou arraste os cantos.`
+                      : `Área desenhada: ${areaText(outlineAreaHa(outline))} ha. Arraste os cantos ou use Aumentar e Diminuir para acertar.`}
                 </p>
               ) : null}
               {expanded ? (
@@ -577,7 +579,9 @@ export function LavraScreen() {
               <p className="text-small text-text-2" aria-live="polite">
                 {outline.length < 3
                   ? `Toque em cada canto da lavra, à volta. ${outline.length ? `${outline.length} de pelo menos 3 cantos.` : ""}`
-                  : `Área desenhada: ${areaText(outlineAreaHa(outline))} ha. Arraste os cantos ou use Aumentar e Diminuir para acertar.`}
+                  : outlineAreaHa(outline) > 5
+                    ? `Área desenhada: ${areaText(outlineAreaHa(outline))} ha. O seguro aceita lavras até 5 ha: use Diminuir ou arraste os cantos.`
+                    : `Área desenhada: ${areaText(outlineAreaHa(outline))} ha. Arraste os cantos ou use Aumentar e Diminuir para acertar.`}
               </p>
             ) : null}
             {expanded ? (

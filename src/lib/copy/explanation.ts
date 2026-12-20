@@ -17,9 +17,12 @@ function mmText(v: number): string {
  * milhares, vírgula decimal e sem ",0". Só mexe em números seguidos de «Kz» ou «mm».
  */
 export function tidyPlainText(text: string): string {
+  // Aceita «100000», «100 000» (espaço normal, fino ou rígido) e «552.8» ou «552,8»: o backend passou a mandar o texto
+  // já formatado a 20/12, e os resumos antigos guardados nas cotações vêm em bruto.
+  const num = (n: string) => Number(n.replace(/[\s\u00A0\u202F]/g, "").replace(",", "."));
   return text
-    .replace(/(\d+(?:\.\d+)?)\s*Kz\b/g, (_, n: string) => formatKz(Math.floor(Number(n))))
-    .replace(/(\d+(?:\.\d+)?)\s*mm\b/g, (_, n: string) => `${mmText(Number(n))} mm`);
+    .replace(/(\d{1,3}(?:[ \u00A0\u202F]\d{3})+|\d+(?:[.,]\d+)?)\s*Kz\b/g, (_, n: string) => formatKz(Math.floor(num(n))))
+    .replace(/(\d{1,3}(?:[ \u00A0\u202F]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)\s*mm\b/g, (_, n: string) => `${mmText(num(n))} mm`);
 }
 
 const SEVERITY: Record<SeverityLevel, string> = {
