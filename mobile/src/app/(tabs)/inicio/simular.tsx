@@ -4,7 +4,9 @@ import { NOT_SOLD_HERE, QUOTE_BLOCKED_CODE, quoteBlockedText } from "@shared/lib
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { TriangleAlert, Wheat } from "@/components/icons";
-import type { Kz } from "@shared/types";
+import { FormulaCard } from "@/components/quote/FormulaCard";
+import { previewPremium, previewTable } from "@shared/lib/sim/preview";
+import type { Kz, Quote } from "@shared/types";
 import {
   hasCode,
   useActiveProduct,
@@ -75,13 +77,25 @@ export default function Simular() {
 
   // Decisão 198: a API já diz que o produto não se vende nesta estação; não se pede cotação.
   const notSold = product.data?.sellable === false;
+  // Decisão 201: o capital muda já no ecrã; a cotação da API segue com um pequeno atraso.
+  const [debounced, setDebounced] = useState<number | null>(null);
   useEffect(() => {
-    if (!farm || !chosen || !pid || notSold) return;
-    const key = `${farm.id}:${pid}:${chosen}`;
+    const t = setTimeout(() => setDebounced(chosen), 350);
+    return () => clearTimeout(t);
+  }, [chosen]);
+  useEffect(() => {
+    if (!farm || !debounced || !pid || notSold) return;
+    const key = `${farm.id}:${pid}:${debounced}`;
     if (lastKey.current === key) return;
     lastKey.current = key;
-    quote.mutate({ farmId: farm.id, capital: chosen, productId: pid });
-  }, [farm, chosen, pid, notSold, quote]);
+    quote.mutate({ farmId: farm.id, capital: debounced, productId: pid });
+  }, [farm, debounced, pid, notSold, quote]);
+  // Última cotação da API: dela sai a pré-visualização enquanto a nova não chega.
+  const [baseQuote, setBaseQuote] = useState<Quote | null>(null);
+  useEffect(() => {
+    if (quote.data?.breakdown) setBaseQuote(quote.data);
+  }, [quote.data]);
+  useEffect(() => setBaseQuote(null), [pid, farm?.id]);
 
   // Sem lavra: primeiro registar a lavra (C2).
   useEffect(() => {
@@ -99,6 +113,12 @@ export default function Simular() {
 
   const p = product.data;
   const q = quote.data && quote.data.capital === chosen ? quote.data : null;
+  const shown = q ?? baseQuote;
+  const preview =
+    shown?.breakdown && chosen && p
+      ? previewPremium(shown.breakdown, chosen, p.subsidyPct, { capital: shown.capital, total: shown.premium.total })
+      : null;
+  const farmerNow = q ? q.premium.farmer : preview?.farmer;
   // R18: taxa acima do máximo, o produto não se vende nesta estação (decisão 196): explica-se em vez de esqueletos.
   const blockedText = notSold || hasCode(quote.error, QUOTE_BLOCKED_CODE)
     ? quoteBlockedText({
@@ -206,11 +226,11 @@ export default function Simular() {
 
         <Card style={styles.section} accessibilityLabel="Prémio">
           <Text style={styles.caps}>O que paga</Text>
-          {q ? (
+          {farmerNow !== undefined ? (
             <>
               <View style={styles.bigRow}>
                 <Text style={styles.big}>
-                  {formatKzNumber(q.premium.farmer)}
+                  {formatKzNumber(farmerNow)}
                 </Text>
                 <Text style={styles.bigUnit}>Kz</Text>
                 <Text style={styles.once}>uma vez</Text>
@@ -245,19 +265,31 @@ export default function Simular() {
                 : ""}
             </Text>
           ) : null}
-          {p && q ? (
+          {p && shown && chosen ? (
             <PayoutSimulator
-              key={`${p.id}:${q.triggerMm}`}
+              key={`${p.id}:${shown.triggerMm}`}
               product={p}
-              capital={q.capital}
-              table={q.table}
-              triggerMm={q.triggerMm}
-              exitMm={q.exitMm}
+              capital={chosen}
+              table={previewTable(shown.table, shown.capital, chosen)}
+              triggerMm={shown.triggerMm}
+              exitMm={shown.exitMm}
             />
           ) : (
             <Skeleton height={220} />
           )}
         </Card>
+
+        {preview && shown && p ? (
+          <FormulaCard
+            preview={preview}
+            table={shown.table}
+            baseCapital={shown.capital}
+            direction={p.direction}
+            normalMm={shown.normalMm}
+            station={shown.referencePoint}
+            seriesYears={shown.breakdown?.seriesYears}
+          />
+        ) : null}
 
         </>
         )}

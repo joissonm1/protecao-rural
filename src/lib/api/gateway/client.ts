@@ -51,6 +51,7 @@ import {
   referencePointName,
   regionAt,
 } from "../../geo/coverage";
+import { ownershipBody } from "../../kyc/ownership";
 import { GatewayError, type Backend } from "./http";
 import {
   parseConfig,
@@ -184,6 +185,9 @@ export function toFarm(f: Raw): Farm {
     pixel: f.pixelId ?? "n/d",
     referencePoint: referencePointName(f.pixelId),
     createdAt: f.createdAt,
+    ...(f.kycStatus === "VERIFICADA" || f.kycStatus === "EM_ANALISE" || f.kycStatus === "RECUSADA"
+      ? { kycStatus: f.kycStatus, kycReason: typeof f.kycReason === "string" ? f.kycReason : undefined }
+      : {}),
   };
 }
 
@@ -241,6 +245,8 @@ export async function createFarm(ctx: Ctx, b: FarmInput): Promise<Farm> {
       declaredAreaHa: b.areaHa,
       declaredCrop: chosen.crop,
       ...(b.outline && b.outline.length >= 3 ? { outline: b.outline } : {}),
+      // Decisão 202: propriedade da terra (KYC simulado); a API valida e bloqueia a terra de outra pessoa.
+      ...(b.ownership ? { ownership: ownershipBody(b.ownership) } : {}),
     },
     ctx.token,
   );
@@ -482,6 +488,7 @@ export function toBreakdown(
         ? b.seriesFilledBySatellite
         : undefined,
     sellable: typeof b.sellable === "boolean" ? b.sellable : undefined,
+    minPremiumApplied: b.minPremiumApplied === true,
   };
 }
 

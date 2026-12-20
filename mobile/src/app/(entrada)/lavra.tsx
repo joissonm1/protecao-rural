@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
@@ -31,7 +31,9 @@ import {
   outlineCentre,
   scaleOutline,
 } from "@shared/lib/geo/outline";
-import { hasCode, useCreateFarm, useCrops, useFarms, useRegions } from "@/api";
+import { hasCode, useCreateFarm, useCrops, useFarms, useRegions, useSession } from "@/api";
+import { OwnershipSection } from "@/components/farm/OwnershipSection";
+import { OWNERSHIP_CONFLICT_CODES, emptyOwnership, validateOwnership, type Ownership } from "@shared/lib/kyc/ownership";
 import { FarmMap } from "@/components/farm/FarmMap";
 import {
   Alert,
@@ -179,6 +181,15 @@ export default function Lavra() {
     }
   }
 
+  // Decisão 202: propriedade da terra (KYC simulado).
+  const session = useSession();
+  const accountName = session?.farmer.name ?? "";
+  const [ownership, setOwnership] = useState<Ownership>(() => emptyOwnership(accountName));
+  const [triedSave, setTriedSave] = useState(false);
+  useEffect(() => {
+    if (accountName) setOwnership((o) => (o.relation === "DONO" && !o.holderName ? { ...o, holderName: accountName } : o));
+  }, [accountName]);
+
   function save() {
     const ha = parseDecimal(areaValue);
     const e =
@@ -194,6 +205,8 @@ export default function Lavra() {
     }
     if (e) return;
     if (zone?.status === "EM_BREVE") return setOutside("EM_BREVE");
+    setTriedSave(true);
+    if (Object.keys(validateOwnership(ownership)).length) return;
     create.mutate(
       {
         lat: shownPoint.lat,
@@ -201,6 +214,7 @@ export default function Lavra() {
         areaHa: ha,
         crop: chosen?.crop ?? "",
         ...(outline.length >= 3 ? { outline } : {}),
+        ownership,
       },
       {
         onSuccess: (farm) => {
@@ -605,7 +619,21 @@ export default function Lavra() {
           )}
           {coordError ? <Alert tone="error">{coordError}</Alert> : null}
 
-          {create.error &&
+          <OwnershipSection
+            value={ownership}
+            onChange={setOwnership}
+            errors={triedSave ? validateOwnership(ownership) : {}}
+            accountName={accountName}
+          />
+          {triedSave && Object.keys(validateOwnership(ownership)).length ? (
+            <Alert tone="error">Falta completar «A terra é sua?», em cima.</Alert>
+          ) : null}
+
+          {create.error && hasCode(create.error, ...OWNERSHIP_CONFLICT_CODES) ? (
+            <Alert tone="error" title="Esta terra já está registada por outra pessoa.">
+              {create.error instanceof Error ? create.error.message : ""}
+            </Alert>
+          ) : create.error &&
           !hasCode(create.error, "FORA_DA_REGIAO", "AREA_INVALIDA") ? (
             <ApiErrorAlert error={create.error} />
           ) : null}

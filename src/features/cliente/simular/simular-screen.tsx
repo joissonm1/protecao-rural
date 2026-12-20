@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Ban, CalendarX, Sprout } from "lucide-react";
-import type { Kz } from "@/types";
+import type { Kz, Quote } from "@/types";
+import { previewPremium, previewTable } from "@/lib/sim/preview";
+import { KYC_LABEL } from "@/lib/kyc/ownership";
 import {
   useActiveProduct,
   useClientPolicies,
@@ -23,6 +25,7 @@ import {
   ClientPage,
   ClosedState,
   ErrorAlert,
+  FormulaCard,
   HistoryGrid,
   KzAmount,
   PayoutTable,
@@ -83,17 +86,45 @@ export function SimularScreen() {
       : false;
   const { mutate } = createQuote;
   const chosenProduct = p?.id ?? null;
+  // Decisão 201: o capital muda já no ecrã; a cotação da API vai com um pequeno atraso (sem um pedido por cada passo).
+  const [debouncedCapital, setDebouncedCapital] = useState<Kz | null>(null);
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedCapital(capital), 350);
+    return () => clearTimeout(t);
+  }, [capital]);
   // Decisão 198: produto que não se vende nesta estação, a API já o disse; não se pede cotação.
   const notSold = p?.sellable === false;
   useEffect(() => {
-    if (farm && capital && chosenProduct && !closedByClock && !notSold)
-      mutate({ farmId: farm.id, capital, productId: chosenProduct });
-  }, [farm?.id, capital, chosenProduct, closedByClock, notSold, mutate]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (farm && debouncedCapital && chosenProduct && !closedByClock && !notSold)
+      mutate({ farmId: farm.id, capital: debouncedCapital, productId: chosenProduct });
+  }, [farm?.id, debouncedCapital, chosenProduct, closedByClock, notSold, mutate]);
+
+  // Última cotação da API para este produto: é dela que sai a pré-visualização enquanto a nova não chega.
+  const [baseQuote, setBaseQuote] = useState<Quote | null>(null);
+  useEffect(() => {
+    if (createQuote.data?.breakdown) setBaseQuote(createQuote.data);
+  }, [createQuote.data]);
+  useEffect(() => setBaseQuote(null), [chosenProduct, farm?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const quote =
     createQuote.data && createQuote.data.capital === capital
       ? createQuote.data
       : null;
+  // O que se mostra: a cotação exacta, ou a pré-visualização com a mesma fórmula a partir da última cotação.
+  const shown = quote ?? baseQuote;
+  const preview =
+    shown?.breakdown && capital && p
+      ? previewPremium(shown.breakdown, capital, p.subsidyPct, {
+          capital: shown.capital,
+          total: shown.premium.total,
+        })
+      : null;
+  const premium = quote
+    ? quote.premium
+    : preview
+      ? { total: preview.total, farmer: preview.farmer, sponsor: preview.sponsor }
+      : null;
+  const confirming = !quote && !!preview;
   // Os limites em mm da lavra: os da simulação (estação de referência) ou, sem ela, os do produto.
   const T = quote?.triggerMm || p?.triggerMm || 0;
   const E = quote?.exitMm || p?.exitMm || 0;
@@ -164,6 +195,11 @@ export function SimularScreen() {
           <div className="flex-1 text-sm">
             <strong>Lavra em {farm.municipio}</strong> ·{" "}
             {farmLabelOf(farm.areaHa)} ha · {cropName(farm.crop)}
+            {farm.kycStatus ? (
+              <span className={cn("block text-small font-semibold", farm.kycStatus === "VERIFICADA" ? "text-success" : farm.kycStatus === "RECUSADA" ? "text-error" : "text-warning")}>
+                {KYC_LABEL[farm.kycStatus]} (simulado)
+              </span>
+            ) : null}
             {farm.referencePoint ? (
               <span className="block text-small text-text-2">
                 Estação de referência: {farm.referencePoint}
@@ -264,14 +300,17 @@ export function SimularScreen() {
 
       <section
         aria-label="Prémio"
-        aria-busy={!quote}
+        aria-busy={!premium}
         className="flex flex-col gap-3 rounded-card bg-surface-muted p-4"
       >
-        <div className="label-caps">O que paga</div>
-        {quote && p ? (
+        <div className="flex items-center justify-between gap-2">
+          <span className="label-caps">O que paga</span>
+          {confirming ? <span className="text-caption text-text-2">A confirmar…</span> : null}
+        </div>
+        {premium && p && capital ? (
           <>
             <div className="flex items-baseline gap-2 text-primary">
-              <KzAmount value={quote.premium.farmer} size="md" />
+              <KzAmount value={premium.farmer} size="md" />
               <span className="text-sm text-text-2">uma vez</span>
             </div>
             <div
@@ -283,27 +322,28 @@ export function SimularScreen() {
             <div className="flex flex-wrap justify-between gap-2 text-sm">
               <span>
                 <strong className="tabular">
-                  {formatInt(quote.premium.farmer)} Kz
+                  {formatInt(premium.farmer)} Kz
                 </strong>{" "}
                 você ({formatNumber(farmerPct, 0)}%)
               </span>
               <span className="text-text-2">
                 <strong className="text-text tabular">
-                  {formatInt(quote.premium.sponsor)} Kz
+                  {formatInt(premium.sponsor)} Kz
                 </strong>{" "}
                 patrocinador ({formatNumber(p.subsidyPct, 0)}%)
               </span>
             </div>
             <p className="text-small text-text-2 tabular">
-              Prémio total {formatInt(quote.premium.total)} Kz (
-              {formatNumber((quote.premium.total / quote.capital) * 100, 1)}% do
+              Prémio total {formatInt(premium.total)} Kz (
+              {formatNumber((premium.total / capital) * 100, 1)}% do
               capital).
             </p>
-            {quote.breakdown ? (
-              <PremiumBreakdownBlock
-                breakdown={quote.breakdown}
-                capital={quote.capital}
-              />
+            {preview ? (
+              <a href="#como-se-faz-a-conta" className="text-sm font-semibold text-info underline">
+                Ver como se faz a conta
+              </a>
+            ) : quote?.breakdown ? (
+              <PremiumBreakdownBlock breakdown={quote.breakdown} capital={quote.capital} />
             ) : null}
           </>
         ) : (
@@ -341,14 +381,28 @@ export function SimularScreen() {
               </>
             ) : null}
           </p>
-          {quote ? (
+          {shown && !preview ? (
             <PayoutTable
-              rows={quote.table}
+              rows={previewTable(shown.table, shown.capital, capital)}
               caption="Quanto recebe em cada caso"
               direction={p.direction}
             />
           ) : null}
         </section>
+      ) : null}
+
+      {preview && shown && p ? (
+        <div id="como-se-faz-a-conta" className="scroll-mt-20">
+          <FormulaCard
+            preview={preview}
+            table={shown.table}
+            baseCapital={shown.capital}
+            direction={p.direction}
+            normalMm={shown.normalMm}
+            station={shown.referencePoint}
+            seriesYears={shown.breakdown?.seriesYears}
+          />
+        </div>
       ) : null}
 
       {p && history && history.totalYears > 0 ? (

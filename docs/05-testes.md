@@ -16,7 +16,7 @@ Testes do front. Os testes do motor, da API, do risco de base e as 10 demonstra�
 
 | Verificação | Resultado |
 |---|---|
-| Vitest (web e código partilhado com a app) | **26 ficheiros, 155 testes passam**, 1 ficheiro ignorado (o contrato, que só corre com `test:contract`) |
+| Vitest (web e código partilhado com a app) | **28 ficheiros, 161 testes passam**, 1 ficheiro ignorado (o contrato, que só corre com `test:contract`) |
 | Contrato com a API de produção (sem credenciais) | 1 teste público passa (código por SMS e verificador de recibos); 17 precisam de credenciais |
 | Rotas do gateway contra o `/docs-json` de produção | As 67 chamadas existem (80 rotas publicadas) |
 | TypeScript web · app | 0 erros · 0 erros |

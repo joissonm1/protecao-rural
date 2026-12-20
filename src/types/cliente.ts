@@ -87,9 +87,14 @@ export interface FarmInput {
   crop: string;
   /** Contorno desenhado no mapa (decisão 186): cantos da lavra, 3 ou mais. Sem ele, a lavra é só o ponto. */
   outline?: { lat: number; lon: number }[];
+  /** Decisão 202: propriedade da terra (KYC simulado). A API decide; o front só envia e mostra. */
+  ownership?: import("../lib/kyc/ownership").Ownership;
 }
 
 export interface Farm extends FarmInput {
+  /** Decisão 202: estado da verificação da propriedade, quando a API o devolve. */
+  kycStatus?: import("../lib/kyc/ownership").KycStatus;
+  kycReason?: string;
   id: string;
   municipio: Municipio;
   provincia: Provincia;
@@ -208,6 +213,8 @@ export interface PremiumBreakdown {
   seriesYears?: number;
   seriesFilledBySatellite?: boolean;
   sellable?: boolean;
+  /** R19: o total ficou no prémio mínimo. */
+  minPremiumApplied?: boolean;
 }
 
 export interface PayoutRow {

@@ -22,7 +22,7 @@ Actualizado a 20/12/2026.
 | — | [Licenças](licencas.md) · [`mobile/LICENCAS.md`](../mobile/LICENCAS.md) | Júri, jurídico | Licença de cada dependência da web e da app |
 | — | [Design system](design-system.md) | Design, programadores | Cores, tipografia, componentes |
 | — | [SPEC](SPEC.md) | Equipa | Especificação da interface (v0.4) |
-| — | [DECISIONS](DECISIONS.md) · [decisoes](decisoes.md) | Equipa | Decisões de produto (D-001 a D-030) e de implementação (1 a 200) |
+| — | [DECISIONS](DECISIONS.md) · [decisoes](decisoes.md) | Equipa | Decisões de produto (D-001 a D-030) e de implementação (1 a 202) |
 | — | [Arquivo](arquivo/README.md) | Histórico | Documentos de fases anteriores, já não actuais |
 
 ## Os 12 entregáveis do caderno oficial

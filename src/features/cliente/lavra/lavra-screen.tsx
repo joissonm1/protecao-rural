@@ -1,5 +1,8 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useSession } from "@/stores/session";
+import { OWNERSHIP_CONFLICT_CODES, emptyOwnership, validateOwnership, type Ownership } from "@/lib/kyc/ownership";
+import { OwnershipSection } from "./ownership-section";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
@@ -74,6 +77,15 @@ export function LavraScreen() {
   const regions = { data: regionsQ.data as CoverageRegion[] | undefined };
   const farms = useFarms();
   const createFarm = useCreateFarm();
+  // Decisão 202: propriedade da terra (KYC simulado). O nome da conta serve para ver se o documento é do próprio.
+  const accountName = useSession((s) => s.farmer?.name ?? s.user?.name ?? "");
+  const [ownership, setOwnership] = useState<Ownership>(() => emptyOwnership(accountName));
+  const [triedSave, setTriedSave] = useState(false);
+  // A sessão pode chegar depois do primeiro desenho: o nome do titular segue o nome da conta enquanto estiver vazio.
+  useEffect(() => {
+    if (accountName) setOwnership((o) => (o.relation === "DONO" && !o.holderName ? { ...o, holderName: accountName } : o));
+  }, [accountName]);
+  const ownershipErrors = triedSave ? validateOwnership(ownership) : {};
   const last = farms.data?.length
     ? [...farms.data].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]
     : null;
@@ -200,6 +212,11 @@ export function LavraScreen() {
       last.areaHa === areaHa &&
       norm(last.crop) === norm(cropValue);
     if (same) return router.push("/simular");
+    setTriedSave(true);
+    if (Object.keys(validateOwnership(ownership)).length) {
+      document.getElementById("terra")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     createFarm.mutate(
       {
         lat: point.lat,
@@ -207,6 +224,7 @@ export function LavraScreen() {
         areaHa,
         crop: cropValue,
         ...(outline.length >= 3 ? { outline } : {}),
+        ownership,
       },
       {
         onSuccess: () => router.push("/simular"),
@@ -752,8 +770,17 @@ export function LavraScreen() {
           Escrever as coordenadas à mão
         </Button>
       ) : null}
+      <div id="terra" className="scroll-mt-20">
+        <OwnershipSection value={ownership} onChange={setOwnership} errors={ownershipErrors} accountName={accountName} />
+      </div>
       <div aria-live="assertive">
-        {otherErr ? <ErrorAlert error={otherErr} /> : null}
+        {err && OWNERSHIP_CONFLICT_CODES.includes(err.code) ? (
+          <Alert tone="err">
+            <strong>Esta terra já está registada por outra pessoa.</strong> {err.message}
+          </Alert>
+        ) : otherErr ? (
+          <ErrorAlert error={otherErr} />
+        ) : null}
       </div>
       {coordErr || areaErr ? (
         <p className="sr-only" role="alert">

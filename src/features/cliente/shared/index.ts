@@ -19,3 +19,4 @@ export * from "./closed-state";
 export * from "./rain-summary";
 export * from "./plain-explanation";
 export * from "./premium-breakdown";
+export { FormulaCard } from "./formula-card";
