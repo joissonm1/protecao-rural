@@ -21,6 +21,7 @@ export const qk = {
   },
   payments: { all: ["payments"] as const, list: (f: object) => ["payments", "list", f] as const },
   sources: ["sources"] as const,
+  jobs: ["jobs"] as const,
   sourceComparison: ["sources", "comparison"] as const,
   sourceHierarchy: ["sources", "hierarchy"] as const,
   indicators: (f: object) => ["indicators", f] as const,

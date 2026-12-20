@@ -687,3 +687,17 @@ export interface SourcesOutlook {
   stations: { pixelId: string; station: string; agreement: { productCode: string; pct: number }[]; monthlyExpectedMm: Record<string, Mm> }[];
   excluded: { station: string; peakMonth?: string; reason: string }[];
 }
+
+/** Estado da última corrida de uma tarefa automática do backend (decisão 180). */
+export type JobStatus = "OK" | "FALHOU" | "SEM_DADOS" | "NUNCA";
+
+/** Tarefa automática (recolha da chuva, avaliação, pagamentos, previsão…), de `GET /admin/jobs`. */
+export interface AutomationJob {
+  code: string;
+  label: string;
+  schedule: string;
+  lastRunAt?: IsoDate;
+  lastStatus: JobStatus;
+  lastMessage?: string;
+  nextRunAt?: IsoDate;
+}

@@ -129,6 +129,15 @@ export function useRetryPayment() {
 }
 
 /* G7 Fontes */
+/** Tarefas automáticas (decisão 180). Sem a rota no backend, o cartão não aparece. */
+export const useJobs = () =>
+  useQuery({
+    queryKey: qk.jobs,
+    retry: false,
+    refetchInterval: 5 * 60_000,
+    queryFn: () => unwrap(api.GET("/admin/jobs")),
+  });
+
 export const useSources = () =>
   useQuery({ queryKey: qk.sources, queryFn: () => unwrap(api.GET("/admin/sources")) });
 

@@ -11,6 +11,7 @@ import { DEMO_MODE } from "@/lib/demo-mode";
 import { currentSeason } from "@/lib/season";
 import { AttentionCard } from "./attention-card";
 import { HeadlineBand } from "./headline-band";
+import { AutomationCard } from "@/features/sources/automation-card";
 import { OutlookCard } from "./outlook-card";
 import { KpiRow } from "./kpi-row";
 import { PaymentsCard } from "./payments-card";
@@ -93,6 +94,7 @@ export function DashboardScreen() {
           <HeadlineBand d={d} />
           <KpiRow d={d} />
           <OutlookCard />
+          <AutomationCard compact />
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
             <RainCard d={d} />
             <PaymentsCard rows={d.paymentsByStatus} />

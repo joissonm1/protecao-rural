@@ -4,6 +4,7 @@
  * (lista vazia, "n/d") e nunca é inventado (regra 11 do CLAUDE.md).
  */
 import type {
+  AutomationJob,
   DemoSms,
   AuditEntity,
   AuditEntry,
@@ -909,6 +910,21 @@ const sourceStatus = (s: Raw): SourceStatus =>
     : s.degraded
       ? "ATRASADO"
       : "EM_DIA";
+
+const JOB_STATUS = new Set(["OK", "FALHOU", "SEM_DADOS", "NUNCA"]);
+
+/** Tarefas automáticas do backend (decisão 180): recolha da chuva, qualidade, avaliação, pagamentos, previsão. */
+export async function jobs(ctx: PortalCtx): Promise<AutomationJob[]> {
+  return (await ctx.be.get<Raw[]>("/admin/jobs", ctx.token)).map((j) => ({
+    code: String(j.code),
+    label: String(j.label ?? j.code),
+    schedule: String(j.schedule ?? ""),
+    lastRunAt: j.lastRunAt ?? undefined,
+    lastStatus: JOB_STATUS.has(j.lastStatus) ? j.lastStatus : j.lastRunAt ? "OK" : "NUNCA",
+    lastMessage: j.lastMessage ?? undefined,
+    nextRunAt: j.nextRunAt ?? undefined,
+  }));
+}
 
 export async function sources(ctx: PortalCtx): Promise<DataSource[]> {
   return (await ctx.be.get<Raw[]>("/admin/sources", ctx.token)).map((s) => ({

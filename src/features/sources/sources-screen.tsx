@@ -17,6 +17,7 @@ import {
 import { formatDate, formatNumber } from "@/lib/format";
 import { useDemoClockStore } from "@/stores/demo-clock";
 import { HierarchyCard } from "./hierarchy-card";
+import { AutomationCard } from "./automation-card";
 import { SourceCard } from "./source-card";
 
 /** G7 Fontes de dados: cartões por fonte, comparação ilustrativa principal vs confirmação e últimas observações. */
@@ -49,6 +50,8 @@ export function SourcesScreen() {
   return (
     <>
       <PageHeader title="Fontes de dados" />
+
+      <AutomationCard />
 
       <section className="flex flex-wrap gap-4" aria-label="Fontes">
         {sources.isError ? (
@@ -111,14 +114,17 @@ export function SourcesScreen() {
           <h2 className="text-section font-bold">
             Últimas observações gravadas
           </h2>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={forceIngest}
-            disabled={ingest.isPending || active.length === 0}
-          >
-            <RefreshCw aria-hidden /> Forçar recolha
-          </Button>
+          <details className="text-sm">
+            <summary className="cursor-pointer font-semibold text-primary">Recolha manual</summary>
+            <div className="mt-2 flex flex-col items-start gap-1.5">
+              <p className="max-w-[340px] text-caption text-text-2">
+                Só para recuperar uma falha: a recolha corre sozinha todos os dias.
+              </p>
+              <Button variant="secondary" size="sm" onClick={forceIngest} disabled={ingest.isPending || active.length === 0}>
+                <RefreshCw aria-hidden /> Recolher agora
+              </Button>
+            </div>
+          </details>
         </div>
         {ingest.isSuccess ? (
           <Alert tone="ok" className="mx-5 mb-2">

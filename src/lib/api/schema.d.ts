@@ -52,6 +52,7 @@ export interface paths {
   "/admin/payments": Get<T.Payment[], { status?: T.PaymentStatus; q?: string }>;
   "/admin/payments/{id}/retry": Post<T.Payment, never, { id: string }>;
   "/admin/sources": Get<T.DataSource[]>;
+  "/admin/jobs": Get<T.AutomationJob[]>;
   "/admin/sources/comparison": Get<T.SourceComparisonPoint[]>;
   "/admin/observations": Get<T.Observation[], { source?: string; from?: string; to?: string; pixel?: string }>;
   "/admin/observations/ingest": Post<{ accepted: boolean }, { sourceId: string; from: string; to: string }>;
