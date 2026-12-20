@@ -15,6 +15,7 @@ import { AutomationCard } from "@/features/sources/automation-card";
 import { OutlookCard } from "./outlook-card";
 import { KpiRow } from "./kpi-row";
 import { PaymentsCard } from "./payments-card";
+import { PrecipitationDashboard } from "./precipitation-dashboard";
 import { RainCard } from "./rain-card";
 import { RecentClaimsCard } from "./recent-claims-card";
 
@@ -99,6 +100,7 @@ export function DashboardScreen() {
             <RainCard d={d} />
             <PaymentsCard rows={d.paymentsByStatus} />
           </div>
+          <PrecipitationDashboard />
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2.1fr)_minmax(340px,1fr)]">
             <RecentClaimsCard claims={d.recentClaims} />
             <AttentionCard alerts={d.attention} />
