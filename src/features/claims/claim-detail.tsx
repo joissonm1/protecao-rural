@@ -16,7 +16,6 @@ import { Button } from "@/components/ui/button-custom";
 import { Card } from "@/components/ui/card";
 import { useClaim } from "@/lib/api";
 import { formatKz, formatMm, formatNumber } from "@/lib/format";
-import { CONFLICT_DELTA_MM } from "@/mocks/constants";
 import { seasonStartYear } from "@/lib/season";
 import { cn } from "@/lib/utils";
 import type { Claim, SeverityLevel } from "@/types";
@@ -208,7 +207,9 @@ function ClaimStatusBadge({ c }: { c: Claim }) {
 function Agreement({ c, className }: { c: Claim; className?: string }) {
   const a = c.evidence.find((e) => e.role === "PRINCIPAL") ?? c.evidence[0];
   const b = c.evidence.find((e) => e !== a);
-  const delta = c.conflictDeltaMm ?? CONFLICT_DELTA_MM;
+  // Sem a tolerância calibrada pela API, compara só os lados do limite (δ = 0) e diz que falta o δ.
+  const delta = c.conflictDeltaMm ?? 0;
+  const deltaText = c.conflictDeltaMm != null ? `${formatNumber(c.conflictDeltaMm)} mm` : "n/d";
   const T = c.triggerMm;
   let text: React.ReactNode;
   let ok = true;
@@ -227,7 +228,7 @@ function Agreement({ c, className }: { c: Claim; className?: string }) {
         <>
           {a.sourceName} {a.activates ? "activa" : "não activa"}, mas {b.sourceName} tem{" "}
           <strong className="tabular">{formatNumber(b.rainMm)} mm</strong>, além do limite de {formatNumber(T)} mm ± δ{" "}
-          {formatNumber(delta)} mm (RN-36). Caso enviado ao Operador.
+          {deltaText} (RN-36). Caso enviado ao Operador.
         </>
       );
     } else if (!a.activates) {
@@ -236,7 +237,7 @@ function Agreement({ c, className }: { c: Claim; className?: string }) {
       text = (
         <>
           As fontes concordam: diferença de <strong className="tabular">{formatNumber(diff)} mm</strong>; a confirmação não passa{" "}
-          {formatNumber(T)} mm ± δ {formatNumber(delta)} mm (RN-36).
+          {formatNumber(T)} mm ± δ {deltaText} (RN-36).
         </>
       );
     }

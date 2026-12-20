@@ -97,11 +97,11 @@ export function SourcesScreen() {
             }))}
             tickFormatter={(d) => d}
             allTicks
-            measuredLabel="CHIRPS v3"
+            measuredLabel="Fonte que decide"
             normalLabel="ERA5-Land"
             markers={conflicts.map((p) => p.season)}
             markerLabel="Decisões diferentes (conflito)"
-            ariaLabel={`Comparação por época, em mm, entre CHIRPS v3 e ERA5-Land (valores ilustrativos); as duas acompanham-se, com conflito em ${conflicts.length} épocas.`}
+            ariaLabel={`Comparação por época, em mm, entre a fonte que decide (INAMET ou CHIRPS) e o ERA5-Land (valores ilustrativos); as duas acompanham-se, com conflito em ${conflicts.length} épocas.`}
           />
         )}
       </Card>
@@ -136,7 +136,7 @@ export function SourcesScreen() {
               <TR>
                 <TH>Data</TH>
                 <TH>Fonte</TH>
-                <TH>Píxel</TH>
+                <TH>Estação / ponto</TH>
                 <TH className="text-right">mm</TH>
                 <TH>Versão</TH>
                 <TH>Hash do lote</TH>

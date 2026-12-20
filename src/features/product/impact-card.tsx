@@ -34,7 +34,7 @@ export function ImpactCard({
         Prémio para {capital > 0 ? formatKz(capital) : "n/d"}: <strong>{premium}</strong>
       </p>
       <p className="text-caption text-text-2">
-        {total > 0 ? `Calculado no píxel de ${backtest.pixelName}. ` : "O backtest por época vem com cada simulação na API. "}Ver backtest por píxel (RN-60).
+        {total > 0 ? `Calculado na estação ${backtest.pixelName}. ` : "O histórico por época vem com cada simulação na API, para a estação da lavra. "}(RN-60)
       </p>
     </Card>
   );

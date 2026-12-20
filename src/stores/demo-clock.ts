@@ -1,6 +1,7 @@
 "use client";
 import { create } from "zustand";
-import { DEMO_DATE, REAL_DATE } from "@/mocks/constants";
+/** Antes da primeira resposta da API, os dois relógios mostram a hora real. */
+const NOW = new Date().toISOString();
 
 /**
  * Relógio simulado: fonte única para a DemoBand, o G9 e as telas que mostram "hoje".
@@ -15,8 +16,8 @@ type DemoClockState = {
 };
 
 export const useDemoClockStore = create<DemoClockState>()((set) => ({
-  simulated: DEMO_DATE,
-  real: REAL_DATE,
+  simulated: NOW,
+  real: NOW,
   setClock: ({ simulated, real }) => set({ simulated, real }),
   setSimulated: (simulated) => set({ simulated }),
 }));

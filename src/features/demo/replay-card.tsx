@@ -1,33 +1,29 @@
 "use client";
 import Link from "next/link";
-import { CircleCheck, Play, TriangleAlert, Zap, Info } from "lucide-react";
-import { payoutKz } from "@/components/domain/payout";
+import { CircleCheck, Play, TriangleAlert, Zap } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button-custom";
 import { Card } from "@/components/ui/card";
-import { useProducts, useReplayStatus, useRunEvaluation, useStartReplay } from "@/lib/api";
-import { formatKz, formatMm } from "@/lib/format";
+import { useReplayStatus, useRunEvaluation, useStartReplay } from "@/lib/api";
+import { formatMm } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { REPLAY_SEASON_RAIN } from "@/mocks/constants";
 import type { ReplaySeason } from "@/types";
 
-/** Épocas do G9 (textos das telas). `risk`: época usada só para testar o risco de base. */
-const SEASONS: { season: ReplaySeason; label: string; risk?: boolean }[] = [
-  { season: "2010/11", label: "normal" },
-  { season: "2018/19", label: "seca" },
-  { season: "2023/24", label: "perto do limiar", risk: true },
+/**
+ * Épocas que o backend aceita (`REPLAY_SEASONS` em `demo.dto.ts`), as duas da estação Cela EEAC (milho do Cuanza Sul).
+ * Sem valores aqui: a chuva e o resultado aparecem depois de correr a época, como a API os calcula (regra 1).
+ */
+const SEASONS: { season: ReplaySeason; label: string; hint: string; activates: boolean }[] = [
+  { season: "2016/17", label: "seca", hint: "Ano seco na Cela: deve activar", activates: true },
+  { season: "1999/00", label: "normal", hint: "Ano com chuva normal: não deve activar", activates: false },
 ];
 
-/** G9 · Repetir uma época histórica e avaliar a janela. O resultado em Kz sai da curva do produto em vigor. */
+/** G9 · Repetir uma época histórica e avaliar a janela. O resultado sai do motor da API, com o produto em vigor. */
 export function ReplayCard() {
   const status = useReplayStatus();
-  const products = useProducts();
   const start = useStartReplay();
   const evaluate = useRunEvaluation();
-
-  const live = products.data?.flatMap((p) => p.versions).find((v) => v.status === "PUBLICADA")?.params;
-  const kzFor = (rain: number) => (live ? payoutKz(live.capitalMax, rain, live.triggerMm, live.exitMm, live.curve, live.curveSteps) : null);
   const s = status.data;
   const pct = s ? Math.round((s.decade / s.totalDecades) * 100) : 0;
 
@@ -38,11 +34,9 @@ export function ReplayCard() {
       </h2>
 
       <div role="group" aria-label="Épocas" className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
-        {SEASONS.map(({ season, label, risk }) => {
-          const rain = REPLAY_SEASON_RAIN[season];
-          const kz = kzFor(rain);
+        {SEASONS.map(({ season, label, hint, activates }) => {
           const on = s?.season === season;
-          const tone: BadgeProps["tone"] = risk ? "info" : kz ? "warn" : "ok";
+          const tone: BadgeProps["tone"] = activates ? "warn" : "ok";
           return (
             <button
               key={season}
@@ -58,12 +52,10 @@ export function ReplayCard() {
               <strong>
                 {season} · {label}
               </strong>
-              <span className="tabular text-small text-text-2">
-                {risk ? "Teste de risco de base" : `${formatMm(rain)} → ${kz != null ? formatKz(kz) : "…"}`}
-              </span>
+              <span className="text-small text-text-2">{hint}</span>
               <Badge tone={tone}>
-                {risk ? <Info aria-hidden /> : kz ? <TriangleAlert aria-hidden /> : <CircleCheck aria-hidden />}
-                {risk ? "Opcional" : `Demo 6 · ${kz ? "com" : "sem"} activação`}
+                {activates ? <TriangleAlert aria-hidden /> : <CircleCheck aria-hidden />}
+                {activates ? "Cenário com activação" : "Cenário sem activação"}
               </Badge>
             </button>
           );

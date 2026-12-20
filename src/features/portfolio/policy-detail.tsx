@@ -8,6 +8,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button-custom";
 import { Card } from "@/components/ui/card";
 import { usePolicy, usePolicyOutlook } from "@/lib/api";
+import { referencePointName } from "@/lib/geo/coverage";
 import { RainOutlookCard } from "@/components/domain/rain-outlook";
 import { formatInt, formatKz, formatNumber } from "@/lib/format";
 import type { Policy } from "@/types";
@@ -90,9 +91,9 @@ function PolicyDetailCard({
       `${p.municipio} · ${formatNumber(p.farm.areaHa)} ha · ${formatNumber(p.farm.lat, 2)} / ${formatNumber(p.farm.lon, 2)}`,
     ],
     [
-      "Píxel",
-      <span key="px" className="font-mono text-caption">
-        CHIRPS 0.05° · {p.pixel}
+      "Estação",
+      <span key="px">
+        {referencePointName(p.pixel) ?? "n/d"} <span className="font-mono text-caption text-text-2">{p.pixel}</span>
       </span>,
     ],
     ["Capital", formatKz(p.capital)],

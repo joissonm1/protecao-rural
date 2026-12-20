@@ -414,7 +414,8 @@ export interface DemoClock {
   real: IsoDate;
 }
 
-export type ReplaySeason = "2010/11" | "2018/19" | "2023/24";
+/** Épocas de demonstração que o backend aceita (`REPLAY_SEASONS`, estação Cela EEAC). */
+export type ReplaySeason = "2016/17" | "1999/00";
 
 export interface ReplayStatus {
   season: ReplaySeason | null;

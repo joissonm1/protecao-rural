@@ -15,7 +15,7 @@ const TIER: Record<SourceTier, string> = {
 
 /**
  * G7 · hierarquia das fontes (RN-35): estações INAMET → fonte combinada → confirmação independente → evidência.
- * A fonte que decide é a combinada nacional (D-022): estação INAMET a ≤ 15 km, senão CHIRPS v3 corrigido.
+ * A fonte que decide é a combinada nacional (D-022): estação INAMET de referência (lavras a ≤ 20 km), senão CHIRPS v3 corrigido.
  */
 export function HierarchyCard() {
   const h = useSourceHierarchy();
