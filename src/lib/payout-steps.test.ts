@@ -68,9 +68,25 @@ describe("cobertura (decisão 174)", () => {
     expect(municipioAt(-9.98, 14.9)).toBeNull(); // Calulo
   });
 
-  it("Icolo e Bengo aparece em breve, sem deixar contratar", () => {
-    expect(regionAt(-9.11, 13.7)?.status).toBe("EM_BREVE");
-    expect(municipioAt(-9.11, 13.7)).toBeNull();
+  it("Icolo e Bengo: 20 km à volta de Quiminha e do Zango; longe das estações não há seguro", () => {
+    expect(municipioAt(-9.11, 13.7)).toBe("Catete");
+    expect(municipioAt(-9.6, 14.3)).toBeNull();
     expect(COVERAGE_REGIONS.some((r) => /cunene|huíla/i.test(r.provincia))).toBe(false);
+  });
+});
+
+describe("Icolo e Bengo (decisão 176)", () => {
+  it("abre as zonas de Quiminha (Catete) e do Zango e escreve o artigo certo de cada cultura", async () => {
+    const { regionAt } = await import("./geo/coverage");
+    const { yourCrop } = await import("./copy/direction");
+    expect(regionAt(-9.05, 13.75)?.referencePoint).toBe("Quiminha");
+    expect(regionAt(-9.07, 13.43)?.municipio).toBe("Zango");
+    expect(regionAt(-9.07, 13.43)?.status).toBe("ACTIVA");
+    expect([yourCrop("Mandioca"), yourCrop("Citrinos"), yourCrop("Milho"), yourCrop("Batata-doce")]).toEqual([
+      "a sua mandioca",
+      "os seus citrinos",
+      "o seu milho",
+      "a sua batata-doce",
+    ]);
   });
 });

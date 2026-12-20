@@ -219,7 +219,7 @@ export function LandingPage() {
             <div>
               <NossaBrand size="lg" />
               <p className="mt-5 max-w-[300px] text-small leading-relaxed">
-                Seguro agrícola pela chuva medida, no Cuanza Sul. Icolo e Bengo em breve. Paga no telemóvel.
+                Seguro agrícola pela chuva medida, no Cuanza Sul e no Icolo e Bengo. Paga no telemóvel.
               </p>
               <p className="mt-4 text-caption">Protótipo do hackathon.</p>
             </div>

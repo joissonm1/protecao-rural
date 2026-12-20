@@ -24,9 +24,9 @@ export const ticker = [
 /** Secção 01 · O problema. `source` aparece em legenda por baixo de cada número. */
 export const problem = [
   {
-    value: "4",
-    label: "estações do INAMET de referência no Cuanza Sul",
-    source: "Cela EEAC, Cela Bambuca, Gabela e Mussende (virtual), séries de 1991 a 2025 · Anexo A, decisão 174",
+    value: "6",
+    label: "estações do INAMET de referência no Cuanza Sul e no Icolo e Bengo",
+    source: "Cela EEAC, Cela Bambuca, Gabela, Mussende (virtual), Quiminha e Zango, séries de 1991 a 2025 · Anexo A, decisões 174 e 176",
   },
   {
     value: "0",
@@ -75,7 +75,7 @@ export const faq = [
   },
   {
     q: "Onde já há seguro?",
-    a: "No Cuanza Sul, nas zonas a menos de 20 km das estações do INAMET da Cela, da Gabela (Amboim) e de Mussende: milho, batata-doce e feijão (1.ª e 2.ª época). Em Icolo e Bengo, para a mandioca, a banana e os citrinos contra o excesso de chuva, está em preparação.",
+    a: "No Cuanza Sul, nas zonas a menos de 20 km das estações do INAMET da Cela, da Gabela (Amboim) e de Mussende: milho, batata-doce e feijão (1.ª e 2.ª época). No Icolo e Bengo, a menos de 20 km das estações de Quiminha (Catete) e do Zango: mandioca, banana e citrinos contra o excesso de chuva em Março e Abril.",
   },
   {
     q: "Quanto custa?",

@@ -12,6 +12,14 @@ export type RiskDirection = "SECA" | "EXCESSO" | "AMBOS";
 
 type N = number | string;
 
+/** «o seu milho», «a sua mandioca», «os seus citrinos»: o artigo segue a cultura. */
+export function yourCrop(crop: string): string {
+  const c = crop.trim().toLowerCase();
+  if (/s$/.test(c)) return `os seus ${c}`;
+  if (/a$/.test(c) || /^batata/.test(c)) return `a sua ${c}`;
+  return `o seu ${c}`;
+}
+
 /** 552.8 → «552,8»; 310 → «310». Strings passam tal como vêm (já formatadas). */
 const mm = (v: N) => (typeof v === "number" ? String(Math.round(v * 10) / 10).replace(".", ",") : v);
 
@@ -35,7 +43,7 @@ export function productHeading(d: RiskDirection, crop: string): string {
 /** «Proteja o seu massango contra a seca». */
 export function protectHeadline(d: RiskDirection, crop: string): string {
   const what = d === "EXCESSO" ? "o excesso de chuva" : d === "AMBOS" ? "a seca e o excesso de chuva" : "a seca";
-  return `Proteja o seu ${crop.toLowerCase()} contra ${what}`;
+  return `Proteja ${yourCrop(crop)} contra ${what}`;
 }
 
 /** «MASSANGO» ou «massango» → «Massango», para mostrar a cultura da lavra. */
@@ -101,7 +109,7 @@ export function payWhenPct(d: RiskDirection, pct: N): string {
 export function explainLimit(d: RiskDirection, crop: string, from: string, to: string, limit: string, pct?: N): string {
   const extra = d === "AMBOS" ? " Também protege contra o excesso de chuva." : "";
   const when = pct !== undefined ? payWhenPct(d, pct) : `chover ${isExcess(d) ? "mais" : "menos"} de ${limit}`;
-  const what = crop.trim() ? `o seu ${crop.toLowerCase()}` : "a sua lavra";
+  const what = crop.trim() ? yourCrop(crop) : "a sua lavra";
   return (
     `Este seguro protege ${what} contra ${riskAgainst(d === "AMBOS" ? "SECA" : d)}. ` +
     `Medimos a chuva na sua zona com a estação do INAMET e o satélite, e confirmamos com outra fonte. ` +

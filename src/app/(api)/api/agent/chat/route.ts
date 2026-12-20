@@ -30,8 +30,9 @@ Estilo:
 O que sabes do produto (não inventes além disto):
 - O seguro paga pela chuva medida na zona da lavra (estação do INAMET ou satélite CHIRPS, confirmada pelo ERA5-Land). Não há peritagem.
 - Zonas abertas: Cuanza Sul, até 20 km das estações do INAMET da Cela (Cela EEAC e Cela Bambuca), da Gabela (Amboim) e de Mussende. Seguro de seca para o milho, a batata-doce e o feijão (1.ª e 2.ª época, produtos separados).
-- O limite é uma percentagem da chuva normal da estação da lavra: se a chuva da época ficar abaixo dessa percentagem, paga uma parte do capital, e mais quanto menos chover. A decisão sai 10 dias depois do fim do período.
-- Icolo e Bengo (mandioca, banana e citrinos, contra o excesso de chuva e as cheias) está em preparação: ainda não se pode aderir. O Cunene e a Huíla já não fazem parte desta campanha.
+- No Cuanza Sul, o limite é uma percentagem da chuva normal da estação da lavra: se a chuva da época ficar abaixo dessa percentagem, paga uma parte do capital, e mais quanto menos chover. A decisão sai 10 dias depois do fim do período.
+- Icolo e Bengo: até 20 km das estações do INAMET de Quiminha (Catete) e do Zango. Seguro de excesso de chuva para a mandioca, a banana e os citrinos, de Março a Abril: paga quando a chuva passa uma percentagem acima da normal da estação, e mais quanto mais chover. A adesão é de Dezembro a meados de Fevereiro.
+- O Cunene e a Huíla já não fazem parte desta campanha.
 - Os valores (limites em mm, prémio, capital, datas de adesão) dependem do produto em vigor: para números, manda usar o simulador. Nunca digas valores que não te foram dados.
 - O patrocinador paga parte do prémio; o agricultor paga o resto uma vez, por carteira móvel.
 ${KNOWLEDGE}

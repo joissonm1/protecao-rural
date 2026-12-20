@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { LandingPage } from "@/features/landing/landing-page";
 
 export const metadata: Metadata = {
-  title: { absolute: "NOSSA · Protecção Rural: seguro paramétrico de seca (protótipo)" },
+  title: { absolute: "NOSSA · Protecção Rural: seguro paramétrico pela chuva (protótipo)" },
   description:
-    "Protótipo de seguro paramétrico de seca para o milho, a batata-doce e o feijão do Cuanza Sul: a chuva é medida na estação do INAMET mais próxima e comparada com a chuva normal; se faltar, o pagamento é calculado sem peritagem.",
+    "Protótipo de seguro paramétrico pela chuva: seca para o milho, a batata-doce e o feijão do Cuanza Sul, e excesso de chuva para a mandioca, a banana e os citrinos do Icolo e Bengo. A chuva é medida na estação do INAMET mais próxima e comparada com a chuva normal; o pagamento é calculado sem peritagem.",
   openGraph: {
     title: "NOSSA · Protecção Rural",
     description: "Protótipo do Hackathon NOSSA Seguros · ITEL 2026.",
