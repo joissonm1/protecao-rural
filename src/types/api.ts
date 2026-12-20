@@ -702,3 +702,16 @@ export interface AutomationJob {
   lastMessage?: string;
   nextRunAt?: IsoDate;
 }
+
+/** Província com série de estações (G2, decisão 193). Os valores vêm da API, nunca do bundle (licença INAMET). */
+export type PrecipitationProvince = "cuanza-sul" | "icolo-e-bengo";
+export type StationAnnualRow = { Year: number; [station: string]: number | null };
+export type StationMonthlyRow = { Month: number; [station: string]: number | null };
+/** GET /admin/stations/precipitation (só Gestor): chuva anual acumulada e média mensal por estação. */
+export interface StationPrecipitation {
+  province: PrecipitationProvince;
+  stations: string[];
+  annual: StationAnnualRow[];
+  monthly: StationMonthlyRow[];
+  source: string;
+}

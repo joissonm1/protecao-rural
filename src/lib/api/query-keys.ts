@@ -30,6 +30,7 @@ export const qk = {
   stress: (f: object) => ["portfolio", "stress", f] as const,
   landUse: (farmId: string) => ["land-use", farmId] as const,
   farmProfile: (farmId: string) => ["farm-profile", farmId] as const,
+  stationPrecipitation: (province: string) => ["stations", "precipitation", province] as const,
   catalog: ["catalog", "products"] as const,
   announcements: { all: ["announcements"] as const, admin: ["announcements", "admin"] as const },
   observations: (f: object) => ["observations", f] as const,

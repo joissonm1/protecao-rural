@@ -3,7 +3,8 @@ import { useMemo } from "react";
 import ReactECharts from "echarts-for-react";
 import type { EChartsOption } from "echarts";
 import type { AngolaProvince } from "@/data/angolaProvinces";
-import { getProvincePrecipitation, summarizePrecipitation } from "./province-data";
+import { useStationPrecipitation } from "@/lib/api";
+import { PRECIPITATION_PROVINCE, summarizePrecipitation, toProvincePrecipitation } from "./province-data";
 
 const PRIMARY = "#143057"; // --color-primary-deep (azul NOSSA)
 const MONTHS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
@@ -24,9 +25,11 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   );
 }
 
-/** Conteúdo do sheet: dados dos datasets em src/data para a província clicada. */
+/** Conteúdo do sheet: chuva das estações da província clicada, lida da API (decisão 193). */
 export function ProvinceSheetBody({ province }: { province: AngolaProvince }) {
-  const data = useMemo(() => getProvincePrecipitation(province.id), [province.id]);
+  const key = PRECIPITATION_PROVINCE[province.id] ?? null;
+  const query = useStationPrecipitation(key);
+  const data = useMemo(() => toProvincePrecipitation(query.data), [query.data]);
   const summary = useMemo(() => (data ? summarizePrecipitation(data) : null), [data]);
 
   const annualOption = useMemo<EChartsOption | null>(() => {
@@ -95,13 +98,17 @@ export function ProvinceSheetBody({ province }: { province: AngolaProvince }) {
     };
   }, [summary]);
 
+  if (key && query.isPending) {
+    return <p className="text-sm text-text-2" role="status">A carregar a chuva das estações…</p>;
+  }
   if (!data || !summary || !annualOption || !monthlyOption) {
     return (
       <div className="rounded-card border border-dashed border-border bg-surface-muted/50 p-5 text-sm text-text-2">
-        <p className="font-semibold text-text">Sem dados nos datasets</p>
+        <p className="font-semibold text-text">Sem dados de estações</p>
         <p className="mt-1">
-          Ainda não há registos de precipitação em <span className="font-mono text-xs">src/data/datasets</span> para{" "}
-          {province.name}. Os datasets disponíveis cobrem Icolo e Bengo e Cuanza-Sul.
+          {key
+            ? `A API ainda não devolve a chuva das estações de ${province.name}.`
+            : `A carteira não tem estações de referência em ${province.name}. Há dados para o Cuanza Sul e o Icolo e Bengo.`}
         </p>
       </div>
     );
@@ -173,7 +180,7 @@ export function ProvinceSheetBody({ province }: { province: AngolaProvince }) {
             </tbody>
           </table>
         </div>
-        <p className="text-caption text-text-2">Valores anuais em mm. Fonte: datasets de precipitação do projecto.</p>
+        <p className="text-caption text-text-2">Valores anuais em mm. Fonte: {query.data?.source ?? "INAMET"}, pela API (uso interno da NOSSA).</p>
       </section>
     </div>
   );

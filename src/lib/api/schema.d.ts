@@ -65,6 +65,7 @@ export interface paths {
   "/admin/portfolio/stress": Get<T.PortfolioStress, { product_id?: string; scenario?: string }>;
   "/admin/land-use": Get<T.LandUse, { farm_id: string }>;
   "/admin/farm-profile": Get<T.FarmProfile, { farm_id: string }>;
+  "/admin/stations/precipitation": Get<T.StationPrecipitation, { province: T.PrecipitationProvince }>;
   "/catalog/products": Get<T.ProductCatalogItem[]>;
   "/admin/audit": Get<T.AuditEntry[], { entity?: T.AuditEntity; id?: string; from?: string; to?: string }>;
   "/admin/audit/verify": Get<T.AuditVerifyResult>;

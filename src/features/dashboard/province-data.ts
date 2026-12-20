@@ -1,11 +1,8 @@
-import cuanzaAnnual from "@/data/datasets/cuanza-sul/precipitacao_anual_acumulada.json";
-import cuanzaMonthly from "@/data/datasets/cuanza-sul/precipitacao_media_mensal.json";
-import icoloAnnual from "@/data/datasets/Icolo-e-Bengo/precipitacao_anual_acumulada.json";
-import icoloMonthly from "@/data/datasets/Icolo-e-Bengo/precipitacao_media_mensal.json";
 import type { AngolaProvinceId } from "@/data/angolaProvinces";
+import type { PrecipitationProvince, StationAnnualRow, StationMonthlyRow, StationPrecipitation } from "@/types";
 
-export type AnnualRow = { Year: number; [station: string]: number | null };
-export type MonthlyRow = { Month: number; [station: string]: number };
+export type AnnualRow = StationAnnualRow;
+export type MonthlyRow = StationMonthlyRow;
 
 export interface ProvincePrecipitation {
   annual: AnnualRow[];
@@ -38,20 +35,21 @@ export interface PrecipitationSummary {
   monthlyAverage: number[];
 }
 
-/** Datasets em src/data/datasets que têm estatísticas por província. */
-const PRECIPITATION_BY_PROVINCE: Partial<Record<AngolaProvinceId, { annual: AnnualRow[]; monthly: MonthlyRow[] }>> = {
-  "AO-ICB": { annual: icoloAnnual as AnnualRow[], monthly: icoloMonthly as MonthlyRow[] },
-  "AO-CUS": { annual: cuanzaAnnual as AnnualRow[], monthly: cuanzaMonthly as MonthlyRow[] },
+/**
+ * Províncias com série de estações na API (decisão 193). As séries do INAMET deixaram de viver em
+ * `src/data/datasets`: a licença é só para o desafio e o repositório e o bundle são públicos.
+ */
+export const PRECIPITATION_PROVINCE: Partial<Record<AngolaProvinceId, PrecipitationProvince>> = {
+  "AO-CUS": "cuanza-sul",
+  "AO-ICB": "icolo-e-bengo",
 };
 
 const mean = (values: number[]) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0);
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
-export function getProvincePrecipitation(id: AngolaProvinceId): ProvincePrecipitation | null {
-  const entry = PRECIPITATION_BY_PROVINCE[id];
-  if (!entry || entry.annual.length === 0) return null;
-  const stations = Object.keys(entry.annual[0]).filter((k) => k !== "Year");
-  return { ...entry, stations };
+export function toProvincePrecipitation(data: StationPrecipitation | undefined): ProvincePrecipitation | null {
+  if (!data || data.annual.length === 0 || data.stations.length === 0) return null;
+  return { annual: data.annual, monthly: data.monthly, stations: data.stations };
 }
 
 export function summarizePrecipitation(data: ProvincePrecipitation): PrecipitationSummary {

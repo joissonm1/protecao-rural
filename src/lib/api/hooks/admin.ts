@@ -1,6 +1,6 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { AnnouncementInput, AuditEntity, ClaimStatus, Municipio, PaymentStatus, PolicyStatus, ProductParams } from "@/types";
+import type { AnnouncementInput, AuditEntity, ClaimStatus, Municipio, PaymentStatus, PolicyStatus, PrecipitationProvince, ProductParams } from "@/types";
 import { api, unwrap } from "../client";
 import { qk } from "../query-keys";
 
@@ -234,6 +234,16 @@ export const useFarmProfile = (farmId: string | undefined) =>
     queryKey: qk.farmProfile(farmId ?? ""),
     enabled: Boolean(farmId),
     queryFn: () => unwrap(api.GET("/admin/farm-profile", { params: { query: { farm_id: farmId! } } })),
+  });
+
+/** G2: chuva das estações por província, só pela API (decisão 193: as séries do INAMET não vão no bundle). */
+export const useStationPrecipitation = (province: PrecipitationProvince | null) =>
+  useQuery({
+    queryKey: qk.stationPrecipitation(province ?? ""),
+    enabled: Boolean(province),
+    retry: false,
+    staleTime: 60 * 60_000,
+    queryFn: () => unwrap(api.GET("/admin/stations/precipitation", { params: { query: { province: province! } } })),
   });
 
 /** Produtos publicados (A piloto, B). */

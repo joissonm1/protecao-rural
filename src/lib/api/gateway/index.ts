@@ -91,6 +91,7 @@ const ROUTES: Route[] = [
   ["GET", r("/admin/second-opinion/flags"), (c, m) => P.secondOpinion(c, qs(m.query))],
   ["GET", r("/admin/portfolio/stress"), (c, m) => P.stress(c, qs(m.query))],
   ["GET", r("/admin/land-use"), (c, m) => P.landUse(c, m.query.get("farm_id") ?? "")],
+  ["GET", r("/admin/stations/precipitation"), (c, m) => P.stationPrecipitation(c, m.query.get("province") ?? "")],
   ["GET", r("/admin/farm-profile"), (c, m) => P.farmProfile(c, m.query.get("farm_id") ?? "")],
   ["GET", r("/catalog/products"), (c) => P.catalogItems(c)],
   ["GET", r("/admin/audit"), (c, m) => P.audit(c, qs(m.query))],
