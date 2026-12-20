@@ -4,11 +4,10 @@ import { useState } from "react";
 import { ArrowRight, Clock, CloudRain, Wheat } from "lucide-react";
 import { COVERAGE_REGIONS } from "@/lib/geo/coverage";
 import Link from "next/link";
-import { payoutKz } from "@/components/domain/payout";
 import { useActiveProduct, useProductCatalog } from "@/lib/api";
 import { formatDate, formatInt, formatKz } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { cropName, noPay, payWhen, payWhenPct, triggerMax } from "@/lib/copy/direction";
+import { cropName, payWhen, triggerMax } from "@/lib/copy/direction";
 import type { PctTier } from "@/types";
 
 /** Os nomes da API trazem travessões («Seca — Massango»); no site usa-se o ponto médio (D-030). */
@@ -21,25 +20,12 @@ function premium(capital: number, ratePct: number, subsidyPct: number) {
   return { total, sponsor, farmer: total - sponsor };
 }
 
-/**
- * Anexo A.5 sem lavra: a chuva em % da normal e o degrau que se aplica, com a regra do motor (limites estritos).
- * Seca: o degrau mais fundo com chuva abaixo do limite dele; excesso: o mais alto com chuva acima.
- */
-function tierPayout(capital: number, rainPct: number, tiers: PctTier[], excess: boolean): number {
-  let pct = 0;
-  for (const t of tiers) {
-    const hit = excess ? rainPct > t.limitPct : rainPct < t.limitPct;
-    if (hit && t.payoutPct > pct) pct = t.payoutPct;
-  }
-  return Math.floor((capital * pct) / 100);
-}
 
 /** Simulador do topo (SPEC §5.1). Valores do produto vêm de `/products/active`; o resultado é indicativo. */
 export function LandingSimulator() {
   const product = useActiveProduct();
   const p = product.data;
   const [capital, setCapital] = useState<number | null>(null);
-  const [rain, setRain] = useState<number | null>(null);
 
   if (product.isLoading || !p) {
     return (
@@ -51,12 +37,6 @@ export function LandingSimulator() {
   // Limites em % da normal (Anexo A.5): sem lavra não há mm, por isso a régua anda em % da chuva normal.
   const tiers = !p.triggerMm && p.pctTiers?.length ? p.pctTiers : null;
   const excess = p.direction === "EXCESSO";
-  const first = tiers?.[0]?.limitPct ?? 0;
-  const deepest = tiers ? (excess ? Math.max(...tiers.map((t) => t.limitPct)) : Math.min(...tiers.map((t) => t.limitPct))) : 0;
-  const max = tiers ? Math.round(Math.max(150, first * 1.4)) : Math.round(p.triggerMm * 1.4);
-  const r = rain ?? (tiers ? Math.round((first + deepest) / 2) : Math.round((p.triggerMm + p.exitMm) / 2));
-  const pay = tiers ? tierPayout(cap, r, tiers, excess) : payoutKz(cap, r, p.triggerMm, p.exitMm, p.curve, p.curveSteps);
-  const unit = tiers ? "% da chuva normal" : " mm";
   // A taxa só é conhecida numa simulação (POST /quotes); sem ela a landing não adivinha o prémio.
   const prem = p.ratePct !== null ? premium(cap, p.ratePct, p.subsidyPct) : null;
 
@@ -100,58 +80,38 @@ export function LandingSimulator() {
         )}
       </div>
 
+      {/* Decisão 184: ninguém experimenta nem mede chuva; a tabela do contrato diz quanto paga em cada nível. */}
       <div className="mt-5">
-        <label htmlFor="landing-rain" className="flex items-center justify-between text-small font-semibold">
-          <span className="flex items-center gap-2">
-            <CloudRain className="size-4 text-chart-rain" aria-hidden /> Se chover na época
-          </span>
-          <span className="tabular-nums">
-            {formatInt(r)}
-            {unit}
-          </span>
-        </label>
-        <input
-          id="landing-rain"
-          type="range"
-          min={0}
-          max={max}
-          step={5}
-          value={r}
-          onChange={(e) => setRain(Number(e.target.value))}
-          className="mt-3 w-full accent-[var(--color-primary)]"
-        />
-        <div className="mt-1 flex justify-between text-caption tabular-nums text-text-2">
-          {tiers ? (
-            <>
-              <span>
-                {excess ? "mais de" : "menos de"} {formatInt(deepest)}%: recebe tudo
-              </span>
-              <span>limite {formatInt(first)}% da normal</span>
-            </>
-          ) : (
-            <>
-              <span>{triggerMax(p.direction, p.exitMm)}</span>
-              <span>limite {p.triggerMm} mm</span>
-            </>
-          )}
+        <div className="flex items-center gap-2 text-small font-semibold">
+          <CloudRain className="size-4 text-chart-rain" aria-hidden /> Quanto recebe
         </div>
-      </div>
-
-      <div
-        className={cn("mt-5 rounded-card p-4 transition-colors duration-300", pay > 0 ? "bg-primary text-white" : "bg-bg text-text")}
-        aria-live="polite"
-      >
-        <div className="text-small font-semibold">{pay > 0 ? "Recebe" : "Não há pagamento"}</div>
-        <div key={pay} className="landing-tick font-display text-[28px] font-extrabold tabular-nums">{formatKz(pay)}</div>
-        <div className="text-small">
+        <ul className="mt-2 flex flex-col divide-y divide-border rounded-card bg-bg text-small">
           {tiers
-            ? pay > 0
-              ? `Se ${payWhenPct(p.direction, formatInt(first))}, o seguro paga sozinho.`
-              : `Se ${excess ? "não passar" : "chegar a"} ${formatInt(first)}% da chuva normal, não há pagamento.`
-            : pay > 0
-              ? `Se ${payWhen(p.direction, p.triggerMm)}, o seguro paga sozinho.`
-              : `${noPay(p.direction, p.triggerMm)}.`}
-        </div>
+            ? [...tiers]
+                .sort((a, b) => a.payoutPct - b.payoutPct)
+                .map((t) => (
+                  <li key={t.limitPct} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                    <span>
+                      Chuva {excess ? "acima de" : "abaixo de"} {formatInt(t.limitPct)}% da normal
+                    </span>
+                    <strong className="tabular-nums">{formatKz(Math.floor((cap * t.payoutPct) / 100))}</strong>
+                  </li>
+                ))
+            : (
+                <>
+                  <li className="flex items-center justify-between gap-3 px-4 py-2.5">
+                    <span>{payWhen(p.direction, p.triggerMm)}: começa a pagar</span>
+                  </li>
+                  <li className="flex items-center justify-between gap-3 px-4 py-2.5">
+                    <span>{triggerMax(p.direction, p.exitMm)}</span>
+                    <strong className="tabular-nums">{formatKz(cap)}</strong>
+                  </li>
+                </>
+              )}
+        </ul>
+        <p className="mt-2 text-caption text-text-2">
+          Não precisa de medir nada: a chuva da sua zona é medida sozinha todos os dias e o pagamento chega ao telemóvel.
+        </p>
       </div>
 
       <p className="mt-4 text-caption text-text-2">Valor indicativo. Adesões até {formatDate(p.subscriptionClose)}.</p>

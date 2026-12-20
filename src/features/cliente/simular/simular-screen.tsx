@@ -6,13 +6,11 @@ import { Sprout } from "lucide-react";
 import type { Kz } from "@/types";
 import { useActiveProduct, useClientPolicies, useCreateQuote, useFarms } from "@/lib/api";
 import { formatDate, formatInt, formatNumber } from "@/lib/format";
-import { payoutKz } from "@/components/domain/payout";
-import { cropName, explain, moreLess, previewMax, previewNoPay } from "@/lib/copy/direction";
+import { cropName, explain } from "@/lib/copy/direction";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button-custom";
 import { cn } from "@/lib/utils";
-import { isStepTable, stepRowIndex } from "@/lib/payout-steps";
 import {
   CLIENT_DEMO,
   CapitalSelector,
@@ -29,8 +27,6 @@ import {
   historyExamples,
   mmValue,
   monthName,
-  rainScale,
-  rowFor,
   seasonOf,
   useClientNow,
 } from "../shared";
@@ -52,7 +48,6 @@ export function SimularScreen() {
   const product = useActiveProduct(farm?.id, productId);
   const p = product.data;
   const [capital, setCapital] = useState<Kz | null>(null);
-  const [rain, setRain] = useState<number | null>(null);
 
   useEffect(() => {
     if (farms.data && !farms.data.length) router.replace("/lavra");
@@ -61,8 +56,6 @@ export function SimularScreen() {
   useEffect(() => {
     if (!p) return;
     setCapital((c) => c ?? p.capitalOptions[p.capitalOptions.length - 1] ?? null);
-    // Limites em % da normal: os mm só chegam com a simulação (estação da lavra); a régua espera por ela.
-    if (p.triggerMm > 0) setRain((r) => r ?? Math.round((p.triggerMm + p.exitMm) / 2 / 10) * 10);
   }, [p]);
 
   // Com o backend real, quem decide se a subscrição está aberta é a API (JANELA_FECHADA), pelo relógio dela,
@@ -78,10 +71,6 @@ export function SimularScreen() {
   // Os limites em mm da lavra: os da simulação (estação de referência) ou, sem ela, os do produto.
   const T = quote?.triggerMm || p?.triggerMm || 0;
   const E = quote?.exitMm || p?.exitMm || 0;
-  const excess = p?.direction === "EXCESSO";
-  useEffect(() => {
-    if (T > 0) setRain((r) => r ?? Math.round((T + E) / 2 / 10) * 10);
-  }, [T, E]);
 
   if (p && (closedByClock || errorCode(createQuote.error) === "JANELA_FECHADA")) {
     return (
@@ -91,12 +80,6 @@ export function SimularScreen() {
     );
   }
 
-  const scale = T > 0 ? rainScale(T, E) : null;
-  // Degraus do Anexo A.5: o valor e a linha vêm da tabela da API, com a regra do motor. Sem degraus, a curva (SPEC §3.2).
-  const steps = quote && isStepTable(quote.table) ? quote.table : null;
-  const stepIdx = steps && rain !== null ? stepRowIndex(steps, rain, excess) : -1;
-  const payout = steps ? steps[stepIdx]?.payout ?? 0 : p && capital && rain !== null && T > 0 ? payoutKz(capital, rain, T, E, p.curve, p.curveSteps) : 0;
-  const full = steps ? stepIdx === steps.length - 1 : rain !== null && T > 0 && (excess ? rain >= E : rain <= E);
   const farmerPct = p ? 100 - p.subsidyPct : 0;
   // O histórico (contagens de épocas) vem da simulação; o produto só o traz quando a API o tiver.
   const history = quote?.history ?? p?.history ?? null;
@@ -146,7 +129,7 @@ export function SimularScreen() {
                     on ? "border-2 border-primary" : "border border-text-3",
                   )}
                 >
-                  <input type="radio" name="epoca" value={a.id} checked={on} onChange={() => { setProductId(a.id); setRain(null); }} className="sr-only" />
+                  <input type="radio" name="epoca" value={a.id} checked={on} onChange={() => { setProductId(a.id); }} className="sr-only" />
                   <span className="font-semibold">{a.name}</span>
                   {a.windowLabel ? <span className="text-small text-text-2">{a.windowLabel}</span> : null}
                 </label>
@@ -193,7 +176,7 @@ export function SimularScreen() {
 
       {quote?.explanation ? <PlainExplanationBlock explanation={quote.explanation} /> : null}
 
-      {p && scale && rain !== null && capital && T > 0 ? (
+      {p && capital && T > 0 ? (
         <section aria-label="Quanto pode receber" className="flex flex-col gap-3.5 rounded-[24px] bg-surface-muted p-[18px]">
           <div className="label-caps">Quanto pode receber</div>
           <p className="text-[15px] leading-normal">
@@ -210,45 +193,10 @@ export function SimularScreen() {
               </>
             ) : null}
           </p>
-          <div className="flex flex-col gap-2">
-            <label htmlFor="chuva" className="flex justify-between text-sm font-semibold">
-              <span>Experimente: se chover</span>
-              <span className="text-info-fg tabular">{rain} mm</span>
-            </label>
-            {/* Linha vermelha do limite sobre a régua (decisão 149). */}
-            <div className="relative">
-              <span
-                aria-hidden
-                className="pointer-events-none absolute top-2 bottom-2 w-[3px] -translate-x-1/2 rounded-full bg-error"
-                style={{ left: `calc(8px + (100% - 16px) * ${Math.min(1, Math.max(0, (T - scale.min) / (scale.max - scale.min)))})` }}
-              />
-              <input
-                id="chuva"
-                type="range"
-                min={scale.min}
-                max={scale.max}
-                step={5}
-                value={rain}
-                onChange={(e) => setRain(Number(e.target.value))}
-                className="relative h-12 w-full accent-[var(--color-chart-rain)]"
-              />
-            </div>
-            <div aria-hidden className="flex justify-between text-caption text-text-2 tabular">
-              <span>{scale.min} mm</span>
-              <span className="font-bold text-error">Limite {formatNumber(T, T % 1 ? 1 : 0)} mm</span>
-              <span>{scale.max} mm</span>
-            </div>
-          </div>
-          <div
-            aria-live="polite"
-            className={cn("flex flex-col gap-1 rounded-card px-4 py-3.5", payout > 0 ? "bg-primary text-white" : "bg-surface text-text")}
-          >
-            <KzAmount value={payout} size="md" />
-            <span className="text-sm">
-              {payout === 0 ? previewNoPay(p.direction) : full ? previewMax(p.direction) : moreLess(p.direction)}
-            </span>
-          </div>
-          {quote ? <PayoutTable rows={quote.table} highlight={steps ? stepIdx : rowFor(quote.table, rain)} caption="Tabela de indemnização" /> : null}
+          <p className="text-[15px] leading-normal">
+            Não precisa de medir nada: a chuva é medida sozinha todos os dias e, no fim da época, o seguro compara-a com a tabela abaixo.
+          </p>
+          {quote ? <PayoutTable rows={quote.table} caption="Tabela de indemnização" /> : null}
         </section>
       ) : null}
 
