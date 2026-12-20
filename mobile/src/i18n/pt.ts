@@ -10,7 +10,7 @@ export const pt = {
   "common.next": "Seguinte",
   "common.start": "Começar",
   "common.skip": "Saltar",
-  "common.seeMore": "Ver mais",
+  "common.seeMore": "Ver mais detalhes",
   "common.seeLess": "Ver menos",
   "common.demoData": "Dados de demonstração",
   "common.byNossa": "um produto NOSSA Seguros",
