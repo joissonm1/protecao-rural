@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Leaf, Lock } from "lucide-react";
+import { CircleCheck, Leaf, Lock, TriangleAlert } from "lucide-react";
 import { SourceEvidenceCard } from "@/components/domain/source-evidence-card";
 import { FarmProfileCard } from "@/components/domain/farm-profile-card";
 import { SecondOpinionPanel } from "@/components/domain/second-opinion-panel";
@@ -12,7 +12,7 @@ import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { useExceptionCase, usePolicy } from "@/lib/api";
-import { formatKz } from "@/lib/format";
+import { formatKz, formatNumber } from "@/lib/format";
 import { useSession } from "@/stores/session";
 import type { ExceptionDetail } from "@/types";
 import { DecisionForm } from "./decision-form";
@@ -73,6 +73,43 @@ function Notice({ d }: { d: ExceptionDetail }) {
 }
 
 /**
+ * Diferença entre as fontes com valor, face à tolerância δ do conflito (RN-36) calibrada pela API.
+ * Só leitura: ajuda a decidir, não muda valores (RN-82).
+ */
+function SourceGap({ d }: { d: ExceptionDetail }) {
+  const withRain = d.claim.evidence.filter((e) => e.rainMm != null);
+  if (withRain.length < 2) return null;
+  const values = withRain.map((e) => e.rainMm!);
+  const diff = Math.max(...values) - Math.min(...values);
+  const delta = d.claim.conflictDeltaMm;
+  const inside = delta != null ? diff <= delta : null;
+  return (
+    <Card className="tabular flex flex-wrap items-center gap-x-6 gap-y-2 p-[18px] text-sm" aria-label="Diferença entre fontes">
+      <span>
+        <span className="text-text-2">Diferença entre fontes </span>
+        <strong>{formatNumber(diff)} mm</strong>
+      </span>
+      {delta != null ? (
+        <span>
+          <span className="text-text-2">Tolerância δ (RN-36) </span>
+          <strong>{formatNumber(delta)} mm</strong>
+        </span>
+      ) : null}
+      {inside != null ? (
+        <span className="flex items-center gap-1.5 font-semibold">
+          {inside ? <CircleCheck className="size-4 text-success" aria-hidden /> : <TriangleAlert className="size-4 text-warning" aria-hidden />}
+          {inside ? "Dentro da tolerância" : "Fora da tolerância"}
+        </span>
+      ) : null}
+      <span>
+        <span className="text-text-2">Limiar de activação </span>
+        <strong>{formatNumber(d.claim.triggerMm)} mm</strong>
+      </span>
+    </Card>
+  );
+}
+
+/**
  * O2 Caso e decisão. Só o Operador decide; o Gestor entra em modo leitura, sem botões de decisão (decisão 14).
  * A API valida o perfil de qualquer forma: aqui só se esconde.
  */
@@ -129,9 +166,11 @@ export function CaseScreen({ id }: { id: string }) {
 
       <Notice d={c} />
 
+      <SourceGap d={c} />
+
       <section className="flex flex-wrap gap-4" aria-label="Evidências lado a lado">
         {c.claim.evidence.map((e) => (
-          <SourceEvidenceCard key={e.sourceId} evidence={e} className="flex-[1_1_280px]" />
+          <SourceEvidenceCard key={e.sourceId} evidence={e} triggerMm={c.claim.triggerMm} className="flex-[1_1_280px]" />
         ))}
         {c.claim.evidence.length === 0 ? (
           <Card className="flex-[1_1_280px] p-[18px] text-sm text-text-2">Sem evidências de fonte para este caso.</Card>

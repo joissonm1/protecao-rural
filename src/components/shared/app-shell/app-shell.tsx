@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Menu, PanelLeftOpen, X } from "lucide-react";
 import type * as React from "react";
 import { useDemoClock } from "@/lib/api";
+import { MOCKING_ENABLED } from "@/lib/api/config";
 import { homeFor, useSession } from "@/stores/session";
 import { useDemoClockStore } from "@/stores/demo-clock";
 import { cn } from "@/lib/utils";
@@ -27,7 +28,7 @@ export function AppShell({ roles, children }: { roles: PortalRole[]; children: R
   const router = useRouter();
   const pathname = usePathname();
   const user = useSession((s) => s.user);
-  const clock = useDemoClock();
+  const clock = useDemoClock(MOCKING_ENABLED || user?.role !== "O");
   const setClock = useDemoClockStore((s) => s.setClock);
   const mainRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);

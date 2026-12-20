@@ -7,8 +7,9 @@ import { api, unwrap } from "../client";
 import { qk } from "../query-keys";
 
 /* G9 Modo demonstração (só com DEMO_MODE=true na API) */
-export const useDemoClock = () =>
-  useQuery({ queryKey: qk.demo.clock, queryFn: () => unwrap(api.GET("/demo/clock")) });
+/** `enabled`: o backend só deixa o Gestor ler o relógio; o Operador fica na hora real sem pedir (evita 403). */
+export const useDemoClock = (enabled = true) =>
+  useQuery({ queryKey: qk.demo.clock, queryFn: () => unwrap(api.GET("/demo/clock")), enabled });
 
 /** Muda o relógio e actualiza o store Zustand (DemoBand e telas) com a resposta. */
 export function useSetDemoClock() {

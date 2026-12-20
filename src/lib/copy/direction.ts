@@ -12,6 +12,9 @@ export type RiskDirection = "SECA" | "EXCESSO" | "AMBOS";
 
 type N = number | string;
 
+/** 552.8 → «552,8»; 310 → «310». Strings passam tal como vêm (já formatadas). */
+const mm = (v: N) => (typeof v === "number" ? String(Math.round(v * 10) / 10).replace(".", ",") : v);
+
 const isExcess = (d: RiskDirection) => d === "EXCESSO";
 
 /** «seca» · «excesso de chuva» · «seca e excesso de chuva» */
@@ -48,7 +51,7 @@ export function cropProtected(crop: string): string {
 
 /** «chover menos de 310 mm» · «chover mais de 600 mm» */
 export function payWhen(d: RiskDirection, triggerMm: N): string {
-  return `chover ${isExcess(d) ? "mais" : "menos"} de ${triggerMm} mm`;
+  return `chover ${isExcess(d) ? "mais" : "menos"} de ${mm(triggerMm)} mm`;
 }
 
 /** `trigger.short`: «Recebe se chover menos de {T} mm». */
@@ -78,12 +81,12 @@ export function moreLess(d: RiskDirection): string {
 
 /** `noPay`: «Se chover 310 mm ou mais, não há pagamento.» */
 export function noPay(d: RiskDirection, triggerMm: N): string {
-  return `Se chover ${triggerMm} mm ou ${isExcess(d) ? "menos" : "mais"}, não há pagamento.`;
+  return `Se chover ${mm(triggerMm)} mm ou ${isExcess(d) ? "menos" : "mais"}, não há pagamento.`;
 }
 
 /** `explain`: frase simples do produto (C3, início). */
 export function explain(d: RiskDirection, crop: string, from: string, to: string, triggerMm: N): string {
-  return explainLimit(d, crop, from, to, `${triggerMm} mm`);
+  return explainLimit(d, crop, from, to, `${mm(triggerMm)} mm`);
 }
 
 /** «chover menos de 75% da chuva normal da sua zona» (limites em % da normal, Anexo A.5). */
@@ -113,12 +116,12 @@ export function notCovered(d: RiskDirection): string {
 
 /** `result.pay` sem o valor: «Choveu 195 mm, abaixo do limite» (+ « de 310 mm» se `triggerMm`). */
 export function resultRain(d: RiskDirection, rainMm: N, triggerMm?: N): string {
-  return `Choveu ${rainMm} mm, ${paySide(d)} do limite${triggerMm != null ? ` de ${triggerMm} mm` : ""}`;
+  return `Choveu ${mm(rainMm)} mm, ${paySide(d)} do limite${triggerMm != null ? ` de ${mm(triggerMm)} mm` : ""}`;
 }
 
 /** `result.none`: «Choveu 724 mm, acima do limite. Não há pagamento.» */
 export function resultNone(d: RiskDirection, rainMm: N, triggerMm?: N): string {
-  return `Choveu ${rainMm} mm, ${noPaySide(d)} do limite${triggerMm != null ? ` de ${triggerMm} mm` : ""}. Não há pagamento.`;
+  return `Choveu ${mm(rainMm)} mm, ${noPaySide(d)} do limite${triggerMm != null ? ` de ${mm(triggerMm)} mm` : ""}. Não há pagamento.`;
 }
 
 /** Texto do simulador quando a chuva escolhida não dá pagamento. */
@@ -133,8 +136,8 @@ export function previewMax(d: RiskDirection): string {
 
 /** `advance` (RN-95): adiantamento garantido a meio da época. */
 export function advanceText(d: RiskDirection, rainMm: N, triggerMm: N): string {
-  const certain = isExcess(d) ? `já passou os ${triggerMm} mm` : `mesmo que chova muito até ao fim, já não chega aos ${triggerMm} mm`;
-  return `Até agora choveu ${rainMm} mm e ${certain}. Por isso pagamos já esta parte. Se houver mais a receber, chega no fim da época.`;
+  const certain = isExcess(d) ? `já passou os ${mm(triggerMm)} mm` : `mesmo que chova muito até ao fim, já não chega aos ${mm(triggerMm)} mm`;
+  return `Até agora choveu ${mm(rainMm)} mm e ${certain}. Por isso pagamos já esta parte. Se houver mais a receber, chega no fim da época.`;
 }
 
 /** Reclamação: «Se perdeu a colheita por falta de chuva…». */

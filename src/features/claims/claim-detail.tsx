@@ -108,7 +108,7 @@ function ClaimBody({ c, variant, readOnly }: { c: Claim; variant: "panel" | "pag
 
       <section className={cn("flex gap-4", page ? "flex-wrap" : "flex-col")} aria-label="Evidências por fonte">
         {c.evidence.map((e) => (
-          <SourceEvidenceCard key={e.sourceId} evidence={e} className={page ? "flex-[1_1_280px]" : undefined} />
+          <SourceEvidenceCard key={e.sourceId} evidence={e} triggerMm={c.triggerMm} className={page ? "flex-[1_1_280px]" : undefined} />
         ))}
         <Agreement c={c} className={page ? "flex-[1_1_260px]" : undefined} />
       </section>

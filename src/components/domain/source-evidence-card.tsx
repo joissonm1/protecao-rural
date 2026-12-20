@@ -11,16 +11,21 @@ import type { SourceEvidence } from "@/types";
 /**
  * Evidência de uma fonte de chuva: valor na janela, dias válidos, versão, hash e o resultado da curva.
  * Usado no G5 (sinistro) e no O2 (caso). `highlight` marca a fonte principal (borda 2 px azul).
+ * Com `triggerMm`, mostra a distância ao limiar de activação (decisão 174): o Operador vê logo se a fonte
+ * está perto da fronteira.
  */
 export function SourceEvidenceCard({
   evidence: e,
   highlight = e.role === "PRINCIPAL",
+  triggerMm,
   className,
 }: {
   evidence: SourceEvidence;
   highlight?: boolean;
+  triggerMm?: number;
   className?: string;
 }) {
+  const gap = triggerMm && e.rainMm != null ? e.rainMm - triggerMm : null;
   const Icon = e.role === "PRINCIPAL" ? Satellite : Wind;
   const coverage = Math.round((e.validDays.valid / e.validDays.total) * 100);
 
@@ -46,6 +51,15 @@ export function SourceEvidenceCard({
         )}
       </div>
       <dl className="tabular m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-small">
+        {gap != null ? (
+          <>
+            <dt className="text-text-2">Limiar de activação</dt>
+            <dd className="m-0">
+              {formatNumber(triggerMm!)} mm ·{" "}
+              {Math.abs(gap) < 0.05 ? "no limiar" : `${formatNumber(Math.abs(gap))} mm ${gap > 0 ? "acima" : "abaixo"}`}
+            </dd>
+          </>
+        ) : null}
         <dt className="text-text-2">Dias válidos</dt>
         <dd className="m-0">
           {formatInt(e.validDays.valid)} / {formatInt(e.validDays.total)} ({coverage}%)

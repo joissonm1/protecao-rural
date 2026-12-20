@@ -14,7 +14,7 @@ import { ANNOUNCEMENT_IMAGE_KEYS, type AdminAnnouncement, type AnnouncementImage
 
 /** Imagens que já vêm com a app e o site (sem uploads). As duas fotografias são as da landing. */
 const IMAGES: Record<AnnouncementImageKey, { label: string; photo?: string }> = {
-  campo: { label: "Fotografia: espiga de massango", photo: "/landing/massango.jpg" },
+  campo: { label: "Fotografia: espiga de cereal na lavra", photo: "/landing/massango.jpg" },
   agricultora: { label: "Fotografia: lavra com agricultoras de costas", photo: "/landing/lavoura.jpg" },
   chuva: { label: "Ícone: chuva" },
   lavras: { label: "Ícone: lavras" },

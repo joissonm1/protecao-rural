@@ -83,6 +83,10 @@ export interface PortalCtx {
   catalog: () => Promise<Raw[]>;
 }
 
+/** Os nomes da API trazem travessões («Seca — Milho»); no portal usa-se o ponto médio (D-030). */
+const dashless = (name: string) => (name ?? "").replace(/\s+[—–-]\s+/g, " · ");
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
 /* ---------- Campanha que o portal mostra (decisão 154) ---------- */
 
 export type CampaignView = { mode: "PRODUCTION" | "REPLAY"; season?: string };
@@ -235,7 +239,7 @@ function toProduct(p: Raw, policiesByVersion: Map<string, number>): Product {
     }));
   return {
     id: p.id,
-    name: p.name,
+    name: dashless(p.name),
     versions,
     backtest: { pixelName: "n/d", seasonRainMm: [] },
   };
@@ -336,7 +340,7 @@ export async function catalogItems(
     const available = p.active !== false && inActiveCoverage(cfg.inamet?.regionName);
     return {
       id: p.id,
-      name: p.name,
+      name: dashless(p.name),
       pilot: Boolean(p.isPilot),
       region: cfg.inamet?.regionName ?? "n/d",
       crop: cfg.inamet?.crop ?? "n/d",
@@ -500,7 +504,7 @@ export async function landUse(ctx: PortalCtx, id: string): Promise<LandUse> {
     status: div === null ? "SEM_DADOS" : div > 30 ? "DIVERGE" : "COERENTE",
     declaredAreaHa: num0(l.declaredAreaHa),
     estimatedAreaHa: num(l.ggpenEstimatedAreaHa),
-    declaredCrop: p?.farm?.declaredCrop ?? "MASSANGO",
+    declaredCrop: p?.farm?.declaredCrop ?? "",
     estimatedCrop: l.ggpenCropType ?? null,
     source: sourceName("GGPEN_TECH_AGRO"),
     note: ((l.warnings as string[]) ?? []).join(" ") || "Sem avisos.",
@@ -1056,7 +1060,7 @@ export async function dashboard(ctx: PortalCtx): Promise<Dashboard> {
     });
   const seasons = [...new Set(pols.map((p) => p.season as string))].sort();
   return {
-    headline: `${d.activePoliciesCount ?? 0} apólices activas, ${num0(d.claimsCount)} sinistros avaliados.`,
+    headline: `${plural(num0(d.activePoliciesCount), "apólice activa", "apólices activas")}, ${plural(num0(d.claimsCount), "sinistro avaliado", "sinistros avaliados")}.`,
     season: camp.season ?? seasons.at(-1) ?? "n/d",
     campaign: camp,
     productVersion: versionLabel(latest?.version ?? 1),
@@ -1075,6 +1079,7 @@ export async function dashboard(ctx: PortalCtx): Promise<Dashboard> {
     },
     triggerMm: cfg.triggerMm,
     exitMm: cfg.exitMm,
+    pctTiers: cfg.pctTiers,
     rainSeries: [],
     attention,
     paymentsByStatus: statuses.map((s) => ({

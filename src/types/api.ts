@@ -335,6 +335,8 @@ export interface Dashboard {
   premiums: { total: Kz; farmers: Kz; sponsorReceivable: Kz };
   payouts: { total: Kz; approved: number; lossRatioPct: number };
   /** Limiares da versão publicada do produto, para o gráfico. */
+  /** Escalões em % da normal da versão publicada (Anexo A.5, decisão 174): aí T e E dependem da estação de cada lavra. */
+  pctTiers?: PctTier[];
   triggerMm: Mm;
   exitMm: Mm;
   rainSeries: { date: string; measured: Mm | null; normal: Mm }[];
