@@ -12,6 +12,7 @@ export const qk = {
   policies: {
     all: ["policies"] as const,
     list: (f: object) => ["policies", "list", f] as const,
+    summary: (f: object) => ["policies", "summary", f] as const,
     one: (id: string) => ["policies", id] as const,
   },
   claims: {

@@ -170,7 +170,9 @@ export interface ActiveProduct {
    */
   pctTiers?: PctTier[];
   /** Outros produtos para a mesma lavra e cultura (ex.: feijão de 1.ª e de 2.ª época). */
-  alternatives?: { id: string; name: string; windowLabel: string; sellable?: boolean }[];
+  alternatives?: { id: string; name: string; windowLabel: string; sellable?: boolean; subscriptionOpen?: boolean }[];
+  /** Decisão 200 (RN-04): se a adesão está aberta agora e, se não, quando abre, com a frase da API. */
+  subscription?: SubscriptionStatus;
   /**
    * Decisão 198 (R18): com a lavra, a API diz se o produto se vende na estação dela. `false` quando a taxa passaria
    * do máximo; o ecrã não pede cotação e mostra `notSellableReason` (linguagem simples, vem da API).
@@ -250,7 +252,18 @@ export interface PlainExplanation {
   };
 }
 
+/** Decisão 200 (RN-04): período de adesão, calculado pela API com o relógio dela (pode estar simulado, G9). */
+export interface SubscriptionStatus {
+  open: boolean;
+  opensAt: IsoDate;
+  closesAt: IsoDate;
+  /** Frase simples para o agricultor, vinda da API. */
+  message: string;
+}
+
 export interface Quote {
+  /** Decisão 200: a simulação funciona com a adesão fechada; o botão de aderir não. */
+  subscription?: SubscriptionStatus;
   id: string;
   farmId: string;
   productVersion: string;

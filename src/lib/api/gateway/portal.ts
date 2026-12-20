@@ -5,6 +5,7 @@
  */
 import type {
   BasisRiskEvidence,
+  PortfolioSummary,
   Quadrant,
   QuadrantPair,
   StationAnnualRow,
@@ -412,23 +413,44 @@ function toPolicySummary(ctx: PortalCtx, p: Raw): PolicySummary {
     status: p.status,
     issuedAt: p.issuedAt ?? p.createdAt,
     productVersion: versionLabel(p.product?.version ?? 1),
+    productCode: p.product?.code ?? undefined,
+    productName: shortProductName(p.product?.name),
+    province: p.farm?.province ?? undefined,
   };
 }
 
-export async function policies(
-  ctx: PortalCtx,
-  f: { status?: string; municipio?: string; q?: string; page?: number },
-): Promise<Page<PolicySummary>> {
-  const all = (await ctx.be.get<Raw[]>(await inCampaign(ctx, "/admin/policies"), ctx.token)).map((p) =>
-    toPolicySummary(ctx, p),
+/** «Seguro de Seca — Milho (Cuanza Sul)» → «Milho». Sem o padrão, o nome como vem. */
+export function shortProductName(name: unknown): string | undefined {
+  if (typeof name !== "string" || !name) return undefined;
+  const m = /—\s*([^()]+?)\s*(\(|$)/.exec(name);
+  return (m?.[1] ?? name).trim();
+}
+
+type PolicyQuery = { status?: string; municipio?: string; product?: string; province?: string; q?: string; page?: number };
+
+/**
+ * Decisão 200: os filtros vão à API (estado, produto, província e pesquisa por n.º, nome ou telefone). Os mesmos
+ * filtros repetem-se aqui, para uma API que ainda não os conheça; a paginação continua a ser feita no gateway.
+ */
+export async function policies(ctx: PortalCtx, f: PolicyQuery): Promise<Page<PolicySummary>> {
+  const mode = (await campaign(ctx)).mode;
+  const raw = await ctx.be.get<Raw[]>(
+    `/admin/policies${q({ campaignMode: mode, status: f.status, product: f.product, province: f.province, q: f.q })}`,
+    ctx.token,
   );
   const needle = (f.q ?? "").trim().toLowerCase();
-  const items = all.filter(
-    (p) =>
-      (!f.status || p.status === f.status) &&
-      (!f.municipio || p.municipio === f.municipio) &&
-      (!needle || `${p.id} ${p.clientName}`.toLowerCase().includes(needle)),
-  );
+  const digits = needle.replace(/\s+/g, "");
+  const items = raw
+    .filter(
+      (p) =>
+        (!f.product || p.product?.code === f.product) &&
+        (!f.province || String(p.farm?.province ?? "").toLowerCase() === f.province.toLowerCase()) &&
+        (!needle ||
+          `${p.policyNumber ?? ""} ${p.user?.name ?? ""}`.toLowerCase().includes(needle) ||
+          (digits.length >= 3 && String(p.user?.phone ?? "").includes(digits))),
+    )
+    .map((p) => toPolicySummary(ctx, p))
+    .filter((p) => (!f.status || p.status === f.status) && (!f.municipio || p.municipio === f.municipio));
   const pageSize = 20;
   const page = Math.max(1, Number(f.page ?? 1));
   return {
@@ -436,6 +458,29 @@ export async function policies(
     total: items.length,
     page,
     pageSize,
+  };
+}
+
+/** Decisão 200: resumo da carteira para os separadores e filtros do G4. */
+export async function policiesSummary(
+  ctx: PortalCtx,
+  f: { product?: string; province?: string; q?: string },
+): Promise<PortfolioSummary> {
+  const mode = (await campaign(ctx)).mode;
+  const r = await ctx.be.get<Raw>(
+    `/admin/policies/summary${q({ campaignMode: mode, product: f.product, province: f.province, q: f.q })}`,
+    ctx.token,
+  );
+  return {
+    total: num0(r.total),
+    totalCapital: kz(r.totalCapitalKz),
+    byStatus: (r.byStatus ?? {}) as PortfolioSummary["byStatus"],
+    byProduct: ((r.byProduct as Raw[]) ?? []).map((p) => ({
+      code: String(p.code),
+      name: shortProductName(p.name) ?? String(p.code),
+      count: num0(p.count),
+    })),
+    byProvince: ((r.byProvince as Raw[]) ?? []).map((p) => ({ province: String(p.province), count: num0(p.count) })),
   };
 }
 

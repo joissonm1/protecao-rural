@@ -49,7 +49,23 @@ export function usePublishVersion(id: string) {
 }
 
 /* G4 Carteira */
-export type PolicyFilters = { status?: PolicyStatus; municipio?: Municipio; q?: string; page?: number };
+export type PolicyFilters = {
+  status?: PolicyStatus;
+  municipio?: Municipio;
+  product?: string;
+  province?: string;
+  q?: string;
+  page?: number;
+};
+
+/** Decisão 200: contagens da carteira por estado, produto e província (G4). Sem a rota (API antiga), fica em erro e o ecrã segue sem contagens. */
+export const usePortfolioSummary = (f: Omit<PolicyFilters, "status" | "page" | "municipio">) =>
+  useQuery({
+    queryKey: qk.policies.summary(f),
+    queryFn: () => unwrap(api.GET("/admin/policies/summary", { params: { query: f } })),
+    retry: false,
+    refetchInterval: LIVE,
+  });
 
 export const usePolicies = (f: PolicyFilters) =>
   useQuery({

@@ -159,6 +159,19 @@ export interface PolicySummary {
   status: PolicyStatus;
   issuedAt: IsoDate;
   productVersion: string;
+  /** Decisão 200: produto (código e nome curto) e província, para a tabela e os filtros do G4. */
+  productCode?: string;
+  productName?: string;
+  province?: string;
+}
+
+/** Decisão 200: `GET /admin/policies/summary`, contagens para os separadores e filtros do G4 (o estado não filtra). */
+export interface PortfolioSummary {
+  total: number;
+  totalCapital: Kz;
+  byStatus: Partial<Record<PolicyStatus, number>>;
+  byProduct: { code: string; name: string; count: number }[];
+  byProvince: { province: string; count: number }[];
 }
 
 export interface StatusHistoryEntry {

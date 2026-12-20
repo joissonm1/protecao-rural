@@ -72,6 +72,7 @@ const ROUTES: Route[] = [
   ["POST", r("/admin/products/{id}/versions"), (c, m) => P.createVersion(c, m.params[0], m.body as ProductParams)],
   ["PUT", r("/admin/products/{id}/versions/{v}"), (c, m) => P.createVersion(c, m.params[0], m.body as ProductParams)],
   ["POST", r("/admin/products/{id}/versions/{v}/publish"), (c, m) => P.publishVersion(c, m.params[0], m.params[1])],
+  ["GET", r("/admin/policies/summary"), (c, m) => P.policiesSummary(c, qs(m.query))],
   ["GET", r("/admin/policies"), (c, m) => P.policies(c, qs(m.query))],
   ["GET", r("/admin/policies/{id}"), (c, m) => P.policy(c, m.params[0])],
   ["GET", r("/admin/claims"), (c, m) => P.claims(c, qs(m.query))],

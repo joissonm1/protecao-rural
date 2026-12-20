@@ -5,6 +5,7 @@
  */
 import type {
   AcceptQuoteRequest,
+  SubscriptionStatus,
   OfficialPdfLink,
   ActiveProduct,
   ClaimStatus,
@@ -354,6 +355,7 @@ export async function activeProduct(
           name: productTitle(x.name),
           windowLabel: parseConfig(x.configJson).windowLabel,
           sellable: x.sellable !== false,
+          subscriptionOpen: x.subscription ? x.subscription.open !== false : undefined,
         }))
       : undefined;
   return {
@@ -366,6 +368,7 @@ export async function activeProduct(
     // Decisão 198: sem o campo (catálogo público ou API antiga), assume-se que se vende e a cotação decide.
     sellable: p.sellable !== false,
     notSellableReason: typeof p.notSellableReason === "string" ? p.notSellableReason : null,
+    subscription: toSubscription(p.subscription),
     crop: String(cfg.inamet?.crop ?? ""),
     direction: cfg.direction,
     capitalOptions: capitalOptions(cfg),
@@ -603,12 +606,23 @@ export function toQuote(
   };
 }
 
+/** Decisão 200 (RN-04): o período de adesão como a API o devolve; sem ele (API antiga), undefined. */
+export function toSubscription(s: Raw | undefined): SubscriptionStatus | undefined {
+  if (!s || typeof s !== "object" || typeof s.open !== "boolean") return undefined;
+  return {
+    open: s.open,
+    opensAt: String(s.opensAt ?? ""),
+    closesAt: String(s.closesAt ?? ""),
+    message: String(s.message ?? ""),
+  };
+}
+
 export async function createQuote(ctx: Ctx, b: QuoteRequest): Promise<Quote> {
   const body: Raw = { farmId: b.farmId, capitalKz: b.capital };
   if (b.productId) body.productId = b.productId;
   const q = await ctx.be.post<Raw>("/quotes", body, ctx.token);
   const v = await versionConfig(ctx, q.productVersionId);
-  return toQuote(ctx, q, v?.version.version, v?.cfg);
+  return { ...toQuote(ctx, q, v?.version.version, v?.cfg), subscription: toSubscription(q.subscription) };
 }
 
 export async function quote(ctx: Ctx, id: string): Promise<Quote> {

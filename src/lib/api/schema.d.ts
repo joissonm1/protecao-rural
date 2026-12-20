@@ -44,8 +44,9 @@ export interface paths {
   "/admin/products/{id}/versions/{v}/publish": Post<T.ProductVersion, never, { id: string; v: string }>;
   "/admin/policies": Get<
     T.Page<T.PolicySummary>,
-    { status?: T.PolicyStatus; municipio?: T.Municipio; q?: string; page?: number }
+    { status?: T.PolicyStatus; municipio?: T.Municipio; product?: string; province?: string; q?: string; page?: number }
   >;
+  "/admin/policies/summary": Get<T.PortfolioSummary, { product?: string; province?: string; q?: string }>;
   "/admin/policies/{id}": Get<T.Policy, never, { id: string }>;
   "/admin/claims": Get<T.Page<T.ClaimSummary>, { status?: T.ClaimStatus; q?: string; page?: number }>;
   "/admin/claims/{id}": Get<T.Claim, never, { id: string }>;

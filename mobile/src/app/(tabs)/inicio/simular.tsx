@@ -108,6 +108,9 @@ export default function Simular() {
         reason: notSold ? p?.notSellableReason : null,
       })
     : null;
+  // Decisão 200 (RN-04): a adesão fechada diz-se logo, com a frase da API; simula-se na mesma.
+  const subscription = q?.subscription ?? p?.subscription;
+  const subscriptionClosed = !blockedText && subscription?.open === false;
 
   return (
     <View style={styles.root}>
@@ -169,6 +172,9 @@ export default function Simular() {
                   {a.windowLabel ? (
                     <Text style={styles.small}>{a.windowLabel}</Text>
                   ) : null}
+                  {a.sellable !== false && a.subscriptionOpen === false ? (
+                    <Text style={styles.small}>Adesão fechada agora</Text>
+                  ) : null}
                   {a.sellable === false ? (
                     <Text style={[styles.small, styles.strongText]}>{NOT_SOLD_HERE}</Text>
                   ) : null}
@@ -176,6 +182,11 @@ export default function Simular() {
               );
             })}
           </View>
+        ) : null}
+        {subscriptionClosed && subscription ? (
+          <Alert tone="warn" title="Ainda não pode aderir">
+            {`${subscription.message} Pode ver já quanto custa e quanto pode receber.`}
+          </Alert>
         ) : null}
         {blockedText ? (
           <Alert tone="info" title={blockedText.title ?? undefined}>
@@ -352,8 +363,8 @@ export default function Simular() {
           />
         ) : (
           <Button
-            label="Continuar para aderir"
-            disabled={!q}
+            label={q && subscriptionClosed ? "Adesão fechada" : "Continuar para aderir"}
+            disabled={!q || subscriptionClosed}
             loading={quote.isPending}
             loadingLabel="A calcular…"
             onPress={() =>

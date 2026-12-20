@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card";
 import { usePolicy, usePolicyOutlook } from "@/lib/api";
 import { referencePointName } from "@/lib/geo/coverage";
 import { RainOutlookCard } from "@/components/domain/rain-outlook";
-import { formatInt, formatKz, formatNumber } from "@/lib/format";
+import { formatDate, formatInt, formatKz, formatNumber } from "@/lib/format";
 import type { Policy } from "@/types";
 import { OfficialPdfButton } from "@/components/domain/official-pdf-button";
 
@@ -101,7 +101,8 @@ function PolicyDetailCard({
       "Prémio",
       `${formatKz(pr.total)} · agricultor ${formatInt(pr.farmer)} ${pr.farmerPaid ? "pago" : "a pagar"} · patrocinador ${formatInt(pr.sponsor)} ${pr.sponsorPaid ? "recebido" : "a receber"}`,
     ],
-    ["Produto", `${p.productVersion} (congelada)`],
+    ["Produto", `${p.productName ? `${p.productName} · ` : ""}${p.productVersion} (congelada)`],
+    ["Emitida", formatDate(p.issuedAt)],
   ];
 
   return (

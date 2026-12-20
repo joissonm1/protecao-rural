@@ -16,7 +16,7 @@ Testes do front. Os testes do motor, da API, do risco de base e as 10 demonstra�
 
 | Verificação | Resultado |
 |---|---|
-| Vitest (web e código partilhado com a app) | **26 ficheiros, 154 testes passam**, 1 ficheiro ignorado (o contrato, que só corre com `test:contract`) |
+| Vitest (web e código partilhado com a app) | **26 ficheiros, 155 testes passam**, 1 ficheiro ignorado (o contrato, que só corre com `test:contract`) |
 | Contrato com a API de produção (sem credenciais) | 1 teste público passa (código por SMS e verificador de recibos); 17 precisam de credenciais |
 | Rotas do gateway contra o `/docs-json` de produção | As 67 chamadas existem (80 rotas publicadas) |
 | TypeScript web · app | 0 erros · 0 erros |
@@ -37,7 +37,7 @@ Testes do front. Os testes do motor, da API, do risco de base e as 10 demonstra�
 | Protecção de rotas por perfil | `src/lib/route-guard.test.ts` | 9 |
 | USSD (menus e sessão) | `src/mocks/cliente/ussd.test.ts`, `ussd-model.test.ts` | 12 |
 | Escalões em % da normal e severidade | `payout-steps.test.ts`, `severity.test.ts` | 12 |
-| Gateway: explicação, novidades, recibos, USSD, PDF, tarefas, contorno, previsão, estações, risco de base, produtos vendáveis | `src/lib/api/gateway/*.test.ts` | 32 |
+| Gateway: explicação, novidades, recibos, USSD, PDF, tarefas, contorno, previsão, estações, risco de base, produtos vendáveis, período de adesão | `src/lib/api/gateway/*.test.ts` | 33 |
 | Certificado PDF, contorno da lavra, tokens, redireccionamentos, datas, detalhe do sinistro | restantes | 18 |
 
 ## 4. Risco de base e falhas, do lado do front

@@ -18,9 +18,22 @@ import { PaymentsCard } from "./payments-card";
 import { PrecipitationDashboard } from "./precipitation-dashboard";
 import { RainCard } from "./rain-card";
 import { RecentClaimsCard } from "./recent-claims-card";
+import { Tabs } from "@/features/exceptions/tabs";
+import { oneOf, useListParams } from "@/lib/use-list-params";
 
-/** G2 Painel da carteira. */
+const VIEWS = [
+  { value: "chuva", label: "Chuva e pagamentos" },
+  { value: "sinistros", label: "Sinistros recentes" },
+  { value: "previsao", label: "Previsão" },
+  { value: "historico", label: "Histórico de precipitação" },
+  { value: "fontes", label: "Fontes automáticas" },
+] as const;
+type View = (typeof VIEWS)[number]["value"];
+
+/** G2 Painel da carteira. Decisão 200: em cima só o essencial (resumo, números e alertas); o resto em separadores. */
 export function DashboardScreen() {
+  const params = useListParams();
+  const view: View = oneOf(params.get("vista"), VIEWS.map((v) => v.value)) ?? "chuva";
   const { data: d, isPending, isError, refetch } = useDashboard();
   const demoProduct = useDemoProduct().data;
 
@@ -94,17 +107,34 @@ export function DashboardScreen() {
           ) : null}
           <HeadlineBand d={d} />
           <KpiRow d={d} />
-          <OutlookCard />
-          <AutomationCard compact />
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
-            <RainCard d={d} />
-            <PaymentsCard rows={d.paymentsByStatus} />
-          </div>
-          <PrecipitationDashboard />
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2.1fr)_minmax(340px,1fr)]">
-            <RecentClaimsCard claims={d.recentClaims} />
-            <AttentionCard alerts={d.attention} />
-          </div>
+          <AttentionCard alerts={d.attention} />
+
+          {/* Decisão 200: o resto do painel fica em separadores; só o separador aberto carrega. */}
+          <section className="flex flex-col gap-4" aria-label="Mais detalhes">
+            <Tabs<View>
+              label="Mais detalhes do painel"
+              value={view}
+              onChange={(v) => params.set({ vista: v === "chuva" ? undefined : v })}
+              items={[...VIEWS]}
+              controls="painel-detalhe"
+            />
+            <div id="painel-detalhe" role="tabpanel" className="flex flex-col gap-6">
+              {view === "chuva" ? (
+                <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
+                  <RainCard d={d} />
+                  <PaymentsCard rows={d.paymentsByStatus} />
+                </div>
+              ) : view === "sinistros" ? (
+                <RecentClaimsCard claims={d.recentClaims} />
+              ) : view === "previsao" ? (
+                <OutlookCard />
+              ) : view === "historico" ? (
+                <PrecipitationDashboard />
+              ) : (
+                <AutomationCard compact />
+              )}
+            </div>
+          </section>
           {d.campaign?.mode === "REPLAY" ? (
             <p className="text-caption text-text-2">
               Dados fictícios de demonstração. Não representam estatísticas da

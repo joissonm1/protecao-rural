@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Ban, Sprout } from "lucide-react";
+import { Ban, CalendarX, Sprout } from "lucide-react";
 import type { Kz } from "@/types";
 import {
   useActiveProduct,
@@ -121,6 +121,10 @@ export function SimularScreen() {
       })
     : null;
 
+  // Decisão 200 (RN-04): a API diz se a adesão está aberta. Simula-se na mesma, mas avisa-se logo, não no fim.
+  const subscription = quote?.subscription ?? p?.subscription;
+  const subscriptionClosed = !blockedText && subscription?.open === false;
+
   const farmerPct = p ? 100 - p.subsidyPct : 0;
   // O histórico (contagens de épocas) vem da simulação; o produto só o traz quando a API o tiver.
   const history = quote?.history ?? p?.history ?? null;
@@ -135,7 +139,11 @@ export function SimularScreen() {
         p?.demo ? <Badge tone="gray">Valores de demonstração</Badge> : null
       }
       footer={
-        quote ? (
+        quote && subscriptionClosed ? (
+          <Button className="w-full" disabled>
+            Adesão fechada
+          </Button>
+        ) : quote ? (
           <Button asChild className="w-full">
             <Link href={`/adesao/${quote.id}`}>Continuar para aderir</Link>
           </Button>
@@ -203,6 +211,11 @@ export function SimularScreen() {
                       {a.windowLabel}
                     </span>
                   ) : null}
+                  {a.sellable !== false && a.subscriptionOpen === false ? (
+                    <span className="mt-1 flex items-center gap-1.5 text-small font-semibold text-text-2">
+                      <CalendarX className="size-4" aria-hidden /> Adesão fechada agora
+                    </span>
+                  ) : null}
                   {a.sellable === false ? (
                     <span className="mt-1 flex items-center gap-1.5 text-small font-semibold text-text-2">
                       <Ban className="size-4" aria-hidden /> {NOT_SOLD_HERE}
@@ -213,6 +226,16 @@ export function SimularScreen() {
             })}
           </div>
         </fieldset>
+      ) : null}
+
+      {subscriptionClosed && subscription ? (
+        <Alert tone="warn" aria-live="polite">
+          <div className="flex flex-col gap-1.5">
+            <strong>Ainda não pode aderir</strong>
+            <p>{subscription.message}</p>
+            <p>Pode ver já quanto custa e quanto pode receber.</p>
+          </div>
+        </Alert>
       ) : null}
 
       {blockedText ? (
