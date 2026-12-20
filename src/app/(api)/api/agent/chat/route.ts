@@ -1,13 +1,12 @@
 import { GuardrailMiddleware } from "@/harness/middleware/GuardrailMiddleware";
 import { RagMiddleware } from "@/harness/middleware/RagMiddleware";
-import { solicitarApoliceTool } from "@/harness/tools/solicitar-apolice";
 import { getModel } from "@/harness/util";
 import { faq } from "@/features/landing/copy";
+import { MAX_OUTPUT_TOKENS, trimMessages } from "@/lib/ai/limits";
 import { google } from "@ai-sdk/google";
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
-  stepCountIs,
   streamText,
   toUIMessageStream,
   wrapLanguageModel,
@@ -37,14 +36,9 @@ O que sabes do produto (não inventes além disto):
 - O patrocinador paga parte do prémio; o agricultor paga o resto uma vez, por carteira móvel.
 ${KNOWLEDGE}
 
-Pedido de apólice pelo chat (fluxo inspirado no USSD):
-1. Pede o BI/NIF. Não peças outros dados antes de validar o documento.
-2. Depois de receber o BI/NIF, chama solicitar_apolice com identifier e action="consultar".
-3. Se o documento for encontrado, apresenta apenas o resumo seguro devolvido pela ferramenta e pede o número de telemóvel angolano para contacto.
-4. Com o telefone, apresenta um resumo do pedido e pede confirmação explícita.
-5. Só depois de o visitante confirmar claramente, chama solicitar_apolice com identifier, phoneNumber, action="enviar_pedido" e confirmed=true.
-6. Comunica exactamente o resultado devolvido pela ferramenta. Nunca digas que o pedido foi registado ou que o SMS foi enviado sem a ferramenta o confirmar.
-Se pedirem para rever os dados, chama a ferramenta com action="ver_informacoes". Não reveles dados pessoais completos; usa só o resumo seguro. Não aceites confirmação implícita.
+Pedir uma apólice:
+- Não recolhes documentos, números de BI ou NIF, telefones nem outros dados pessoais. Se alguém os escrever, diz que não precisa deles aqui.
+- Para ter o seguro: entrar na área do cliente, marcar a lavra, simular e aderir; num telemóvel simples, marcar *123#; ou falar com a cooperativa.
 
 Se não souberes, diz que não sabes e indica o Contactar da app ou a cooperativa.`;
 
@@ -57,7 +51,7 @@ type ChatRequest = {
 export async function POST(req: Request) {
   try {
     const body = (await req.json()) as ChatRequest;
-    const messages = Array.isArray(body.messages) ? body.messages : [];
+    const messages = trimMessages(body.messages);
 
     if (messages.length === 0) {
       return Response.json({ error: "Envie pelo menos uma mensagem." }, { status: 400 });
@@ -67,11 +61,7 @@ export async function POST(req: Request) {
       model: google("gemini-2.5-flash"),
       system: SYSTEM,
       messages: await convertToModelMessages(messages),
-      tools: {
-        solicitar_apolice: solicitarApoliceTool()
-      },
-      toolChoice: "auto",
-      stopWhen: stepCountIs(5),
+      maxOutputTokens: MAX_OUTPUT_TOKENS,
     });
 
     return createUIMessageStreamResponse({

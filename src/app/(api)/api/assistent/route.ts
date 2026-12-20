@@ -13,6 +13,23 @@ import {
   type UIMessage,
 } from "ai";
 import { systemPrompt } from "@/harness/system";
+import { MAX_OUTPUT_TOKENS, trimMessages } from "@/lib/ai/limits";
+
+/**
+ * Só o Gestor e o Operador usam este assistente (decisão 179): o token é confirmado no backend (`GET /me`)
+ * antes de gastar a quota do modelo. Um texto qualquer no cabeçalho deixou de chegar.
+ */
+async function staffRole(token: string): Promise<string | null> {
+  const base = (process.env.BACKEND_URL || "http://localhost:4000").replace(/\/$/, "");
+  try {
+    const res = await fetch(`${base}/api/v1/me`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+    if (!res.ok) return null;
+    const me = (await res.json()) as { role?: string };
+    return me.role === "MANAGER" || me.role === "OPERATOR" ? me.role : null;
+  } catch {
+    return null;
+  }
+}
 
 export const maxDuration = 60;
 
@@ -31,7 +48,7 @@ const wrappedLanguageModel = (model: string) =>
 export async function POST(req: Request) {
   try {
     const body = (await req.json()) as ChatRequest;
-    const messages = Array.isArray(body.messages) ? body.messages : [];
+    const messages = trimMessages(body.messages);
     const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim() ?? "";
 
     if (messages.length === 0) {
@@ -40,6 +57,9 @@ export async function POST(req: Request) {
 
     if (!token) {
       return Response.json({ error: "Inicie sessão para utilizar o assistente." }, { status: 401 });
+    }
+    if (!(await staffRole(token))) {
+      return Response.json({ error: "Só o Gestor e o Operador podem usar este assistente." }, { status: 403 });
     }
 
     const result = streamText({
@@ -54,6 +74,7 @@ export async function POST(req: Request) {
       tools: createInsuranceTools(token),
       toolChoice: "auto",
       stopWhen: stepCountIs(5),
+      maxOutputTokens: MAX_OUTPUT_TOKENS,
       onError: ({ error }) => {
         console.error("[chat] Erro durante a geração:", error);
       },

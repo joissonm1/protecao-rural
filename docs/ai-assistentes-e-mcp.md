@@ -2,6 +2,8 @@
 
 Este documento descreve as funcionalidades de IA adicionadas ao frontend da Nossa Proteção Rural, os pontos de integração e a configuração necessária.
 
+> **Actualização (decisão 179, 20/12/2026):** o pedido de apólice pelo chat, a consulta de BI/NIF no AngoFind, o envio de SMS pela TelcoSMS e o servidor MCP (`/mcp`) **foram retirados**. A rota `/mcp` estava pública e sem sessão: qualquer pessoa podia consultar dados reais de identificação e enviar SMS pagos. O assistente do cliente passa a só informar, como na app; o do Gestor e do Operador confirma a sessão no backend (`GET /me`, papel `MANAGER` ou `OPERATOR`). As secções 4 e 5 abaixo ficam só como histórico.
+
 ## 1. Visão geral
 
 O frontend disponibiliza três superfícies de integração:

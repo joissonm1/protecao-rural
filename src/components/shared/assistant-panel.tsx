@@ -24,7 +24,7 @@ const SUGGESTIONS = {
     { icon: Sprout, text: "Como funciona o seguro?" },
     { icon: CloudRain, text: "Quando é que recebo?" },
     { icon: Phone, text: "Posso aderir sem smartphone?" },
-    { icon: MessageCircleQuestion, text: "Quero pedir uma apólice" },
+    { icon: MessageCircleQuestion, text: "Onde é que há seguro?" },
   ],
   cliente: [
     { icon: CloudRain, text: "Como sei quanto choveu na minha zona?" },

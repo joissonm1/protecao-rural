@@ -21,7 +21,9 @@ export function getModel(modelName = "gemini-2.5-flash") {
     else if (MISTRAL_MODELS.includes(selectedModel)) return mistral(selectedModel);
     else if (COHERE_MODELS.includes(selectedModel)) return cohere(selectedModel);
     else if (GROQ_MODELS.includes(selectedModel)) return groq(selectedModel);
-    else return ollama(selectedModel);
+    // Nome desconhecido: o modelo por omissão (antes ia para o Ollama com qualquer nome vindo do browser).
+    else if (process.env.NODE_ENV === "development" && process.env.OLLAMA_API_URL) return ollama(selectedModel);
+    else return google(GOOGLE_MODELS[0]);
 }
 
 export const registry = createProviderRegistry({
