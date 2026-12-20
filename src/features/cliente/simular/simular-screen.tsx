@@ -12,6 +12,7 @@ import {
 } from "@/lib/api";
 import { formatDate, formatInt, formatNumber } from "@/lib/format";
 import { cropName, explain } from "@/lib/copy/direction";
+import { QUOTE_BLOCKED_CODE, quoteBlockedText } from "@/lib/copy/quote-blocked";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button-custom";
@@ -106,6 +107,17 @@ export function SimularScreen() {
     );
   }
 
+  // R18: taxa acima do máximo, o produto não se vende nesta estação (decisão 196). Em vez de esqueletos sem fim,
+  // explica-se ao agricultor e dá-se o caminho (outra época ou outra cultura).
+  const blocked = errorCode(createQuote.error) === QUOTE_BLOCKED_CODE;
+  const blockedText = blocked
+    ? quoteBlockedText({
+        crop: cropName(farm?.crop ?? "").toLowerCase(),
+        station: farm?.referencePoint,
+        hasOtherSeason: (p?.alternatives?.length ?? 0) > 1,
+      })
+    : null;
+
   const farmerPct = p ? 100 - p.subsidyPct : 0;
   // O histórico (contagens de épocas) vem da simulação; o produto só o traz quando a API o tiver.
   const history = quote?.history ?? p?.history ?? null;
@@ -123,6 +135,10 @@ export function SimularScreen() {
         quote ? (
           <Button asChild className="w-full">
             <Link href={`/adesao/${quote.id}`}>Continuar para aderir</Link>
+          </Button>
+        ) : blockedText ? (
+          <Button asChild className="w-full">
+            <Link href="/lavra">{blockedText.action}</Link>
           </Button>
         ) : (
           <Button className="w-full" disabled>
@@ -191,6 +207,16 @@ export function SimularScreen() {
         </fieldset>
       ) : null}
 
+      {blockedText ? (
+        <Alert tone="info" aria-live="polite">
+          <div className="flex flex-col gap-1.5">
+            <strong>{blockedText.title}</strong>
+            <p>{blockedText.body}</p>
+            <p>{blockedText.next}</p>
+          </div>
+        </Alert>
+      ) : (
+      <>
       {p ? (
         <CapitalSelector
           options={p.capitalOptions}
@@ -340,6 +366,9 @@ export function SimularScreen() {
           </p>
         </section>
       ) : null}
+
+      </>
+      )}
 
       <Alert tone="warn" className="text-sm">
         <strong>Atenção:</strong> o seguro olha para a chuva da estação da zona, não para a sua lavra. A chuva na sua lavra pode ser diferente. Se isso acontecer, pode reclamar e o caso é analisado.

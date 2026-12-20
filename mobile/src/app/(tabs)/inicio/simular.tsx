@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { cropName } from "@shared/lib/copy/direction";
+import { QUOTE_BLOCKED_CODE, quoteBlockedText } from "@shared/lib/copy/quote-blocked";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { TriangleAlert, Wheat } from "@/components/icons";
@@ -96,6 +97,14 @@ export default function Simular() {
 
   const p = product.data;
   const q = quote.data && quote.data.capital === chosen ? quote.data : null;
+  // R18: taxa acima do máximo, o produto não se vende nesta estação (decisão 196): explica-se em vez de esqueletos.
+  const blockedText = hasCode(quote.error, QUOTE_BLOCKED_CODE)
+    ? quoteBlockedText({
+        crop: cropName(farm?.crop ?? "").toLowerCase(),
+        station: farm?.referencePoint,
+        hasOtherSeason: (p?.alternatives?.length ?? 0) > 1,
+      })
+    : null;
 
   return (
     <View style={styles.root}>
@@ -162,6 +171,12 @@ export default function Simular() {
             })}
           </View>
         ) : null}
+        {blockedText ? (
+          <Alert tone="info" title={blockedText.title}>
+            {`${blockedText.body} ${blockedText.next}`}
+          </Alert>
+        ) : (
+        <>
         {p ? (
           <CapitalSelector
             options={p.capitalOptions}
@@ -227,6 +242,8 @@ export default function Simular() {
           )}
         </Card>
 
+        </>
+        )}
         <Alert
           tone="warn"
           title="Atenção:"
@@ -319,6 +336,14 @@ export default function Simular() {
               }
             />
           </View>
+        ) : blockedText ? (
+          <Button
+            label={blockedText.action}
+            // «inicio»: ao gravar, a lavra nova abre a simulação com o farmId dela (com «simular» voltava à lavra antiga).
+            onPress={() =>
+              router.push({ pathname: "/lavra", params: { from: "inicio" } })
+            }
+          />
         ) : (
           <Button
             label="Continuar para aderir"
