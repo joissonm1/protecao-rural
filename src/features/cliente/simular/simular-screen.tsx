@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Sprout } from "lucide-react";
+import { Ban, Sprout } from "lucide-react";
 import type { Kz } from "@/types";
 import {
   useActiveProduct,
@@ -12,7 +12,7 @@ import {
 } from "@/lib/api";
 import { formatDate, formatInt, formatNumber } from "@/lib/format";
 import { cropName, explain } from "@/lib/copy/direction";
-import { QUOTE_BLOCKED_CODE, quoteBlockedText } from "@/lib/copy/quote-blocked";
+import { NOT_SOLD_HERE, QUOTE_BLOCKED_CODE, quoteBlockedText } from "@/lib/copy/quote-blocked";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button-custom";
@@ -83,10 +83,12 @@ export function SimularScreen() {
       : false;
   const { mutate } = createQuote;
   const chosenProduct = p?.id ?? null;
+  // Decisão 198: produto que não se vende nesta estação, a API já o disse; não se pede cotação.
+  const notSold = p?.sellable === false;
   useEffect(() => {
-    if (farm && capital && chosenProduct && !closedByClock)
+    if (farm && capital && chosenProduct && !closedByClock && !notSold)
       mutate({ farmId: farm.id, capital, productId: chosenProduct });
-  }, [farm?.id, capital, chosenProduct, closedByClock, mutate]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [farm?.id, capital, chosenProduct, closedByClock, notSold, mutate]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const quote =
     createQuote.data && createQuote.data.capital === capital
@@ -109,12 +111,13 @@ export function SimularScreen() {
 
   // R18: taxa acima do máximo, o produto não se vende nesta estação (decisão 196). Em vez de esqueletos sem fim,
   // explica-se ao agricultor e dá-se o caminho (outra época ou outra cultura).
-  const blocked = errorCode(createQuote.error) === QUOTE_BLOCKED_CODE;
+  const blocked = notSold || errorCode(createQuote.error) === QUOTE_BLOCKED_CODE;
   const blockedText = blocked
     ? quoteBlockedText({
         crop: cropName(farm?.crop ?? "").toLowerCase(),
         station: farm?.referencePoint,
-        hasOtherSeason: (p?.alternatives?.length ?? 0) > 1,
+        hasOtherSeason: (p?.alternatives ?? []).some((a) => a.id !== p?.id && a.sellable !== false),
+        reason: notSold ? p?.notSellableReason : null,
       })
     : null;
 
@@ -200,6 +203,11 @@ export function SimularScreen() {
                       {a.windowLabel}
                     </span>
                   ) : null}
+                  {a.sellable === false ? (
+                    <span className="mt-1 flex items-center gap-1.5 text-small font-semibold text-text-2">
+                      <Ban className="size-4" aria-hidden /> {NOT_SOLD_HERE}
+                    </span>
+                  ) : null}
                 </label>
               );
             })}
@@ -210,8 +218,8 @@ export function SimularScreen() {
       {blockedText ? (
         <Alert tone="info" aria-live="polite">
           <div className="flex flex-col gap-1.5">
-            <strong>{blockedText.title}</strong>
-            <p>{blockedText.body}</p>
+            {blockedText.title ? <strong>{blockedText.title}</strong> : null}
+            <p className={blockedText.title ? undefined : "font-semibold"}>{blockedText.body}</p>
             <p>{blockedText.next}</p>
           </div>
         </Alert>

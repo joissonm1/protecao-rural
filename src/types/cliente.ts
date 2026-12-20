@@ -170,7 +170,13 @@ export interface ActiveProduct {
    */
   pctTiers?: PctTier[];
   /** Outros produtos para a mesma lavra e cultura (ex.: feijão de 1.ª e de 2.ª época). */
-  alternatives?: { id: string; name: string; windowLabel: string }[];
+  alternatives?: { id: string; name: string; windowLabel: string; sellable?: boolean }[];
+  /**
+   * Decisão 198 (R18): com a lavra, a API diz se o produto se vende na estação dela. `false` quando a taxa passaria
+   * do máximo; o ecrã não pede cotação e mostra `notSellableReason` (linguagem simples, vem da API).
+   */
+  sellable?: boolean;
+  notSellableReason?: string | null;
 }
 
 export interface QuoteRequest {

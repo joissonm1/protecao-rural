@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { cropName } from "@shared/lib/copy/direction";
-import { QUOTE_BLOCKED_CODE, quoteBlockedText } from "@shared/lib/copy/quote-blocked";
+import { NOT_SOLD_HERE, QUOTE_BLOCKED_CODE, quoteBlockedText } from "@shared/lib/copy/quote-blocked";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { TriangleAlert, Wheat } from "@/components/icons";
@@ -73,13 +73,15 @@ export default function Simular() {
   const chosen = capital ?? product.data?.capitalOptions.at(-1) ?? null;
   const pid = product.data?.id ?? null;
 
+  // Decisão 198: a API já diz que o produto não se vende nesta estação; não se pede cotação.
+  const notSold = product.data?.sellable === false;
   useEffect(() => {
-    if (!farm || !chosen || !pid) return;
+    if (!farm || !chosen || !pid || notSold) return;
     const key = `${farm.id}:${pid}:${chosen}`;
     if (lastKey.current === key) return;
     lastKey.current = key;
     quote.mutate({ farmId: farm.id, capital: chosen, productId: pid });
-  }, [farm, chosen, pid, quote]);
+  }, [farm, chosen, pid, notSold, quote]);
 
   // Sem lavra: primeiro registar a lavra (C2).
   useEffect(() => {
@@ -98,11 +100,12 @@ export default function Simular() {
   const p = product.data;
   const q = quote.data && quote.data.capital === chosen ? quote.data : null;
   // R18: taxa acima do máximo, o produto não se vende nesta estação (decisão 196): explica-se em vez de esqueletos.
-  const blockedText = hasCode(quote.error, QUOTE_BLOCKED_CODE)
+  const blockedText = notSold || hasCode(quote.error, QUOTE_BLOCKED_CODE)
     ? quoteBlockedText({
         crop: cropName(farm?.crop ?? "").toLowerCase(),
         station: farm?.referencePoint,
-        hasOtherSeason: (p?.alternatives?.length ?? 0) > 1,
+        hasOtherSeason: (p?.alternatives ?? []).some((a) => a.id !== p?.id && a.sellable !== false),
+        reason: notSold ? p?.notSellableReason : null,
       })
     : null;
 
@@ -166,13 +169,16 @@ export default function Simular() {
                   {a.windowLabel ? (
                     <Text style={styles.small}>{a.windowLabel}</Text>
                   ) : null}
+                  {a.sellable === false ? (
+                    <Text style={[styles.small, styles.strongText]}>{NOT_SOLD_HERE}</Text>
+                  ) : null}
                 </Pressable>
               );
             })}
           </View>
         ) : null}
         {blockedText ? (
-          <Alert tone="info" title={blockedText.title}>
+          <Alert tone="info" title={blockedText.title ?? undefined}>
             {`${blockedText.body} ${blockedText.next}`}
           </Alert>
         ) : (

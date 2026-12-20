@@ -16,7 +16,7 @@ Testes do front. Os testes do motor, da API, do risco de base e as 10 demonstra�
 
 | Verificação | Resultado |
 |---|---|
-| Vitest (web e código partilhado com a app) | **25 ficheiros, 152 testes passam**, 1 ficheiro ignorado (o contrato, que só corre com `test:contract`) |
+| Vitest (web e código partilhado com a app) | **26 ficheiros, 154 testes passam**, 1 ficheiro ignorado (o contrato, que só corre com `test:contract`) |
 | Contrato com a API de produção (sem credenciais) | 1 teste público passa (código por SMS e verificador de recibos); 17 precisam de credenciais |
 | Rotas do gateway contra o `/docs-json` de produção | As 67 chamadas existem (80 rotas publicadas) |
 | TypeScript web · app | 0 erros · 0 erros |
@@ -37,7 +37,7 @@ Testes do front. Os testes do motor, da API, do risco de base e as 10 demonstra�
 | Protecção de rotas por perfil | `src/lib/route-guard.test.ts` | 9 |
 | USSD (menus e sessão) | `src/mocks/cliente/ussd.test.ts`, `ussd-model.test.ts` | 12 |
 | Escalões em % da normal e severidade | `payout-steps.test.ts`, `severity.test.ts` | 12 |
-| Gateway: explicação, novidades, recibos, USSD, PDF, tarefas, contorno, previsão, estações, risco de base | `src/lib/api/gateway/*.test.ts` | 30 |
+| Gateway: explicação, novidades, recibos, USSD, PDF, tarefas, contorno, previsão, estações, risco de base, produtos vendáveis | `src/lib/api/gateway/*.test.ts` | 32 |
 | Certificado PDF, contorno da lavra, tokens, redireccionamentos, datas, detalhe do sinistro | restantes | 18 |
 
 ## 4. Risco de base e falhas, do lado do front
@@ -49,7 +49,7 @@ O front não decide pagamentos. O que testa e mostra:
 - **Risco de base medido (decisão 197).** O G5 mostra os quatro quadrantes por par de estações e cultura (Cela EEAC × Cela Bambuca, Quiminha × Zango), com as épocas em que as duas não coincidem; o detalhe do sinistro diz o que a vizinha teria decidido. Quando a estação de referência não paga e a vizinha pagaria, o caso vai ao O1 como «Risco de base» e o O2 exige uma resposta escrita ao agricultor (RN-83), sem mudar o valor (RN-82).
 - **Três cenários no G9.** 2016/17 activa e paga; 1999/00 não activa; 2013/14 não activa na Cela EEAC, mas a Cela Bambuca, a 18,5 km, pagaria 25%: abre um caso de risco de base. Testado de ponta a ponta na API local a 20/12.
 - **Falhas de dados.** O G9 simula falhas; com uma falha ligada, a avaliação não paga sozinha e o caso vai ao O1 e ao O2 (conflito de fontes, dados insuficientes ou fonte indisponível).
-- **Cultura que não se vende numa estação (decisão 196).** Quando a API recusa a cotação por a taxa passar do máximo (R18), o ecrã de simulação explica que ainda não há seguro dessa cultura naquela zona e oferece «Mudar a lavra», em vez de ficar à espera.
+- **Cultura que não se vende numa estação (decisão 196).** Quando a API recusa a cotação por a taxa passar do máximo (R18), o ecrã de simulação explica que ainda não há seguro dessa cultura naquela zona e oferece «Mudar a lavra», em vez de ficar à espera. Desde a decisão 198 a API avisa antes, por produto (`sellable`), e o ecrã nem pede a cotação.
 - **Duplicados.** O backend fictício e o gateway testam a recusa de uma segunda adesão e de um segundo pagamento.
 - **API em baixo.** Os ecrãs mostram um estado de erro com a mensagem da API, sem dados inventados.
 

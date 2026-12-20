@@ -353,6 +353,7 @@ export async function activeProduct(
           id: x.productId as string,
           name: productTitle(x.name),
           windowLabel: parseConfig(x.configJson).windowLabel,
+          sellable: x.sellable !== false,
         }))
       : undefined;
   return {
@@ -362,6 +363,9 @@ export async function activeProduct(
     windowLabel: cfg.windowLabel || undefined,
     pctTiers: cfg.pctTiers,
     alternatives,
+    // Decisão 198: sem o campo (catálogo público ou API antiga), assume-se que se vende e a cotação decide.
+    sellable: p.sellable !== false,
+    notSellableReason: typeof p.notSellableReason === "string" ? p.notSellableReason : null,
     crop: String(cfg.inamet?.crop ?? ""),
     direction: cfg.direction,
     capitalOptions: capitalOptions(cfg),
