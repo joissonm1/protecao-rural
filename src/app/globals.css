@@ -174,6 +174,31 @@
   *::-webkit-scrollbar-thumb:hover {
     background-color: var(--scrollbar-thumb-hover);
   }
+  .maplibregl-popup-content {
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+    border-radius: 0;
+  }
+  .maplibregl-popup-tip {
+    display: none;
+  }
+  .maplibregl-ctrl-attrib {
+    background: var(--background);
+    color: var(--color-text-2);
+    border: 1px solid var(--color-border);
+    border-radius: 0.375rem;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .maplibregl-ctrl-attrib a {
+    color: var(--color-text-2);
+  }
+  .maplibregl-ctrl-attrib a:hover {
+    color: var(--foreground);
+  }
+  .maplibregl-ctrl-attrib-button {
+    background: transparent;
+  }
 }
 
 /* Esconde a scrollbar mantendo o scroll (roda do rato e toque). */
@@ -309,4 +334,16 @@
 .landing-root {
   --color-surface: #ffffff;
   --color-surface-muted: #eef3ea;
+}
+/* Sheet lateral (ui/sheet.tsx) */
+@keyframes sheet-in-right { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes sheet-out-right { from { transform: none; } to { transform: translateX(100%); } }
+@keyframes sheet-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-fade-out { from { opacity: 1; } to { opacity: 0; } }
+.sheet-content[data-state="open"] { animation: sheet-in-right 280ms cubic-bezier(0.16, 1, 0.3, 1); }
+.sheet-content[data-state="closed"] { animation: sheet-out-right 200ms ease-in forwards; }
+.sheet-overlay[data-state="open"] { animation: sheet-fade-in 200ms ease-out; }
+.sheet-overlay[data-state="closed"] { animation: sheet-fade-out 200ms ease-in forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .sheet-content, .sheet-overlay { animation-duration: 1ms !important; }
 }
