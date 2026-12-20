@@ -33,11 +33,11 @@ Actualizado a 20/12/2026.
 | Código-fonte e histórico | Este repositório (Git, decisões em `decisoes.md`) | `protecao-rural-backend` |
 | Instruções de instalação e execução | [`../README.md`](../README.md#instalação-e-execução), [`mobile/README.md`](../mobile/README.md) | README do backend |
 | Arquitectura, modelo de dados e interfaces | [01](01-arquitectura.md), [02](02-ecras-e-rotas.md), [03](03-camada-de-dados.md) | Docs 03 e 11 do backend, Swagger |
-| Regras (simulação, subscrição, prémio, indemnização) | Como a UI as mostra: [02](02-ecras-e-rotas.md) e README («Como o cálculo é feito») | Doc 02 do backend e `shared/engine` |
+| Regras (simulação, subscrição, prémio, indemnização) | Como a UI as mostra: [02](02-ecras-e-rotas.md) e README («Como o cálculo é feito») | Docs 01 (definição do produto) e 02 do backend, `shared/engine`; estudo de região, cultura e risco no doc 00 |
 | Inventário de fontes | Fontes que a UI mostra: README («Fontes de dados») | Doc 07 do backend |
 | Comparação fonte principal e confirmação | Ecrã G7 (Fontes) e O2 | Doc 04 do backend |
 | Resultados de testes | [05](05-testes.md) | Doc 06 do backend |
 | Plano de continuidade | [07](07-continuidade.md) | Doc 05 do backend |
-| Componentes, licenças e custos | [licencas.md](licencas.md), [06](06-custos.md) | Docs 07 e 13 do backend |
+| Componentes, licenças e custos | [licencas.md](licencas.md), [06](06-custos.md) | Docs 07 e 13 do backend (o 13 entra no master com o ramo `feat/estacoes-cunene-custos`) |
 | Plano de evolução | [08](08-evolucao.md) | Doc 08 do backend |
 | Apresentação, demo ao vivo e vídeo | Fora do código, com o responsável do pitch | Idem |
