@@ -84,7 +84,7 @@ export default function Chuva() {
           </Card>
 
           {r.phase === "ANTES_DA_EPOCA" ? (
-            <Alert tone="info">A medição da chuva começa a {formatDayMonthLong(r.dekads[0]?.start ?? r.updatedAt)}.</Alert>
+            <Alert tone="info">A sua época começa a {formatDayMonthLong(r.dekads[0]?.start ?? r.updatedAt)}. Só a chuva a partir desse dia conta para o seguro.</Alert>
           ) : r.phase === "DURANTE" ? (
             <DuringAlert updatedAt={r.updatedAt} windowEnd={r.dekads.at(-1)?.start} />
           ) : claim ? (

@@ -214,7 +214,7 @@ export function InicioScreen() {
                 policy.direction,
                 formatNumber(policy.triggerMm, policy.triggerMm % 1 ? 1 : 0),
               )}{" "}
-              {notCovered(policy.direction)} O seguro mede a chuva da zona, não
+              {notCovered(policy.direction)} O seguro conta a chuva da estação da zona, não
               a da lavra.
             </p>
             <Link

@@ -112,7 +112,7 @@ export function explainLimit(d: RiskDirection, crop: string, from: string, to: s
   const what = crop.trim() ? yourCrop(crop) : "a sua lavra";
   return (
     `Este seguro protege ${what} contra ${riskAgainst(d === "AMBOS" ? "SECA" : d)}. ` +
-    `Medimos a chuva na sua zona com a estação do INAMET e o satélite, e confirmamos com outra fonte. ` +
+    `A chuva da sua zona vem da estação do INAMET e do satélite, confirmada por outra fonte. ` +
     `Se de ${from} a ${to} ${when}, recebe dinheiro. ${moreLess(d)}${extra}`
   );
 }

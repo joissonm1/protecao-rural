@@ -236,8 +236,8 @@ export function AdesaoScreen({ quoteId }: { quoteId: string }) {
               </p>
             ))}
             <p>
-              <strong>Risco de base.</strong> O seguro olha para a chuva da zona, não para a sua lavra. Pode chover pouco na sua lavra e mais
-              na zona medida. Se isso acontecer, pode reclamar e o caso é analisado.
+              <strong>Risco de base.</strong> O seguro olha para a chuva da estação da zona, não para a sua lavra. A chuva na sua lavra
+              pode ser diferente. Se isso acontecer, pode reclamar e o caso é analisado.
             </p>
             <p className="text-small text-text-2">
               A aceitação fica registada com a data e a versão {terms.data.version} deste texto.

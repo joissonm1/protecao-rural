@@ -238,9 +238,7 @@ export default function Simular() {
             />
           }
         >
-          o seguro olha para a chuva da zona, não para a sua lavra. Pode chover
-          pouco na sua lavra e mais na zona medida. Se isso acontecer, pode
-          reclamar e o caso é analisado.
+          o seguro olha para a chuva da estação da zona, não para a sua lavra. A chuva na sua lavra pode ser diferente. Se isso acontecer, pode reclamar e o caso é analisado.
         </Alert>
         {q && p ? (
           <SeeMore>
@@ -343,7 +341,7 @@ export default function Simular() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  body: { padding: 20, gap: 18, paddingBottom: 32 },
+  body: { padding: 16, gap: 14, paddingBottom: 28 },
   footerRow: { gap: 10 },
   farm: {
     flexDirection: "row",
@@ -360,7 +358,7 @@ const styles = StyleSheet.create({
   },
   link: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.info },
   strong: { fontFamily: fonts.bodyBold },
-  section: { padding: 18, gap: 12 },
+  section: { padding: 16, gap: 10 },
   caps: {
     fontFamily: fonts.bodySemibold,
     fontSize: 12,
@@ -371,7 +369,7 @@ const styles = StyleSheet.create({
   bigRow: { flexDirection: "row", alignItems: "baseline", gap: 8 },
   big: {
     fontFamily: fonts.displayBold,
-    fontSize: 36,
+    fontSize: 30,
     color: colors.primary,
     fontVariant: ["tabular-nums"],
   },

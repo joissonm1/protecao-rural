@@ -14,25 +14,39 @@ export type Point = { lat: number; lon: number };
  * círculo de 20 km de uma estação, com o marcador da estação ao centro; o nome aparece ao passar o rato e, a partir do
  * zoom 9, fica sempre à vista (antes disso as estações próximas tapavam-se). Cada província tem uma etiqueta.
  * Em breve: tracejado. Pino da lavra arrastável.
- * Clicar no mapa põe o pino. `onTilesFailed`: os mosaicos não carregaram (sem Internet) → coordenadas à mão.
+ * Clicar no mapa põe o pino. Decisão 186: com `drawing`, cada toque acrescenta um canto ao contorno da lavra (`outline`),
+ * e os cantos unem-se numa área verde; o pino fica no centro dela. `onTilesFailed`: os mosaicos não carregaram (sem Internet) → coordenadas à mão.
  */
 export default function LavraMap({
   regions,
   value,
   onChange,
   onTilesFailed,
+  drawing = false,
+  outline = [],
+  onOutlineChange,
 }: {
   regions: CoverageRegion[];
   value: Point | null;
   onChange: (p: Point) => void;
   onTilesFailed: () => void;
+  drawing?: boolean;
+  outline?: Point[];
+  onOutlineChange?: (pts: Point[]) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const marker = useRef<L.Marker | null>(null);
   const lib = useRef<typeof L | null>(null);
-  const cb = useRef({ onChange, onTilesFailed });
-  cb.current = { onChange, onTilesFailed };
+  const shape = useRef<L.LayerGroup | null>(null);
+  const cb = useRef({
+    onChange,
+    onTilesFailed,
+    drawing,
+    outline,
+    onOutlineChange,
+  });
+  cb.current = { onChange, onTilesFailed, drawing, outline, onOutlineChange };
 
   useEffect(() => {
     let cancelled = false;
@@ -40,7 +54,10 @@ export default function LavraMap({
       if (cancelled || !box.current || map.current) return;
       const Lf = (mod.default ?? mod) as typeof L;
       lib.current = Lf;
-      const m = Lf.map(box.current, { zoomControl: true, attributionControl: true }).setView(regionsCenter(regions), 7);
+      const m = Lf.map(box.current, {
+        zoomControl: true,
+        attributionControl: true,
+      }).setView(regionsCenter(regions), 7);
       // Enquadra todas as zonas (as activas e as em breve), para o agricultor ver onde já há seguro.
       const all = regions.flatMap((r) => r.polygon);
       if (all.length) m.fitBounds(Lf.latLngBounds(all), { padding: [16, 16] });
@@ -49,7 +66,8 @@ export default function LavraMap({
       let failed = 0;
       Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 18,
-        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        attribution:
+          '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       })
         .on("tileload", () => (loaded += 1))
         .on("tileerror", () => {
@@ -68,16 +86,33 @@ export default function LavraMap({
           fillColor: soon ? colors.text2 : colors.secondary,
           fillOpacity: soon ? 0.05 : 0.12,
         })
-          .bindTooltip(soon ? `${r.provincia} · em breve` : `${r.municipio} · ${r.referencePoint ?? r.provincia}`, { sticky: true })
+          .bindTooltip(
+            soon
+              ? `${r.provincia} · em breve`
+              : `${r.municipio} · ${r.referencePoint ?? r.provincia}`,
+            { sticky: true },
+          )
           .addTo(m);
         if (r.referencePoint && !soon) {
           const [lat, lon] = centre(r.polygon);
           Lf.marker([lat, lon], {
-            icon: Lf.divIcon({ className: "", html: stationHtml(r.referencePoint), iconSize: [0, 0] }),
+            icon: Lf.divIcon({
+              className: "",
+              html: stationHtml(r.referencePoint),
+              iconSize: [0, 0],
+            }),
             keyboard: false,
           })
-            .bindTooltip(`Estação ${r.referencePoint} · ${r.municipio}`, { direction: "top", offset: [0, -8] })
-            .on("click", (e: L.LeafletMouseEvent) => cb.current.onChange({ lat: round(e.latlng.lat), lon: round(e.latlng.lng) }))
+            .bindTooltip(`Estação ${r.referencePoint} · ${r.municipio}`, {
+              direction: "top",
+              offset: [0, -8],
+            })
+            .on("click", (e: L.LeafletMouseEvent) =>
+              cb.current.onChange({
+                lat: round(e.latlng.lat),
+                lon: round(e.latlng.lng),
+              }),
+            )
             .addTo(m);
         }
       }
@@ -87,27 +122,41 @@ export default function LavraMap({
         const top = Math.max(...pts.map((p) => p[0]));
         const lon = pts.reduce((a, p) => a + p[1], 0) / pts.length;
         Lf.marker([top + 0.08, lon], {
-          icon: Lf.divIcon({ className: "", html: provinceHtml(prov), iconSize: [0, 0] }),
+          icon: Lf.divIcon({
+            className: "",
+            html: provinceHtml(prov),
+            iconSize: [0, 0],
+          }),
           interactive: false,
           keyboard: false,
         }).addTo(m);
       }
       // Nomes das estações só a partir do zoom 9 (antes tapavam-se uns aos outros); ao passar o rato há sempre a dica.
       const zoomed = () =>
-        box.current?.querySelectorAll<HTMLElement>(".pr-station-label").forEach((el) => {
-          el.style.display = m.getZoom() >= 9 ? "inline" : "none";
-        });
+        box.current
+          ?.querySelectorAll<HTMLElement>(".pr-station-label")
+          .forEach((el) => {
+            el.style.display = m.getZoom() >= 9 ? "inline" : "none";
+          });
       m.on("zoomend", zoomed);
       zoomed();
-      m.on("click", (e: L.LeafletMouseEvent) => cb.current.onChange({ lat: round(e.latlng.lat), lon: round(e.latlng.lng) }));
+      m.on("click", (e: L.LeafletMouseEvent) => {
+        const p = { lat: round(e.latlng.lat), lon: round(e.latlng.lng) };
+        const c = cb.current;
+        if (c.drawing && c.onOutlineChange)
+          c.onOutlineChange([...c.outline, p]);
+        else c.onChange(p);
+      });
       map.current = m;
       if (value) placeMarker(value);
+      drawOutline();
     });
     return () => {
       cancelled = true;
       map.current?.remove();
       map.current = null;
       marker.current = null;
+      shape.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- o mapa cria-se uma vez; o pino segue `value` no efeito abaixo
   }, [regions]);
@@ -119,10 +168,23 @@ export default function LavraMap({
     if (!marker.current) {
       const icon = Lf.divIcon({
         className: "",
-        html: '<span class="block size-7 -translate-x-1/2 -translate-y-full"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="' + colors.primary + '" stroke="' + colors.surface + '" stroke-width="1.5"/><circle cx="12" cy="10" r="2.6" fill="' + colors.surface + '"/></svg></span>',
+        html:
+          '<span class="block size-7 -translate-x-1/2 -translate-y-full"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="' +
+          colors.primary +
+          '" stroke="' +
+          colors.surface +
+          '" stroke-width="1.5"/><circle cx="12" cy="10" r="2.6" fill="' +
+          colors.surface +
+          '"/></svg></span>',
         iconSize: [0, 0],
       });
-      marker.current = Lf.marker([p.lat, p.lon], { draggable: true, icon, keyboard: true, title: "Ponto da lavra", alt: "Ponto da lavra" })
+      marker.current = Lf.marker([p.lat, p.lon], {
+        draggable: true,
+        icon,
+        keyboard: true,
+        title: "Ponto da lavra",
+        alt: "Ponto da lavra",
+      })
         .on("dragend", () => {
           const ll = marker.current!.getLatLng();
           cb.current.onChange({ lat: round(ll.lat), lon: round(ll.lng) });
@@ -131,6 +193,59 @@ export default function LavraMap({
     } else marker.current.setLatLng([p.lat, p.lon]);
     if (!m.getBounds().contains([p.lat, p.lon])) m.panTo([p.lat, p.lon]);
   }
+
+  /** Contorno da lavra: os cantos (pontos brancos) unidos numa área verde. */
+  function drawOutline() {
+    const Lf = lib.current;
+    const m = map.current;
+    if (!Lf || !m) return;
+    shape.current?.remove();
+    const pts = cb.current.outline.map(
+      (p) => [p.lat, p.lon] as [number, number],
+    );
+    if (!pts.length) {
+      shape.current = null;
+      return;
+    }
+    const g = Lf.layerGroup();
+    if (pts.length >= 3)
+      Lf.polygon(pts, {
+        color: colors.primary,
+        weight: 3,
+        fillColor: colors.accent,
+        fillOpacity: 0.35,
+        interactive: false,
+      }).addTo(g);
+    else if (pts.length === 2)
+      Lf.polyline(pts, {
+        color: colors.primary,
+        weight: 3,
+        interactive: false,
+      }).addTo(g);
+    for (const p of pts)
+      Lf.circleMarker(p, {
+        radius: 6,
+        color: colors.primary,
+        weight: 2,
+        fillColor: colors.surface,
+        fillOpacity: 1,
+        interactive: false,
+      }).addTo(g);
+    shape.current = g.addTo(m);
+    if (pts.length >= 3 && m.getZoom() < 14)
+      m.fitBounds(Lf.latLngBounds(pts), { padding: [40, 40], maxZoom: 17 });
+  }
+
+  // Cursor em cruz ao desenhar. Por estilo e não por className: o React apagaria as classes que o Leaflet põe no contentor.
+  useEffect(() => {
+    if (box.current) box.current.style.cursor = drawing ? "crosshair" : "";
+  }, [drawing]);
+
+  useEffect(() => {
+    drawOutline();
+    marker.current?.dragging?.[outline.length >= 3 ? "disable" : "enable"]();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [outline]);
 
   useEffect(() => {
     if (value) placeMarker(value);
@@ -141,7 +256,11 @@ export default function LavraMap({
     <div
       ref={box}
       role="application"
-      aria-label="Mapa da lavra. Toque no mapa para marcar a lavra ou arraste o pino."
+      aria-label={
+        drawing
+          ? "Mapa da lavra. Toque em cada canto da lavra para desenhar a área."
+          : "Mapa da lavra. Toque no mapa para marcar a lavra ou arraste o pino."
+      }
       className="h-[280px] w-full bg-primary-tint md:h-[360px] md:rounded-card"
     />
   );
@@ -150,17 +269,37 @@ export default function LavraMap({
 /** Legenda do mapa, por baixo dele (fora do contentor do botão «Usar a minha localização»). */
 export function MapLegend() {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-text-2" aria-label="Legenda do mapa">
+    <ul
+      className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-text-2"
+      aria-label="Legenda do mapa"
+    >
       <li className="flex items-center gap-1.5">
-        <span className="inline-block size-3 rounded-full border border-dashed border-secondary bg-secondary/15" aria-hidden />
+        <span
+          className="inline-block size-3 rounded-full border border-dashed border-secondary bg-secondary/15"
+          aria-hidden
+        />
         Zona com seguro (20 km à volta da estação)
       </li>
       <li className="flex items-center gap-1.5">
-        <span className="inline-block size-3 rounded-full border-2 border-white bg-info shadow" aria-hidden />
+        <span
+          className="inline-block size-3 rounded-full border-2 border-white bg-info shadow"
+          aria-hidden
+        />
         Estação que mede a chuva
       </li>
       <li className="flex items-center gap-1.5">
-        <span className="inline-block size-3 rounded-full bg-primary" aria-hidden />A sua lavra
+        <span
+          className="inline-block size-3 rounded-full bg-primary"
+          aria-hidden
+        />
+        A sua lavra
+      </li>
+      <li className="flex items-center gap-1.5">
+        <span
+          className="inline-block size-3 rounded-sm border-2 border-primary bg-accent/40"
+          aria-hidden
+        />
+        Área desenhada
       </li>
     </ul>
   );
@@ -168,16 +307,25 @@ export function MapLegend() {
 
 /** Centro de um círculo de zona (média dos vértices = estação). */
 function centre(poly: [number, number][]): [number, number] {
-  return [poly.reduce((a, p) => a + p[0], 0) / poly.length, poly.reduce((a, p) => a + p[1], 0) / poly.length];
+  return [
+    poly.reduce((a, p) => a + p[0], 0) / poly.length,
+    poly.reduce((a, p) => a + p[1], 0) / poly.length,
+  ];
 }
 
-function groupBy(regions: CoverageRegion[]): Record<string, [number, number][][]> {
+function groupBy(
+  regions: CoverageRegion[],
+): Record<string, [number, number][][]> {
   const out: Record<string, [number, number][][]> = {};
   for (const r of regions) (out[r.provincia] ??= []).push(r.polygon);
   return out;
 }
 
-const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+const esc = (t: string) =>
+  t.replace(
+    /[&<>"]/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!,
+  );
 
 /** Marcador da estação: ponto azul com anel branco e o nome numa etiqueta ao lado. */
 function stationHtml(name: string): string {

@@ -2,24 +2,52 @@
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { Check, Clock, LocateFixed, MapPinOff, Sprout } from "lucide-react";
+import {
+  Check,
+  Clock,
+  LocateFixed,
+  MapPin,
+  MapPinOff,
+  PenLine,
+  Sprout,
+  Trash2,
+  Undo2,
+} from "lucide-react";
+import { areaText, outlineAreaHa, outlineCentre } from "@/lib/geo/outline";
 import type { CoverageRegion } from "@/types";
-import { useCoverageRegions, useCreateFarm, useCrops, useFarms } from "@/lib/api";
+import {
+  useCoverageRegions,
+  useCreateFarm,
+  useCrops,
+  useFarms,
+} from "@/lib/api";
 import { formatNumber } from "@/lib/format";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button-custom";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { ClientPage, ErrorAlert, StateScreen, apiError, errorMessage, parseDecimal } from "../shared";
+import {
+  ClientPage,
+  ErrorAlert,
+  StateScreen,
+  apiError,
+  errorMessage,
+  parseDecimal,
+} from "../shared";
 import type { Point } from "./lavra-map";
 import { regionOf } from "./region";
 import { COVERAGE_TEXT, SOON_TEXT } from "@/lib/geo/coverage";
 import { cn } from "@/lib/utils";
 
-const MapLegend = dynamic(() => import("./lavra-map").then((m) => m.MapLegend), { ssr: false });
+const MapLegend = dynamic(
+  () => import("./lavra-map").then((m) => m.MapLegend),
+  { ssr: false },
+);
 const LavraMap = dynamic(() => import("./lavra-map"), {
   ssr: false,
-  loading: () => <div className="h-[280px] w-full animate-pulse bg-primary-tint md:h-[360px] md:rounded-card" />,
+  loading: () => (
+    <div className="h-[280px] w-full animate-pulse bg-primary-tint md:h-[360px] md:rounded-card" />
+  ),
 });
 
 const fmtCoord = (v: number) => formatNumber(v, 2);
@@ -36,7 +64,9 @@ export function LavraScreen() {
   const regions = { data: regionsQ.data as CoverageRegion[] | undefined };
   const farms = useFarms();
   const createFarm = useCreateFarm();
-  const last = farms.data?.length ? [...farms.data].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] : null;
+  const last = farms.data?.length
+    ? [...farms.data].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]
+    : null;
 
   const [point, setPoint] = useState<Point | null>(null);
   const [area, setArea] = useState<string>("");
@@ -44,11 +74,17 @@ export function LavraScreen() {
   const [lat, setLat] = useState("");
   const [lon, setLon] = useState("");
   const [tilesFailed, setTilesFailed] = useState(false);
-  const [geo, setGeo] = useState<{ busy: boolean; msg: string | null }>({ busy: false, msg: null });
+  const [geo, setGeo] = useState<{ busy: boolean; msg: string | null }>({
+    busy: false,
+    msg: null,
+  });
   const [outside, setOutside] = useState<null | "FORA" | "EM_BREVE">(null);
   const [crop, setCrop] = useState<string | null>(null);
   const [notify, setNotify] = useState(false);
   const [seeded, setSeeded] = useState(false);
+  // Decisão 186: desenhar o contorno da lavra (cantos unidos numa área) em vez de um só ponto.
+  const [drawing, setDrawing] = useState(false);
+  const [outline, setOutline] = useState<Point[]>([]);
 
   // Começa na lavra já registada (se houver).
   if (!seeded && farms.data) {
@@ -70,34 +106,57 @@ export function LavraScreen() {
   };
 
   const region = useMemo(
-    () => (point && regions.data ? regionOf(regions.data, point.lat, point.lon) : null),
+    () =>
+      point && regions.data
+        ? regionOf(regions.data, point.lat, point.lon)
+        : null,
     [point, regions.data],
   );
   const active = region?.status === "ACTIVA" ? region : null;
   const municipio = active?.municipio ?? null;
   const crops = useCrops(active?.provincia ?? null);
-  const options = active ? crops.data ?? [] : [];
-  const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const chosen = options.find((o) => crop && norm(o.crop) === norm(crop)) ?? null;
+  const options = active ? (crops.data ?? []) : [];
+  const norm = (t: string) =>
+    t
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  const chosen =
+    options.find((o) => crop && norm(o.crop) === norm(crop)) ?? null;
+
+  const changeOutline = (pts: Point[]) => {
+    setOutline(pts);
+    const c = outlineCentre(pts);
+    if (c) choose(c);
+    if (pts.length >= 3) setArea(areaText(outlineAreaHa(pts)));
+  };
 
   const onManual = (la: string, lo: string) => {
     setLat(la);
     setLon(lo);
     const a = parseDecimal(la);
     const b = parseDecimal(lo);
-    setPoint(Number.isFinite(a) && Number.isFinite(b) ? { lat: a, lon: b } : null);
+    setPoint(
+      Number.isFinite(a) && Number.isFinite(b) ? { lat: a, lon: b } : null,
+    );
   };
 
   const locate = () => {
     if (!("geolocation" in navigator)) {
-      setGeo({ busy: false, msg: "Este aparelho não dá a localização. Toque no mapa ou escreva as coordenadas." });
+      setGeo({
+        busy: false,
+        msg: "Este aparelho não dá a localização. Toque no mapa ou escreva as coordenadas.",
+      });
       return;
     }
     setGeo({ busy: true, msg: null });
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setGeo({ busy: false, msg: null });
-        choose({ lat: Math.round(pos.coords.latitude * 1e4) / 1e4, lon: Math.round(pos.coords.longitude * 1e4) / 1e4 });
+        choose({
+          lat: Math.round(pos.coords.latitude * 1e4) / 1e4,
+          lon: Math.round(pos.coords.longitude * 1e4) / 1e4,
+        });
       },
       (e) =>
         setGeo({
@@ -116,7 +175,12 @@ export function LavraScreen() {
     if (region?.status === "EM_BREVE") return setOutside("EM_BREVE");
     const areaHa = parseDecimal(area);
     const cropValue = chosen?.crop ?? options[0]?.crop ?? crop ?? "";
-    const same = last && last.lat === point.lat && last.lon === point.lon && last.areaHa === areaHa && norm(last.crop) === norm(cropValue);
+    const same =
+      last &&
+      last.lat === point.lat &&
+      last.lon === point.lon &&
+      last.areaHa === areaHa &&
+      norm(last.crop) === norm(cropValue);
     if (same) return router.push("/simular");
     createFarm.mutate(
       { lat: point.lat, lon: point.lon, areaHa, crop: cropValue },
@@ -137,23 +201,52 @@ export function LavraScreen() {
         <StateScreen
           icon={outside === "EM_BREVE" ? Clock : MapPinOff}
           tone={outside === "EM_BREVE" ? "warn" : "err"}
-          title={outside === "EM_BREVE" ? "Em breve na sua zona" : "Região ainda não coberta"}
+          title={
+            outside === "EM_BREVE"
+              ? "Em breve na sua zona"
+              : "Região ainda não coberta"
+          }
           actions={
             <>
-              <Button className="w-full" onClick={() => { setOutside(null); setNotify(false); createFarm.reset(); }}>
+              <Button
+                className="w-full"
+                onClick={() => {
+                  setOutside(null);
+                  setNotify(false);
+                  createFarm.reset();
+                }}
+              >
                 Mudar o ponto no mapa
               </Button>
-              <Button variant="tertiary" className="w-full" onClick={() => setNotify(true)} aria-pressed={notify}>
+              <Button
+                variant="tertiary"
+                className="w-full"
+                onClick={() => setNotify(true)}
+                aria-pressed={notify}
+              >
                 Avisar-me quando houver
               </Button>
-              <div aria-live="polite">{notify ? <Alert tone="ok">Pedido guardado. Avisamos por SMS quando o seguro chegar à sua zona.</Alert> : null}</div>
+              <div aria-live="polite">
+                {notify ? (
+                  <Alert tone="ok">
+                    Pedido guardado. Avisamos por SMS quando o seguro chegar à
+                    sua zona.
+                  </Alert>
+                ) : null}
+              </div>
             </>
           }
         >
           {outside === "EM_BREVE" ? (
-            <p>{SOON_TEXT}. Ainda não pode contratar aqui. Avisamos por SMS quando abrir.</p>
+            <p>
+              {SOON_TEXT}. Ainda não pode contratar aqui. Avisamos por SMS
+              quando abrir.
+            </p>
           ) : (
-            <p>Por agora o seguro só cobre {COVERAGE_TEXT}. Pode guardar a lavra e avisamos quando chegar à sua zona.</p>
+            <p>
+              Por agora o seguro só cobre {COVERAGE_TEXT}. Pode guardar a lavra
+              e avisamos quando chegar à sua zona.
+            </p>
           )}
         </StateScreen>
       </ClientPage>
@@ -162,8 +255,12 @@ export function LavraScreen() {
 
   const err = apiError(createFarm.error);
   const areaErr = err?.code === "AREA_INVALIDA" ? err.message : undefined;
-  const coordErr = err && ["COORDENADAS_INVALIDAS", "DADOS_INVALIDOS"].includes(err.code) ? err.message : undefined;
-  const otherErr = createFarm.error && !areaErr && !coordErr ? createFarm.error : null;
+  const coordErr =
+    err && ["COORDENADAS_INVALIDAS", "DADOS_INVALIDOS"].includes(err.code)
+      ? err.message
+      : undefined;
+  const otherErr =
+    createFarm.error && !areaErr && !coordErr ? createFarm.error : null;
   const showManual = manual || tilesFailed;
 
   return (
@@ -172,35 +269,116 @@ export function LavraScreen() {
       back={last ? "/cliente" : undefined}
       aside={false}
       footer={
-        <Button className="w-full" onClick={save} disabled={!point || createFarm.isPending || (Boolean(active) && options.length === 0)}>
+        <Button
+          className="w-full"
+          onClick={save}
+          disabled={
+            !point ||
+            createFarm.isPending ||
+            (Boolean(active) && options.length === 0)
+          }
+        >
           {createFarm.isPending ? "A guardar…" : "Guardar lavra"}
         </Button>
       }
     >
       <div className="relative -mx-4 md:mx-0">
         {regions.data ? (
-          <LavraMap regions={regions.data} value={point} onChange={choose} onTilesFailed={() => setTilesFailed(true)} />
+          <LavraMap
+            regions={regions.data}
+            value={point}
+            onChange={choose}
+            onTilesFailed={() => setTilesFailed(true)}
+            drawing={drawing}
+            outline={outline}
+            onOutlineChange={changeOutline}
+          />
         ) : (
           <div className="h-[280px] w-full animate-pulse bg-primary-tint md:h-[360px] md:rounded-card" />
         )}
-        <Button variant="secondary" size="sm" onClick={locate} disabled={geo.busy} className="absolute right-3 bottom-3 z-[500] min-h-12 bg-surface">
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={locate}
+          disabled={geo.busy}
+          className="absolute right-3 bottom-3 z-[500] min-h-12 bg-surface"
+        >
           <LocateFixed aria-hidden />
           {geo.busy ? "A procurar…" : "Usar a minha localização"}
         </Button>
       </div>
+      <div
+        className="flex flex-wrap items-center gap-2"
+        role="group"
+        aria-label="Como marcar a lavra"
+      >
+        <Button
+          size="sm"
+          className="min-h-12"
+          variant={drawing ? "secondary" : "primary"}
+          aria-pressed={!drawing}
+          onClick={() => setDrawing(false)}
+        >
+          <MapPin aria-hidden /> Um ponto
+        </Button>
+        <Button
+          size="sm"
+          className="min-h-12"
+          variant={drawing ? "primary" : "secondary"}
+          aria-pressed={drawing}
+          onClick={() => setDrawing(true)}
+        >
+          <PenLine aria-hidden /> Desenhar a lavra
+        </Button>
+        {outline.length ? (
+          <>
+            <Button
+              size="sm"
+              className="min-h-12"
+              variant="tertiary"
+              onClick={() => changeOutline(outline.slice(0, -1))}
+            >
+              <Undo2 aria-hidden /> Desfazer
+            </Button>
+            <Button
+              size="sm"
+              className="min-h-12"
+              variant="tertiary"
+              onClick={() => setOutline([])}
+            >
+              <Trash2 aria-hidden /> Limpar
+            </Button>
+          </>
+        ) : null}
+      </div>
+      {drawing ? (
+        <p className="text-small text-text-2" aria-live="polite">
+          {outline.length < 3
+            ? `Toque em cada canto da lavra, à volta. ${outline.length ? `${outline.length} de pelo menos 3 cantos.` : ""}`
+            : `Área desenhada: ${areaText(outlineAreaHa(outline))} ha, com ${outline.length} cantos. A área preenche o campo abaixo.`}
+        </p>
+      ) : null}
       <MapLegend />
       <div aria-live="polite" className="flex flex-col gap-3">
         {geo.msg ? <Alert tone="warn">{geo.msg}</Alert> : null}
-        {tilesFailed ? <Alert tone="warn">O mapa não carregou. Escreva as coordenadas da lavra à mão.</Alert> : null}
+        {tilesFailed ? (
+          <Alert tone="warn">
+            O mapa não carregou. Escreva as coordenadas da lavra à mão.
+          </Alert>
+        ) : null}
         {point ? (
           active ? (
             <Alert tone="ok" className="py-2.5">
-              <strong>Dentro da zona coberta.</strong> {active.municipio}, {active.provincia} ·{" "}
+              <strong>Dentro da zona coberta.</strong> {active.municipio},{" "}
+              {active.provincia} ·{" "}
               <span className="tabular">
                 {fmtCoord(point.lat)} · {fmtCoord(point.lon)}
               </span>
               {active.referencePoint ? (
-                <span className="block text-small">A chuva da sua lavra é medida na estação {active.referencePoint}.</span>
+                <span className="block text-small">
+                  A chuva da sua lavra conta pela estação{" "}
+                  {active.referencePoint}.
+                </span>
               ) : null}
             </Alert>
           ) : region?.status === "EM_BREVE" ? (
@@ -219,29 +397,53 @@ export function LavraScreen() {
             </Alert>
           )
         ) : (
-          <Alert tone="info">Toque no mapa para marcar a sua lavra, ou use a sua localização.</Alert>
+          <Alert tone="info">
+            Toque no mapa para marcar a sua lavra, ou use a sua localização.
+          </Alert>
         )}
       </div>
       {showManual ? (
         <fieldset className="m-0 grid grid-cols-2 gap-3 border-0 p-0">
-          <legend className="mb-2 text-sm font-semibold">Coordenadas da lavra</legend>
+          <legend className="mb-2 text-sm font-semibold">
+            Coordenadas da lavra
+          </legend>
           <Field id="lat" label="Latitude" error={coordErr}>
-            <Input inputMode="decimal" className="tabular" value={lat} onChange={(e) => onManual(e.target.value, lon)} placeholder="-11,28" />
+            <Input
+              inputMode="decimal"
+              className="tabular"
+              value={lat}
+              onChange={(e) => onManual(e.target.value, lon)}
+              placeholder="-11,28"
+            />
           </Field>
           <Field id="lon" label="Longitude">
-            <Input inputMode="decimal" className="tabular" value={lon} onChange={(e) => onManual(lat, e.target.value)} placeholder="15,00" />
+            <Input
+              inputMode="decimal"
+              className="tabular"
+              value={lon}
+              onChange={(e) => onManual(lat, e.target.value)}
+              placeholder="15,00"
+            />
           </Field>
         </fieldset>
       ) : null}
       <div className="grid grid-cols-2 gap-3">
         <Field id="area" label="Área (ha)" error={areaErr}>
-          <Input inputMode="decimal" className="tabular" value={area} onChange={(e) => setArea(e.target.value)} />
+          <Input
+            inputMode="decimal"
+            className="tabular"
+            value={area}
+            onChange={(e) => setArea(e.target.value)}
+          />
         </Field>
         <div className="flex flex-col">
           <span id="mun-l" className="mb-1.5 text-sm font-semibold">
             Município
           </span>
-          <output aria-labelledby="mun-l" className="flex h-12 items-center rounded-control border border-border bg-surface-muted px-3.5">
+          <output
+            aria-labelledby="mun-l"
+            className="flex h-12 items-center rounded-control border border-border bg-surface-muted px-3.5"
+          >
             {municipio ?? "n/d"}
           </output>
         </div>
@@ -249,13 +451,21 @@ export function LavraScreen() {
       <fieldset className="m-0 border-0 p-0">
         <legend className="mb-1.5 block text-sm font-semibold">Cultura</legend>
         {!active ? (
-          <p className="rounded-[24px] bg-surface-muted px-3.5 py-3 text-sm text-text-2">Marque a lavra no mapa para ver as culturas com seguro na sua zona.</p>
+          <p className="rounded-[24px] bg-surface-muted px-3.5 py-3 text-sm text-text-2">
+            Marque a lavra no mapa para ver as culturas com seguro na sua zona.
+          </p>
         ) : crops.isLoading ? (
           <div className="h-14 animate-pulse rounded-[24px] bg-surface-muted" />
         ) : options.length === 0 ? (
-          <Alert tone="warn">Ainda não há um seguro publicado para a sua zona.</Alert>
+          <Alert tone="warn">
+            Ainda não há um seguro publicado para a sua zona.
+          </Alert>
         ) : (
-          <div className="flex flex-col gap-2" role="radiogroup" aria-label="Cultura">
+          <div
+            className="flex flex-col gap-2"
+            role="radiogroup"
+            aria-label="Cultura"
+          >
             {options.map((o) => {
               const on = (chosen ?? options[0])?.crop === o.crop;
               return (
@@ -263,18 +473,34 @@ export function LavraScreen() {
                   key={o.crop}
                   className={cn(
                     "flex min-h-14 cursor-pointer items-center gap-3 rounded-[24px] border px-3.5 py-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--focus)]",
-                    on ? "border-primary bg-primary-tint" : "border-border bg-surface",
+                    on
+                      ? "border-primary bg-primary-tint"
+                      : "border-border bg-surface",
                   )}
                 >
-                  <input type="radio" name="cultura" value={o.crop} checked={on} onChange={() => setCrop(o.crop)} className="sr-only" />
+                  <input
+                    type="radio"
+                    name="cultura"
+                    value={o.crop}
+                    checked={on}
+                    onChange={() => setCrop(o.crop)}
+                    className="sr-only"
+                  />
                   <Sprout className="size-5 text-secondary" aria-hidden />
                   <span className="flex-1">
                     <span className="block font-semibold">{o.label}</span>
                     <span className="block text-small text-text-2">
-                      {o.products.length > 1 ? `${o.products.length} épocas: escolha na simulação` : o.products[0]?.windowLabel ?? ""}
+                      {o.products.length > 1
+                        ? `${o.products.length} épocas: escolha na simulação`
+                        : (o.products[0]?.windowLabel ?? "")}
                     </span>
                   </span>
-                  {on ? <Check className="size-5 text-success" aria-label="Escolhida" /> : null}
+                  {on ? (
+                    <Check
+                      className="size-5 text-success"
+                      aria-label="Escolhida"
+                    />
+                  ) : null}
                 </label>
               );
             })}
@@ -282,12 +508,24 @@ export function LavraScreen() {
         )}
       </fieldset>
       {!tilesFailed ? (
-        <Button variant="tertiary" size="sm" className="min-h-12 self-start px-0 hover:bg-transparent hover:underline" onClick={() => setManual((v) => !v)} aria-expanded={manual}>
+        <Button
+          variant="tertiary"
+          size="sm"
+          className="min-h-12 self-start px-0 hover:bg-transparent hover:underline"
+          onClick={() => setManual((v) => !v)}
+          aria-expanded={manual}
+        >
           Escrever as coordenadas à mão
         </Button>
       ) : null}
-      <div aria-live="assertive">{otherErr ? <ErrorAlert error={otherErr} /> : null}</div>
-      {coordErr || areaErr ? <p className="sr-only" role="alert">{errorMessage(createFarm.error)}</p> : null}
+      <div aria-live="assertive">
+        {otherErr ? <ErrorAlert error={otherErr} /> : null}
+      </div>
+      {coordErr || areaErr ? (
+        <p className="sr-only" role="alert">
+          {errorMessage(createFarm.error)}
+        </p>
+      ) : null}
     </ClientPage>
   );
 }

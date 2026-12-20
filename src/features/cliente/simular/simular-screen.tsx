@@ -208,13 +208,13 @@ export function SimularScreen() {
       <section
         aria-label="Prémio"
         aria-busy={!quote}
-        className="flex flex-col gap-3 rounded-[24px] bg-surface-muted p-[18px]"
+        className="flex flex-col gap-3 rounded-card bg-surface-muted p-4"
       >
         <div className="label-caps">O que paga</div>
         {quote && p ? (
           <>
             <div className="flex items-baseline gap-2 text-primary">
-              <KzAmount value={quote.premium.farmer} />
+              <KzAmount value={quote.premium.farmer} size="md" />
               <span className="text-sm text-text-2">uma vez</span>
             </div>
             <div
@@ -261,7 +261,7 @@ export function SimularScreen() {
       {p && capital && T > 0 ? (
         <section
           aria-label="Quanto pode receber"
-          className="flex flex-col gap-3.5 rounded-[24px] bg-surface-muted p-[18px]"
+          className="flex flex-col gap-3 rounded-card bg-surface-muted p-4"
         >
           <div className="label-caps">Quanto pode receber</div>
           <p className="text-[15px] leading-normal">
@@ -297,7 +297,7 @@ export function SimularScreen() {
       {p && history && history.totalYears > 0 ? (
         <section
           aria-label="Histórico"
-          className="flex flex-col gap-3 rounded-[24px] bg-surface-muted p-[18px]"
+          className="flex flex-col gap-3 rounded-card bg-surface-muted p-4"
         >
           <div className="label-caps">Nos anos passados</div>
           <p className="text-base leading-[1.45]">
@@ -325,7 +325,7 @@ export function SimularScreen() {
       {p && T > 0 ? (
         <section
           aria-label="Como funciona"
-          className="flex flex-col gap-2 rounded-[24px] bg-surface-muted p-[18px]"
+          className="flex flex-col gap-2 rounded-card bg-surface-muted p-4"
         >
           <div className="label-caps">Como funciona</div>
           <p className="text-[15px] leading-normal">
@@ -342,9 +342,7 @@ export function SimularScreen() {
       ) : null}
 
       <Alert tone="warn" className="text-sm">
-        <strong>Atenção:</strong> o seguro olha para a chuva da zona, não para a
-        sua lavra. Pode chover pouco na sua lavra e mais na zona medida. Se isso
-        acontecer, pode reclamar e o caso é analisado.
+        <strong>Atenção:</strong> o seguro olha para a chuva da estação da zona, não para a sua lavra. A chuva na sua lavra pode ser diferente. Se isso acontecer, pode reclamar e o caso é analisado.
       </Alert>
       {quote ? (
         <p className="text-small text-text-2">

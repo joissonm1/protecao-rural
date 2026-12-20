@@ -57,7 +57,7 @@ export function ChuvaScreen({ policyId }: { policyId: string }) {
       {r && p ? (
         <>
           <div className="flex flex-col gap-1.5">
-            <p className="text-sm text-text-2">Chuva desde {dayMonthLong(p.windowStart)}</p>
+            <p className="text-sm text-text-2">Chuva que caiu desde {dayMonthLong(p.windowStart)}</p>
             <div className="flex flex-wrap items-baseline gap-2">
               <span className="font-display text-display leading-none font-extrabold tabular">{mmValue(r.accumulatedMm)}</span>
               <span className="text-[18px] font-semibold">mm</span>

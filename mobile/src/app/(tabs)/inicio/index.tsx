@@ -368,9 +368,7 @@ function RainBlock({
   if (rain.phase === "ANTES_DA_EPOCA") {
     return (
       <View style={styles.block}>
-        <Text style={styles.label}>
-          {t("home.rainSince", { date: formatDayMonth(windowStart) })}
-        </Text>
+        <Text style={styles.label}>{t("home.seasonLabel")}</Text>
         <Text style={styles.body}>
           {t("home.beforeSeason", { date: formatDayMonthLong(windowStart) })}
         </Text>
