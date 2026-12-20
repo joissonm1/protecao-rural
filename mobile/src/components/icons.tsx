@@ -9,91 +9,175 @@
 import type { ComponentType } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 import type { IconProps, IconWeight } from "phosphor-react-native";
-const PArrowLeft: ComponentType<IconProps> = require("phosphor-react-native/src/icons/ArrowLeft").ArrowLeftIcon;
-const PBan: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Prohibit").ProhibitIcon;
-const PBell: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Bell").BellIcon;
-const PBellOff: ComponentType<IconProps> = require("phosphor-react-native/src/icons/BellSlash").BellSlashIcon;
-const PBellRing: ComponentType<IconProps> = require("phosphor-react-native/src/icons/BellRinging").BellRingingIcon;
-const PCalendarX: ComponentType<IconProps> = require("phosphor-react-native/src/icons/CalendarX").CalendarXIcon;
-const PCheck: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Check").CheckIcon;
-const PChevronDown: ComponentType<IconProps> = require("phosphor-react-native/src/icons/CaretDown").CaretDownIcon;
-const PChevronRight: ComponentType<IconProps> = require("phosphor-react-native/src/icons/CaretRight").CaretRightIcon;
-const PChevronUp: ComponentType<IconProps> = require("phosphor-react-native/src/icons/CaretUp").CaretUpIcon;
-const PCircleAlert: ComponentType<IconProps> = require("phosphor-react-native/src/icons/WarningCircle").WarningCircleIcon;
-const PCircleCheck: ComponentType<IconProps> = require("phosphor-react-native/src/icons/CheckCircle").CheckCircleIcon;
-const PCircleX: ComponentType<IconProps> = require("phosphor-react-native/src/icons/XCircle").XCircleIcon;
-const PCircleDashed: ComponentType<IconProps> = require("phosphor-react-native/src/icons/CircleDashed").CircleDashedIcon;
-const PCircleDollarSign: ComponentType<IconProps> = require("phosphor-react-native/src/icons/CurrencyCircleDollar").CurrencyCircleDollarIcon;
-const PClipboardCheck: ComponentType<IconProps> = require("phosphor-react-native/src/icons/ClipboardText").ClipboardTextIcon;
-const PClock: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Clock").ClockIcon;
-const PCloudRain: ComponentType<IconProps> = require("phosphor-react-native/src/icons/CloudRain").CloudRainIcon;
-const PDelete: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Backspace").BackspaceIcon;
-const PFileDown: ComponentType<IconProps> = require("phosphor-react-native/src/icons/FileArrowDown").FileArrowDownIcon;
-const PFileQuestion: ComponentType<IconProps> = require("phosphor-react-native/src/icons/FileMagnifyingGlass").FileMagnifyingGlassIcon;
-const PFileText: ComponentType<IconProps> = require("phosphor-react-native/src/icons/FileText").FileTextIcon;
-const PHeadset: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Headset").HeadsetIcon;
-const PHelpCircle: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Question").QuestionIcon;
-const PHourglass: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Hourglass").HourglassIcon;
-const PInfo: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Info").InfoIcon;
-const PLanguages: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Translate").TranslateIcon;
-const PLifeBuoy: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Lifebuoy").LifebuoyIcon;
-const PLocateFixed: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Crosshair").CrosshairIcon;
-const PLock: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Lock").LockIcon;
-const PLogOut: ComponentType<IconProps> = require("phosphor-react-native/src/icons/SignOut").SignOutIcon;
-const PMapPin: ComponentType<IconProps> = require("phosphor-react-native/src/icons/MapPin").MapPinIcon;
-const PMapPinOff: ComponentType<IconProps> = require("phosphor-react-native/src/icons/MapPinSimpleArea").MapPinSimpleAreaIcon;
-const PMapPinPlus: ComponentType<IconProps> = require("phosphor-react-native/src/icons/MapPinPlus").MapPinPlusIcon;
-const PMapPinned: ComponentType<IconProps> = require("phosphor-react-native/src/icons/MapPinArea").MapPinAreaIcon;
-const PMessageSquareCheck: ComponentType<IconProps> = require("phosphor-react-native/src/icons/ChatCenteredText").ChatCenteredTextIcon;
-const PMessageSquareText: ComponentType<IconProps> = require("phosphor-react-native/src/icons/ChatText").ChatTextIcon;
-const PMessageSquareWarning: ComponentType<IconProps> = require("phosphor-react-native/src/icons/ChatCenteredDots").ChatCenteredDotsIcon;
-const PMinus: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Minus").MinusIcon;
-const PPenLine: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Polygon").PolygonIcon;
-const PUndo: ComponentType<IconProps> = require("phosphor-react-native/src/icons/ArrowCounterClockwise").ArrowCounterClockwiseIcon;
-const PTrash: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Trash").TrashIcon;
-const PPhone: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Phone").PhoneIcon;
-const PPlayCircle: ComponentType<IconProps> = require("phosphor-react-native/src/icons/PlayCircle").PlayCircleIcon;
-const PPlus: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Plus").PlusIcon;
-const PSatellite: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Broadcast").BroadcastIcon;
-const PScanFace: ComponentType<IconProps> = require("phosphor-react-native/src/icons/ScanSmiley").ScanSmileyIcon;
-const PSend: ComponentType<IconProps> = require("phosphor-react-native/src/icons/PaperPlaneTilt").PaperPlaneTiltIcon;
-const PShare2: ComponentType<IconProps> = require("phosphor-react-native/src/icons/ShareNetwork").ShareNetworkIcon;
-const PShield: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Shield").ShieldIcon;
-const PShieldCheck: ComponentType<IconProps> = require("phosphor-react-native/src/icons/ShieldCheck").ShieldCheckIcon;
-const PShieldOff: ComponentType<IconProps> = require("phosphor-react-native/src/icons/ShieldSlash").ShieldSlashIcon;
-const PSmartphone: ComponentType<IconProps> = require("phosphor-react-native/src/icons/DeviceMobile").DeviceMobileIcon;
-const PSprout: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Plant").PlantIcon;
-const PTrendingDown: ComponentType<IconProps> = require("phosphor-react-native/src/icons/TrendDown").TrendDownIcon;
-const PTrendingUp: ComponentType<IconProps> = require("phosphor-react-native/src/icons/TrendUp").TrendUpIcon;
-const PTriangleAlert: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Warning").WarningIcon;
-const PUserPen: ComponentType<IconProps> = require("phosphor-react-native/src/icons/UserCircleGear").UserCircleGearIcon;
-const PUserPlus: ComponentType<IconProps> = require("phosphor-react-native/src/icons/UserPlus").UserPlusIcon;
-const PUsers: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Users").UsersIcon;
-const PWallet: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Wallet").WalletIcon;
-const PWalletCards: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Cardholder").CardholderIcon;
-const PWheat: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Grains").GrainsIcon;
-const PWifiOff: ComponentType<IconProps> = require("phosphor-react-native/src/icons/WifiSlash").WifiSlashIcon;
-const PX: ComponentType<IconProps> = require("phosphor-react-native/src/icons/X").XIcon;
+const PArrowLeft: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/ArrowLeft").ArrowLeftIcon;
+const PBan: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Prohibit").ProhibitIcon;
+const PBell: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Bell").BellIcon;
+const PBellOff: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/BellSlash").BellSlashIcon;
+const PBellRing: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/BellRinging").BellRingingIcon;
+const PCalendarX: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/CalendarX").CalendarXIcon;
+const PCheck: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Check").CheckIcon;
+const PChevronDown: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/CaretDown").CaretDownIcon;
+const PChevronRight: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/CaretRight").CaretRightIcon;
+const PChevronUp: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/CaretUp").CaretUpIcon;
+const PCircleAlert: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/WarningCircle").WarningCircleIcon;
+const PCircleCheck: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/CheckCircle").CheckCircleIcon;
+const PCircleX: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/XCircle").XCircleIcon;
+const PCircleDashed: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/CircleDashed").CircleDashedIcon;
+const PCircleDollarSign: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/CurrencyCircleDollar").CurrencyCircleDollarIcon;
+const PClipboardCheck: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/ClipboardText").ClipboardTextIcon;
+const PClock: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Clock").ClockIcon;
+const PCloudRain: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/CloudRain").CloudRainIcon;
+const PDelete: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Backspace").BackspaceIcon;
+const PFileDown: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/FileArrowDown").FileArrowDownIcon;
+const PFileQuestion: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/FileMagnifyingGlass").FileMagnifyingGlassIcon;
+const PFileText: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/FileText").FileTextIcon;
+const PHeadset: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Headset").HeadsetIcon;
+const PHelpCircle: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Question").QuestionIcon;
+const PHourglass: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Hourglass").HourglassIcon;
+const PInfo: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Info").InfoIcon;
+const PLanguages: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Translate").TranslateIcon;
+const PLifeBuoy: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Lifebuoy").LifebuoyIcon;
+const PLocateFixed: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Crosshair").CrosshairIcon;
+const PLock: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Lock").LockIcon;
+const PLogOut: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/SignOut").SignOutIcon;
+const PMapPin: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/MapPin").MapPinIcon;
+const PMapPinOff: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/MapPinSimpleArea").MapPinSimpleAreaIcon;
+const PMapPinPlus: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/MapPinPlus").MapPinPlusIcon;
+const PMapPinned: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/MapPinArea").MapPinAreaIcon;
+const PMessageSquareCheck: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/ChatCenteredText").ChatCenteredTextIcon;
+const PMessageSquareText: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/ChatText").ChatTextIcon;
+const PMessageSquareWarning: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/ChatCenteredDots").ChatCenteredDotsIcon;
+const PMinus: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Minus").MinusIcon;
+const PPenLine: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Polygon").PolygonIcon;
+const PUndo: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/ArrowCounterClockwise").ArrowCounterClockwiseIcon;
+const PTrash: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Trash").TrashIcon;
+const PMaximize: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/CornersOut").CornersOutIcon;
+const PPhone: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Phone").PhoneIcon;
+const PPlayCircle: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/PlayCircle").PlayCircleIcon;
+const PPlus: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Plus").PlusIcon;
+const PSatellite: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Broadcast").BroadcastIcon;
+const PScanFace: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/ScanSmiley").ScanSmileyIcon;
+const PSend: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/PaperPlaneTilt").PaperPlaneTiltIcon;
+const PShare2: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/ShareNetwork").ShareNetworkIcon;
+const PShield: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Shield").ShieldIcon;
+const PShieldCheck: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/ShieldCheck").ShieldCheckIcon;
+const PShieldOff: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/ShieldSlash").ShieldSlashIcon;
+const PSmartphone: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/DeviceMobile").DeviceMobileIcon;
+const PSprout: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Plant").PlantIcon;
+const PTrendingDown: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/TrendDown").TrendDownIcon;
+const PTrendingUp: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/TrendUp").TrendUpIcon;
+const PTriangleAlert: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Warning").WarningIcon;
+const PUserPen: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/UserCircleGear").UserCircleGearIcon;
+const PUserPlus: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/UserPlus").UserPlusIcon;
+const PUsers: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Users").UsersIcon;
+const PWallet: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Wallet").WalletIcon;
+const PWalletCards: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Cardholder").CardholderIcon;
+const PWheat: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Grains").GrainsIcon;
+const PWifiOff: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/WifiSlash").WifiSlashIcon;
+const PX: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/X").XIcon;
 
-const PHouse: ComponentType<IconProps> = require("phosphor-react-native/src/icons/House").HouseIcon;
-const PGrains: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Grains").GrainsIcon;
-const PSpeakerHigh: ComponentType<IconProps> = require("phosphor-react-native/src/icons/SpeakerHigh").SpeakerHighIcon;
-const PDrop: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Drop").DropIcon;
-const PPlant2: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Plant").PlantIcon;
-const PCalendarBlank: ComponentType<IconProps> = require("phosphor-react-native/src/icons/CalendarBlank").CalendarBlankIcon;
-const PMagnifyingGlass: ComponentType<IconProps> = require("phosphor-react-native/src/icons/MagnifyingGlass").MagnifyingGlassIcon;
-const PBarn: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Barn").BarnIcon;
+const PHouse: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/House").HouseIcon;
+const PGrains: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Grains").GrainsIcon;
+const PSpeakerHigh: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/SpeakerHigh").SpeakerHighIcon;
+const PDrop: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Drop").DropIcon;
+const PPlant2: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Plant").PlantIcon;
+const PCalendarBlank: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/CalendarBlank").CalendarBlankIcon;
+const PMagnifyingGlass: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/MagnifyingGlass").MagnifyingGlassIcon;
+const PBarn: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Barn").BarnIcon;
 
-const QArrowRight: ComponentType<IconProps> = require("phosphor-react-native/src/icons/ArrowRight").ArrowRightIcon;
-const QBroadcast: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Broadcast").BroadcastIcon;
-const QCurrencyCircle: ComponentType<IconProps> = require("phosphor-react-native/src/icons/CurrencyCircleDollar").CurrencyCircleDollarIcon;
-const QLifebuoy: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Lifebuoy").LifebuoyIcon;
-const QMapPinArea: ComponentType<IconProps> = require("phosphor-react-native/src/icons/MapPinArea").MapPinAreaIcon;
-const QPlant: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Plant").PlantIcon;
-const QReceipt: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Receipt").ReceiptIcon;
-const QTicket: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Ticket").TicketIcon;
+const QArrowRight: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/ArrowRight").ArrowRightIcon;
+const QBroadcast: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Broadcast").BroadcastIcon;
+const QCurrencyCircle: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/CurrencyCircleDollar").CurrencyCircleDollarIcon;
+const QLifebuoy: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Lifebuoy").LifebuoyIcon;
+const QMapPinArea: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/MapPinArea").MapPinAreaIcon;
+const QPlant: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Plant").PlantIcon;
+const QReceipt: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Receipt").ReceiptIcon;
+const QTicket: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Ticket").TicketIcon;
 
-const QMegaphone: ComponentType<IconProps> = require("phosphor-react-native/src/icons/Megaphone").MegaphoneIcon;
+const QMegaphone: ComponentType<IconProps> =
+  require("phosphor-react-native/src/icons/Megaphone").MegaphoneIcon;
 
 export type LucideProps = {
   size?: number;
@@ -108,9 +192,28 @@ export type LucideProps = {
 };
 export type LucideIcon = ComponentType<LucideProps>;
 
-function wrap(P: ComponentType<IconProps>, weight: IconWeight = "duotone"): LucideIcon {
-  function Icon({ size = 24, color, style, weight: w, duotoneColor, duotoneOpacity }: LucideProps) {
-    return <P size={size} color={color} weight={w ?? weight} style={style} duotoneColor={duotoneColor} duotoneOpacity={duotoneOpacity} />;
+function wrap(
+  P: ComponentType<IconProps>,
+  weight: IconWeight = "duotone",
+): LucideIcon {
+  function Icon({
+    size = 24,
+    color,
+    style,
+    weight: w,
+    duotoneColor,
+    duotoneOpacity,
+  }: LucideProps) {
+    return (
+      <P
+        size={size}
+        color={color}
+        weight={w ?? weight}
+        style={style}
+        duotoneColor={duotoneColor}
+        duotoneOpacity={duotoneOpacity}
+      />
+    );
   }
   Icon.displayName = (P as { displayName?: string }).displayName ?? "Icon";
   return Icon;
@@ -159,6 +262,7 @@ export const Minus = wrap(PMinus, "regular");
 export const PenLine = wrap(PPenLine);
 export const Undo2 = wrap(PUndo);
 export const Trash2 = wrap(PTrash);
+export const Maximize2 = wrap(PMaximize);
 export const Phone = wrap(PPhone);
 export const PlayCircle = wrap(PPlayCircle);
 export const Plus = wrap(PPlus, "regular");

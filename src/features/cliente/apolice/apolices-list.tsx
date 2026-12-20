@@ -43,13 +43,19 @@ export function ApolicesList() {
         <ul className="flex flex-col gap-3">
           {list.map((p) => (
             <li key={p.id}>
-              <Link href={`/apolices/${p.id}`} className="flex min-h-12 flex-col gap-2 rounded-[24px] bg-surface-muted p-4 text-text no-underline hover:border-primary hover:text-text">
+              <Link
+                href={`/apolices/${p.id}`}
+                className="flex min-h-12 flex-col gap-2 rounded-[20px] bg-surface-muted p-4 text-text no-underline hover:border-primary hover:text-text"
+              >
                 <span className="flex flex-wrap items-center justify-between gap-2">
-                  <strong className="font-display text-[18px] text-primary tabular">{p.id}</strong>
+                  <strong className="font-display text-[16px] text-primary tabular">
+                    {p.id}
+                  </strong>
                   <StatusBadge kind="policy" status={p.status} />
                 </span>
                 <span className="text-sm text-text-2">
-                  Campanha {seasonOf(p.windowStart)} · {p.farm.municipio} · capital {formatKz(p.capital)}
+                  Campanha {seasonOf(p.windowStart)} · {p.farm.municipio} ·
+                  capital {formatKz(p.capital)}
                 </span>
               </Link>
             </li>

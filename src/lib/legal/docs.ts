@@ -61,7 +61,7 @@ export const privacidade: LegalDocData = {
         {
           ul: [
             "Nome, número de telefone e número do documento de identificação (para criar a conta e emitir a apólice).",
-            "Localização, área e cultura da lavra (para saber se a zona está coberta e medir a chuva no sítio certo).",
+            "Localização, área e cultura da lavra (para saber se a zona está coberta e usar a chuva da estação certa).",
             "Capital escolhido, apólices, pagamentos e reclamações (para gerir o seguro).",
           ],
         },
@@ -219,7 +219,7 @@ export const termos: LegalDocData = {
         {
           ul: [
             "Cada apólice cobre uma cultura, uma região e uma campanha agrícola.",
-            "A adesão só é possível na janela de subscrição, que fecha antes de começar a medir a chuva, para ser justo com todos.",
+            "A adesão só é possível na janela de subscrição, que fecha antes de a época começar, para ser justo com todos.",
             "A chuva é medida pela fonte combinada (estação do INAMET ou satélite corrigido) e confirmada por uma fonte independente. Se as fontes não concordarem ou faltarem dados, o caso é analisado por uma pessoa.",
             "O valor a receber sai de uma tabela conhecida antes de aderir, conforme a chuva medida. Valores em kwanzas inteiros.",
             "Se já for certo, a meio da época, que vai receber, pode ser pago um adiantamento; o restante é pago no fim, até 10 dias depois do fim da janela.",

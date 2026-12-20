@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { areaText, outlineAreaHa, outlineCentre } from "./outline";
+import { areaText, outlineAreaHa, outlineCentre, scaleOutline } from "./outline";
 
 // Quadrado de ~100 m × 100 m perto da Cela (1 ha).
 const lat = -11.28;
@@ -25,5 +25,9 @@ describe("contorno da lavra", () => {
   it("escreve a área para o formulário", () => {
     expect(areaText(1.04)).toBe("1,0");
     expect(areaText(0.01)).toBe("0,1");
+  });
+  it("aumenta e diminui a área à volta do centro", () => {
+    expect(outlineAreaHa(scaleOutline(square, 2))).toBeCloseTo(4, 1);
+    expect(outlineAreaHa(scaleOutline(square, 0.5))).toBeCloseTo(0.25, 2);
   });
 });

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -12,6 +13,9 @@ import { router, useLocalSearchParams } from "expo-router";
 import * as Location from "expo-location";
 import {
   Check,
+  Maximize2,
+  Minus,
+  Plus,
   Clock,
   LocateFixed,
   MapPin,
@@ -25,6 +29,7 @@ import {
   areaText,
   outlineAreaHa,
   outlineCentre,
+  scaleOutline,
 } from "@shared/lib/geo/outline";
 import { hasCode, useCreateFarm, useCrops, useFarms, useRegions } from "@/api";
 import { FarmMap } from "@/components/farm/FarmMap";
@@ -76,6 +81,7 @@ export default function Lavra() {
   // Decisão 186: desenhar o contorno da lavra (só no iOS, onde o mapa é nativo; o Android e a web marcam um ponto).
   const canDraw = Platform.OS === "ios";
   const [drawing, setDrawing] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   // null = ainda não mexeu: mostra o contorno guardado da última lavra (se houver).
   const [outlineState, setOutline] = useState<Point[] | null>(null);
   const outline = outlineState ?? last?.outline ?? [];
@@ -254,6 +260,98 @@ export default function Lavra() {
     );
   }
 
+  const drawControls = canDraw ? (
+    <View
+      style={styles.drawBar}
+      accessibilityRole="radiogroup"
+      accessibilityLabel="Como marcar a lavra"
+    >
+      <View style={styles.drawRow}>
+        <Button
+          size="sm"
+          block={false}
+          variant={drawing ? "secondary" : "primary"}
+          label="Um ponto"
+          icon={
+            <MapPin
+              size={18}
+              color={drawing ? colors.primary : colors.surface}
+              strokeWidth={1.75}
+            />
+          }
+          onPress={() => setDrawing(false)}
+        />
+        <Button
+          size="sm"
+          block={false}
+          variant={drawing ? "primary" : "secondary"}
+          label="Desenhar a lavra"
+          icon={
+            <PenLine
+              size={18}
+              color={drawing ? colors.surface : colors.primary}
+              strokeWidth={1.75}
+            />
+          }
+          onPress={() => setDrawing(true)}
+        />
+      </View>
+      {drawing || outline.length >= 3 ? (
+        <Text style={styles.drawHint} accessibilityLiveRegion="polite">
+          {outline.length < 3
+            ? `Toque em cada canto da lavra, à volta.${outline.length ? ` ${outline.length} de pelo menos 3 cantos.` : ""}`
+            : `Área desenhada: ${areaText(outlineAreaHa(outline))} ha. Arraste os cantos ou use Aumentar e Diminuir para acertar.`}
+        </Text>
+      ) : null}
+      {outline.length ? (
+        <View style={styles.drawRow}>
+          {outline.length >= 3 ? (
+            <>
+              <Button
+                size="sm"
+                block={false}
+                variant="tertiary"
+                label="Diminuir"
+                icon={
+                  <Minus size={18} color={colors.primary} strokeWidth={1.75} />
+                }
+                onPress={() => changeOutline(scaleOutline(outline, 0.9))}
+              />
+              <Button
+                size="sm"
+                block={false}
+                variant="tertiary"
+                label="Aumentar"
+                icon={
+                  <Plus size={18} color={colors.primary} strokeWidth={1.75} />
+                }
+                onPress={() => changeOutline(scaleOutline(outline, 1.1))}
+              />
+            </>
+          ) : null}
+          <Button
+            size="sm"
+            block={false}
+            variant="tertiary"
+            label="Desfazer"
+            icon={<Undo2 size={18} color={colors.primary} strokeWidth={1.75} />}
+            onPress={() => changeOutline(outline.slice(0, -1))}
+          />
+          <Button
+            size="sm"
+            block={false}
+            variant="tertiary"
+            label="Limpar"
+            icon={
+              <Trash2 size={18} color={colors.primary} strokeWidth={1.75} />
+            }
+            onPress={() => setOutline([])}
+          />
+        </View>
+      ) : null}
+    </View>
+  ) : null;
+
   return (
     <KeyboardAvoidingView
       style={styles.root}
@@ -282,6 +380,24 @@ export default function Lavra() {
               onOutlineChange={changeOutline}
             />
           )}
+          {canDraw ? (
+            <View style={styles.expand}>
+              <Button
+                variant="secondary"
+                size="sm"
+                block={false}
+                label="Ecrã inteiro"
+                icon={
+                  <Maximize2
+                    size={18}
+                    color={colors.primary}
+                    strokeWidth={1.75}
+                  />
+                }
+                onPress={() => setExpanded(true)}
+              />
+            </View>
+          ) : null}
           <View style={styles.locate}>
             <Button
               variant="secondary"
@@ -309,83 +425,40 @@ export default function Lavra() {
             { paddingBottom: 24 + insets.bottom },
           ]}
         >
-          {canDraw ? (
-            <View
-              style={styles.drawBar}
-              accessibilityRole="radiogroup"
-              accessibilityLabel="Como marcar a lavra"
-            >
-              <View style={styles.drawRow}>
+          {drawControls}
+          {/* Decisão 188: mapa em ecrã inteiro, com os controlos de desenho por baixo. */}
+          <Modal
+            visible={expanded}
+            animationType="slide"
+            presentationStyle="fullScreen"
+            onRequestClose={() => setExpanded(false)}
+          >
+            <View style={[styles.full, { paddingTop: insets.top }]}>
+              <FarmMap
+                regions={regions.data ?? []}
+                point={shownPoint}
+                center={center}
+                onChange={pickPoint}
+                height={0}
+                fill
+                drawing={drawing}
+                outline={outline}
+                onOutlineChange={changeOutline}
+              />
+              <View
+                style={[styles.fullBar, { paddingBottom: 12 + insets.bottom }]}
+              >
+                {drawControls}
                 <Button
-                  size="sm"
-                  block={false}
-                  variant={drawing ? "secondary" : "primary"}
-                  label="Um ponto"
+                  label="Pronto"
                   icon={
-                    <MapPin
-                      size={18}
-                      color={drawing ? colors.primary : colors.surface}
-                      strokeWidth={1.75}
-                    />
+                    <Check size={18} color={colors.surface} strokeWidth={2} />
                   }
-                  onPress={() => setDrawing(false)}
-                />
-                <Button
-                  size="sm"
-                  block={false}
-                  variant={drawing ? "primary" : "secondary"}
-                  label="Desenhar a lavra"
-                  icon={
-                    <PenLine
-                      size={18}
-                      color={drawing ? colors.surface : colors.primary}
-                      strokeWidth={1.75}
-                    />
-                  }
-                  onPress={() => setDrawing(true)}
+                  onPress={() => setExpanded(false)}
                 />
               </View>
-              {drawing ? (
-                <Text style={styles.drawHint} accessibilityLiveRegion="polite">
-                  {outline.length < 3
-                    ? `Toque em cada canto da lavra, à volta.${outline.length ? ` ${outline.length} de pelo menos 3 cantos.` : ""}`
-                    : `Área desenhada: ${areaText(outlineAreaHa(outline))} ha, com ${outline.length} cantos.`}
-                </Text>
-              ) : null}
-              {outline.length ? (
-                <View style={styles.drawRow}>
-                  <Button
-                    size="sm"
-                    block={false}
-                    variant="tertiary"
-                    label="Desfazer"
-                    icon={
-                      <Undo2
-                        size={18}
-                        color={colors.primary}
-                        strokeWidth={1.75}
-                      />
-                    }
-                    onPress={() => changeOutline(outline.slice(0, -1))}
-                  />
-                  <Button
-                    size="sm"
-                    block={false}
-                    variant="tertiary"
-                    label="Limpar"
-                    icon={
-                      <Trash2
-                        size={18}
-                        color={colors.primary}
-                        strokeWidth={1.75}
-                      />
-                    }
-                    onPress={() => setOutline([])}
-                  />
-                </View>
-              ) : null}
             </View>
-          ) : null}
+          </Modal>
           {locError ? <Alert tone="warn">{locError}</Alert> : null}
           {regions.error ? <ApiErrorAlert error={regions.error} /> : null}
           {shownPoint ? (
@@ -552,6 +625,14 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   scroll: { flexGrow: 1 },
   locate: { position: "absolute", right: 12, bottom: 24 },
+  expand: { position: "absolute", right: 12, top: 12 },
+  full: { flex: 1, backgroundColor: colors.bg },
+  fullBar: {
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    backgroundColor: colors.surface,
+  },
   sheet: {
     flexGrow: 1,
     marginTop: -12,

@@ -31,7 +31,7 @@ export function RainSummary({ policy, large = false }: { policy: ClientPolicy; l
             </span>
           </div>
           {before ? (
-            <p className="text-base">A {dayMonthLong(policy.windowStart)} começamos a medir a chuva da sua zona e avisamos por SMS.</p>
+            <p className="text-base">A {dayMonthLong(policy.windowStart)} começa a sua época: a partir daí a chuva da sua zona conta para o seguro. Avisamos por SMS.</p>
           ) : (
             <div className="flex flex-wrap items-baseline gap-2.5">
               <span className="font-display text-[52px] leading-none font-extrabold tabular">{mmValue(r.accumulatedMm)}</span>
@@ -41,7 +41,7 @@ export function RainSummary({ policy, large = false }: { policy: ClientPolicy; l
           )}
         </>
       ) : before ? (
-        <p className="text-base">A {dayMonthLong(policy.windowStart)} começamos a medir a chuva da sua zona e avisamos por SMS.</p>
+        <p className="text-base">A {dayMonthLong(policy.windowStart)} começa a sua época: a partir daí a chuva da sua zona conta para o seguro. Avisamos por SMS.</p>
       ) : (
         <p className="text-base">
           Até hoje choveu <strong className="tabular">{mmValue(r.accumulatedMm)} mm</strong>. O normal até hoje é{" "}

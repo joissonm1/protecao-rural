@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import MapView, {
   Circle,
@@ -9,6 +9,7 @@ import MapView, {
 } from "react-native-maps";
 import type { CoverageRegion } from "@shared/types";
 import { colors, fonts } from "@/theme";
+import { REFERENCE_RADIUS_KM } from "@shared/lib/geo/coverage";
 
 export type FarmMapProps = {
   regions: CoverageRegion[];
@@ -20,6 +21,8 @@ export type FarmMapProps = {
   drawing?: boolean;
   outline?: { lat: number; lon: number }[];
   onOutlineChange?: (pts: { lat: number; lon: number }[]) => void;
+  /** Ecrã inteiro (decisão 188): o mapa ocupa o espaço que o pai lhe der, em vez de `height`. */
+  fill?: boolean;
 };
 
 const toLatLng = (lat: number, lon: number): LatLng => ({
@@ -64,21 +67,71 @@ export function FarmMap({
   drawing = false,
   outline = [],
   onOutlineChange,
+  fill = false,
 }: FarmMapProps) {
   const c = point ?? center;
-  const [zoomed, setZoomed] = useState(Boolean(point));
+  const [delta, setDelta] = useState(point ? 0.05 : 3.6);
+  const zoomed = delta < 0.9;
+  const ref = useRef<MapView>(null);
+  // Começa ajustado aos círculos onde já há seguro, ou perto da lavra (decisão 188).
+  const initial = useMemo(() => {
+    if (outline.length >= 3 || point) {
+      const pts = outline.length >= 3 ? outline : [point!];
+      const lats = pts.map((p) => p.lat);
+      const lons = pts.map((p) => p.lon);
+      const span = Math.max(
+        0.01,
+        (Math.max(...lats) - Math.min(...lats)) * 2.2,
+        (Math.max(...lons) - Math.min(...lons)) * 2.2,
+      );
+      return {
+        latitude: (Math.max(...lats) + Math.min(...lats)) / 2,
+        longitude: (Math.max(...lons) + Math.min(...lons)) / 2,
+        latitudeDelta: Math.max(span, 0.04),
+        longitudeDelta: Math.max(span, 0.04),
+      };
+    }
+    const active = regions
+      .filter((r) => r.status !== "EM_BREVE")
+      .flatMap((r) => r.polygon);
+    if (!active.length)
+      return {
+        ...toLatLng(c.lat, c.lon),
+        latitudeDelta: 3.6,
+        longitudeDelta: 3.6,
+      };
+    const lats = active.map((p) => p[0]);
+    const lons = active.map((p) => p[1]);
+    return {
+      latitude: (Math.max(...lats) + Math.min(...lats)) / 2,
+      longitude: (Math.max(...lons) + Math.min(...lons)) / 2,
+      latitudeDelta: (Math.max(...lats) - Math.min(...lats)) * 1.15,
+      longitudeDelta: (Math.max(...lons) - Math.min(...lons)) * 1.15,
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só a vista inicial
+  }, []);
+  // Um ponto novo (toque, localização) aproxima o mapa para acertar o sítio com precisão.
+  useEffect(() => {
+    if (point && delta > 0.2)
+      ref.current?.animateToRegion(
+        {
+          ...toLatLng(point.lat, point.lon),
+          latitudeDelta: 0.04,
+          longitudeDelta: 0.04,
+        },
+        350,
+      );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [point?.lat, point?.lon]);
   return (
     <View
-      style={{ height }}
+      style={fill ? { flex: 1 } : { height }}
       accessibilityLabel="Mapa da lavra. Toque no mapa para marcar a lavra, ou escreva as coordenadas à mão."
     >
       <MapView
+        ref={ref}
         style={StyleSheet.absoluteFill}
-        initialRegion={{
-          ...toLatLng(c.lat, c.lon),
-          latitudeDelta: point ? 1.6 : 3.6,
-          longitudeDelta: point ? 1.6 : 3.6,
-        }}
+        initialRegion={initial}
         onPress={(e) => {
           const p = {
             lat: e.nativeEvent.coordinate.latitude,
@@ -90,12 +143,17 @@ export function FarmMap({
         mapType="standard"
         showsUserLocation={false}
         toolbarEnabled={false}
-        onRegionChangeComplete={(r) => setZoomed(r.latitudeDelta < 0.9)}
+        onRegionChangeComplete={(r) => setDelta(r.latitudeDelta)}
       >
+        {/* Círculo verdadeiro de 20 km, borda fina que engrossa um pouco ao aproximar (decisão 188). */}
         {regions.map((r, i) => (
-          <Polygon
+          <Circle
             key={`${r.municipio}-${i}`}
-            coordinates={r.polygon.map(([lat, lon]) => toLatLng(lat, lon))}
+            center={(() => {
+              const k = centre(r.polygon);
+              return toLatLng(k.lat, k.lon);
+            })()}
+            radius={REFERENCE_RADIUS_KM * 1000}
             fillColor={
               r.status === "EM_BREVE"
                 ? `${colors.text2}10`
@@ -104,9 +162,8 @@ export function FarmMap({
             strokeColor={
               r.status === "EM_BREVE" ? colors.text2 : colors.secondary
             }
-            strokeWidth={2}
-            lineDashPattern={[6, 5]}
-            tappable={false}
+            strokeWidth={delta < 0.1 ? 2 : delta < 0.6 ? 1.5 : 1}
+            lineDashPattern={r.status === "EM_BREVE" ? [6, 5] : undefined}
           />
         ))}
         {regions
@@ -160,15 +217,26 @@ export function FarmMap({
             strokeWidth={3}
           />
         ) : null}
+        {/* Cantos arrastáveis para acertar a área (decisão 188). */}
         {outline.map((p, i) => (
-          <Circle
-            key={`v-${i}`}
-            center={toLatLng(p.lat, p.lon)}
-            radius={6}
-            fillColor={colors.surface}
-            strokeColor={colors.primary}
-            strokeWidth={2}
-          />
+          <Marker
+            key={`v-${i}-${p.lat}-${p.lon}`}
+            coordinate={toLatLng(p.lat, p.lon)}
+            anchor={{ x: 0.5, y: 0.5 }}
+            draggable
+            tracksViewChanges={false}
+            accessibilityLabel={`Canto ${i + 1} da lavra`}
+            onDragEnd={(e) => {
+              const next = [...outline];
+              next[i] = {
+                lat: e.nativeEvent.coordinate.latitude,
+                lon: e.nativeEvent.coordinate.longitude,
+              };
+              onOutlineChange?.(next);
+            }}
+          >
+            <View style={styles.vertex} />
+          </Marker>
         ))}
         {point && outline.length < 3 ? (
           <Marker
@@ -206,6 +274,14 @@ export function FarmMap({
 }
 
 const styles = StyleSheet.create({
+  vertex: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: colors.surface,
+    borderWidth: 3,
+    borderColor: colors.primary,
+  },
   legendArea: {
     width: 12,
     height: 12,

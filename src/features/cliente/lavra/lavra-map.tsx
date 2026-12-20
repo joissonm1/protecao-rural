@@ -5,6 +5,7 @@ import type * as L from "leaflet";
 import type { CoverageRegion } from "@/types";
 import { colors } from "@/lib/tokens";
 import { regionsCenter } from "./region";
+import { REFERENCE_RADIUS_KM } from "@/lib/geo/coverage";
 
 export type Point = { lat: number; lon: number };
 
@@ -25,6 +26,7 @@ export default function LavraMap({
   drawing = false,
   outline = [],
   onOutlineChange,
+  expanded = false,
 }: {
   regions: CoverageRegion[];
   value: Point | null;
@@ -33,6 +35,8 @@ export default function LavraMap({
   drawing?: boolean;
   outline?: Point[];
   onOutlineChange?: (pts: Point[]) => void;
+  /** Ecrã inteiro (decisão 188): o contentor muda de tamanho e o Leaflet tem de o voltar a medir. */
+  expanded?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
@@ -58,9 +62,19 @@ export default function LavraMap({
         zoomControl: true,
         attributionControl: true,
       }).setView(regionsCenter(regions), 7);
-      // Enquadra todas as zonas (as activas e as em breve), para o agricultor ver onde já há seguro.
-      const all = regions.flatMap((r) => r.polygon);
-      if (all.length) m.fitBounds(Lf.latLngBounds(all), { padding: [16, 16] });
+      // Começa ajustado aos círculos onde já há seguro (decisão 188); com lavra já marcada, perto dela.
+      const active = regions.filter((r) => r.status !== "EM_BREVE");
+      const all = (active.length ? active : regions).flatMap((r) => r.polygon);
+      if (cb.current.outline.length >= 3)
+        m.fitBounds(
+          Lf.latLngBounds(
+            cb.current.outline.map((p) => [p.lat, p.lon] as [number, number]),
+          ),
+          { padding: [32, 32], maxZoom: 17 },
+        );
+      else if (value) m.setView([value.lat, value.lon], 12);
+      else if (all.length)
+        m.fitBounds(Lf.latLngBounds(all), { padding: [6, 6] });
       m.attributionControl.setPrefix(false);
       let loaded = 0;
       let failed = 0;
@@ -75,17 +89,23 @@ export default function LavraMap({
           if (failed >= 4 && loaded === 0) cb.current.onTilesFailed();
         })
         .addTo(m);
+      const zones: L.Circle[] = [];
       for (const r of regions) {
         const soon = r.status === "EM_BREVE";
         // Em breve: contorno tracejado e sem cor de fundo forte (o estado também vai em texto na legenda).
-        Lf.polygon(r.polygon, {
+        // Círculo verdadeiro de 20 km (decisão 188): borda fina, que engrossa um pouco só quando se aproxima o mapa.
+        const [cLat, cLon] = centre(r.polygon);
+        const zone = Lf.circle([cLat, cLon], {
+          radius: REFERENCE_RADIUS_KM * 1000,
           color: soon ? colors.text2 : colors.secondary,
-          weight: 1.5,
-          opacity: 0.9,
-          dashArray: soon ? "6 6" : "2 5",
+          weight: 1,
+          opacity: 0.8,
+          dashArray: soon ? "6 6" : undefined,
           fillColor: soon ? colors.text2 : colors.secondary,
-          fillOpacity: soon ? 0.05 : 0.12,
-        })
+          fillOpacity: soon ? 0.05 : 0.1,
+        });
+        zones.push(zone);
+        zone
           .bindTooltip(
             soon
               ? `${r.provincia} · em breve`
@@ -138,6 +158,13 @@ export default function LavraMap({
           .forEach((el) => {
             el.style.display = m.getZoom() >= 9 ? "inline" : "none";
           });
+      const restroke = () => {
+        const z = m.getZoom();
+        for (const c of zones)
+          c.setStyle({ weight: z >= 12 ? 2 : z >= 9 ? 1.5 : 1 });
+      };
+      m.on("zoomend", restroke);
+      restroke();
       m.on("zoomend", zoomed);
       zoomed();
       m.on("click", (e: L.LeafletMouseEvent) => {
@@ -191,7 +218,10 @@ export default function LavraMap({
         })
         .addTo(m);
     } else marker.current.setLatLng([p.lat, p.lon]);
-    if (!m.getBounds().contains([p.lat, p.lon])) m.panTo([p.lat, p.lon]);
+    marker.current.setOpacity(cb.current.outline.length >= 3 ? 0 : 1);
+    // Decisão 188: um ponto novo aproxima o mapa até se ver a lavra (para acertar o sítio com precisão).
+    if (m.getZoom() < 13) m.setView([p.lat, p.lon], 14);
+    else if (!m.getBounds().contains([p.lat, p.lon])) m.panTo([p.lat, p.lon]);
   }
 
   /** Contorno da lavra: os cantos (pontos brancos) unidos numa área verde. */
@@ -222,19 +252,37 @@ export default function LavraMap({
         weight: 3,
         interactive: false,
       }).addTo(g);
-    for (const p of pts)
-      Lf.circleMarker(p, {
-        radius: 6,
-        color: colors.primary,
-        weight: 2,
-        fillColor: colors.surface,
-        fillOpacity: 1,
-        interactive: false,
-      }).addTo(g);
+    // Cantos como pequenos círculos, arrastáveis para acertar a área (decisão 188).
+    pts.forEach((p, i) => {
+      Lf.marker(p, {
+        draggable: true,
+        keyboard: false,
+        title: `Canto ${i + 1}`,
+        icon: Lf.divIcon({
+          className: "",
+          html: `<span style="display:block;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:${colors.surface};border:3px solid ${colors.primary};box-shadow:0 1px 3px rgba(0,0,0,.35)"></span>`,
+          iconSize: [0, 0],
+        }),
+      })
+        .on("dragend", (e) => {
+          const ll = (e.target as L.Marker).getLatLng();
+          const next = [...cb.current.outline];
+          next[i] = { lat: round(ll.lat), lon: round(ll.lng) };
+          cb.current.onOutlineChange?.(next);
+        })
+        .addTo(g);
+    });
     shape.current = g.addTo(m);
-    if (pts.length >= 3 && m.getZoom() < 14)
+    if (pts.length === 3 && m.getZoom() < 14)
       m.fitBounds(Lf.latLngBounds(pts), { padding: [40, 40], maxZoom: 17 });
   }
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    const t = setTimeout(() => m.invalidateSize(), 60);
+    return () => clearTimeout(t);
+  }, [expanded]);
 
   // Cursor em cruz ao desenhar. Por estilo e não por className: o React apagaria as classes que o Leaflet põe no contentor.
   useEffect(() => {
@@ -244,6 +292,7 @@ export default function LavraMap({
   useEffect(() => {
     drawOutline();
     marker.current?.dragging?.[outline.length >= 3 ? "disable" : "enable"]();
+    marker.current?.setOpacity(outline.length >= 3 ? 0 : 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [outline]);
 
@@ -261,7 +310,11 @@ export default function LavraMap({
           ? "Mapa da lavra. Toque em cada canto da lavra para desenhar a área."
           : "Mapa da lavra. Toque no mapa para marcar a lavra ou arraste o pino."
       }
-      className="h-[280px] w-full bg-primary-tint md:h-[360px] md:rounded-card"
+      className={
+        expanded
+          ? "h-full w-full bg-primary-tint"
+          : "h-[280px] w-full bg-primary-tint md:h-[360px] md:rounded-card"
+      }
     />
   );
 }
@@ -275,7 +328,7 @@ export function MapLegend() {
     >
       <li className="flex items-center gap-1.5">
         <span
-          className="inline-block size-3 rounded-full border border-dashed border-secondary bg-secondary/15"
+          className="inline-block size-3 rounded-full border border-secondary bg-secondary/15"
           aria-hidden
         />
         Zona com seguro (20 km à volta da estação)

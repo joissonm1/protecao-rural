@@ -49,7 +49,10 @@ export function PrintScreen({ id }: { id: string }) {
   return (
     <div className="mx-auto w-full max-w-[880px] px-4 pt-4 pb-12">
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        <Link href={`/apolices/${encodeURIComponent(id)}`} className="inline-flex min-h-12 items-center gap-2 font-semibold">
+        <Link
+          href={`/apolices/${encodeURIComponent(id)}`}
+          className="inline-flex min-h-12 items-center gap-2 font-semibold"
+        >
           <ArrowLeft className="size-5" aria-hidden />
           Voltar à apólice
         </Link>
@@ -58,7 +61,9 @@ export function PrintScreen({ id }: { id: string }) {
           Descarregar PDF
         </Button>
       </div>
-      <p className="mb-4 text-small text-text-2">Na janela de impressão, escolha «Guardar como PDF».</p>
+      <p className="mb-4 text-small text-text-2">
+        Na janela de impressão, escolha «Guardar como PDF».
+      </p>
       <ErrorAlert error={policy.error} />
       {html ? (
         <div className="landing-rise overflow-auto rounded-card bg-surface-muted p-3 shadow-[0_24px_48px_-28px_rgba(20,48,87,.45)] sm:p-6">

@@ -306,7 +306,7 @@ export function createClientBackend(opts: ClientBackendOptions = {}) {
           step: "MONITORIZACAO",
           state: !active ? "POR_FAZER" : afterWindow ? "FEITO" : inWindow ? "ACTUAL" : "POR_FAZER",
           at: d.windowEnd,
-          label: "A medir a chuva",
+          label: "Época a decorrer",
         },
         {
           step: "AVALIACAO",

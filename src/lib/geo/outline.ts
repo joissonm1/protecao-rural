@@ -51,3 +51,11 @@ export function areaText(ha: number): string {
     .toFixed(1)
     .replace(".", ",");
 }
+
+/** Aumenta ou diminui a área à volta do centro (decisão 188): `factor` 1,1 = 10% maior em cada direcção. */
+export function scaleOutline(points: LatLon[], factor: number): LatLon[] {
+  const c = outlineCentre(points);
+  if (!c || points.length < 3) return points;
+  const r = (v: number) => Math.round(v * 1e5) / 1e5;
+  return points.map((p) => ({ lat: r(c.lat + (p.lat - c.lat) * factor), lon: r(c.lon + (p.lon - c.lon) * factor) }));
+}

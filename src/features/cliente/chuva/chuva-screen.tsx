@@ -80,7 +80,7 @@ export function ChuvaScreen({ policyId }: { policyId: string }) {
           </div>
           <div aria-live="polite">
             {r.phase === "ANTES_DA_EPOCA" ? (
-              <Alert tone="info">A {dayMonthLong(p.windowStart)} começamos a medir a chuva da sua zona e avisamos por SMS.</Alert>
+              <Alert tone="info">A {dayMonthLong(p.windowStart)} começa a sua época: a partir daí a chuva da sua zona conta para o seguro. Avisamos por SMS.</Alert>
             ) : r.phase === "DURANTE" ? (
               <Alert tone="info">
                 Ainda faltam {weeks} {weeks === 1 ? "semana" : "semanas"}. <strong>Por agora não há decisão de pagamento</strong>: o resultado

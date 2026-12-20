@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
@@ -9,11 +10,20 @@ import {
   MapPin,
   MapPinOff,
   PenLine,
+  Maximize2,
+  Minimize2,
+  Minus,
+  Plus,
   Sprout,
   Trash2,
   Undo2,
 } from "lucide-react";
-import { areaText, outlineAreaHa, outlineCentre } from "@/lib/geo/outline";
+import {
+  areaText,
+  outlineAreaHa,
+  outlineCentre,
+  scaleOutline,
+} from "@/lib/geo/outline";
 import type { CoverageRegion } from "@/types";
 import {
   useCoverageRegions,
@@ -85,6 +95,7 @@ export function LavraScreen() {
   // Decisão 186: desenhar o contorno da lavra (cantos unidos numa área) em vez de um só ponto.
   const [drawing, setDrawing] = useState(false);
   const [outline, setOutline] = useState<Point[]>([]);
+  const [expanded, setExpanded] = useState(false);
 
   // Começa na lavra já registada (se houver).
   if (!seeded && farms.data) {
@@ -161,8 +172,8 @@ export function LavraScreen() {
       (pos) => {
         setGeo({ busy: false, msg: null });
         pickPoint({
-          lat: Math.round(pos.coords.latitude * 1e4) / 1e4,
-          lon: Math.round(pos.coords.longitude * 1e4) / 1e4,
+          lat: Math.round(pos.coords.latitude * 1e5) / 1e5,
+          lon: Math.round(pos.coords.longitude * 1e5) / 1e5,
         });
       },
       (e) =>
@@ -295,82 +306,288 @@ export function LavraScreen() {
         </Button>
       }
     >
-      <div className="relative -mx-4 md:mx-0">
-        {regions.data ? (
-          <LavraMap
-            regions={regions.data}
-            value={point}
-            onChange={pickPoint}
-            onTilesFailed={() => setTilesFailed(true)}
-            drawing={drawing}
-            outline={outline}
-            onOutlineChange={changeOutline}
-          />
-        ) : (
-          <div className="h-[280px] w-full animate-pulse bg-primary-tint md:h-[360px] md:rounded-card" />
-        )}
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={locate}
-          disabled={geo.busy}
-          className="absolute right-3 bottom-3 z-[500] min-h-12 bg-surface"
-        >
-          <LocateFixed aria-hidden />
-          {geo.busy ? "A procurar…" : "Usar a minha localização"}
-        </Button>
-      </div>
-      <div
-        className="flex flex-wrap items-center gap-2"
-        role="group"
-        aria-label="Como marcar a lavra"
-      >
-        <Button
-          size="sm"
-          className="min-h-12"
-          variant={drawing ? "secondary" : "primary"}
-          aria-pressed={!drawing}
-          onClick={() => setDrawing(false)}
-        >
-          <MapPin aria-hidden /> Um ponto
-        </Button>
-        <Button
-          size="sm"
-          className="min-h-12"
-          variant={drawing ? "primary" : "secondary"}
-          aria-pressed={drawing}
-          onClick={() => setDrawing(true)}
-        >
-          <PenLine aria-hidden /> Desenhar a lavra
-        </Button>
-        {outline.length ? (
-          <>
-            <Button
-              size="sm"
-              className="min-h-12"
-              variant="tertiary"
-              onClick={() => changeOutline(outline.slice(0, -1))}
+      {/* Decisão 188: o mapa abre em ecrã inteiro (portal no body: o ecrã tem um contexto de empilhamento próprio). */}
+      {expanded && typeof document !== "undefined" ? (
+        createPortal(
+          <div
+            className="fixed inset-0 flex flex-col bg-surface"
+            style={{ zIndex: 3000 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mapa da lavra em ecrã inteiro"
+            onKeyDown={(e) => e.key === "Escape" && setExpanded(false)}
+          >
+            <div
+              className={cn(
+                "relative",
+                expanded ? "min-h-0 flex-1" : "-mx-4 md:mx-0",
+              )}
             >
-              <Undo2 aria-hidden /> Desfazer
+              {regions.data ? (
+                <LavraMap
+                  regions={regions.data}
+                  value={point}
+                  onChange={pickPoint}
+                  onTilesFailed={() => setTilesFailed(true)}
+                  drawing={drawing}
+                  outline={outline}
+                  onOutlineChange={changeOutline}
+                  expanded={expanded}
+                />
+              ) : (
+                <div className="h-[280px] w-full animate-pulse bg-primary-tint md:h-[360px] md:rounded-card" />
+              )}
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setExpanded((v) => !v)}
+                className="absolute top-3 right-3 z-[500] min-h-12 bg-surface"
+              >
+                {expanded ? (
+                  <Minimize2 aria-hidden />
+                ) : (
+                  <Maximize2 aria-hidden />
+                )}
+                {expanded ? "Fechar" : "Ecrã inteiro"}
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={locate}
+                disabled={geo.busy}
+                className="absolute right-3 bottom-3 z-[500] min-h-12 bg-surface"
+              >
+                <LocateFixed aria-hidden />
+                {geo.busy ? "A procurar…" : "Usar a minha localização"}
+              </Button>
+            </div>
+            <div
+              className={cn(
+                "flex flex-col gap-2",
+                expanded &&
+                  "px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]",
+              )}
+            >
+              <div
+                className="flex flex-wrap items-center gap-2"
+                role="group"
+                aria-label="Como marcar a lavra"
+              >
+                <Button
+                  size="sm"
+                  className="min-h-12"
+                  variant={drawing ? "secondary" : "primary"}
+                  aria-pressed={!drawing}
+                  onClick={() => setDrawing(false)}
+                >
+                  <MapPin aria-hidden /> Um ponto
+                </Button>
+                <Button
+                  size="sm"
+                  className="min-h-12"
+                  variant={drawing ? "primary" : "secondary"}
+                  aria-pressed={drawing}
+                  onClick={() => setDrawing(true)}
+                >
+                  <PenLine aria-hidden /> Desenhar a lavra
+                </Button>
+              </div>
+              {outline.length ? (
+                <div
+                  className="flex flex-wrap items-center gap-1"
+                  role="group"
+                  aria-label="Acertar a área"
+                >
+                  {outline.length >= 3 ? (
+                    <>
+                      <Button
+                        size="sm"
+                        className="min-h-12"
+                        variant="tertiary"
+                        onClick={() =>
+                          changeOutline(scaleOutline(outline, 0.9))
+                        }
+                      >
+                        <Minus aria-hidden /> Diminuir
+                      </Button>
+                      <Button
+                        size="sm"
+                        className="min-h-12"
+                        variant="tertiary"
+                        onClick={() =>
+                          changeOutline(scaleOutline(outline, 1.1))
+                        }
+                      >
+                        <Plus aria-hidden /> Aumentar
+                      </Button>
+                    </>
+                  ) : null}
+                  <Button
+                    size="sm"
+                    className="min-h-12"
+                    variant="tertiary"
+                    onClick={() => changeOutline(outline.slice(0, -1))}
+                  >
+                    <Undo2 aria-hidden /> Desfazer
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="min-h-12"
+                    variant="tertiary"
+                    onClick={() => setOutline([])}
+                  >
+                    <Trash2 aria-hidden /> Limpar
+                  </Button>
+                </div>
+              ) : null}
+              {drawing || outline.length >= 3 ? (
+                <p className="text-small text-text-2" aria-live="polite">
+                  {outline.length < 3
+                    ? `Toque em cada canto da lavra, à volta. ${outline.length ? `${outline.length} de pelo menos 3 cantos.` : ""}`
+                    : `Área desenhada: ${areaText(outlineAreaHa(outline))} ha. Arraste os cantos ou use Aumentar e Diminuir para acertar.`}
+                </p>
+              ) : null}
+              {expanded ? (
+                <Button className="w-full" onClick={() => setExpanded(false)}>
+                  <Check aria-hidden /> Pronto
+                </Button>
+              ) : null}
+            </div>
+          </div>,
+          document.body,
+        )
+      ) : (
+        <>
+          <div
+            className={cn(
+              "relative",
+              expanded ? "min-h-0 flex-1" : "-mx-4 md:mx-0",
+            )}
+          >
+            {regions.data ? (
+              <LavraMap
+                regions={regions.data}
+                value={point}
+                onChange={pickPoint}
+                onTilesFailed={() => setTilesFailed(true)}
+                drawing={drawing}
+                outline={outline}
+                onOutlineChange={changeOutline}
+                expanded={expanded}
+              />
+            ) : (
+              <div className="h-[280px] w-full animate-pulse bg-primary-tint md:h-[360px] md:rounded-card" />
+            )}
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setExpanded((v) => !v)}
+              className="absolute top-3 right-3 z-[500] min-h-12 bg-surface"
+            >
+              {expanded ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}
+              {expanded ? "Fechar" : "Ecrã inteiro"}
             </Button>
             <Button
+              variant="secondary"
               size="sm"
-              className="min-h-12"
-              variant="tertiary"
-              onClick={() => setOutline([])}
+              onClick={locate}
+              disabled={geo.busy}
+              className="absolute right-3 bottom-3 z-[500] min-h-12 bg-surface"
             >
-              <Trash2 aria-hidden /> Limpar
+              <LocateFixed aria-hidden />
+              {geo.busy ? "A procurar…" : "Usar a minha localização"}
             </Button>
-          </>
-        ) : null}
-      </div>
-      {drawing ? (
-        <p className="text-small text-text-2" aria-live="polite">
-          {outline.length < 3
-            ? `Toque em cada canto da lavra, à volta. ${outline.length ? `${outline.length} de pelo menos 3 cantos.` : ""}`
-            : `Área desenhada: ${areaText(outlineAreaHa(outline))} ha, com ${outline.length} cantos. A área preenche o campo abaixo.`}
-        </p>
-      ) : null}
+          </div>
+          <div
+            className={cn(
+              "flex flex-col gap-2",
+              expanded &&
+                "px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]",
+            )}
+          >
+            <div
+              className="flex flex-wrap items-center gap-2"
+              role="group"
+              aria-label="Como marcar a lavra"
+            >
+              <Button
+                size="sm"
+                className="min-h-12"
+                variant={drawing ? "secondary" : "primary"}
+                aria-pressed={!drawing}
+                onClick={() => setDrawing(false)}
+              >
+                <MapPin aria-hidden /> Um ponto
+              </Button>
+              <Button
+                size="sm"
+                className="min-h-12"
+                variant={drawing ? "primary" : "secondary"}
+                aria-pressed={drawing}
+                onClick={() => setDrawing(true)}
+              >
+                <PenLine aria-hidden /> Desenhar a lavra
+              </Button>
+            </div>
+            {outline.length ? (
+              <div
+                className="flex flex-wrap items-center gap-1"
+                role="group"
+                aria-label="Acertar a área"
+              >
+                {outline.length >= 3 ? (
+                  <>
+                    <Button
+                      size="sm"
+                      className="min-h-12"
+                      variant="tertiary"
+                      onClick={() => changeOutline(scaleOutline(outline, 0.9))}
+                    >
+                      <Minus aria-hidden /> Diminuir
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="min-h-12"
+                      variant="tertiary"
+                      onClick={() => changeOutline(scaleOutline(outline, 1.1))}
+                    >
+                      <Plus aria-hidden /> Aumentar
+                    </Button>
+                  </>
+                ) : null}
+                <Button
+                  size="sm"
+                  className="min-h-12"
+                  variant="tertiary"
+                  onClick={() => changeOutline(outline.slice(0, -1))}
+                >
+                  <Undo2 aria-hidden /> Desfazer
+                </Button>
+                <Button
+                  size="sm"
+                  className="min-h-12"
+                  variant="tertiary"
+                  onClick={() => setOutline([])}
+                >
+                  <Trash2 aria-hidden /> Limpar
+                </Button>
+              </div>
+            ) : null}
+            {drawing || outline.length >= 3 ? (
+              <p className="text-small text-text-2" aria-live="polite">
+                {outline.length < 3
+                  ? `Toque em cada canto da lavra, à volta. ${outline.length ? `${outline.length} de pelo menos 3 cantos.` : ""}`
+                  : `Área desenhada: ${areaText(outlineAreaHa(outline))} ha. Arraste os cantos ou use Aumentar e Diminuir para acertar.`}
+              </p>
+            ) : null}
+            {expanded ? (
+              <Button className="w-full" onClick={() => setExpanded(false)}>
+                <Check aria-hidden /> Pronto
+              </Button>
+            ) : null}
+          </div>
+        </>
+      )}
       <MapLegend />
       <div aria-live="polite" className="flex flex-col gap-3">
         {geo.msg ? <Alert tone="warn">{geo.msg}</Alert> : null}

@@ -4,7 +4,15 @@ import { Bell, ChevronRight, FileQuestion } from "lucide-react";
 import { useClientPolicy, usePolicyExplanation } from "@/lib/api";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button-custom";
-import { ClientPage, ErrorAlert, PlainExplanationBlock, PolicyCard, RainSummary, StateScreen, apiError } from "../shared";
+import {
+  ClientPage,
+  ErrorAlert,
+  PlainExplanationBlock,
+  PolicyCard,
+  RainSummary,
+  StateScreen,
+  apiError,
+} from "../shared";
 import { ProcessTimeline } from "./process-timeline";
 import { OfficialPdfButton } from "@/components/domain/official-pdf-button";
 
@@ -14,14 +22,27 @@ export function ApoliceScreen({ id }: { id: string }) {
   const p = policy.data;
   const explanation = usePolicyExplanation(p ? id : undefined).data;
   const bell = (
-    <Link href="/notificacoes" aria-label="Avisos" className="flex size-12 items-center justify-center rounded-control text-primary hover:bg-primary-tint md:hidden">
+    <Link
+      href="/notificacoes"
+      aria-label="Avisos"
+      className="flex size-12 items-center justify-center rounded-control text-primary hover:bg-primary-tint md:hidden"
+    >
       <Bell className="size-6" aria-hidden />
     </Link>
   );
   if (apiError(policy.error)?.status === 404) {
     return (
       <ClientPage title="A minha apólice" aside={false}>
-        <StateScreen icon={FileQuestion} tone="gray" title="Apólice não encontrada" actions={<Button asChild className="w-full"><Link href="/apolices">Ver as minhas apólices</Link></Button>} />
+        <StateScreen
+          icon={FileQuestion}
+          tone="gray"
+          title="Apólice não encontrada"
+          actions={
+            <Button asChild className="w-full">
+              <Link href="/apolices">Ver as minhas apólices</Link>
+            </Button>
+          }
+        />
       </ClientPage>
     );
   }
@@ -31,16 +52,27 @@ export function ApoliceScreen({ id }: { id: string }) {
       {p ? (
         <>
           <PolicyCard policy={p} />
-          {explanation ? <PlainExplanationBlock explanation={explanation} title="O que este seguro cobre" /> : null}
+          {explanation ? (
+            <PlainExplanationBlock
+              explanation={explanation}
+              title="O que este seguro cobre"
+            />
+          ) : null}
           {p.status === "PENDENTE_PAGAMENTO" ? (
             <Alert tone="warn">
               <p>A apólice só é emitida depois do pagamento.</p>
-              <Link href="/simular" className="mt-2 inline-flex min-h-12 items-center font-semibold">
+              <Link
+                href="/simular"
+                className="mt-2 inline-flex min-h-12 items-center font-semibold"
+              >
                 Pagar o prémio
               </Link>
             </Alert>
           ) : (
-            <Link href={`/chuva/${p.id}`} className="flex flex-col gap-3 rounded-[24px] bg-surface-muted p-4 text-text no-underline hover:border-primary hover:text-text">
+            <Link
+              href={`/chuva/${p.id}`}
+              className="flex flex-col gap-2.5 rounded-[20px] bg-surface-muted p-4 text-text no-underline hover:border-primary hover:text-text"
+            >
               <span className="flex items-center justify-between">
                 <span className="label-caps">Chuva na sua zona</span>
                 <ChevronRight className="size-5 text-primary" aria-hidden />

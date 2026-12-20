@@ -40,7 +40,7 @@ export function EmitidaScreen() {
               </div>
             </div>
             <p className="text-sm text-text-2">
-              A {dayMonthLong(p.windowStart)} começamos a medir a chuva da sua zona e avisamos por SMS.
+              A {dayMonthLong(p.windowStart)} começa a sua época: a partir daí a chuva da sua zona conta para o seguro. Avisamos por SMS.
             </p>
           </>
         ) : (

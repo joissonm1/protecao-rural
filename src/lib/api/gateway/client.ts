@@ -682,7 +682,7 @@ function timeline(
             ? "ACTUAL"
             : "POR_FAZER",
       at: windowEnd,
-      label: "A medir a chuva",
+      label: "Época a decorrer",
     },
     {
       step: "AVALIACAO",
