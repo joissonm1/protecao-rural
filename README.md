@@ -358,6 +358,7 @@ Simulados, sem chamadas reais: pagamento por carteira móvel, SMS, USSD e emiss�
 - **Dependências:** MIT, ISC, BSD, Apache-2.0 e OFL-1.1 (fontes), nada GPL/AGPL. Tabelas em `docs/licencas.md` e `mobile/LICENCAS.md`.
 - **Backend:** MIT (só o código; os dados INAMET ficam de fora).
 - **Este repositório:** [MIT](LICENSE), só para o código. Ficam de fora o nome e o logótipo da NOSSA, os logótipos das instituições e os dados INAMET.
+- **Fotografias:** créditos em [`public/landing/CREDITOS.md`](public/landing/CREDITOS.md) (Unsplash) e `mobile/assets/fotos/CREDITOS.md`.
 - **Marcas:** «NOSSA Seguros» e o seu logótipo pertencem à NOSSA Seguros. Os logótipos das instituições (ITEL, GGPEN, CHC/UCSB, Copernicus, ECMWF) foram tirados dos sites oficiais e são usados só no âmbito do hackathon.
 
 ---
